@@ -7,7 +7,7 @@ REGELMÄSSIGE ZAHLUNGEN UND SPARZIELE
 Behalte Gehalt, Miete und andere wiederkehrende Buchungen im Blick. Erinnerungen helfen dir beim Erfassen fälliger Zahlungen. Mit Sparzielen siehst du deinen Fortschritt. Die App führt keine Banküberweisungen aus.
 
 LOKAL UND OHNE REGISTRIERUNG
-Deine Finanzdaten werden auf deinem Gerät gespeichert. Du brauchst kein zusätzliches Benutzerkonto für die App. Sichere deine Daten über die Backup-Funktion und stelle sie bei Bedarf wieder her.
+Deine Finanzdaten werden auf deinem Gerät gespeichert. Du brauchst kein zusätzliches Benutzerkonto für die App. Sichere deine Daten über die Backup-Funktion und stelle sie bei Bedarf wieder her. Auf Wunsch sperrst du die App mit Face ID, Touch ID oder deinem Gerätecode.
 
 KOSTENLOS STARTEN
 Erfasse unbegrenzt Transaktionen und nutze bis zu 3 Konten, 8 wiederkehrende Buchungen, 1 Sparziel und 3 Buchungsvorlagen.

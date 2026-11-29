@@ -1,8 +1,6 @@
-What's new in version 1.25:
+What's new in version 1.26:
 
-• CSV import: See where category suggestions come from and categorize transactions with the same payee together. The preview stays open while you edit.
-• Variable recurring transactions: The last confirmed amount is suggested for your next entry. The 30-day cash-flow forecast clearly identifies estimated amounts.
-• Accounts: Enter negative opening and current balances. Reconcile your balance independently of saving account details.
-• iPhone: More compact transaction search leaves more room for your entries. Quick actions are consistently available at the bottom.
-• New F+€ app icon with light, dark, and tinted appearances on iOS. Request additional languages under Settings → Language.
-• Mac: This version requires macOS 14 Sonoma or later.
+• App lock: Protect your financial data with Face ID, Touch ID, or your device passcode. On Mac, unlock with Touch ID or your login password. Turn it on under Settings → App lock.
+• Choose whether the app locks immediately or after 1, 5, or 15 minutes in the background.
+• Your financial data is hidden in the app switcher, even when app lock is turned off.
+• Updated components and stability improvements.

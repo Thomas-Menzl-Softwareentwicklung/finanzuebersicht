@@ -7,7 +7,7 @@ RECURRING PAYMENTS AND SAVINGS GOALS
 Keep track of your salary, rent, and other recurring transactions. Reminders help you record payments when they are due. Follow your progress toward savings goals. The app does not execute bank transfers.
 
 LOCAL STORAGE, NO SIGN-UP
-Your financial data is stored on your device. No additional app account is required. Use the backup feature to save your data and restore it when needed.
+Your financial data is stored on your device. No additional app account is required. Use the backup feature to save your data and restore it when needed. If you like, lock the app with Face ID, Touch ID, or your device passcode.
 
 START FOR FREE
 Record unlimited transactions and use up to 3 accounts, 8 recurring transactions, 1 savings goal, and 3 transaction templates.
