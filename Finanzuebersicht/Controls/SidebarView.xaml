@@ -11,7 +11,7 @@
 
     <ContentView.Resources>
         <DataTemplate x:Key="SidebarItemTemplate" x:DataType="vm:SidebarItem">
-            <Border StrokeShape="RoundRectangle 7" Stroke="Transparent" Padding="8,5" Margin="0,1"
+            <Border StrokeShape="RoundRectangle 7" Stroke="Transparent" Padding="10,7" Margin="0,1"
                     BackgroundColor="Transparent"
                     SemanticProperties.Description="{Binding Title}">
                 <Border.Triggers>
@@ -25,14 +25,14 @@
                         Command="{Binding Source={RelativeSource AncestorType={x:Type controls:SidebarView}}, Path=BindingContext.NavigateCommand}"
                         CommandParameter="{Binding .}" />
                 </Border.GestureRecognizers>
-                <Grid ColumnDefinitions="18,*" ColumnSpacing="9">
-                    <Image Source="{Binding Icon}" WidthRequest="16" HeightRequest="16" VerticalOptions="Center">
+                <Grid ColumnDefinitions="22,*" ColumnSpacing="10">
+                    <Image Source="{Binding Icon}" WidthRequest="20" HeightRequest="20" VerticalOptions="Center">
                         <Image.Behaviors>
                             <toolkit:IconTintColorBehavior
                                 TintColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}" />
                         </Image.Behaviors>
                     </Image>
-                    <Label Grid.Column="1" Text="{Binding Title}" FontSize="13" VerticalOptions="Center"
+                    <Label Grid.Column="1" Text="{Binding Title}" FontSize="15" VerticalOptions="Center"
                            LineBreakMode="TailTruncation"
                            TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource TextPrimaryDark}}" />
                 </Grid>
@@ -48,21 +48,21 @@
 
                 <!-- Konten mit Saldo -->
                 <VerticalStackLayout IsVisible="{Binding HasAccounts}" Spacing="0" Margin="0,14,0,0">
-                    <Label Text="{Binding AccountsHeader}" FontSize="11" FontAttributes="Bold" Margin="8,0,8,4"
+                    <Label Text="{Binding AccountsHeader}" FontSize="12" FontAttributes="Bold" Margin="10,0,10,4"
                            TextColor="{AppThemeBinding Light={StaticResource TextTertiary}, Dark={StaticResource Gray600}}"
                            SemanticProperties.HeadingLevel="Level2" />
                     <VerticalStackLayout BindableLayout.ItemsSource="{Binding Accounts}">
                         <BindableLayout.ItemTemplate>
                             <DataTemplate x:DataType="vm:SidebarAccount">
-                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Padding="8,4">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Padding="10,5">
                                     <Grid.GestureRecognizers>
                                         <TapGestureRecognizer
                                             Command="{Binding Source={RelativeSource AncestorType={x:Type controls:SidebarView}}, Path=BindingContext.OpenAccountCommand}"
                                             CommandParameter="{Binding .}" />
                                     </Grid.GestureRecognizers>
-                                    <Label Text="{Binding Name}" FontSize="13" LineBreakMode="TailTruncation"
+                                    <Label Text="{Binding Name}" FontSize="14" LineBreakMode="TailTruncation"
                                            TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource TextPrimaryDark}}" />
-                                    <Label Grid.Column="1" Text="{Binding SaldoText}" FontSize="12" HorizontalTextAlignment="End"
+                                    <Label Grid.Column="1" Text="{Binding SaldoText}" FontSize="13" HorizontalTextAlignment="End"
                                            TextColor="{AppThemeBinding Light={StaticResource TextTertiary}, Dark={StaticResource Gray600}}">
                                         <Label.Triggers>
                                             <DataTrigger TargetType="Label" Binding="{Binding IsNegative}" Value="True">
@@ -74,10 +74,10 @@
                             </DataTemplate>
                         </BindableLayout.ItemTemplate>
                     </VerticalStackLayout>
-                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Padding="8,6,8,0">
-                        <Label Text="{Binding GesamtSaldoLabel}" FontSize="12" FontAttributes="Bold"
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Padding="10,6,10,0">
+                        <Label Text="{Binding GesamtSaldoLabel}" FontSize="13" FontAttributes="Bold"
                                TextColor="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}" />
-                        <Label Grid.Column="1" Text="{Binding GesamtSaldoText}" FontSize="12" FontAttributes="Bold"
+                        <Label Grid.Column="1" Text="{Binding GesamtSaldoText}" FontSize="13" FontAttributes="Bold"
                                TextColor="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}" />
                     </Grid>
                 </VerticalStackLayout>
