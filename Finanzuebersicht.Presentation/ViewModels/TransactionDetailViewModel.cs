@@ -99,8 +99,8 @@ public partial class TransactionDetailViewModel(
                 Datum = value.Datum;
                 Typ = value.Typ;
 
-                // Kategorie nach Laden setzen
-                _ = SetKategorieAsync(value.KategorieId);
+                // Kategorie nach Laden setzen, danach gilt das Formular als unverändert
+                _ = LoadExistingSelectionAsync(value.KategorieId);
             }
         }
     }
@@ -370,6 +370,33 @@ public partial class TransactionDetailViewModel(
         {
             _logger?.LogWarning(ex, "Fehler beim Laden der Kategorie");
         }
+    }
+
+    private async Task LoadExistingSelectionAsync(string kategorieId)
+    {
+        await SetKategorieAsync(kategorieId);
+        _editSnapshot = CaptureEditState();
+    }
+
+    /// <summary>
+    /// Before the edit page closes (iPhone/iPad back button, tab switch): unsaved edits are saved
+    /// or discarded on request. Returns false when saving failed, so the page stays open.
+    /// </summary>
+    public async Task<bool> ConfirmLeaveAsync()
+    {
+        if (!HasUnsavedChanges)
+            return true;
+
+        var save = await _dialogService.ShowConfirmationAsync(
+            _loc.GetString(ResourceKeys.Dlg_UngespeicherteAenderungen),
+            _loc.GetString(ResourceKeys.Dlg_UngespeicherteAenderungenFrage, _existingTransaction?.Titel ?? Titel),
+            _loc.GetString(ResourceKeys.Btn_Speichern),
+            _loc.GetString(ResourceKeys.Btn_Verwerfen));
+        if (save)
+            return await TrySaveAsync();
+
+        _editSnapshot = null;
+        return true;
     }
 
     private async Task SetAccountAsync(string? accountId)
