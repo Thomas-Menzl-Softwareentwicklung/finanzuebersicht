@@ -35,9 +35,10 @@ public partial class AppShell : Shell
 		Routing.RegisterRoute(Routes.Onboarding, typeof(OnboardingPage));
 		Routing.RegisterRoute(Routes.QuickExpenseCapture, typeof(QuickExpenseCapturePage));
 
-		if (DesktopChrome.IsDesktop)
+		if (DesktopChrome.IsWideLayout)
 		{
-			// Mac sidebar (#354): Shell flyout stays open as sidebar, tab bar hidden.
+			// Mac/iPad sidebar (#354): Shell flyout stays open as sidebar, tab bar hidden.
+			// The menu bridge below is only used on the Mac; on iPad it stays idle.
 			// Content is our own SidebarView (set once services are available). "Gehe zu" + ⌘1–⌘5 stay.
 			FlyoutBehavior = FlyoutBehavior.Locked;
 			if (Items.Count > 0)
@@ -49,6 +50,8 @@ public partial class AppShell : Shell
 			DesktopMenuBridge.FocusSearchHandler = FocusTransactionsSearch;
 			Navigated += OnShellNavigated;
 			HandlerChanged += OnDesktopHandlerChanged;
+			if (DesktopChrome.IsTablet)
+				SizeChanged += OnTabletSizeChanged;
 #if MACCATALYST
 			Platforms.MacCatalyst.MacMenuBar.RequestRebuild();
 #endif
@@ -79,7 +82,9 @@ public partial class AppShell : Shell
 			return;
 
 		FlyoutContent = new SidebarView { BindingContext = _sidebar };
-		_sidebar.IsCompact = Preferences.Default.Get(SidebarCompactKey, false);
+		_sidebar.IsCompact = DesktopChrome.IsTablet
+			? IsPortrait
+			: Preferences.Default.Get(SidebarCompactKey, false);
 		ApplySidebarWidth();
 		_sidebar.PropertyChanged += OnSidebarPropertyChanged;
 		_sidebar.UpdateCurrentLocation(CurrentState?.Location?.ToString());
@@ -96,8 +101,29 @@ public partial class AppShell : Shell
 	{
 		if (e.PropertyName != nameof(SidebarViewModel.IsCompact) || _sidebar is null)
 			return;
-		Preferences.Default.Set(SidebarCompactKey, _sidebar.IsCompact);
+		// iPad follows the orientation instead of a stored choice.
+		if (!DesktopChrome.IsTablet)
+			Preferences.Default.Set(SidebarCompactKey, _sidebar.IsCompact);
 		ApplySidebarWidth();
+	}
+
+	bool IsPortrait => Width > 0 && Height > Width;
+
+	bool? _tabletPortrait;
+
+	/// <summary>
+	/// iPad: icons-only sidebar in portrait so the table and inspector keep enough room,
+	/// full sidebar in landscape. The arrow still toggles it until the next rotation.
+	/// </summary>
+	void OnTabletSizeChanged(object? sender, EventArgs e)
+	{
+		if (_sidebar is null || Width <= 0 || Height <= 0)
+			return;
+		var portrait = IsPortrait;
+		if (_tabletPortrait == portrait)
+			return;
+		_tabletPortrait = portrait;
+		_sidebar.IsCompact = portrait;
 	}
 
 	void ApplySidebarWidth() =>

@@ -21,9 +21,9 @@ public partial class RecurringTransactionsPage : BaseContentPage
         _cashflow = cashflow;
         CashflowPane.BindingContext = cashflow;
 
-        if (!DesktopChrome.IsDesktop)
+        if (!DesktopChrome.IsWideLayout)
         {
-            // iPhone/iPad: one column, switched by the segment at the top.
+            // iPhone: one column, switched by the segment at the top.
             PlanungGrid.ColumnDefinitions[1].Width = 0;
             PlanungGrid.ColumnSpacing = 0;
             Grid.SetColumn(CashflowPane, 0);
