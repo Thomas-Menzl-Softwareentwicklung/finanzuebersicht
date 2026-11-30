@@ -15,6 +15,11 @@
 - Mac: Bereich „Planung“ statt „Daueraufträge“: links die Daueraufträge, rechts der Cashflow der nächsten 30 Tage
 - iPhone/iPad: Rückfrage beim Verlassen einer bearbeiteten Buchung mit ungespeicherten Änderungen (Speichern oder Verwerfen), auch beim Zurückwischen oder Tab-Wechsel
 - iPhone/iPad: Tab „Planung“ statt „Daueraufträge“, oben umschaltbar zwischen Daueraufträgen und Cashflow der nächsten 30 Tage (Auswahl bleibt erhalten)
+- Dashboard: Zeile „Kontenübersicht“ ab zwei Konten immer sichtbar (aufklappbar); Tipp auf ein Konto öffnet die Buchungen dieses Kontos, Chip mit ✕ hebt den Filter auf (wie die Mac-Seitenleiste)
+
+### Behoben
+
+- Dashboard: neu angelegte, umbenannte oder archivierte Konten erscheinen sofort im Kontofilter, nicht erst nach einem Neustart
 
 ### Geändert
 

@@ -82,6 +82,57 @@ public class DashboardViewModelTests
     }
 
     [Fact]
+    public async Task SelectKontoFromOverview_WithAccountFilter_OpensTransactionsOfThatAccount()
+    {
+        var accountRepository = Substitute.For<IAccountRepository>();
+        accountRepository.GetAccountsAsync().Returns(Task.FromResult(new List<Account>
+        {
+            new() { Id = "acc-1", Name = "Giro" },
+            new() { Id = "acc-2", Name = "Tagesgeld", OpeningBalance = 2500m }
+        }));
+        var transactionRepository = Substitute.For<ITransactionRepository>();
+        transactionRepository.GetTransactionsAsync(Arg.Any<DateTime>(), Arg.Any<DateTime>())
+            .Returns(Task.FromResult(new List<Transaction>()));
+        var navigationService = Substitute.For<INavigationService>();
+        var filter = new AccountFilterState();
+        filter.Toggle("acc-1");
+
+        var viewModel = CreateSut(accountRepository, transactionRepository, Substitute.For<ISettingsService>(),
+            navigationService: navigationService, accountFilter: filter);
+        await viewModel.LoadDashboardCommand.ExecuteAsync(null);
+
+        var item = viewModel.KontenUebersicht.First(i => i.AccountId == "acc-2");
+        await viewModel.SelectKontoFromOverviewCommand.ExecuteAsync(item);
+
+        Assert.Equal(new[] { "acc-2" }, filter.AccountIds);
+        await navigationService.Received(1).GoToAsync(Routes.TransactionsTab);
+        // The dashboard's own account filter stays as it was.
+        Assert.Null(viewModel.SelectedAccountId);
+    }
+
+    [Fact]
+    public async Task LoadDashboard_PicksUpNewAccountInFilterAndKeepsSelection()
+    {
+        var accounts = new List<Account> { new() { Id = "acc-1", Name = "Giro" } };
+        var accountRepository = Substitute.For<IAccountRepository>();
+        accountRepository.GetAccountsAsync().Returns(_ => Task.FromResult(accounts.ToList()));
+        var transactionRepository = Substitute.For<ITransactionRepository>();
+        transactionRepository.GetTransactionsAsync(Arg.Any<DateTime>(), Arg.Any<DateTime>())
+            .Returns(Task.FromResult(new List<Transaction>()));
+
+        var viewModel = CreateSut(accountRepository, transactionRepository);
+        await viewModel.LoadDashboardCommand.ExecuteAsync(null);
+        viewModel.SelectedKontoFilterItem = viewModel.AvailableKonten.First(k => k.Id == "acc-1");
+        await viewModel.LoadDashboardCommand.ExecuteAsync(null);
+
+        accounts.Add(new Account { Id = "acc-2", Name = "Tagesgeld" });
+        await viewModel.LoadDashboardCommand.ExecuteAsync(null);
+
+        Assert.Contains(viewModel.AvailableKonten, k => k.Id == "acc-2");
+        Assert.Equal("acc-1", viewModel.SelectedAccountId);
+    }
+
+    [Fact]
     public async Task SelectedKontoFilterItem_NotifiesHasSelectedAccountSaldo()
     {
         var accountRepository = Substitute.For<IAccountRepository>();
@@ -237,7 +288,9 @@ public class DashboardViewModelTests
         IAccountRepository accountRepository,
         ITransactionRepository transactionRepository,
         ISettingsService settingsService,
-        Finanzuebersicht.Core.Services.IClock? clock = null)
+        Finanzuebersicht.Core.Services.IClock? clock = null,
+        INavigationService? navigationService = null,
+        AccountFilterState? accountFilter = null)
     {
         var categoryRepository = Substitute.For<ICategoryRepository>();
         categoryRepository.GetCategoriesAsync().Returns(Task.FromResult(new List<Category>
@@ -253,7 +306,7 @@ public class DashboardViewModelTests
         budgetRepository.GetBudgetsAsync().Returns(Task.FromResult(new List<CategoryBudget>()));
 
         var localizationService = Substitute.For<ILocalizationService>();
-        var navigationService = Substitute.For<INavigationService>();
+        navigationService ??= Substitute.For<INavigationService>();
         var dialogService = Substitute.For<IDialogService>();
         var forecastService = Substitute.For<IForecastService>();
         forecastService.GetMovingAverageAsync(Arg.Any<int>(), Arg.Any<int>(), Arg.Any<int>(), Arg.Any<string?>())
@@ -304,6 +357,7 @@ public class DashboardViewModelTests
                 Substitute.For<IFeedbackService>(),
                 Substitute.For<IAppEvents>()),
             Substitute.For<IQuickExpenseCaptureSheetService>(),
-            clock);
+            clock,
+            accountFilter: accountFilter);
     }
 }

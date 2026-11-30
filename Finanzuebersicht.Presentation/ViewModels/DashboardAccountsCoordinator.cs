@@ -22,13 +22,16 @@ public sealed class DashboardAccountsCoordinator(
     private readonly LoadActiveAccountsUseCase _loadActiveAccountsUseCase = loadActiveAccountsUseCase;
     private readonly ILocalizationService _loc = localizationService;
 
+    /// <summary>
+    /// Fills the account picker. Runs on every dashboard load so accounts created, renamed or archived
+    /// elsewhere show up; the list is only replaced when it changed, and the chosen account stays selected.
+    /// </summary>
     public async Task EnsureFilterLoadedAsync(
         ObservableCollection<KategorieFilterItem> availableKonten,
         Action<ObservableCollection<KategorieFilterItem>> setAvailable,
-        Action<KategorieFilterItem> setSelected)
+        Action<KategorieFilterItem> setSelected,
+        string? selectedAccountId = null)
     {
-        if (availableKonten.Count > 0) return;
-
         var accounts = await _loadActiveAccountsUseCase.ExecuteAsync();
         var items = new ObservableCollection<KategorieFilterItem>
         {
@@ -38,8 +41,11 @@ public sealed class DashboardAccountsCoordinator(
         foreach (var account in accounts)
             items.Add(new KategorieFilterItem(account.Id, account.Name));
 
+        if (items.SequenceEqual(availableKonten))
+            return;
+
         setAvailable(items);
-        setSelected(items[0]);
+        setSelected(items.FirstOrDefault(i => i.Id != null && i.Id == selectedAccountId) ?? items[0]);
     }
 
     public async Task<DashboardAccountsSnapshot> LoadOverviewAsync()

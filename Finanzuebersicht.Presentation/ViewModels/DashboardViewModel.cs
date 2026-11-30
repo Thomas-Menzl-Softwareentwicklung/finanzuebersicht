@@ -271,7 +271,8 @@ public partial class DashboardViewModel : MonthNavigationViewModel, ILocalizable
 
     public bool ShowHeroSaldo => HasKontenUebersicht || HasSelectedAccountSaldo;
 
-    public bool ShowKontenInsightRow => ShowInsightRows && HasKontenUebersicht;
+    /// <summary>Accounts row on the dashboard from two accounts on, independent of the optional insight rows.</summary>
+    public bool ShowKontenInsightRow => KontenUebersicht.Count >= 2;
 
     public bool ShowBudgetInsightRow => _insightsCoordinator.ShowBudgetInsightRow(ShowInsightRows, BudgetHinweise);
 
@@ -390,8 +391,10 @@ public partial class DashboardViewModel : MonthNavigationViewModel, ILocalizable
         QuickExpenseCaptureViewModel quickExpenseCaptureViewModel,
         IQuickExpenseCaptureSheetService quickExpenseCaptureSheetService,
         IClock? clock = null,
-        ILogger<DashboardViewModel>? logger = null) : base(clock)
+        ILogger<DashboardViewModel>? logger = null,
+        AccountFilterState? accountFilter = null) : base(clock)
     {
+        _accountFilter = accountFilter;
         _clock = clock ?? SystemClock.Instance;
         _aktuellesJahr = _clock.Today.Year;
         _minJahr = _clock.Today.Year - 10;
@@ -524,9 +527,21 @@ public partial class DashboardViewModel : MonthNavigationViewModel, ILocalizable
         OnPropertyChanged(nameof(CashflowInsightDetail));
     }
 
+    private readonly AccountFilterState? _accountFilter;
+
+    /// <summary>
+    /// Tap on an account in the overview: opens the transactions of that account (chip ✕ clears it),
+    /// like a click on an account in the Mac sidebar. The dashboard keeps its own filter in the picker.
+    /// </summary>
     [RelayCommand]
     private Task SelectKontoFromOverview(AccountOverviewItem item)
     {
+        if (_accountFilter != null && !string.IsNullOrWhiteSpace(item.AccountId))
+        {
+            _accountFilter.ShowOnly(item.AccountId);
+            return _navigationService.GoToAsync(Routes.TransactionsTab);
+        }
+
         SelectedKontoFilterItem = AvailableKonten.FirstOrDefault(k => k.Id == item.AccountId)
             ?? AvailableKonten.FirstOrDefault();
         return Task.CompletedTask;
@@ -536,7 +551,8 @@ public partial class DashboardViewModel : MonthNavigationViewModel, ILocalizable
         => _accountsCoordinator.EnsureFilterLoadedAsync(
             AvailableKonten,
             items => AvailableKonten = items,
-            item => SelectedKontoFilterItem = item);
+            item => SelectedKontoFilterItem = item,
+            SelectedAccountId);
 
     private async Task LadeMonatAsync()
     {
