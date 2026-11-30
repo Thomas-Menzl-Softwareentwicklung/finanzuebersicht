@@ -490,14 +490,48 @@
                 </CollectionView>
             </RefreshView>
 
-            <!-- Mac: Tabelle im Look der Tageskarten. Nach Datum sortiert: ein Block pro Tag mit Tageskopf und Summe;
-                 nach anderer Spalte: ein Block über den Monat. Klick auf Spaltenkopf sortiert,
-                 Einfachklick wählt aus, Doppelklick öffnet. -->
+            </Grid>
+
+            <!-- Phone/iPad: Suchergebnisse als Karten (Mac: gleiche Tabelle wie der Monat) -->
+            <Grid IsVisible="{x:Static helpers:DesktopChrome.IsPhone}">
+            <!-- Suchergebnisse / Gesamt.
+                 Grid (Auto,*) statt VerticalStackLayout: CollectionView needs a bounded
+                 height to scroll; in a stack it expands to content and rubber-bands. -->
+            <Grid IsVisible="{Binding IsSearchActive}" RowDefinitions="Auto, *">
+
+                <!-- Ergebnis-Anzahl -->
+                <Label Grid.Row="0"
+                       Padding="16,8,16,4"
+                       FontSize="13" TextColor="{AppThemeBinding Light={StaticResource TextTertiary}, Dark={StaticResource Gray600}}"
+                       IsVisible="{Binding HasSearchResults}"
+                       Text="{Binding SearchCountText}" />
+
+                <!-- Keine Ergebnisse -->
+                <Label Grid.Row="1"
+                       Text="{loc:Translate Empty_KeineSuchergebnisse}"
+                       FontSize="16" HorizontalTextAlignment="Center" TextColor="{AppThemeBinding Light={StaticResource TextTertiary}, Dark={StaticResource Gray600}}"
+                       VerticalOptions="Start"
+                       Margin="0,40,0,0"
+                       IsVisible="{Binding HasSearchResults, Converter={StaticResource InvertBool}}" />
+
+                <CollectionView Grid.Row="1" AutomationId="transactions.search-list"
+                                ItemsSource="{Binding SearchErgebnisGruppen}"
+                                IsGrouped="False"
+                                SelectionMode="None"
+                                IsVisible="{Binding HasSearchResults}"
+                                ItemTemplate="{StaticResource TransactionGroupCardTemplate}" />
+            </Grid>
+            </Grid>
+
+            <!-- Mac: Tabelle im Look der Tageskarten, für den Monat und für Suche/Gesamt. Nach Datum sortiert:
+                 ein Block pro Tag mit Tageskopf und Summe; nach anderer Spalte: ein durchgehender Block.
+                 Klick auf Spaltenkopf sortiert, Einfachklick wählt aus, Doppelklick öffnet. -->
             <Grid IsVisible="{x:Static helpers:DesktopChrome.IsDesktop}"
                   ColumnDefinitions="*, 340" ColumnSpacing="16" Padding="0,0,16,12">
             <Grid Grid.Column="0" RowDefinitions="Auto, Auto, Auto, *" RowSpacing="6" Padding="16,4,0,0">
                 <!-- Kontofilter aus der Sidebar: Chip mit ✕ hebt ihn auf -->
-                <Border Grid.Row="0" IsVisible="{Binding HasAccountFilter}" HorizontalOptions="Start"
+                <ContentView Grid.Row="0" IsVisible="{Binding IsMonthMode}">
+                <Border IsVisible="{Binding HasAccountFilter}" HorizontalOptions="Start"
                         Padding="12,5,8,5" StrokeShape="RoundRectangle 14" Stroke="Transparent"
                         BackgroundColor="{AppThemeBinding Light={StaticResource SidebarSelection}, Dark={StaticResource SidebarSelectionDark}}">
                     <HorizontalStackLayout Spacing="8">
@@ -509,7 +543,15 @@
                                 Command="{Binding ClearAccountFilterCommand}" />
                     </HorizontalStackLayout>
                 </Border>
-                <controls:MonthComparisonCard Grid.Row="1" Margin="0,0,0,4" />
+                </ContentView>
+                <Grid Grid.Row="1">
+                    <controls:MonthComparisonCard Margin="0,0,0,4" IsVisible="{Binding IsMonthMode}" />
+                    <!-- Suche/Gesamt: Anzahl der Treffer statt Monatsvergleich -->
+                    <Label Padding="6,4,6,0" FontSize="13"
+                           IsVisible="{Binding IsSearchActive}"
+                           Text="{Binding SearchCountText}"
+                           TextColor="{AppThemeBinding Light={StaticResource TextTertiary}, Dark={StaticResource Gray600}}" />
+                </Grid>
                 <!-- Same widths as the rows: Datum, Titel, Kategorie, Konto, Betrag -->
                 <Grid Grid.Row="2" ColumnDefinitions="96,2*,*,*,120" ColumnSpacing="12" Padding="14,4">
                     <HorizontalStackLayout Grid.Column="0" Spacing="4"
@@ -584,12 +626,19 @@
                         </DataTemplate>
                     </CollectionView.ItemTemplate>
                 <CollectionView.EmptyView>
-                    <controls:EmptyStateView IconImage="transactions.png"
-                                             IconAccessibilityDescription="{loc:Translate Nav_Transaktionen}"
-                                             Message="{loc:Translate Empty_KeineTransaktionen}"
-                                             Hint="{loc:Translate Empty_HintTransaktionen}"
-                                             ActionText="{loc:Translate Btn_ErsteTransaktion}"
-                                             ActionCommand="{Binding GoToDetailCommand}" />
+                    <Grid>
+                        <controls:EmptyStateView IsVisible="{Binding IsMonthMode}"
+                                                 IconImage="transactions.png"
+                                                 IconAccessibilityDescription="{loc:Translate Nav_Transaktionen}"
+                                                 Message="{loc:Translate Empty_KeineTransaktionen}"
+                                                 Hint="{loc:Translate Empty_HintTransaktionen}"
+                                                 ActionText="{loc:Translate Btn_ErsteTransaktion}"
+                                                 ActionCommand="{Binding GoToDetailCommand}" />
+                        <Label IsVisible="{Binding IsSearchActive}"
+                               Text="{loc:Translate Empty_KeineSuchergebnisse}"
+                               FontSize="16" HorizontalTextAlignment="Center" Margin="0,40,0,0"
+                               TextColor="{AppThemeBinding Light={StaticResource TextTertiary}, Dark={StaticResource Gray600}}" />
+                    </Grid>
                 </CollectionView.EmptyView>
                 </CollectionView>
             </Grid>
@@ -639,36 +688,6 @@
                     </Grid>
                 </Grid>
             </Border>
-            </Grid>
-
-            </Grid>
-
-            <!-- Suchergebnisse / Gesamt.
-                 Grid (Auto,*) statt VerticalStackLayout: CollectionView needs a bounded
-                 height to scroll; in a stack it expands to content and rubber-bands. -->
-            <Grid IsVisible="{Binding IsSearchActive}" RowDefinitions="Auto, *">
-
-                <!-- Ergebnis-Anzahl -->
-                <Label Grid.Row="0"
-                       Padding="16,8,16,4"
-                       FontSize="13" TextColor="{AppThemeBinding Light={StaticResource TextTertiary}, Dark={StaticResource Gray600}}"
-                       IsVisible="{Binding HasSearchResults}"
-                       Text="{Binding SearchCountText}" />
-
-                <!-- Keine Ergebnisse -->
-                <Label Grid.Row="1"
-                       Text="{loc:Translate Empty_KeineSuchergebnisse}"
-                       FontSize="16" HorizontalTextAlignment="Center" TextColor="{AppThemeBinding Light={StaticResource TextTertiary}, Dark={StaticResource Gray600}}"
-                       VerticalOptions="Start"
-                       Margin="0,40,0,0"
-                       IsVisible="{Binding HasSearchResults, Converter={StaticResource InvertBool}}" />
-
-                <CollectionView Grid.Row="1" AutomationId="transactions.search-list"
-                                ItemsSource="{Binding SearchErgebnisGruppen}"
-                                IsGrouped="False"
-                                SelectionMode="None"
-                                IsVisible="{Binding HasSearchResults}"
-                                ItemTemplate="{StaticResource TransactionGroupCardTemplate}" />
             </Grid>
 
         </Grid>
