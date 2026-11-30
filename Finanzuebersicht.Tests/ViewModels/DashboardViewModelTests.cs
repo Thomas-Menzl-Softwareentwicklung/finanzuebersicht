@@ -111,6 +111,28 @@ public class DashboardViewModelTests
     }
 
     [Fact]
+    public async Task LoadDashboard_PicksUpNewAccountInFilterAndKeepsSelection()
+    {
+        var accounts = new List<Account> { new() { Id = "acc-1", Name = "Giro" } };
+        var accountRepository = Substitute.For<IAccountRepository>();
+        accountRepository.GetAccountsAsync().Returns(_ => Task.FromResult(accounts.ToList()));
+        var transactionRepository = Substitute.For<ITransactionRepository>();
+        transactionRepository.GetTransactionsAsync(Arg.Any<DateTime>(), Arg.Any<DateTime>())
+            .Returns(Task.FromResult(new List<Transaction>()));
+
+        var viewModel = CreateSut(accountRepository, transactionRepository);
+        await viewModel.LoadDashboardCommand.ExecuteAsync(null);
+        viewModel.SelectedKontoFilterItem = viewModel.AvailableKonten.First(k => k.Id == "acc-1");
+        await viewModel.LoadDashboardCommand.ExecuteAsync(null);
+
+        accounts.Add(new Account { Id = "acc-2", Name = "Tagesgeld" });
+        await viewModel.LoadDashboardCommand.ExecuteAsync(null);
+
+        Assert.Contains(viewModel.AvailableKonten, k => k.Id == "acc-2");
+        Assert.Equal("acc-1", viewModel.SelectedAccountId);
+    }
+
+    [Fact]
     public async Task SelectedKontoFilterItem_NotifiesHasSelectedAccountSaldo()
     {
         var accountRepository = Substitute.For<IAccountRepository>();

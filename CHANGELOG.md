@@ -17,6 +17,10 @@
 - iPhone/iPad: Tab „Planung“ statt „Daueraufträge“, oben umschaltbar zwischen Daueraufträgen und Cashflow der nächsten 30 Tage (Auswahl bleibt erhalten)
 - Dashboard: Tipp auf ein Konto in der Kontenübersicht öffnet die Buchungen dieses Kontos, Chip mit ✕ hebt den Filter auf (wie die Mac-Seitenleiste)
 
+### Behoben
+
+- Dashboard: neu angelegte, umbenannte oder archivierte Konten erscheinen sofort im Kontofilter, nicht erst nach einem Neustart
+
 ### Geändert
 
 - Transaktionen: Tageskopf mit Wochentag und Tagessumme (ohne Umbuchungen); zweite Zeile zeigt Kategorie, Konto (ab zwei Konten) und „Dauerauftrag“

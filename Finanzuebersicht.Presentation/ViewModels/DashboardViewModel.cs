@@ -550,7 +550,8 @@ public partial class DashboardViewModel : MonthNavigationViewModel, ILocalizable
         => _accountsCoordinator.EnsureFilterLoadedAsync(
             AvailableKonten,
             items => AvailableKonten = items,
-            item => SelectedKontoFilterItem = item);
+            item => SelectedKontoFilterItem = item,
+            SelectedAccountId);
 
     private async Task LadeMonatAsync()
     {
