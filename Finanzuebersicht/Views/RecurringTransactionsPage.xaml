@@ -13,7 +13,7 @@
              x:Class="Finanzuebersicht.Views.RecurringTransactionsPage"
              AutomationId="{x:Static screenshot:ScreenshotAutomationIds.PageRecurring}"
              x:DataType="vm:RecurringTransactionsViewModel"
-             Title="{loc:Translate Nav_Dauerauftraege}">
+             Title="{loc:Translate Nav_Planung}">
 
     <views:BaseContentPage.Resources>
         <conv:TransactionTypToColorConverter x:Key="TypToColor" />
@@ -28,16 +28,42 @@
             <Setter Property="Margin" Value="16,8,16,6" />
             <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}" />
         </Style>
+        <Style x:Key="PlanungSegmentButton" TargetType="Button">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="CornerRadius" Value="7" />
+            <Setter Property="HeightRequest" Value="32" />
+            <Setter Property="Padding" Value="4,0" />
+            <Setter Property="BorderWidth" Value="0" />
+            <Setter Property="BackgroundColor" Value="Transparent" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource TextPrimaryDark}}" />
+        </Style>
     </views:BaseContentPage.Resources>
 
     <Grid RowDefinitions="*, Auto">
         <controls:DesktopContentHost Grid.Row="0">
-        <!-- Mac „Planung“: links Daueraufträge, rechts Cashflow der nächsten 30 Tage. iPhone/iPad: nur die Liste. -->
+        <!-- „Planung“: Mac links Daueraufträge, rechts Cashflow der nächsten 30 Tage.
+             iPhone/iPad: oben umschaltbar, beide Inhalte in Spalte 0 (Code-Behind). -->
         <Grid x:Name="PlanungGrid" RowDefinitions="Auto, *" ColumnDefinitions="*, Auto" ColumnSpacing="20">
+        <Border x:Name="PlanungSegment" Grid.Row="0" Grid.Column="0"
+                IsVisible="False"
+                Margin="16,8,16,6" Padding="2"
+                StrokeThickness="0" StrokeShape="RoundRectangle 9"
+                BackgroundColor="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray900}}">
+            <Grid ColumnDefinitions="*, *" ColumnSpacing="2">
+                <Button x:Name="SegmentDauerauftraege" Grid.Column="0"
+                        Text="{loc:Translate Nav_Dauerauftraege}"
+                        Style="{StaticResource PlanungSegmentButton}"
+                        Clicked="OnSegmentDauerauftraegeClicked" />
+                <Button x:Name="SegmentCashflow" Grid.Column="1"
+                        Text="{loc:Translate Lbl_Cashflow30Tage}"
+                        Style="{StaticResource PlanungSegmentButton}"
+                        Clicked="OnSegmentCashflowClicked" />
+            </Grid>
+        </Border>
         <Label Grid.Row="0" Grid.Column="0" Text="{loc:Translate Nav_Dauerauftraege}"
                IsVisible="{x:Static helpers:DesktopChrome.IsDesktop}"
                Style="{StaticResource PlanungHeader}" />
-        <RefreshView Grid.Row="1" Grid.Column="0"
+        <RefreshView x:Name="DauerauftraegePane" Grid.Row="1" Grid.Column="0"
                      Command="{Binding LoadDauerauftraegeCommand}"
                      IsRefreshing="{Binding IsLoading}">
         <CollectionView ItemsSource="{Binding Dauerauftraege}"
@@ -159,7 +185,7 @@
         <Label Grid.Row="0" Grid.Column="1" Text="{loc:Translate Lbl_Cashflow30Tage}"
                IsVisible="{x:Static helpers:DesktopChrome.IsDesktop}"
                Style="{StaticResource PlanungHeader}" />
-        <!-- BindingContext (CashflowViewModel) is set in code on desktop only -->
+        <!-- BindingContext (CashflowViewModel) is set in code -->
         <controls:CashflowView x:Name="CashflowPane" Grid.Row="1" Grid.Column="1"
                                WidthRequest="400"
                                IsVisible="{x:Static helpers:DesktopChrome.IsDesktop}" />
