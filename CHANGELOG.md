@@ -12,6 +12,7 @@
 - Mac: Seitenleiste lässt sich mit ⌃⌘S oder dem Pfeil oben einklappen, dann sind nur die Icons zu sehen; die Einstellung bleibt erhalten
 - Mac: Rückfrage beim Wechsel der Auswahl, wenn der Inspector ungespeicherte Änderungen hat (Speichern oder Verwerfen)
 - Mac: Suche, Filter und „Gesamt“ zeigen ihre Treffer in derselben Tabelle wie der Monat, mit Sortierung, Tagesblöcken und Inspector
+- Mac: Bereich „Planung“ statt „Daueraufträge“: links die Daueraufträge, rechts der Cashflow der nächsten 30 Tage
 
 ### Geändert
 

@@ -22,11 +22,23 @@
         <conv:AktivTextConverter x:Key="AktivText" />
         <conv:TransactionTypeToLocalizedStringConverter x:Key="TypeText" />
         <conv:RecurringRowAccessibilityConverter x:Key="RecurringAccessibility" />
+        <Style x:Key="PlanungHeader" TargetType="Label">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="Margin" Value="16,8,16,6" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}" />
+        </Style>
     </views:BaseContentPage.Resources>
 
     <Grid RowDefinitions="*, Auto">
         <controls:DesktopContentHost Grid.Row="0">
-        <RefreshView Command="{Binding LoadDauerauftraegeCommand}"
+        <!-- Mac „Planung“: links Daueraufträge, rechts Cashflow der nächsten 30 Tage. iPhone/iPad: nur die Liste. -->
+        <Grid x:Name="PlanungGrid" RowDefinitions="Auto, *" ColumnDefinitions="*, Auto" ColumnSpacing="20">
+        <Label Grid.Row="0" Grid.Column="0" Text="{loc:Translate Nav_Dauerauftraege}"
+               IsVisible="{x:Static helpers:DesktopChrome.IsDesktop}"
+               Style="{StaticResource PlanungHeader}" />
+        <RefreshView Grid.Row="1" Grid.Column="0"
+                     Command="{Binding LoadDauerauftraegeCommand}"
                      IsRefreshing="{Binding IsLoading}">
         <CollectionView ItemsSource="{Binding Dauerauftraege}"
                         SelectionMode="None">
@@ -144,6 +156,14 @@
             </CollectionView.ItemTemplate>
         </CollectionView>
     </RefreshView>
+        <Label Grid.Row="0" Grid.Column="1" Text="{loc:Translate Lbl_Cashflow30Tage}"
+               IsVisible="{x:Static helpers:DesktopChrome.IsDesktop}"
+               Style="{StaticResource PlanungHeader}" />
+        <!-- BindingContext (CashflowViewModel) is set in code on desktop only -->
+        <controls:CashflowView x:Name="CashflowPane" Grid.Row="1" Grid.Column="1"
+                               WidthRequest="400"
+                               IsVisible="{x:Static helpers:DesktopChrome.IsDesktop}" />
+        </Grid>
         </controls:DesktopContentHost>
 
         <Border Grid.Row="1"

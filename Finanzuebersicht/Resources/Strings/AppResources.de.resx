@@ -414,6 +414,7 @@ Bitte starte die App neu.</value></data>
   <data name="Lbl_VergleichVormonat" xml:space="preserve"><value>ggü. {0}</value></data>
   <data name="Lbl_VormonatKeineAusgaben" xml:space="preserve"><value>{0}: keine Ausgaben</value></data>
   <data name="Lbl_InspectorLeer" xml:space="preserve"><value>Wähle eine Buchung aus, um sie hier zu bearbeiten.</value></data>
+  <data name="Nav_Planung" xml:space="preserve"><value>Planung</value></data>
   <data name="Lbl_KontoFilter" xml:space="preserve"><value>Konto: {0}</value></data>
   <data name="Lbl_KontenFilter" xml:space="preserve"><value>Konten: {0}</value></data>
   <data name="A11y_KontoFilterEntfernen" xml:space="preserve"><value>Kontofilter entfernen</value></data>
