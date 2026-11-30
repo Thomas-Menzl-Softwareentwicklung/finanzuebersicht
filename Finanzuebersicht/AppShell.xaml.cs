@@ -35,7 +35,8 @@ public partial class AppShell : Shell
 		Routing.RegisterRoute(Routes.Onboarding, typeof(OnboardingPage));
 		Routing.RegisterRoute(Routes.QuickExpenseCapture, typeof(QuickExpenseCapturePage));
 
-		if (DesktopChrome.IsDesktop)
+		// SPIKE: iPad uses the Mac sidebar too (Shell flyout Locked).
+		if (DesktopChrome.IsDesktop || DeviceInfo.Current.Idiom == DeviceIdiom.Tablet)
 		{
 			// Mac sidebar (#354): Shell flyout stays open as sidebar, tab bar hidden.
 			// Content is our own SidebarView (set once services are available). "Gehe zu" + ⌘1–⌘5 stay.
