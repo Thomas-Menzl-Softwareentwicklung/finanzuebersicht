@@ -124,6 +124,11 @@ public sealed class AppleAppLockBridge : IAppLockLifecycleBridge, IDisposable
         }
     }
 
+    // UIKit never returns nil for preferred or system fonts; the bindings in
+    // MAUI 10.0.130 annotate them as nullable, so fall back defensively.
+    private static UIFont HeadlineFont() =>
+        UIFont.PreferredHeadline ?? UIFont.BoldSystemFontOfSize(17)!;
+
     private SceneShield CreateShieldWindow(UIWindow hostWindow, UIWindowScene scene)
     {
         var controller = new UIViewController();
@@ -132,13 +137,13 @@ public sealed class AppleAppLockBridge : IAppLockLifecycleBridge, IDisposable
         var title = new UILabel
         {
             Text = "Finanzübersicht",
-            Font = UIFont.PreferredHeadline,
+            Font = HeadlineFont(),
             TextAlignment = UITextAlignment.Center,
             TranslatesAutoresizingMaskIntoConstraints = false
         };
         var unlock = new UIButton(UIButtonType.System);
         unlock.SetTitle(GetUnlockLabel(), UIControlState.Normal);
-        unlock.TitleLabel!.Font = UIFont.PreferredHeadline;
+        unlock.TitleLabel!.Font = HeadlineFont();
         unlock.TranslatesAutoresizingMaskIntoConstraints = false;
         unlock.TouchUpInside += OnUnlockTapped;
         var error = new UILabel
