@@ -493,7 +493,10 @@
             </Grid>
 
             <!-- Phone/iPad: Suchergebnisse als Karten (Mac: gleiche Tabelle wie der Monat) -->
-            <Grid IsVisible="{x:Static helpers:DesktopChrome.IsPhone}">
+            <!-- InputTransparent: this wrapper is visible on phone also in month mode and lies over the
+                 month list; without it, taps and swipes on the day cards never arrive (#437 regression). -->
+            <Grid IsVisible="{x:Static helpers:DesktopChrome.IsPhone}"
+                  InputTransparent="True" CascadeInputTransparent="False">
             <!-- Suchergebnisse / Gesamt.
                  Grid (Auto,*) statt VerticalStackLayout: CollectionView needs a bounded
                  height to scroll; in a stack it expands to content and rubber-bands. -->
