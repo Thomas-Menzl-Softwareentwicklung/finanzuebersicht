@@ -10,7 +10,7 @@
   <data name="Nav_Transaktionen" xml:space="preserve"><value>Movimientos</value></data>
   <data name="Nav_Dauerauftraege" xml:space="preserve"><value>Periódicos</value></data>
   <data name="Nav_Kategorien" xml:space="preserve"><value>Categorías</value></data>
-  <data name="Nav_Verwaltung" xml:space="preserve"><value>Categorías y cuentas</value></data>
+  <data name="Nav_Verwaltung" xml:space="preserve"><value>Gestión</value></data>
   <data name="Nav_Einstellungen" xml:space="preserve"><value>Ajustes</value></data>
   <data name="Nav_Cashflow" xml:space="preserve"><value>Flujo de caja (30 días)</value></data>
   <data name="Title_Cashflow" xml:space="preserve"><value>Previsión de flujo de caja</value></data>
@@ -244,7 +244,7 @@ Reinicia la app.</value></data>
   <data name="Stn_SpracheEnglisch" xml:space="preserve"><value>Inglés</value></data>
   <data name="Stn_SpracheSpanisch" xml:space="preserve"><value>Español</value></data>
   <data name="Stn_SpracheFranzoesisch" xml:space="preserve"><value>Francés</value></data>
-  <data name="Stn_SpracheSystem" xml:space="preserve"><value>Idioma del sistema</value></data>
+  <data name="Stn_SpracheSystem" xml:space="preserve"><value>Sistema</value></data>
   <data name="Stn_CurrencyEur" xml:space="preserve"><value>EUR</value></data>
   <data name="Stn_CurrencyChf" xml:space="preserve"><value>CHF</value></data>
   <data name="Stn_CurrencyUsd" xml:space="preserve"><value>USD</value></data>

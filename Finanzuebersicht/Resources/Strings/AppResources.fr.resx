@@ -6,11 +6,11 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
 
   <!-- Navigation / Tabs -->
-  <data name="Nav_Dashboard" xml:space="preserve"><value>Tableau de bord</value></data>
+  <data name="Nav_Dashboard" xml:space="preserve"><value>Synthèse</value></data>
   <data name="Nav_Transaktionen" xml:space="preserve"><value>Opérations</value></data>
   <data name="Nav_Dauerauftraege" xml:space="preserve"><value>Récurrentes</value></data>
   <data name="Nav_Kategorien" xml:space="preserve"><value>Catégories</value></data>
-  <data name="Nav_Verwaltung" xml:space="preserve"><value>Catégories et comptes</value></data>
+  <data name="Nav_Verwaltung" xml:space="preserve"><value>Gestion</value></data>
   <data name="Nav_Einstellungen" xml:space="preserve"><value>Réglages</value></data>
   <data name="Nav_Cashflow" xml:space="preserve"><value>Trésorerie (30 jours)</value></data>
   <data name="Title_Cashflow" xml:space="preserve"><value>Prévision de trésorerie</value></data>
@@ -244,7 +244,7 @@ Veuillez redémarrer l’app.</value></data>
   <data name="Stn_SpracheEnglisch" xml:space="preserve"><value>Anglais</value></data>
   <data name="Stn_SpracheSpanisch" xml:space="preserve"><value>Espagnol</value></data>
   <data name="Stn_SpracheFranzoesisch" xml:space="preserve"><value>Français</value></data>
-  <data name="Stn_SpracheSystem" xml:space="preserve"><value>Langue du système</value></data>
+  <data name="Stn_SpracheSystem" xml:space="preserve"><value>Système</value></data>
   <data name="Stn_CurrencyEur" xml:space="preserve"><value>EUR</value></data>
   <data name="Stn_CurrencyChf" xml:space="preserve"><value>CHF</value></data>
   <data name="Stn_CurrencyUsd" xml:space="preserve"><value>USD</value></data>
@@ -545,7 +545,7 @@ Veuillez redémarrer l’app.</value></data>
   <data name="Btn_Abgleichen" xml:space="preserve"><value>Rapprocher</value></data>
   <data name="Btn_ErsteTransaktion" xml:space="preserve"><value>Ajouter la première opération</value></data>
   <data name="Btn_ErsterDauerauftrag" xml:space="preserve"><value>Ajouter une opération récurrente</value></data>
-  <data name="Empty_HintTransaktionen" xml:space="preserve"><value>Enregistrez des revenus et des dépenses pour remplir votre tableau de bord.</value></data>
+  <data name="Empty_HintTransaktionen" xml:space="preserve"><value>Enregistrez des revenus et des dépenses pour remplir votre synthèse.</value></data>
   <data name="Empty_HintDauerauftraege" xml:space="preserve"><value>Configurez le loyer, les abonnements et les autres opérations récurrentes.</value></data>
   <data name="Empty_HintSparZiele" xml:space="preserve"><value>Définissez un objectif d’épargne et suivez votre progression.</value></data>
   <data name="Empty_HintCashflow" xml:space="preserve"><value>Les prévisions apparaissent dès que des opérations ou des opérations récurrentes existent.</value></data>
@@ -570,14 +570,14 @@ Veuillez redémarrer l’app.</value></data>
   <data name="Onboarding_TitleBackup" xml:space="preserve"><value>Protégez vos données</value></data>
   <data name="Onboarding_DescWelcome" xml:space="preserve"><value>Suivez vos comptes, budgets et épargne, le tout stocké localement sur votre appareil.</value></data>
   <data name="Onboarding_DescAccount" xml:space="preserve"><value>Définissez si vous le souhaitez un solde initial pour que le solde du compte corresponde à celui de votre banque.</value></data>
-  <data name="Onboarding_DescFirstTransaction" xml:space="preserve"><value>Ajoutez un revenu ou une dépense pour remplir votre tableau de bord.</value></data>
+  <data name="Onboarding_DescFirstTransaction" xml:space="preserve"><value>Ajoutez un revenu ou une dépense pour remplir votre synthèse.</value></data>
   <data name="Onboarding_DescBackup" xml:space="preserve"><value>Configurez l’emplacement de sauvegarde et créez des sauvegardes régulières dans les Réglages.</value></data>
   <data name="Onboarding_TitleDone" xml:space="preserve"><value>Tout est prêt !</value></data>
   <data name="Onboarding_DescDone" xml:space="preserve"><value>Vous pouvez refaire cette configuration à tout moment dans les Réglages. Bonne utilisation de Finanzübersicht !</value></data>
   <data name="Onboarding_Btn_Anfangssaldo" xml:space="preserve"><value>Modifier le solde du compte</value></data>
   <data name="Onboarding_Btn_ErsteTransaktion" xml:space="preserve"><value>Ajouter une opération</value></data>
   <data name="Onboarding_Btn_Einstellungen" xml:space="preserve"><value>Ouvrir les Réglages</value></data>
-  <data name="Onboarding_Btn_ZumDashboard" xml:space="preserve"><value>Aller au tableau de bord</value></data>
+  <data name="Onboarding_Btn_ZumDashboard" xml:space="preserve"><value>Aller à la synthèse</value></data>
   <data name="AppLock_Title" xml:space="preserve"><value>Verrouillage de l’app</value></data>
   <data name="AppLock_Description" xml:space="preserve"><value>Protégez cette app avec l’authentification de l’appareil. Vos fichiers de données ne sont pas chiffrés pour autant.</value></data>
   <data name="AppLock_Enable" xml:space="preserve"><value>Exiger l’authentification à l’ouverture</value></data>
