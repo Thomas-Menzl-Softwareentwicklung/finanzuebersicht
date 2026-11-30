@@ -310,7 +310,7 @@ public partial class TransactionsViewModel(
         if (!await Inspector.TrySaveAsync())
             return LeaveInspector.Stay;
 
-        await LoadTransaktionen();
+        await ReloadCurrentAsync();
         return LeaveInspector.Saved;
     }
 
@@ -342,8 +342,11 @@ public partial class TransactionsViewModel(
             return;
 
         if (await Inspector.TrySaveAsync())
-            await LoadTransaktionen();
+            await ReloadCurrentAsync();
     }
+
+    /// <summary>Reloads what is on screen: search results in search/Gesamt mode, otherwise the month.</summary>
+    private Task ReloadCurrentAsync() => IsSearchActive ? ExecuteSearchAsync() : LoadTransaktionen();
 
     /// <summary>Discards unsaved inspector edits and shows the stored values again.</summary>
     [RelayCommand(CanExecute = nameof(CanEditSelected))]
@@ -360,8 +363,10 @@ public partial class TransactionsViewModel(
     private void RebuildDesktopRows()
     {
         var selectedId = SelectedRow?.Transaction.Id;
+        // Search / Gesamt mode shows its results in the same table (and inspector).
+        var source = IsSearchActive ? SearchErgebnisGruppen : TransaktionsGruppen;
         var rows = TransactionTable.BuildRows(
-            TransaktionsGruppen.SelectMany(g => g),
+            source.SelectMany(g => g),
             CategoryNameMap,
             AccountMap,
             System.Globalization.CultureInfo.CurrentCulture,
@@ -641,6 +646,7 @@ public partial class TransactionsViewModel(
                 case TransactionSearchExecuteStatus.Error:
                     SearchErgebnisGruppen = [];
                     TotalSearchCount = 0;
+                    RebuildDesktopRows();
                     await _searchCoordinator.ShowSearchFailedAlertAsync();
                     break;
                 case TransactionSearchExecuteStatus.Success:
@@ -651,6 +657,7 @@ public partial class TransactionsViewModel(
                     CategoryNameMap = result.CategoryNameMap;
                     ColorMap = result.ColorMap;
                     AccountMap = result.AccountMap;
+                    RebuildDesktopRows();
                     break;
             }
         }
@@ -830,7 +837,7 @@ public partial class TransactionsViewModel(
 
                 // TransactionGroup is a plain List — mutating it does not refresh CollectionView.
                 // Reload the month list so the row disappears immediately.
-                await LoadTransaktionen();
+                await ReloadCurrentAsync();
                 _appEvents.NotifyDataChanged();
                 await _feedbackService.ShowSnackbarAsync(
                     _loc.GetString(ResourceKeys.Msg_Geloescht),
@@ -838,13 +845,13 @@ public partial class TransactionsViewModel(
                     async () =>
                     {
                         await _restoreTransactionUseCase.ExecuteAsync(snapshot);
-                        await LoadTransaktionen();
+                        await ReloadCurrentAsync();
                         _appEvents.NotifyDataChanged();
                     });
                 return;
             }
 
-            await LoadTransaktionen();
+            await ReloadCurrentAsync();
             _appEvents.NotifyDataChanged();
             await _feedbackService.ShowSnackbarAsync(_loc.GetString(ResourceKeys.Msg_Geloescht));
         }

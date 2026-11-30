@@ -163,6 +163,61 @@ public class TransactionsViewModelTests
     }
 
     [Fact]
+    public async Task DesktopTable_ShowsSearchResultsInGesamtMode_AndMonthAgainAfterClear()
+    {
+        var monthStart = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
+        var transactionRepository = Substitute.For<ITransactionRepository>();
+        transactionRepository.GetTransactionsAsync(Arg.Any<DateTime>(), Arg.Any<DateTime>())
+            .Returns(_ => Task.FromResult(new List<Transaction>
+            {
+                new() { Id = "m1", Titel = "Monat", Datum = monthStart, Betrag = 5m },
+            }));
+
+        var searchTransactionRepository = Substitute.For<ITransactionRepository>();
+        searchTransactionRepository.GetTransactionsAsync(Arg.Any<DateTime>(), Arg.Any<DateTime>())
+            .Returns(_ => Task.FromResult(new List<Transaction>
+            {
+                new() { Id = "s1", Titel = "Alt", Datum = new DateTime(2024, 3, 1), Betrag = 10m },
+                new() { Id = "s2", Titel = "Neu", Datum = monthStart, Betrag = 20m },
+            }));
+
+        var categoryRepository = Substitute.For<ICategoryRepository>();
+        categoryRepository.GetCategoriesAsync().Returns(_ => Task.FromResult(new List<Category>()));
+        var accountRepository = Substitute.For<IAccountRepository>();
+        accountRepository.GetAccountsAsync().Returns(_ => Task.FromResult(new List<Account>()));
+
+        var viewModel = CreateSut(
+            transactionRepository,
+            categoryRepository,
+            searchTransactionRepository,
+            categoryRepository,
+            accountRepository,
+            accountRepository,
+            out _,
+            out _,
+            out _,
+            out _,
+            out _,
+            out _);
+
+        await viewModel.LoadTransaktionenCommand.ExecuteAsync(null);
+        Assert.Equal(new[] { "m1" }, viewModel.DesktopRows.Select(r => r.Transaction.Id));
+
+        await viewModel.EnterGesamtModeCommand.ExecuteAsync(null);
+
+        Assert.Equal(new[] { "s2", "s1" }, viewModel.DesktopRows.Select(r => r.Transaction.Id));
+        Assert.Equal(2, viewModel.DesktopGroups.Count); // one block per day, across years
+
+        await viewModel.SelectRowCommand.ExecuteAsync(viewModel.DesktopRows.Single(r => r.Transaction.Id == "s1"));
+        Assert.True(viewModel.IsInspectorEditing);
+
+        await viewModel.ClearSearchCommand.ExecuteAsync(null);
+
+        Assert.Equal(new[] { "m1" }, viewModel.DesktopRows.Select(r => r.Transaction.Id));
+        Assert.Null(viewModel.SelectedRow);
+    }
+
+    [Fact]
     public async Task ClearSearch_ResetsIsGesamtMode()
     {
         var transactionRepository = Substitute.For<ITransactionRepository>();
