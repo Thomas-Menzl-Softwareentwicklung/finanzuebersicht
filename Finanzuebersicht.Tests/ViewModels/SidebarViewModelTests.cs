@@ -1,3 +1,4 @@
+using Finanzuebersicht.Resources.Strings;
 using Finanzuebersicht.Application.UseCases.Accounts;
 using Finanzuebersicht.Models;
 using Finanzuebersicht.Navigation;
@@ -168,5 +169,16 @@ public class SidebarViewModelTests
         Assert.False(sut.IsExpanded);
         Assert.False(sut.ShowAccounts);
         Assert.Equal("›", sut.ToggleGlyph);
+    }
+
+    [Fact]
+    public void Sections_ThirdAreaIsPlanung_ForStandingOrdersAndCashflow()
+    {
+        var sut = CreateSut(out _);
+
+        var planung = sut.Sections[2];
+
+        Assert.Equal(ResourceKeys.Nav_Planung, planung.TitleKey);
+        Assert.Equal(Routes.RecurringTransactionsTab, planung.Route);
     }
 }

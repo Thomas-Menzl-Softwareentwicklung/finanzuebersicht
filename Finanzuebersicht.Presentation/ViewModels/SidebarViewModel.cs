@@ -41,7 +41,7 @@ public sealed partial class SidebarViewModel : ObservableObject
         [
             new SidebarItem(ResourceKeys.Nav_Dashboard, Routes.DashboardTab, "dashboard.png"),
             new SidebarItem(ResourceKeys.Nav_Transaktionen, Routes.TransactionsTab, "transactions.png"),
-            new SidebarItem(ResourceKeys.Nav_Dauerauftraege, Routes.RecurringTransactionsTab, "recurring.png"),
+            new SidebarItem(ResourceKeys.Nav_Planung, Routes.RecurringTransactionsTab, "recurring.png"),
             new SidebarItem(ResourceKeys.Nav_SparZiele, Routes.SparZieleTab, "savings.png"),
         ];
         FooterItems =
