@@ -51,7 +51,7 @@ public partial class AppShell : Shell
 			Navigated += OnShellNavigated;
 			HandlerChanged += OnDesktopHandlerChanged;
 			if (DesktopChrome.IsTablet)
-				SizeChanged += OnTabletSizeChanged;
+				DeviceDisplay.Current.MainDisplayInfoChanged += OnTabletDisplayChanged;
 #if MACCATALYST
 			Platforms.MacCatalyst.MacMenuBar.RequestRebuild();
 #endif
@@ -107,23 +107,19 @@ public partial class AppShell : Shell
 		ApplySidebarWidth();
 	}
 
-	bool IsPortrait => Width > 0 && Height > Width;
-
-	bool? _tabletPortrait;
+	// The Shell's own size does not reliably change on rotation, the display orientation does.
+	static bool IsPortrait => DeviceDisplay.Current.MainDisplayInfo.Orientation == DisplayOrientation.Portrait;
 
 	/// <summary>
 	/// iPad: icons-only sidebar in portrait so the table and inspector keep enough room,
 	/// full sidebar in landscape. The arrow still toggles it until the next rotation.
 	/// </summary>
-	void OnTabletSizeChanged(object? sender, EventArgs e)
+	void OnTabletDisplayChanged(object? sender, DisplayInfoChangedEventArgs e)
 	{
-		if (_sidebar is null || Width <= 0 || Height <= 0)
+		if (_sidebar is not { } sidebar)
 			return;
-		var portrait = IsPortrait;
-		if (_tabletPortrait == portrait)
-			return;
-		_tabletPortrait = portrait;
-		_sidebar.IsCompact = portrait;
+		var portrait = e.DisplayInfo.Orientation == DisplayOrientation.Portrait;
+		MainThread.BeginInvokeOnMainThread(() => sidebar.IsCompact = portrait);
 	}
 
 	void ApplySidebarWidth() =>
