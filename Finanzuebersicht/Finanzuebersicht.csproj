@@ -114,6 +114,8 @@
 		</EmbeddedResource>
 		<BundleResource Include="Resources\Localization\de.lproj\InfoPlist.strings" Link="de.lproj\InfoPlist.strings" />
 		<BundleResource Include="Resources\Localization\en.lproj\InfoPlist.strings" Link="en.lproj\InfoPlist.strings" />
+		<BundleResource Include="Resources\Localization\es.lproj\InfoPlist.strings" Link="es.lproj\InfoPlist.strings" />
+		<BundleResource Include="Resources\Localization\fr.lproj\InfoPlist.strings" Link="fr.lproj\InfoPlist.strings" />
 	</ItemGroup>
 
 	<ItemGroup>

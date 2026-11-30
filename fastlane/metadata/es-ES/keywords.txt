@@ -1,0 +1,1 @@
+gastos,ingresos,ahorro,finanzas,dinero,cuentas,recibos,facturas,offline,csv,flujo de caja,personal

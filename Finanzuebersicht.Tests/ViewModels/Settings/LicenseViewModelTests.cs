@@ -93,6 +93,8 @@ public class LicenseViewModelTests
     [InlineData("de", StoreLegalUrls.PrivacyPolicyDe)]
     [InlineData("en", StoreLegalUrls.PrivacyPolicyEn)]
     [InlineData("en-US", StoreLegalUrls.PrivacyPolicyEn)]
+    [InlineData("es", StoreLegalUrls.PrivacyPolicyEn)]
+    [InlineData("fr", StoreLegalUrls.PrivacyPolicyEn)]
     public async Task OpenPrivacyPolicy_UsesLocalizedSite(string languageCode, string expectedUrl)
     {
         var browser = Substitute.For<IExternalBrowser>();

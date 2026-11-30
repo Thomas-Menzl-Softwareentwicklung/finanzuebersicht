@@ -1,0 +1,6 @@
+Novedades de la versión 1.26:
+
+• Bloqueo de la app: protege tus datos financieros con Face ID, Touch ID o el código del dispositivo. En el Mac, desbloquea con Touch ID o tu contraseña de inicio de sesión. Actívalo en Ajustes → Bloqueo de la app.
+• Elige si la app se bloquea inmediatamente o tras 1, 5 o 15 minutos en segundo plano.
+• Tus datos financieros se ocultan en el selector de apps, aunque el bloqueo de la app esté desactivado.
+• Componentes actualizados y mejoras de estabilidad.

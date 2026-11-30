@@ -51,7 +51,9 @@
 		6B28749AD849E58B456C08DB /* WidgetHost.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = WidgetHost.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		89C07390DE04D26F5F7B1959 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		A78EC288B0E4AFBC6B4864DB /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		AB2B7B38F3EADDC8DFAFBE1C /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		AED6AA31B22AD6A00E6A0E00 /* QuickExpenseWidget.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = QuickExpenseWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		CF33EB92560F57344C524532 /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		FA2793D43FA27C8E753A53E6 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -162,6 +164,8 @@
 				Base,
 				de,
 				en,
+				es,
+				fr,
 			);
 			mainGroup = 31A5D24EB7E86CC2AEF5F598;
 			minimizedProjectReferenceProxies = 1;
@@ -224,6 +228,8 @@
 			children = (
 				1937560B137C3D8509EF6785 /* de */,
 				12EE9747AC84438E9C7028A1 /* en */,
+				CF33EB92560F57344C524532 /* es */,
+				AB2B7B38F3EADDC8DFAFBE1C /* fr */,
 			);
 			name = InfoPlist.strings;
 			sourceTree = "<group>";

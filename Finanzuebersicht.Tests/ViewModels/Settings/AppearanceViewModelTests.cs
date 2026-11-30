@@ -75,6 +75,24 @@ public class AppearanceViewModelTests
         localizationService.Received(1).SetLanguage("en");
     }
 
+    [Theory]
+    [InlineData("de", 1)]
+    [InlineData("en", 2)]
+    [InlineData("es", 3)]
+    [InlineData("fr", 4)]
+    public void LanguageIndex_RoundTripsLanguageCode(string code, int index)
+    {
+        using var settingsScope = new SettingsScope(nameof(AppearanceViewModelTests));
+        var themeService = Substitute.For<IThemeService>();
+        var loaded = CreateSut(settingsScope.Settings, themeService, CreateLocalizationService(code));
+        Assert.Equal(index, loaded.SelectedLanguageIndex);
+
+        var localizationService = CreateLocalizationService();
+        var sut = CreateSut(settingsScope.Settings, themeService, localizationService);
+        sut.SetLanguageCommand.Execute(index.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        localizationService.Received(1).SetLanguage(code);
+    }
+
     [Fact]
     public void SetCurrency_UpdatesIndex()
     {

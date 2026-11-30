@@ -94,7 +94,7 @@
                            FontAttributes="Bold"
                            TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource TextPrimaryDark}}" />
 
-                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                    <Grid ColumnDefinitions="*,*,*" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="8">
                         <Button Text="{loc:Translate Stn_SpracheSystem}"
                                 Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.Appearance.SetLanguageCommand}"
                                 CommandParameter="0"
@@ -112,6 +112,19 @@
                                 CommandParameter="2"
                                 BackgroundColor="{Binding Appearance.SelectedLanguageIndex, Converter={StaticResource ThemeButtonConverter}, ConverterParameter=2}"
                                 TextColor="{Binding Appearance.SelectedLanguageIndex, Converter={StaticResource ThemeButtonTextConverter}, ConverterParameter=2}" />
+                        <Button Text="{loc:Translate Stn_SpracheSpanisch}"
+                                Grid.Row="1"
+                                Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.Appearance.SetLanguageCommand}"
+                                CommandParameter="3"
+                                BackgroundColor="{Binding Appearance.SelectedLanguageIndex, Converter={StaticResource ThemeButtonConverter}, ConverterParameter=3}"
+                                TextColor="{Binding Appearance.SelectedLanguageIndex, Converter={StaticResource ThemeButtonTextConverter}, ConverterParameter=3}" />
+                        <Button Text="{loc:Translate Stn_SpracheFranzoesisch}"
+                                Grid.Row="1"
+                                Grid.Column="1"
+                                Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.Appearance.SetLanguageCommand}"
+                                CommandParameter="4"
+                                BackgroundColor="{Binding Appearance.SelectedLanguageIndex, Converter={StaticResource ThemeButtonConverter}, ConverterParameter=4}"
+                                TextColor="{Binding Appearance.SelectedLanguageIndex, Converter={StaticResource ThemeButtonTextConverter}, ConverterParameter=4}" />
                     </Grid>
 
                     <Label Text="{loc:Translate Hint_WeitereSprache}"

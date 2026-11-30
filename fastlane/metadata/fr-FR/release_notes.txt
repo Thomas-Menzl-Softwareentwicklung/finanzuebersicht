@@ -1,0 +1,6 @@
+Nouveautés de la version 1.26 :
+
+• Verrouillage de l’app : protégez vos données financières avec Face ID, Touch ID ou le code de l’appareil. Sur Mac, déverrouillez avec Touch ID ou votre mot de passe de session. Activez-le dans Réglages → Verrouillage de l’app.
+• Choisissez si l’app se verrouille immédiatement ou après 1, 5 ou 15 minutes en arrière-plan.
+• Vos données financières sont masquées dans le sélecteur d’apps, même lorsque le verrouillage est désactivé.
+• Composants mis à jour et améliorations de la stabilité.

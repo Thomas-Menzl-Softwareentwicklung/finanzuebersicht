@@ -1,0 +1,1 @@
+dépenses,revenus,épargne,finances,argent,comptes,factures,hors ligne,csv,trésorerie,personnel

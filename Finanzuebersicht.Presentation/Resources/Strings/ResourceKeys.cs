@@ -241,6 +241,8 @@ public static class ResourceKeys
     public const string Hint_SpeicherortNeustart = nameof(Hint_SpeicherortNeustart);
     public const string Stn_SpracheDeutsch = nameof(Stn_SpracheDeutsch);
     public const string Stn_SpracheEnglisch = nameof(Stn_SpracheEnglisch);
+    public const string Stn_SpracheSpanisch = nameof(Stn_SpracheSpanisch);
+    public const string Stn_SpracheFranzoesisch = nameof(Stn_SpracheFranzoesisch);
     public const string Stn_SpracheSystem = nameof(Stn_SpracheSystem);
     public const string Stn_CurrencyEur = nameof(Stn_CurrencyEur);
     public const string Stn_CurrencyChf = nameof(Stn_CurrencyChf);
