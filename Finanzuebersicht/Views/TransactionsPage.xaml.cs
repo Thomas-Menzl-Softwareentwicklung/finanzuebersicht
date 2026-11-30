@@ -41,7 +41,8 @@ public partial class TransactionsPage : BaseContentPage
                     new DesktopChrome.DesktopAction(loc[ResourceKeys.Btn_Aktualisieren], viewModel.LoadTransaktionenCommand, "R"),
                     new DesktopChrome.DesktopAction(loc[ResourceKeys.Btn_Import], viewModel.ImportCsvCommand, "I"),
                     new DesktopChrome.DesktopAction(loc[ResourceKeys.Btn_Umbuchen], viewModel.GoToTransferCommand, "U"),
-                    new DesktopChrome.DesktopAction(loc[ResourceKeys.Btn_Hinzufuegen], viewModel.GoToDetailCommand, "N")
+                    new DesktopChrome.DesktopAction(loc[ResourceKeys.Btn_Hinzufuegen], viewModel.GoToDetailCommand, "N"),
+                    new DesktopChrome.DesktopAction(loc[ResourceKeys.Btn_Speichern], viewModel.SaveInspectorCommand, "S")
                 ]);
         });
     }
