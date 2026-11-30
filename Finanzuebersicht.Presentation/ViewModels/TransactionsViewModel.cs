@@ -68,15 +68,27 @@ public partial class TransactionsViewModel(
 
     // --- Kontofilter aus der Mac-Sidebar (Monatsansicht) ---
 
-    public bool HasAccountFilter => _accountFilter?.AccountId != null;
+    public bool HasAccountFilter => _accountFilter?.IsActive == true;
 
-    public string AccountFilterText =>
-        _accountFilter?.AccountId is { } id
-            ? _loc.GetString(ResourceKeys.Lbl_KontoFilter, AccountMap.TryGetValue(id, out var name) ? name : string.Empty)
-            : string.Empty;
+    /// <summary>"Konto: Girokonto" or "Konten: Girokonto, Kreditkarte" (names in sidebar order of the account map).</summary>
+    public string AccountFilterText
+    {
+        get
+        {
+            if (_accountFilter is not { IsActive: true } filter)
+                return string.Empty;
+            var names = AccountMap
+                .Where(a => filter.Contains(a.Key))
+                .Select(a => a.Value)
+                .ToList();
+            return _loc.GetString(
+                names.Count == 1 ? ResourceKeys.Lbl_KontoFilter : ResourceKeys.Lbl_KontenFilter,
+                string.Join(", ", names));
+        }
+    }
 
     [RelayCommand]
-    private void ClearAccountFilter() => _accountFilter?.Set(null);
+    private void ClearAccountFilter() => _accountFilter?.Clear();
 
     private void HookAccountFilter()
     {
@@ -731,7 +743,9 @@ public partial class TransactionsViewModel(
             do
             {
                 _reloadQueued = false;
-                var data = await _loadTransactionsMonthUseCase.ExecuteAsync(AktuellerMonat, SelectedAccountId ?? _accountFilter?.AccountId);
+                var data = SelectedAccountId != null
+                    ? await _loadTransactionsMonthUseCase.ExecuteAsync(AktuellerMonat, SelectedAccountId)
+                    : await _loadTransactionsMonthUseCase.ExecuteForAccountsAsync(AktuellerMonat, _accountFilter?.AccountIds.ToList());
                 TransaktionsGruppen = new ObservableCollection<TransactionGroup>(data.Gruppen);
                 IconMap = data.IconMap;
                 CategoryNameMap = data.CategoryNameMap;

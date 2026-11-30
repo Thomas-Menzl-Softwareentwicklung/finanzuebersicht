@@ -112,40 +112,48 @@ public class SidebarViewModelTests
     }
 
     [Fact]
-    public async Task FilterByAccount_SetsFilter_NavigatesToTransactions_SecondClickClears()
+    public async Task FilterByAccount_TogglesAccounts_MultipleAllowed_NavigatesToTransactions()
+    {
+        var filter = new AccountFilterState();
+        var sut = CreateSut(out var navigation,
+            accounts: [new Account { Id = "giro", Name = "Girokonto" }, new Account { Id = "cc", Name = "Kreditkarte" }, new Account { Id = "spar", Name = "Sparkonto" }],
+            accountFilter: filter);
+        await sut.LoadAsync();
+        var giro = sut.Accounts.Single(a => a.Id == "giro");
+        var cc = sut.Accounts.Single(a => a.Id == "cc");
+
+        await sut.FilterByAccountCommand.ExecuteAsync(giro);
+        await sut.FilterByAccountCommand.ExecuteAsync(cc);
+
+        Assert.True(filter.Contains("giro"));
+        Assert.True(filter.Contains("cc"));
+        Assert.True(giro.IsFiltered);
+        Assert.True(cc.IsFiltered);
+        Assert.False(sut.Accounts.Single(a => a.Id == "spar").IsFiltered);
+        await navigation.Received(2).GoToAsync(Routes.TransactionsTab);
+
+        await sut.FilterByAccountCommand.ExecuteAsync(giro);
+
+        Assert.False(giro.IsFiltered);
+        Assert.True(cc.IsFiltered);
+    }
+
+    [Fact]
+    public async Task ShowAllAccounts_ClearsFilter()
     {
         var filter = new AccountFilterState();
         var sut = CreateSut(out var navigation,
             accounts: [new Account { Id = "giro", Name = "Girokonto" }, new Account { Id = "cc", Name = "Kreditkarte" }],
             accountFilter: filter);
         await sut.LoadAsync();
-        var giro = sut.Accounts.Single(a => a.Id == "giro");
+        filter.Toggle("giro");
+        filter.Toggle("cc");
 
-        await sut.FilterByAccountCommand.ExecuteAsync(giro);
+        await sut.ShowAllAccountsCommand.ExecuteAsync(null);
 
-        Assert.Equal("giro", filter.AccountId);
-        Assert.True(giro.IsFiltered);
-        Assert.False(sut.Accounts.Single(a => a.Id == "cc").IsFiltered);
+        Assert.False(filter.IsActive);
+        Assert.All(sut.Accounts, a => Assert.False(a.IsFiltered));
         await navigation.Received(1).GoToAsync(Routes.TransactionsTab);
-
-        await sut.FilterByAccountCommand.ExecuteAsync(giro);
-
-        Assert.Null(filter.AccountId);
-        Assert.False(giro.IsFiltered);
-    }
-
-    [Fact]
-    public async Task AccountFilterClearedElsewhere_UpdatesHighlight()
-    {
-        var filter = new AccountFilterState();
-        var sut = CreateSut(out _, accounts: [new Account { Id = "giro", Name = "Girokonto" }], accountFilter: filter);
-        await sut.LoadAsync();
-        filter.Set("giro");
-        Assert.True(sut.Accounts.Single().IsFiltered);
-
-        filter.Set(null);
-
-        Assert.False(sut.Accounts.Single().IsFiltered);
     }
 
     [Fact]

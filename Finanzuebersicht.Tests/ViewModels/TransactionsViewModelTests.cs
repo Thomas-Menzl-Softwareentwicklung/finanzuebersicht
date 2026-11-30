@@ -751,7 +751,7 @@ public class TransactionsViewModelTests
         Assert.Equal(3, vm.DesktopRows.Count);
         Assert.False(vm.HasAccountFilter);
 
-        filter.Set("acc-cc");
+        filter.Toggle("acc-cc");
         await vm.LoadTransaktionenCommand.ExecuteAsync(null); // settle the reload the change started
 
         Assert.True(vm.HasAccountFilter);

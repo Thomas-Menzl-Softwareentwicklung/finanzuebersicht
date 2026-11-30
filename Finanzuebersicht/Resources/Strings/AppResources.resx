@@ -415,6 +415,7 @@ Please restart the app.</value></data>
   <data name="Lbl_VormonatKeineAusgaben" xml:space="preserve"><value>{0}: no expenses</value></data>
   <data name="Lbl_InspectorLeer" xml:space="preserve"><value>Select a transaction to edit it here.</value></data>
   <data name="Lbl_KontoFilter" xml:space="preserve"><value>Account: {0}</value></data>
+  <data name="Lbl_KontenFilter" xml:space="preserve"><value>Accounts: {0}</value></data>
   <data name="A11y_KontoFilterEntfernen" xml:space="preserve"><value>Remove account filter</value></data>
   <data name="Menu_SeitenleisteUmschalten" xml:space="preserve"><value>Toggle Sidebar</value></data>
   <data name="A11y_SeitenleisteEinklappen" xml:space="preserve"><value>Collapse sidebar</value></data>

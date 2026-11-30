@@ -11,9 +11,16 @@ public class LoadTransactionsMonthUseCase(
     private readonly ICategoryRepository _categoryRepository = categoryRepository;
     private readonly IAccountRepository _accountRepository = accountRepository;
 
-    public async Task<TransactionsMonthData> ExecuteAsync(
+    public Task<TransactionsMonthData> ExecuteAsync(
         DateTime aktuellerMonat,
         string? accountId = null,
+        CancellationToken cancellationToken = default)
+        => ExecuteForAccountsAsync(aktuellerMonat, accountId == null ? null : [accountId], cancellationToken);
+
+    /// <param name="accountIds">Only transactions of these accounts; null or empty = all accounts.</param>
+    public async Task<TransactionsMonthData> ExecuteForAccountsAsync(
+        DateTime aktuellerMonat,
+        IReadOnlyCollection<string>? accountIds,
         CancellationToken cancellationToken = default)
     {
         var von = aktuellerMonat;
@@ -23,8 +30,8 @@ public class LoadTransactionsMonthUseCase(
 
         // One read covering the previous month too, so the month comparison needs no second query.
         var alle = await _transactionRepository.GetTransactionsAsync(vormonatVon, bis);
-        if (accountId != null)
-            alle = alle.Where(t => t.AccountId == accountId).ToList();
+        if (accountIds is { Count: > 0 })
+            alle = alle.Where(t => t.AccountId != null && accountIds.Contains(t.AccountId)).ToList();
 
         var liste = alle.Where(t => t.Datum.Date >= von.Date && t.Datum.Date <= bis.Date).ToList();
         var vormonat = alle.Where(t => t.Datum.Date >= vormonatVon.Date && t.Datum.Date < von.Date);

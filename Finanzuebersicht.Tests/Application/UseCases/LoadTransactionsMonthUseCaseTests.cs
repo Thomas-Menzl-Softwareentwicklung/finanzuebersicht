@@ -150,6 +150,34 @@ public class LoadTransactionsMonthUseCaseTests
     }
 
     [Fact]
+    public async Task ExecuteForAccountsAsync_CombinesSeveralAccounts_EmptyMeansAll()
+    {
+        var transactionRepository = Substitute.For<ITransactionRepository>();
+        var categoryRepository = Substitute.For<ICategoryRepository>();
+        var accountRepository = Substitute.For<IAccountRepository>();
+
+        transactionRepository.GetTransactionsAsync(Arg.Any<DateTime>(), Arg.Any<DateTime>())
+            .Returns(_ => Task.FromResult(new List<Transaction>
+            {
+                new() { Id = "a", Datum = new DateTime(2026, 10, 2), Betrag = 10m, Typ = TransactionType.Ausgabe, AccountId = "giro" },
+                new() { Id = "b", Datum = new DateTime(2026, 10, 3), Betrag = 20m, Typ = TransactionType.Ausgabe, AccountId = "cc" },
+                new() { Id = "c", Datum = new DateTime(2026, 10, 4), Betrag = 40m, Typ = TransactionType.Ausgabe, AccountId = "spar" },
+                new() { Id = "d", Datum = new DateTime(2026, 10, 5), Betrag = 80m, Typ = TransactionType.Ausgabe, AccountId = null },
+            }));
+        categoryRepository.GetCategoriesAsync().Returns(new List<Category>());
+        accountRepository.GetAccountsAsync().Returns(new List<Account>());
+
+        var useCase = new LoadTransactionsMonthUseCase(transactionRepository, categoryRepository, accountRepository);
+
+        var two = await useCase.ExecuteForAccountsAsync(new DateTime(2026, 10, 1), ["giro", "cc"]);
+        var all = await useCase.ExecuteForAccountsAsync(new DateTime(2026, 10, 1), []);
+
+        Assert.Equal(30m, two.AusgabenMonat);
+        Assert.Equal(new[] { "a", "b" }, two.Gruppen.SelectMany(g => g).Select(t => t.Id).OrderBy(id => id));
+        Assert.Equal(150m, all.AusgabenMonat);
+    }
+
+    [Fact]
     public async Task ExecuteAsync_JanuaryComparesWithDecemberOfPreviousYear()
     {
         var transactionRepository = Substitute.For<ITransactionRepository>();

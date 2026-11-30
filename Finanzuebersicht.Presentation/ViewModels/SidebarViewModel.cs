@@ -123,8 +123,8 @@ public sealed partial class SidebarViewModel : ObservableObject
     }
 
     /// <summary>
-    /// Account click: shows the transactions of this account (month view). Clicking the
-    /// filtered account again clears the filter.
+    /// Account click: adds the account to the transactions filter (month view) or removes it again.
+    /// Several accounts can be combined; none selected means all accounts.
     /// </summary>
     [RelayCommand]
     private Task FilterByAccount(SidebarAccount? account)
@@ -135,10 +135,18 @@ public sealed partial class SidebarViewModel : ObservableObject
         return _navigationService.GoToAsync(Routes.TransactionsTab);
     }
 
+    /// <summary>Total balance click: all accounts again.</summary>
+    [RelayCommand]
+    private Task ShowAllAccounts()
+    {
+        _accountFilter.Clear();
+        return _navigationService.GoToAsync(Routes.TransactionsTab);
+    }
+
     private void SyncAccountFilter()
     {
         foreach (var account in Accounts)
-            account.IsFiltered = account.Id == _accountFilter.AccountId;
+            account.IsFiltered = _accountFilter.Contains(account.Id);
     }
 
     /// <summary>Context menu: opens the account for editing.</summary>

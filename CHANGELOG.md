@@ -8,7 +8,7 @@
 - Transaktionen: Monatsvergleich über der Liste: Ausgaben des Monats, Veränderung zum Vormonat in Prozent und Mini-Balken; berücksichtigt den Kontofilter
 - Mac: Transaktionen mit Spalten Datum, Titel, Kategorie, Konto und Betrag im Look der Tageskarten; nach Datum sortiert mit Tageskopf und Tagessumme, nach anderen Spalten als durchgehende Liste. Klick auf einen Spaltenkopf sortiert (erneuter Klick dreht die Richtung), Einfachklick wählt eine Zeile aus, Doppelklick öffnet sie
 - Mac: Inspector rechts neben den Transaktionen: die ausgewählte Buchung direkt bearbeiten, mit ⌘S oder „Speichern“ sichern, „Zurücksetzen“ verwirft Änderungen, „Löschen“ entfernt sie. Umbuchungen zeigen einen Hinweis
-- Mac: Klick auf ein Konto in der Seitenleiste zeigt nur dessen Transaktionen (Monatsvergleich inklusive); erneuter Klick oder das ✕ am Konto-Chip hebt den Filter auf. Rechtsklick auf ein Konto öffnet es zum Bearbeiten
+- Mac: Klick auf ein Konto in der Seitenleiste nimmt es in den Transaktionsfilter auf oder wieder heraus; mehrere Konten lassen sich kombinieren (Monatsvergleich inklusive). Klick auf „Gesamtsaldo“ oder das ✕ am Konto-Chip zeigt wieder alle Konten. Rechtsklick auf ein Konto öffnet es zum Bearbeiten
 - Mac: Seitenleiste lässt sich mit ⌃⌘S oder dem Pfeil oben einklappen, dann sind nur die Icons zu sehen; die Einstellung bleibt erhalten
 - Mac: Rückfrage beim Wechsel der Auswahl, wenn der Inspector ungespeicherte Änderungen hat (Speichern oder Verwerfen)
 
