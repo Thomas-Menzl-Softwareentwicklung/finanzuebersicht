@@ -33,7 +33,7 @@
 
         <ShellContent
             AutomationId="{x:Static screenshot:ScreenshotAutomationIds.TabRecurring}"
-            Title="{loc:Translate Nav_Dauerauftraege}"
+            Title="{loc:Translate Nav_Planung}"
             Icon="recurring.png"
             ContentTemplate="{DataTemplate views:RecurringTransactionsPage}"
             Route="RecurringTransactionsPage" />

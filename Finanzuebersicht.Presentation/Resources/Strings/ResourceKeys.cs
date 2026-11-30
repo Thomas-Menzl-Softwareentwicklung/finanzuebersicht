@@ -440,6 +440,7 @@ public static class ResourceKeys
     public const string Lbl_VormonatKeineAusgaben = nameof(Lbl_VormonatKeineAusgaben);
     public const string Lbl_InspectorLeer = nameof(Lbl_InspectorLeer);
     public const string Nav_Planung = nameof(Nav_Planung);
+    public const string A11y_Ausgewaehlt = nameof(A11y_Ausgewaehlt);
     public const string Lbl_KontoFilter = nameof(Lbl_KontoFilter);
     public const string Lbl_KontenFilter = nameof(Lbl_KontenFilter);
     public const string A11y_KontoFilterEntfernen = nameof(A11y_KontoFilterEntfernen);

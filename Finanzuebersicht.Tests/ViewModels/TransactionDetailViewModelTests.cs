@@ -77,6 +77,95 @@ public class TransactionDetailViewModelTests
         await navigationService.Received(1).GoBackAsync();
     }
 
+    [Fact]
+    public async Task OpenedForEdit_HasNoUnsavedChangesUntilEdited()
+    {
+        var viewModel = CreateSut(out _);
+        await OpenForEditAsync(viewModel);
+
+        Assert.False(viewModel.HasUnsavedChanges);
+
+        viewModel.Titel = "Supermarkt Nord";
+
+        Assert.True(viewModel.HasUnsavedChanges);
+    }
+
+    [Fact]
+    public async Task ConfirmLeave_WithoutChanges_LeavesWithoutDialog()
+    {
+        var viewModel = CreateSut(out var dialogService);
+        await OpenForEditAsync(viewModel);
+
+        Assert.True(await viewModel.ConfirmLeaveAsync());
+        await dialogService.DidNotReceive().ShowConfirmationAsync(
+            Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>());
+    }
+
+    [Fact]
+    public async Task ConfirmLeave_Discard_LeavesWithoutSaving()
+    {
+        var transactionRepository = Substitute.For<ITransactionRepository>();
+        var viewModel = CreateSut(out var dialogService, transactionRepository);
+        await OpenForEditAsync(viewModel);
+        viewModel.Titel = "Geändert";
+        dialogService.ShowConfirmationAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>())
+            .Returns(false);
+
+        Assert.True(await viewModel.ConfirmLeaveAsync());
+        Assert.False(viewModel.HasUnsavedChanges);
+        await transactionRepository.DidNotReceive().SaveTransactionAsync(Arg.Any<Transaction>());
+    }
+
+    [Fact]
+    public async Task ConfirmLeave_Save_SavesAndLeaves()
+    {
+        var transactionRepository = Substitute.For<ITransactionRepository>();
+        var viewModel = CreateSut(out var dialogService, out var navigationService, transactionRepository);
+        await OpenForEditAsync(viewModel);
+        viewModel.Titel = "Geändert";
+        dialogService.ShowConfirmationAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>())
+            .Returns(true);
+
+        Assert.True(await viewModel.ConfirmLeaveAsync());
+        await transactionRepository.Received(1).SaveTransactionAsync(NonNullArg.Is<Transaction>(t => t.Titel == "Geändert"));
+        // The page navigates itself, so the view model must not go back a second time.
+        await navigationService.DidNotReceive().GoBackAsync();
+    }
+
+    [Fact]
+    public async Task ConfirmLeave_SaveFails_StaysOnPage()
+    {
+        var viewModel = CreateSut(out var dialogService);
+        await OpenForEditAsync(viewModel);
+        viewModel.Titel = "   ";
+        dialogService.ShowConfirmationAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>())
+            .Returns(true);
+
+        Assert.False(await viewModel.ConfirmLeaveAsync());
+        Assert.True(viewModel.HasUnsavedChanges);
+    }
+
+    private static async Task OpenForEditAsync(TransactionDetailViewModel viewModel)
+    {
+        viewModel.ApplyQueryAttributes(new Dictionary<string, object>
+        {
+            [NavigationQueryKeys.Transaction] = new Transaction
+            {
+                Id = "tx-1",
+                Titel = "Supermarkt",
+                Betrag = 42.50m,
+                KategorieId = "cat-1",
+                AccountId = "acc-1",
+                Typ = TransactionType.Ausgabe,
+                Datum = new DateTime(2026, 3, 10)
+            }
+        });
+
+        for (var i = 0; i < 50 && viewModel.SelectedKategorie == null; i++)
+            await Task.Delay(10);
+        await Task.Delay(20);
+    }
+
     private static TransactionDetailViewModel CreateSut(
         out IDialogService dialogService,
         ITransactionRepository? transactionRepository = null)

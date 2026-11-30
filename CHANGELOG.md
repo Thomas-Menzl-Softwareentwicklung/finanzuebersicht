@@ -13,6 +13,8 @@
 - Mac: Rückfrage beim Wechsel der Auswahl, wenn der Inspector ungespeicherte Änderungen hat (Speichern oder Verwerfen)
 - Mac: Suche, Filter und „Gesamt“ zeigen ihre Treffer in derselben Tabelle wie der Monat, mit Sortierung, Tagesblöcken und Inspector
 - Mac: Bereich „Planung“ statt „Daueraufträge“: links die Daueraufträge, rechts der Cashflow der nächsten 30 Tage
+- iPhone/iPad: Rückfrage beim Verlassen einer bearbeiteten Buchung mit ungespeicherten Änderungen (Speichern oder Verwerfen), auch beim Zurückwischen oder Tab-Wechsel
+- iPhone/iPad: Tab „Planung“ statt „Daueraufträge“, oben umschaltbar zwischen Daueraufträgen und Cashflow der nächsten 30 Tage (Auswahl bleibt erhalten)
 - Dashboard: Tipp auf ein Konto in der Kontenübersicht öffnet die Buchungen dieses Kontos, Chip mit ✕ hebt den Filter auf (wie die Mac-Seitenleiste)
 
 ### Geändert
