@@ -186,6 +186,25 @@ public partial class TransactionDetailViewModel(
             await _navigationService.GoBackAsync();
     }
 
+    /// <summary>
+    /// Shows an existing transaction for editing (Mac inspector). Reloads categories, accounts and
+    /// savings goals so the pickers match this transaction, also when they were loaded before.
+    /// </summary>
+    public async Task LoadForEditAsync(Transaction transaction)
+    {
+        SelectedSparZiel = null;
+        _existingTransaction = transaction;
+        _selectedKategorieId = transaction.KategorieId;
+        _selectedAccountId = transaction.AccountId;
+        _selectedSparZielId = transaction.SparZielId;
+        BetragText = transaction.Betrag.ToString("F2", System.Globalization.CultureInfo.CurrentCulture);
+        Titel = transaction.Titel;
+        Verwendungszweck = transaction.Verwendungszweck ?? string.Empty;
+        Datum = transaction.Datum;
+        Typ = transaction.Typ;
+        await LoadKategorienCommand.ExecuteAsync(null);
+    }
+
     public async Task ResetForCreateAsync()
     {
         _existingTransaction = null;

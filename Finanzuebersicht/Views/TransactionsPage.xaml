@@ -494,7 +494,8 @@
                  nach anderer Spalte: ein Block über den Monat. Klick auf Spaltenkopf sortiert,
                  Einfachklick wählt aus, Doppelklick öffnet. -->
             <Grid IsVisible="{x:Static helpers:DesktopChrome.IsDesktop}"
-                  RowDefinitions="Auto, Auto, *" RowSpacing="6" Padding="16,4,16,0">
+                  ColumnDefinitions="*, 340" ColumnSpacing="16" Padding="0,0,16,12">
+            <Grid Grid.Column="0" RowDefinitions="Auto, Auto, *" RowSpacing="6" Padding="16,4,0,0">
                 <controls:MonthComparisonCard Grid.Row="0" Margin="0,0,0,4" />
                 <!-- Same widths as the rows: Datum, Titel, Kategorie, Konto, Betrag -->
                 <Grid Grid.Row="1" ColumnDefinitions="96,2*,*,*,120" ColumnSpacing="12" Padding="14,4">
@@ -578,6 +579,53 @@
                                              ActionCommand="{Binding GoToDetailCommand}" />
                 </CollectionView.EmptyView>
                 </CollectionView>
+            </Grid>
+
+            <!-- Inspector: bearbeitet die ausgewählte Buchung direkt (Speichern auch mit ⌘S) -->
+            <Border Grid.Column="1" Margin="0,4,0,0" Padding="16"
+                    AutomationId="transactions.inspector"
+                    StrokeShape="RoundRectangle 18" Stroke="Transparent"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource CardBackground}, Dark={StaticResource CardBackgroundDark}}">
+                <Grid>
+                    <Label Text="{Binding InspectorLeerText}"
+                           IsVisible="{Binding IsInspectorEmpty}"
+                           FontSize="14" HorizontalTextAlignment="Center"
+                           VerticalOptions="Center" LineBreakMode="WordWrap"
+                           TextColor="{AppThemeBinding Light={StaticResource TextTertiary}, Dark={StaticResource Gray600}}" />
+
+                    <VerticalStackLayout IsVisible="{Binding IsInspectorTransfer}" Spacing="16" VerticalOptions="Center">
+                        <Label Text="{Binding InspectorTransferText}"
+                               FontSize="14" HorizontalTextAlignment="Center" LineBreakMode="WordWrap"
+                               TextColor="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}" />
+                        <Button Text="{loc:Translate Btn_Loeschen}" Command="{Binding DeleteSelectedCommand}"
+                                BackgroundColor="Transparent" CornerRadius="10" HeightRequest="40"
+                                TextColor="{AppThemeBinding Light={StaticResource Ausgabe}, Dark={StaticResource AusgabeDark}}" />
+                    </VerticalStackLayout>
+
+                    <Grid IsVisible="{Binding IsInspectorEditing}" RowDefinitions="Auto, *, Auto" RowSpacing="12">
+                        <Label Text="{loc:Translate Title_Transaktion}" FontSize="17" FontAttributes="Bold"
+                               SemanticProperties.HeadingLevel="Level2" />
+                        <ScrollView Grid.Row="1">
+                            <controls:TransactionFormView BindingContext="{Binding Inspector}" />
+                        </ScrollView>
+                        <VerticalStackLayout Grid.Row="2" Spacing="6">
+                            <Button Text="{loc:Translate Btn_Speichern}" Command="{Binding SaveInspectorCommand}"
+                                    AutomationId="transactions.inspector.save"
+                                    BackgroundColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}"
+                                    TextColor="White" CornerRadius="10" HeightRequest="40"
+                                    FontSize="15" FontAttributes="Bold" />
+                            <Grid ColumnDefinitions="*, *" ColumnSpacing="8">
+                                <Button Text="{loc:Translate Btn_Zuruecksetzen}" Command="{Binding RevertInspectorCommand}"
+                                        BackgroundColor="Transparent" CornerRadius="10" HeightRequest="36" FontSize="14"
+                                        TextColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}" />
+                                <Button Grid.Column="1" Text="{loc:Translate Btn_Loeschen}" Command="{Binding DeleteSelectedCommand}"
+                                        BackgroundColor="Transparent" CornerRadius="10" HeightRequest="36" FontSize="14"
+                                        TextColor="{AppThemeBinding Light={StaticResource Ausgabe}, Dark={StaticResource AusgabeDark}}" />
+                            </Grid>
+                        </VerticalStackLayout>
+                    </Grid>
+                </Grid>
+            </Border>
             </Grid>
 
             </Grid>

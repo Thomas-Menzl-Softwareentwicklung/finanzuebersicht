@@ -33,7 +33,8 @@ public partial class TransactionsViewModel(
     IAppEvents appEvents,
     ILogger<TransactionsViewModel> logger,
     CountUncategorizedTransactionsUseCase? countUncategorizedTransactionsUseCase = null,
-    IUncategorizedCategoryService? uncategorizedCategoryService = null) : MonthNavigationViewModel, IAutoLoadViewModel, ICurrencyRefreshViewModel
+    IUncategorizedCategoryService? uncategorizedCategoryService = null,
+    TransactionDetailViewModel? inspectorViewModel = null) : MonthNavigationViewModel, IAutoLoadViewModel, ICurrencyRefreshViewModel
 {
     private readonly DeleteTransactionUseCase _deleteTransactionUseCase = deleteTransactionUseCase;
     private readonly RestoreTransactionUseCase _restoreTransactionUseCase = restoreTransactionUseCase;
@@ -57,6 +58,9 @@ public partial class TransactionsViewModel(
     private readonly ILogger<TransactionsViewModel> _logger = logger;
     private readonly CountUncategorizedTransactionsUseCase? _countUncategorizedTransactionsUseCase = countUncategorizedTransactionsUseCase;
     private readonly IUncategorizedCategoryService? _uncategorizedCategoryService = uncategorizedCategoryService;
+
+    /// <summary>Mac inspector: edits the selected table row in place. Null where no inspector is offered.</summary>
+    public TransactionDetailViewModel? Inspector { get; } = inspectorViewModel;
 
     private bool _reloadQueued;
 
@@ -159,7 +163,25 @@ public partial class TransactionsViewModel(
     private bool sortAscending;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsInspectorEditing))]
+    [NotifyPropertyChangedFor(nameof(IsInspectorTransfer))]
+    [NotifyPropertyChangedFor(nameof(IsInspectorEmpty))]
+    [NotifyCanExecuteChangedFor(nameof(SaveInspectorCommand))]
+    [NotifyCanExecuteChangedFor(nameof(RevertInspectorCommand))]
+    [NotifyCanExecuteChangedFor(nameof(DeleteSelectedCommand))]
     private TransactionTableRow? selectedRow;
+
+    /// <summary>A normal transaction is selected and shown in the inspector form.</summary>
+    public bool IsInspectorEditing => Inspector != null && SelectedRow is { Transaction.IsTransfer: false };
+
+    /// <summary>A transfer is selected: transfers cannot be edited as a single booking.</summary>
+    public bool IsInspectorTransfer => SelectedRow is { Transaction.IsTransfer: true };
+
+    public bool IsInspectorEmpty => SelectedRow == null;
+
+    public string InspectorLeerText => _loc.GetString(ResourceKeys.Lbl_InspectorLeer);
+
+    public string InspectorTransferText => _loc.GetString(ResourceKeys.Err_UmbuchungNichtBearbeitbar);
 
     public string DatumSortIndicator => TransactionTable.Indicator(TransactionSortColumn.Datum, SortColumn, SortAscending);
     public string TitelSortIndicator => TransactionTable.Indicator(TransactionSortColumn.Titel, SortColumn, SortAscending);
@@ -209,6 +231,49 @@ public partial class TransactionsViewModel(
         if (row != null)
             row.IsSelected = true;
         SelectedRow = row;
+        _ = LoadInspectorAsync();
+    }
+
+    /// <summary>Fills the inspector form from the selected row. Unsaved edits of the previous row are dropped.</summary>
+    private async Task LoadInspectorAsync()
+    {
+        if (Inspector == null || SelectedRow is not { Transaction.IsTransfer: false } row)
+            return;
+
+        try
+        {
+            await Inspector.LoadForEditAsync(row.Transaction);
+        }
+        catch (Exception ex)
+        {
+            LogError(nameof(LoadInspectorAsync), ex);
+        }
+    }
+
+    private bool CanEditSelected() => IsInspectorEditing;
+
+    private bool CanDeleteSelected() => SelectedRow != null;
+
+    /// <summary>Saves the inspector form (⌘S or button) and reloads the month; the row stays selected.</summary>
+    [RelayCommand(CanExecute = nameof(CanEditSelected))]
+    private async Task SaveInspector()
+    {
+        if (Inspector == null || !IsInspectorEditing)
+            return;
+
+        if (await Inspector.TrySaveAsync())
+            await LoadTransaktionen();
+    }
+
+    /// <summary>Discards unsaved inspector edits and shows the stored values again.</summary>
+    [RelayCommand(CanExecute = nameof(CanEditSelected))]
+    private async Task RevertInspector() => await LoadInspectorAsync();
+
+    [RelayCommand(CanExecute = nameof(CanDeleteSelected))]
+    private async Task DeleteSelected()
+    {
+        if (SelectedRow != null)
+            await DeleteTransaktion(SelectedRow.Transaction);
     }
 
     /// <summary>Rebuilds the table rows from the month groups, keeping sort order and the selected transaction.</summary>
@@ -223,8 +288,12 @@ public partial class TransactionsViewModel(
             Finanzuebersicht.Core.Services.CurrencyCulture.Instance);
         SetDesktopRows(TransactionTable.Sort(rows, SortColumn, SortAscending, System.Globalization.CultureInfo.CurrentCulture));
 
-        SelectedRow = null;
-        SelectRow(selectedId == null ? null : DesktopRows.FirstOrDefault(r => r.Transaction.Id == selectedId));
+        // Keep the selection on the new row object without refilling the inspector,
+        // so a reload (currency change, data change elsewhere) does not reset the form.
+        var kept = selectedId == null ? null : DesktopRows.FirstOrDefault(r => r.Transaction.Id == selectedId);
+        if (kept != null)
+            kept.IsSelected = true;
+        SelectedRow = kept;
     }
 
     // --- Suche & Filter ---

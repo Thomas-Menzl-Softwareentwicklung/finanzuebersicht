@@ -548,6 +548,124 @@ public class TransactionsViewModelTests
         Assert.Single(viewModel.DesktopRows, r => r.IsSelected);
     }
 
+    private static (TransactionsViewModel Vm, ITransactionRepository SaveRepository, List<Transaction> Data) CreateInspectorSut()
+    {
+        var monthStart = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
+        var data = new List<Transaction>
+        {
+            new() { Id = "t-rewe", Titel = "Rewe", Betrag = 58m, Typ = TransactionType.Ausgabe, Datum = monthStart.AddDays(2), KategorieId = "cat-food" },
+            new() { Id = "t-move", Titel = "Umbuchung", Betrag = 100m, Typ = TransactionType.Ausgabe, Datum = monthStart.AddDays(1), IsTransfer = true, TransferGroupId = "g1" },
+        };
+
+        var transactionRepository = Substitute.For<ITransactionRepository>();
+        transactionRepository.GetTransactionsAsync(Arg.Any<DateTime>(), Arg.Any<DateTime>())
+            .Returns(_ => Task.FromResult(new List<Transaction>(data)));
+        var categoryRepository = Substitute.For<ICategoryRepository>();
+        categoryRepository.GetCategoriesAsync().Returns(_ => Task.FromResult(new List<Category>
+        {
+            new() { Id = "cat-food", Name = "Lebensmittel" },
+            new() { Id = "cat-ent", Name = "Unterhaltung" },
+        }));
+        var accountRepository = Substitute.For<IAccountRepository>();
+        accountRepository.GetAccountsAsync().Returns(_ => Task.FromResult(new List<Account>()));
+        var saveRepository = Substitute.For<ITransactionRepository>();
+        saveRepository.SaveTransactionAsync(Arg.Any<Transaction>()).Returns(Task.CompletedTask);
+
+        var vm = CreateSut(
+            transactionRepository,
+            categoryRepository,
+            Substitute.For<ITransactionRepository>(),
+            categoryRepository,
+            accountRepository,
+            accountRepository,
+            out _,
+            out _,
+            out _,
+            out _,
+            out _,
+            out _,
+            saveRepository);
+        return (vm, saveRepository, data);
+    }
+
+    [Fact]
+    public async Task Inspector_EmptyUntilRowSelected_ThenShowsTransaction()
+    {
+        var (vm, _, _) = CreateInspectorSut();
+        await vm.LoadTransaktionenCommand.ExecuteAsync(null);
+
+        Assert.True(vm.IsInspectorEmpty);
+        Assert.False(vm.SaveInspectorCommand.CanExecute(null));
+
+        vm.SelectRowCommand.Execute(vm.DesktopRows.Single(r => r.Transaction.Id == "t-rewe"));
+        await vm.RevertInspectorCommand.ExecuteAsync(null); // awaits the form fill
+
+        Assert.True(vm.IsInspectorEditing);
+        Assert.False(vm.IsInspectorEmpty);
+        Assert.True(vm.SaveInspectorCommand.CanExecute(null));
+        Assert.Equal("Rewe", vm.Inspector!.Titel);
+        Assert.Equal("cat-food", vm.Inspector.SelectedKategorie?.Id);
+    }
+
+    [Fact]
+    public async Task Inspector_TransferSelected_ShowsHintAndCannotSave()
+    {
+        var (vm, _, _) = CreateInspectorSut();
+        await vm.LoadTransaktionenCommand.ExecuteAsync(null);
+
+        vm.SelectRowCommand.Execute(vm.DesktopRows.Single(r => r.Transaction.Id == "t-move"));
+
+        Assert.True(vm.IsInspectorTransfer);
+        Assert.False(vm.IsInspectorEditing);
+        Assert.False(vm.SaveInspectorCommand.CanExecute(null));
+        Assert.True(vm.DeleteSelectedCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public async Task Inspector_Save_StoresEditsAndKeepsSelection()
+    {
+        var (vm, saveRepository, _) = CreateInspectorSut();
+        await vm.LoadTransaktionenCommand.ExecuteAsync(null);
+        vm.SelectRowCommand.Execute(vm.DesktopRows.Single(r => r.Transaction.Id == "t-rewe"));
+        await vm.RevertInspectorCommand.ExecuteAsync(null);
+
+        vm.Inspector!.Titel = "Rewe Markt";
+        await vm.SaveInspectorCommand.ExecuteAsync(null);
+
+        await saveRepository.Received(1).SaveTransactionAsync(Arg.Is<Transaction>(t => t.Id == "t-rewe" && t.Titel == "Rewe Markt"));
+        Assert.Equal("t-rewe", vm.SelectedRow?.Transaction.Id);
+        Assert.True(vm.IsInspectorEditing);
+    }
+
+    [Fact]
+    public async Task Inspector_Revert_RestoresStoredValues()
+    {
+        var (vm, saveRepository, _) = CreateInspectorSut();
+        await vm.LoadTransaktionenCommand.ExecuteAsync(null);
+        vm.SelectRowCommand.Execute(vm.DesktopRows.Single(r => r.Transaction.Id == "t-rewe"));
+        await vm.RevertInspectorCommand.ExecuteAsync(null);
+
+        vm.Inspector!.Titel = "Tippfehler";
+        await vm.RevertInspectorCommand.ExecuteAsync(null);
+
+        Assert.Equal("Rewe", vm.Inspector.Titel);
+        await saveRepository.DidNotReceive().SaveTransactionAsync(Arg.Any<Transaction>());
+    }
+
+    [Fact]
+    public async Task Inspector_ReloadWithoutSelectedTransaction_ClearsSelection()
+    {
+        var (vm, _, data) = CreateInspectorSut();
+        await vm.LoadTransaktionenCommand.ExecuteAsync(null);
+        vm.SelectRowCommand.Execute(vm.DesktopRows.Single(r => r.Transaction.Id == "t-rewe"));
+
+        data.RemoveAll(t => t.Id == "t-rewe");
+        await vm.LoadTransaktionenCommand.ExecuteAsync(null);
+
+        Assert.Null(vm.SelectedRow);
+        Assert.True(vm.IsInspectorEmpty);
+    }
+
     [Fact]
     public async Task DeleteTransaktion_WhenConfirmed_CallsDeleteUseCase()
     {
@@ -966,6 +1084,17 @@ public class TransactionsViewModelTests
             localizationService,
             appEvents,
             logger,
-            uncategorizedCategoryService: uncategorizedCategoryService);
+            uncategorizedCategoryService: uncategorizedCategoryService,
+            inspectorViewModel: new TransactionDetailViewModel(
+                new SaveTransactionDetailUseCase(deleteTransactionRepository, loadAccountRepository),
+                new LoadTransactionDetailDataUseCase(loadCategoryRepository, loadAccountRepository),
+                new GetTransactionByIdUseCase(deleteTransactionRepository),
+                new LoadSparZieleUseCase(sparZielRepository, deleteTransactionRepository),
+                new TransactionValidationService(),
+                localizationService,
+                navigationService,
+                dialogService,
+                feedbackService,
+                appEvents));
     }
 }

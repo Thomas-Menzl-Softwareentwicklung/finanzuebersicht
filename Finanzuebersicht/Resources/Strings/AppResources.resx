@@ -413,6 +413,7 @@ Please restart the app.</value></data>
   <data name="Lbl_AusDauerauftrag" xml:space="preserve"><value>Recurring</value></data>
   <data name="Lbl_VergleichVormonat" xml:space="preserve"><value>vs. {0}</value></data>
   <data name="Lbl_VormonatKeineAusgaben" xml:space="preserve"><value>{0}: no expenses</value></data>
+  <data name="Lbl_InspectorLeer" xml:space="preserve"><value>Select a transaction to edit it here.</value></data>
   <data name="A11y_AusgabenVergleich" xml:space="preserve"><value>Expenses in {0}: {1}, {2}</value></data>
   <data name="Lbl_ImportFilterAlle" xml:space="preserve"><value>All</value></data>
   <data name="Lbl_ImportFilterBereit" xml:space="preserve"><value>Ready</value></data>
