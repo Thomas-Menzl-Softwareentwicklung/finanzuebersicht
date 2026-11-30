@@ -124,8 +124,8 @@ public sealed class AppleAppLockBridge : IAppLockLifecycleBridge, IDisposable
         }
     }
 
-    // UIKit never returns nil for preferred or system fonts; the bindings in
-    // MAUI 10.0.130 annotate them as nullable, so fall back defensively.
+    // UIKit never returns nil for preferred or system fonts; the iOS 26.5+ bindings
+    // annotate them as nullable, so fall back defensively.
     private static UIFont HeadlineFont() =>
         UIFont.PreferredHeadline ?? UIFont.BoldSystemFontOfSize(17)!;
 
