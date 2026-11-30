@@ -414,6 +414,15 @@ Please restart the app.</value></data>
   <data name="Lbl_VergleichVormonat" xml:space="preserve"><value>vs. {0}</value></data>
   <data name="Lbl_VormonatKeineAusgaben" xml:space="preserve"><value>{0}: no expenses</value></data>
   <data name="Lbl_InspectorLeer" xml:space="preserve"><value>Select a transaction to edit it here.</value></data>
+  <data name="Lbl_KontoFilter" xml:space="preserve"><value>Account: {0}</value></data>
+  <data name="Lbl_KontenFilter" xml:space="preserve"><value>Accounts: {0}</value></data>
+  <data name="A11y_KontoFilterEntfernen" xml:space="preserve"><value>Remove account filter</value></data>
+  <data name="Menu_SeitenleisteUmschalten" xml:space="preserve"><value>Toggle Sidebar</value></data>
+  <data name="A11y_SeitenleisteEinklappen" xml:space="preserve"><value>Collapse sidebar</value></data>
+  <data name="A11y_SeitenleisteAusklappen" xml:space="preserve"><value>Expand sidebar</value></data>
+  <data name="Dlg_UngespeicherteAenderungen" xml:space="preserve"><value>Unsaved changes</value></data>
+  <data name="Dlg_UngespeicherteAenderungenFrage" xml:space="preserve"><value>Do you want to save the changes to “{0}”?</value></data>
+  <data name="Btn_Verwerfen" xml:space="preserve"><value>Discard</value></data>
   <data name="A11y_AusgabenVergleich" xml:space="preserve"><value>Expenses in {0}: {1}, {2}</value></data>
   <data name="Lbl_ImportFilterAlle" xml:space="preserve"><value>All</value></data>
   <data name="Lbl_ImportFilterBereit" xml:space="preserve"><value>Ready</value></data>

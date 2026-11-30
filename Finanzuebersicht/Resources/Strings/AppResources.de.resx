@@ -414,6 +414,15 @@ Bitte starte die App neu.</value></data>
   <data name="Lbl_VergleichVormonat" xml:space="preserve"><value>ggü. {0}</value></data>
   <data name="Lbl_VormonatKeineAusgaben" xml:space="preserve"><value>{0}: keine Ausgaben</value></data>
   <data name="Lbl_InspectorLeer" xml:space="preserve"><value>Wähle eine Buchung aus, um sie hier zu bearbeiten.</value></data>
+  <data name="Lbl_KontoFilter" xml:space="preserve"><value>Konto: {0}</value></data>
+  <data name="Lbl_KontenFilter" xml:space="preserve"><value>Konten: {0}</value></data>
+  <data name="A11y_KontoFilterEntfernen" xml:space="preserve"><value>Kontofilter entfernen</value></data>
+  <data name="Menu_SeitenleisteUmschalten" xml:space="preserve"><value>Seitenleiste ein-/ausblenden</value></data>
+  <data name="A11y_SeitenleisteEinklappen" xml:space="preserve"><value>Seitenleiste einklappen</value></data>
+  <data name="A11y_SeitenleisteAusklappen" xml:space="preserve"><value>Seitenleiste ausklappen</value></data>
+  <data name="Dlg_UngespeicherteAenderungen" xml:space="preserve"><value>Ungespeicherte Änderungen</value></data>
+  <data name="Dlg_UngespeicherteAenderungenFrage" xml:space="preserve"><value>Möchtest du die Änderungen an „{0}“ speichern?</value></data>
+  <data name="Btn_Verwerfen" xml:space="preserve"><value>Verwerfen</value></data>
   <data name="A11y_AusgabenVergleich" xml:space="preserve"><value>Ausgaben im {0}: {1}, {2}</value></data>
   <data name="Lbl_ImportFilterAlle" xml:space="preserve"><value>Alle</value></data>
   <data name="Lbl_ImportFilterBereit" xml:space="preserve"><value>Bereit</value></data>

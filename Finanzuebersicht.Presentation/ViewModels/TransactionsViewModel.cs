@@ -34,7 +34,8 @@ public partial class TransactionsViewModel(
     ILogger<TransactionsViewModel> logger,
     CountUncategorizedTransactionsUseCase? countUncategorizedTransactionsUseCase = null,
     IUncategorizedCategoryService? uncategorizedCategoryService = null,
-    TransactionDetailViewModel? inspectorViewModel = null) : MonthNavigationViewModel, IAutoLoadViewModel, ICurrencyRefreshViewModel
+    TransactionDetailViewModel? inspectorViewModel = null,
+    AccountFilterState? accountFilter = null) : MonthNavigationViewModel, IAutoLoadViewModel, ICurrencyRefreshViewModel
 {
     private readonly DeleteTransactionUseCase _deleteTransactionUseCase = deleteTransactionUseCase;
     private readonly RestoreTransactionUseCase _restoreTransactionUseCase = restoreTransactionUseCase;
@@ -61,6 +62,48 @@ public partial class TransactionsViewModel(
 
     /// <summary>Mac inspector: edits the selected table row in place. Null where no inspector is offered.</summary>
     public TransactionDetailViewModel? Inspector { get; } = inspectorViewModel;
+
+    private readonly AccountFilterState? _accountFilter = accountFilter;
+    private bool _accountFilterHooked;
+
+    // --- Kontofilter aus der Mac-Sidebar (Monatsansicht) ---
+
+    public bool HasAccountFilter => _accountFilter?.IsActive == true;
+
+    /// <summary>"Konto: Girokonto" or "Konten: Girokonto, Kreditkarte" (names in sidebar order of the account map).</summary>
+    public string AccountFilterText
+    {
+        get
+        {
+            if (_accountFilter is not { IsActive: true } filter)
+                return string.Empty;
+            var names = AccountMap
+                .Where(a => filter.Contains(a.Key))
+                .Select(a => a.Value)
+                .ToList();
+            return _loc.GetString(
+                names.Count == 1 ? ResourceKeys.Lbl_KontoFilter : ResourceKeys.Lbl_KontenFilter,
+                string.Join(", ", names));
+        }
+    }
+
+    [RelayCommand]
+    private void ClearAccountFilter() => _accountFilter?.Clear();
+
+    private void HookAccountFilter()
+    {
+        if (_accountFilterHooked || _accountFilter == null)
+            return;
+        _accountFilterHooked = true;
+        _accountFilter.Changed += OnAccountFilterChanged;
+    }
+
+    private void OnAccountFilterChanged()
+    {
+        OnPropertyChanged(nameof(HasAccountFilter));
+        OnPropertyChanged(nameof(AccountFilterText));
+        _ = IsSearchActive ? ExitToMonthModeAsync() : LoadTransaktionen();
+    }
 
     private bool _reloadQueued;
 
@@ -221,17 +264,54 @@ public partial class TransactionsViewModel(
     }
 
     [RelayCommand]
-    private void SelectRow(TransactionTableRow? row)
+    private async Task SelectRow(TransactionTableRow? row)
     {
         if (ReferenceEquals(row, SelectedRow))
             return;
+
+        var targetId = row?.Transaction.Id;
+        switch (await ConfirmLeaveInspectorAsync())
+        {
+            case LeaveInspector.Stay:
+                return;
+            case LeaveInspector.Saved:
+                // The save reloaded the month: pick the clicked row from the new rows.
+                row = targetId == null ? null : DesktopRows.FirstOrDefault(r => r.Transaction.Id == targetId);
+                break;
+        }
 
         if (SelectedRow != null)
             SelectedRow.IsSelected = false;
         if (row != null)
             row.IsSelected = true;
         SelectedRow = row;
-        _ = LoadInspectorAsync();
+        await LoadInspectorAsync();
+    }
+
+    private enum LeaveInspector { Continue, Saved, Stay }
+
+    /// <summary>
+    /// Before another row replaces the inspector content: unsaved edits are saved or discarded
+    /// on request. A failed save keeps the current row so nothing is lost.
+    /// </summary>
+    private async Task<LeaveInspector> ConfirmLeaveInspectorAsync()
+    {
+        if (Inspector == null || !IsInspectorEditing || !Inspector.HasUnsavedChanges)
+            return LeaveInspector.Continue;
+
+        var save = await _dialogService.ShowConfirmationAsync(
+            _loc.GetString(ResourceKeys.Dlg_UngespeicherteAenderungen),
+            _loc.GetString(ResourceKeys.Dlg_UngespeicherteAenderungenFrage, SelectedRow!.Titel),
+            _loc.GetString(ResourceKeys.Btn_Speichern),
+            _loc.GetString(ResourceKeys.Btn_Verwerfen));
+        if (!save)
+            return LeaveInspector.Continue;
+
+        if (!await Inspector.TrySaveAsync())
+            return LeaveInspector.Stay;
+
+        await LoadTransaktionen();
+        return LeaveInspector.Saved;
     }
 
     /// <summary>Fills the inspector form from the selected row. Unsaved edits of the previous row are dropped.</summary>
@@ -649,6 +729,7 @@ public partial class TransactionsViewModel(
     private async Task LoadTransaktionen()
     {
         CurrencyRefreshRegistry.Register(this);
+        HookAccountFilter();
         if (IsLoading)
         {
             // Overlapping OnAppearing + DataChanged (widget inbox) must not drop the second load.
@@ -662,12 +743,15 @@ public partial class TransactionsViewModel(
             do
             {
                 _reloadQueued = false;
-                var data = await _loadTransactionsMonthUseCase.ExecuteAsync(AktuellerMonat, SelectedAccountId);
+                var data = SelectedAccountId != null
+                    ? await _loadTransactionsMonthUseCase.ExecuteAsync(AktuellerMonat, SelectedAccountId)
+                    : await _loadTransactionsMonthUseCase.ExecuteForAccountsAsync(AktuellerMonat, _accountFilter?.AccountIds.ToList());
                 TransaktionsGruppen = new ObservableCollection<TransactionGroup>(data.Gruppen);
                 IconMap = data.IconMap;
                 CategoryNameMap = data.CategoryNameMap;
                 ColorMap = data.ColorMap;
                 AccountMap = data.AccountMap;
+                OnPropertyChanged(nameof(AccountFilterText));
                 MonatsVergleich = new MonthExpenseComparison(data.AusgabenMonat, data.AusgabenVormonat);
                 RebuildDesktopRows();
 

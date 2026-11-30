@@ -203,10 +203,31 @@ public partial class TransactionDetailViewModel(
         Datum = transaction.Datum;
         Typ = transaction.Typ;
         await LoadKategorienCommand.ExecuteAsync(null);
+        _editSnapshot = CaptureEditState();
     }
+
+    private EditState? _editSnapshot;
+
+    private sealed record EditState(
+        string BetragText, string Titel, string Verwendungszweck, DateTime Datum,
+        TransactionType Typ, string? KategorieId, string? AccountId, string? SparZielId);
+
+    private EditState CaptureEditState() => new(
+        BetragText ?? string.Empty,
+        Titel ?? string.Empty,
+        Verwendungszweck ?? string.Empty,
+        Datum.Date,
+        Typ,
+        SelectedKategorie?.Id,
+        SelectedAccount?.Id,
+        SelectedSparZiel?.Id);
+
+    /// <summary>True when the form differs from what <see cref="LoadForEditAsync"/> loaded or the last save stored.</summary>
+    public bool HasUnsavedChanges => _editSnapshot != null && _editSnapshot != CaptureEditState();
 
     public async Task ResetForCreateAsync()
     {
+        _editSnapshot = null;
         _existingTransaction = null;
         _selectedKategorieId = null;
         _selectedAccountId = null;
@@ -268,6 +289,8 @@ public partial class TransactionDetailViewModel(
                 return false;
             }
 
+            if (_editSnapshot != null)
+                _editSnapshot = CaptureEditState();
             _appEvents.NotifyDataChanged();
             await _feedbackService.ShowSnackbarAsync(_loc.GetString(ResourceKeys.Msg_Gespeichert));
             return true;

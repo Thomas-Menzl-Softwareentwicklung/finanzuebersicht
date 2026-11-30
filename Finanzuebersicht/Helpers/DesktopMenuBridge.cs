@@ -16,6 +16,9 @@ public static class DesktopMenuBridge
 
     public static Action? OpenSettingsHandler { get; set; }
 
+    /// <summary>Collapses / expands the Mac sidebar (⌃⌘S).</summary>
+    public static Action? ToggleSidebarHandler { get; set; }
+
     public static Action? FocusSearchHandler { get; set; }
 
     public static Func<Task>? DismissModalAsync { get; set; }
@@ -69,6 +72,9 @@ public static class DesktopMenuBridge
 
         MainThread.BeginInvokeOnMainThread(() => match?.Execute());
     }
+
+    public static void ToggleSidebar() =>
+        MainThread.BeginInvokeOnMainThread(() => ToggleSidebarHandler?.Invoke());
 
     public static void OpenSettings() =>
         MainThread.BeginInvokeOnMainThread(() => OpenSettingsHandler?.Invoke());

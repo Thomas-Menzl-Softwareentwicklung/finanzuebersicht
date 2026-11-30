@@ -495,10 +495,23 @@
                  Einfachklick wählt aus, Doppelklick öffnet. -->
             <Grid IsVisible="{x:Static helpers:DesktopChrome.IsDesktop}"
                   ColumnDefinitions="*, 340" ColumnSpacing="16" Padding="0,0,16,12">
-            <Grid Grid.Column="0" RowDefinitions="Auto, Auto, *" RowSpacing="6" Padding="16,4,0,0">
-                <controls:MonthComparisonCard Grid.Row="0" Margin="0,0,0,4" />
+            <Grid Grid.Column="0" RowDefinitions="Auto, Auto, Auto, *" RowSpacing="6" Padding="16,4,0,0">
+                <!-- Kontofilter aus der Sidebar: Chip mit ✕ hebt ihn auf -->
+                <Border Grid.Row="0" IsVisible="{Binding HasAccountFilter}" HorizontalOptions="Start"
+                        Padding="12,5,8,5" StrokeShape="RoundRectangle 14" Stroke="Transparent"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource SidebarSelection}, Dark={StaticResource SidebarSelectionDark}}">
+                    <HorizontalStackLayout Spacing="8">
+                        <Label Text="{Binding AccountFilterText}" FontSize="13" FontAttributes="Bold" VerticalOptions="Center" />
+                        <Button Text="✕" FontSize="12" Padding="0" WidthRequest="22" HeightRequest="22" CornerRadius="11"
+                                BackgroundColor="Transparent"
+                                TextColor="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}"
+                                SemanticProperties.Description="{loc:Translate A11y_KontoFilterEntfernen}"
+                                Command="{Binding ClearAccountFilterCommand}" />
+                    </HorizontalStackLayout>
+                </Border>
+                <controls:MonthComparisonCard Grid.Row="1" Margin="0,0,0,4" />
                 <!-- Same widths as the rows: Datum, Titel, Kategorie, Konto, Betrag -->
-                <Grid Grid.Row="1" ColumnDefinitions="96,2*,*,*,120" ColumnSpacing="12" Padding="14,4">
+                <Grid Grid.Row="2" ColumnDefinitions="96,2*,*,*,120" ColumnSpacing="12" Padding="14,4">
                     <HorizontalStackLayout Grid.Column="0" Spacing="4"
                                            SemanticProperties.Description="{loc:Translate Lbl_Datum}">
                         <Label Text="{loc:Translate Lbl_Datum}" Style="{StaticResource TransactionTableHeader}" />
@@ -540,7 +553,7 @@
                         </HorizontalStackLayout.GestureRecognizers>
                     </HorizontalStackLayout>
                 </Grid>
-                <CollectionView Grid.Row="2" AutomationId="transactions.month-table"
+                <CollectionView Grid.Row="3" AutomationId="transactions.month-table"
                                 ItemsSource="{Binding DesktopGroups}"
                                 SelectionMode="None">
                     <CollectionView.ItemTemplate>
