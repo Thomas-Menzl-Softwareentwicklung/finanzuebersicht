@@ -482,6 +482,70 @@ public class TransactionsViewModelTests
     }
 
     [Fact]
+    public async Task DesktopTable_SortsByHeaderAndKeepsSelectionAcrossReload()
+    {
+        var monthStart = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
+        var transactions = new List<Transaction>
+        {
+            new() { Id = "t-rewe", Titel = "Rewe", Betrag = 58m, Typ = TransactionType.Ausgabe, Datum = monthStart.AddDays(2) },
+            new() { Id = "t-aldi", Titel = "Aldi", Betrag = 312m, Typ = TransactionType.Ausgabe, Datum = monthStart },
+            new() { Id = "t-gehalt", Titel = "Gehalt", Betrag = 4000m, Typ = TransactionType.Einnahme, Datum = monthStart.AddDays(1) },
+        };
+
+        var transactionRepository = Substitute.For<ITransactionRepository>();
+        transactionRepository.GetTransactionsAsync(Arg.Any<DateTime>(), Arg.Any<DateTime>())
+            .Returns(_ => Task.FromResult(new List<Transaction>(transactions)));
+        var categoryRepository = Substitute.For<ICategoryRepository>();
+        categoryRepository.GetCategoriesAsync().Returns(Task.FromResult(new List<Category>()));
+        var accountRepository = Substitute.For<IAccountRepository>();
+        accountRepository.GetAccountsAsync().Returns(Task.FromResult(new List<Account>()));
+
+        var viewModel = CreateSut(
+            transactionRepository,
+            categoryRepository,
+            Substitute.For<ITransactionRepository>(),
+            categoryRepository,
+            accountRepository,
+            accountRepository,
+            out _,
+            out _,
+            out _,
+            out _,
+            out _,
+            out _);
+
+        await viewModel.LoadTransaktionenCommand.ExecuteAsync(null);
+
+        // Default: newest first
+        Assert.Equal(new[] { "t-rewe", "t-gehalt", "t-aldi" }, viewModel.DesktopRows.Select(r => r.Transaction.Id));
+        Assert.Equal("▼", viewModel.DatumSortIndicator);
+
+        viewModel.SortByCommand.Execute("Titel");
+        Assert.Equal(new[] { "t-aldi", "t-gehalt", "t-rewe" }, viewModel.DesktopRows.Select(r => r.Transaction.Id));
+        Assert.Equal("▲", viewModel.TitelSortIndicator);
+        Assert.Equal(string.Empty, viewModel.DatumSortIndicator);
+
+        viewModel.SortByCommand.Execute("Titel");
+        Assert.Equal(new[] { "t-rewe", "t-gehalt", "t-aldi" }, viewModel.DesktopRows.Select(r => r.Transaction.Id));
+
+        var gehalt = viewModel.DesktopRows.Single(r => r.Transaction.Id == "t-gehalt");
+        viewModel.SelectRowCommand.Execute(gehalt);
+        Assert.True(gehalt.IsSelected);
+
+        var rewe = viewModel.DesktopRows.Single(r => r.Transaction.Id == "t-rewe");
+        viewModel.SelectRowCommand.Execute(rewe);
+        Assert.False(gehalt.IsSelected);
+        Assert.True(rewe.IsSelected);
+
+        // Reload builds new rows: sort order and the selected transaction survive.
+        await viewModel.LoadTransaktionenCommand.ExecuteAsync(null);
+        Assert.Equal(new[] { "t-rewe", "t-gehalt", "t-aldi" }, viewModel.DesktopRows.Select(r => r.Transaction.Id));
+        Assert.Equal("t-rewe", viewModel.SelectedRow?.Transaction.Id);
+        Assert.True(viewModel.SelectedRow!.IsSelected);
+        Assert.Single(viewModel.DesktopRows, r => r.IsSelected);
+    }
+
+    [Fact]
     public async Task DeleteTransaktion_WhenConfirmed_CallsDeleteUseCase()
     {
         var deleteRepository = Substitute.For<ITransactionRepository>();
