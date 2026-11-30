@@ -45,6 +45,74 @@
             <Setter Property="LineBreakMode" Value="TailTruncation" />
         </Style>
 
+        <!-- Mac table row (Datum, Titel, Kategorie, Konto, Betrag); used inside the day blocks below -->
+        <DataTemplate x:Key="TransactionTableRowTemplate" x:DataType="presentation:TransactionTableRow">
+            <Border Stroke="Transparent" StrokeShape="RoundRectangle 6" Margin="0,1" Padding="10,8"
+                    BackgroundColor="Transparent">
+                <Border.Triggers>
+                    <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+                        <Setter Property="BackgroundColor"
+                                Value="{AppThemeBinding Light={StaticResource SidebarSelection}, Dark={StaticResource SidebarSelectionDark}}" />
+                    </DataTrigger>
+                </Border.Triggers>
+                <FlyoutBase.ContextFlyout>
+                    <MenuFlyout>
+                        <MenuFlyoutItem Text="{loc:Translate Btn_Duplizieren}"
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type views:BaseContentPage}}, Path=BindingContext.DuplicateTransaktionCommand}"
+                                        CommandParameter="{Binding Transaction}" />
+                        <MenuFlyoutItem Text="{loc:Translate Btn_Loeschen}"
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type views:BaseContentPage}}, Path=BindingContext.DeleteTransaktionCommand}"
+                                        CommandParameter="{Binding Transaction}" />
+                    </MenuFlyout>
+                </FlyoutBase.ContextFlyout>
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer NumberOfTapsRequired="1"
+                                          Command="{Binding Source={RelativeSource AncestorType={x:Type views:BaseContentPage}}, Path=BindingContext.SelectRowCommand}"
+                                          CommandParameter="{Binding .}" />
+                    <TapGestureRecognizer NumberOfTapsRequired="2"
+                                          Command="{Binding Source={RelativeSource AncestorType={x:Type views:BaseContentPage}}, Path=BindingContext.GoToDetailCommand}"
+                                          CommandParameter="{Binding Transaction}" />
+                </Border.GestureRecognizers>
+                <SemanticProperties.Description>
+                    <MultiBinding Converter="{StaticResource TransactionAccessibility}">
+                        <Binding Path="Transaction" />
+                        <Binding Source="{RelativeSource AncestorType={x:Type views:BaseContentPage}}" Path="BindingContext.CategoryNameMap" />
+                        <Binding Source="{RelativeSource AncestorType={x:Type views:BaseContentPage}}" Path="BindingContext.AccountMap" />
+                    </MultiBinding>
+                </SemanticProperties.Description>
+                <Grid ColumnDefinitions="96,2*,*,*,120" ColumnSpacing="12">
+                    <Label Grid.Column="0" Text="{Binding DateText}" Style="{StaticResource TransactionTableCell}"
+                           TextColor="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}" />
+                    <Label Grid.Column="1" Text="{Binding Titel}" Style="{StaticResource TransactionTableCell}" FontAttributes="Bold" />
+                    <HorizontalStackLayout Grid.Column="2" Spacing="6" VerticalOptions="Center">
+                        <Border WidthRequest="26" HeightRequest="26" StrokeShape="RoundRectangle 8" Stroke="Transparent"
+                                VerticalOptions="Center">
+                            <Border.BackgroundColor>
+                                <MultiBinding Converter="{StaticResource KategorieIdToColor}">
+                                    <Binding Path="Transaction.KategorieId" />
+                                    <Binding Source="{RelativeSource AncestorType={x:Type views:BaseContentPage}}" Path="BindingContext.ColorMap" />
+                                </MultiBinding>
+                            </Border.BackgroundColor>
+                            <Label FontSize="13" HorizontalOptions="Center" VerticalOptions="Center">
+                                <Label.Text>
+                                    <MultiBinding Converter="{StaticResource KategorieIdToIcon}">
+                                        <Binding Path="Transaction.KategorieId" />
+                                        <Binding Source="{RelativeSource AncestorType={x:Type views:BaseContentPage}}" Path="BindingContext.IconMap" />
+                                    </MultiBinding>
+                                </Label.Text>
+                            </Label>
+                        </Border>
+                        <Label Text="{Binding CategoryName}" Style="{StaticResource TransactionTableCell}" />
+                    </HorizontalStackLayout>
+                    <Label Grid.Column="3" Text="{Binding AccountName}" Style="{StaticResource TransactionTableCell}"
+                           TextColor="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}" />
+                    <Label Grid.Column="4" Text="{Binding AmountText}" Style="{StaticResource TransactionTableCell}"
+                           FontAttributes="Bold" HorizontalTextAlignment="End"
+                           TextColor="{Binding Transaction, Converter={StaticResource AmountColor}}" />
+                </Grid>
+            </Border>
+        </DataTemplate>
+
         <!-- Shared day/group card template (tap → GoToDetail, swipe → duplicate/delete).
              Used by both month and search CollectionViews (IsGrouped="False"),
              one card per TransactionGroup with rows rendered via BindableLayout. -->
@@ -422,132 +490,94 @@
                 </CollectionView>
             </RefreshView>
 
-            <!-- Mac: sortierbare Tabelle. Klick auf Spaltenkopf sortiert, Einfachklick wählt aus, Doppelklick öffnet. -->
+            <!-- Mac: Tabelle im Look der Tageskarten. Nach Datum sortiert: ein Block pro Tag mit Tageskopf und Summe;
+                 nach anderer Spalte: ein Block über den Monat. Klick auf Spaltenkopf sortiert,
+                 Einfachklick wählt aus, Doppelklick öffnet. -->
             <Grid IsVisible="{x:Static helpers:DesktopChrome.IsDesktop}"
-                  RowDefinitions="Auto, *" RowSpacing="10" Padding="16,4,16,12">
-                <controls:MonthComparisonCard Grid.Row="0" />
-                <Border Grid.Row="1" StrokeShape="RoundRectangle 12" Stroke="Transparent" Padding="0"
-                        BackgroundColor="{AppThemeBinding Light={StaticResource CardBackground}, Dark={StaticResource CardBackgroundDark}}">
-                    <Grid RowDefinitions="Auto, Auto, *">
-                        <!-- Spaltenköpfe -->
-                        <!-- Same widths as the rows: Datum, Titel, Kategorie, Konto, Betrag -->
-                        <Grid ColumnDefinitions="96,2*,*,*,120" ColumnSpacing="12" Padding="14,9">
-                            <HorizontalStackLayout Grid.Column="0" Spacing="4"
-                                                   SemanticProperties.Description="{loc:Translate Lbl_Datum}">
-                                <Label Text="{loc:Translate Lbl_Datum}" Style="{StaticResource TransactionTableHeader}" />
-                                <Label Text="{Binding DatumSortIndicator}" Style="{StaticResource TransactionTableHeader}" FontSize="9" />
-                                <HorizontalStackLayout.GestureRecognizers>
-                                    <TapGestureRecognizer Command="{Binding SortByCommand}" CommandParameter="Datum" />
-                                </HorizontalStackLayout.GestureRecognizers>
-                            </HorizontalStackLayout>
-                            <HorizontalStackLayout Grid.Column="1" Spacing="4"
-                                                   SemanticProperties.Description="{loc:Translate Lbl_Titel}">
-                                <Label Text="{loc:Translate Lbl_Titel}" Style="{StaticResource TransactionTableHeader}" />
-                                <Label Text="{Binding TitelSortIndicator}" Style="{StaticResource TransactionTableHeader}" FontSize="9" />
-                                <HorizontalStackLayout.GestureRecognizers>
-                                    <TapGestureRecognizer Command="{Binding SortByCommand}" CommandParameter="Titel" />
-                                </HorizontalStackLayout.GestureRecognizers>
-                            </HorizontalStackLayout>
-                            <HorizontalStackLayout Grid.Column="2" Spacing="4"
-                                                   SemanticProperties.Description="{loc:Translate Lbl_Kategorie}">
-                                <Label Text="{loc:Translate Lbl_Kategorie}" Style="{StaticResource TransactionTableHeader}" />
-                                <Label Text="{Binding KategorieSortIndicator}" Style="{StaticResource TransactionTableHeader}" FontSize="9" />
-                                <HorizontalStackLayout.GestureRecognizers>
-                                    <TapGestureRecognizer Command="{Binding SortByCommand}" CommandParameter="Kategorie" />
-                                </HorizontalStackLayout.GestureRecognizers>
-                            </HorizontalStackLayout>
-                            <HorizontalStackLayout Grid.Column="3" Spacing="4"
-                                                   SemanticProperties.Description="{loc:Translate Lbl_Konto}">
-                                <Label Text="{loc:Translate Lbl_Konto}" Style="{StaticResource TransactionTableHeader}" />
-                                <Label Text="{Binding KontoSortIndicator}" Style="{StaticResource TransactionTableHeader}" FontSize="9" />
-                                <HorizontalStackLayout.GestureRecognizers>
-                                    <TapGestureRecognizer Command="{Binding SortByCommand}" CommandParameter="Konto" />
-                                </HorizontalStackLayout.GestureRecognizers>
-                            </HorizontalStackLayout>
-                            <HorizontalStackLayout Grid.Column="4" Spacing="4" HorizontalOptions="End"
-                                                   SemanticProperties.Description="{loc:Translate Lbl_Betrag}">
-                                <Label Text="{loc:Translate Lbl_Betrag}" Style="{StaticResource TransactionTableHeader}" />
-                                <Label Text="{Binding BetragSortIndicator}" Style="{StaticResource TransactionTableHeader}" FontSize="9" />
-                                <HorizontalStackLayout.GestureRecognizers>
-                                    <TapGestureRecognizer Command="{Binding SortByCommand}" CommandParameter="Betrag" />
-                                </HorizontalStackLayout.GestureRecognizers>
-                            </HorizontalStackLayout>
-                        </Grid>
-                        <BoxView Grid.Row="1" HeightRequest="1"
-                                 Color="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray700}}" />
-                        <CollectionView Grid.Row="2" AutomationId="transactions.month-table"
-                                        ItemsSource="{Binding DesktopRows}"
-                                        SelectionMode="None">
-                            <CollectionView.ItemTemplate>
-                                <DataTemplate x:DataType="presentation:TransactionTableRow">
-                                    <Border Stroke="Transparent" StrokeShape="RoundRectangle 6" Margin="6,1" Padding="8,7"
-                                            BackgroundColor="Transparent">
-                                        <Border.Triggers>
-                                            <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
-                                                <Setter Property="BackgroundColor"
-                                                        Value="{AppThemeBinding Light={StaticResource SidebarSelection}, Dark={StaticResource SidebarSelectionDark}}" />
-                                            </DataTrigger>
-                                        </Border.Triggers>
-                                        <FlyoutBase.ContextFlyout>
-                                            <MenuFlyout>
-                                                <MenuFlyoutItem Text="{loc:Translate Btn_Duplizieren}"
-                                                                Command="{Binding Source={RelativeSource AncestorType={x:Type views:BaseContentPage}}, Path=BindingContext.DuplicateTransaktionCommand}"
-                                                                CommandParameter="{Binding Transaction}" />
-                                                <MenuFlyoutItem Text="{loc:Translate Btn_Loeschen}"
-                                                                Command="{Binding Source={RelativeSource AncestorType={x:Type views:BaseContentPage}}, Path=BindingContext.DeleteTransaktionCommand}"
-                                                                CommandParameter="{Binding Transaction}" />
-                                            </MenuFlyout>
-                                        </FlyoutBase.ContextFlyout>
-                                        <Border.GestureRecognizers>
-                                            <TapGestureRecognizer NumberOfTapsRequired="1"
-                                                                  Command="{Binding Source={RelativeSource AncestorType={x:Type views:BaseContentPage}}, Path=BindingContext.SelectRowCommand}"
-                                                                  CommandParameter="{Binding .}" />
-                                            <TapGestureRecognizer NumberOfTapsRequired="2"
-                                                                  Command="{Binding Source={RelativeSource AncestorType={x:Type views:BaseContentPage}}, Path=BindingContext.GoToDetailCommand}"
-                                                                  CommandParameter="{Binding Transaction}" />
-                                        </Border.GestureRecognizers>
-                                        <SemanticProperties.Description>
-                                            <MultiBinding Converter="{StaticResource TransactionAccessibility}">
-                                                <Binding Path="Transaction" />
-                                                <Binding Source="{RelativeSource AncestorType={x:Type views:BaseContentPage}}" Path="BindingContext.CategoryNameMap" />
-                                                <Binding Source="{RelativeSource AncestorType={x:Type views:BaseContentPage}}" Path="BindingContext.AccountMap" />
-                                            </MultiBinding>
-                                        </SemanticProperties.Description>
-                                        <Grid ColumnDefinitions="96,2*,*,*,120" ColumnSpacing="12">
-                                            <Label Grid.Column="0" Text="{Binding DateText}" Style="{StaticResource TransactionTableCell}"
-                                                   TextColor="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}" />
-                                            <Label Grid.Column="1" Text="{Binding Titel}" Style="{StaticResource TransactionTableCell}" FontAttributes="Bold" />
-                                            <HorizontalStackLayout Grid.Column="2" Spacing="6" VerticalOptions="Center">
-                                                <Label FontSize="13" VerticalOptions="Center">
-                                                    <Label.Text>
-                                                        <MultiBinding Converter="{StaticResource KategorieIdToIcon}">
-                                                            <Binding Path="Transaction.KategorieId" />
-                                                            <Binding Source="{RelativeSource AncestorType={x:Type views:BaseContentPage}}" Path="BindingContext.IconMap" />
-                                                        </MultiBinding>
-                                                    </Label.Text>
-                                                </Label>
-                                                <Label Text="{Binding CategoryName}" Style="{StaticResource TransactionTableCell}" />
-                                            </HorizontalStackLayout>
-                                            <Label Grid.Column="3" Text="{Binding AccountName}" Style="{StaticResource TransactionTableCell}"
-                                                   TextColor="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}" />
-                                            <Label Grid.Column="4" Text="{Binding AmountText}" Style="{StaticResource TransactionTableCell}"
-                                                   FontAttributes="Bold" HorizontalTextAlignment="End"
-                                                   TextColor="{Binding Transaction, Converter={StaticResource AmountColor}}" />
-                                        </Grid>
-                                    </Border>
-                                </DataTemplate>
-                            </CollectionView.ItemTemplate>
-                            <CollectionView.EmptyView>
-                                <controls:EmptyStateView IconImage="transactions.png"
-                                                         IconAccessibilityDescription="{loc:Translate Nav_Transaktionen}"
-                                                         Message="{loc:Translate Empty_KeineTransaktionen}"
-                                                         Hint="{loc:Translate Empty_HintTransaktionen}"
-                                                         ActionText="{loc:Translate Btn_ErsteTransaktion}"
-                                                         ActionCommand="{Binding GoToDetailCommand}" />
-                            </CollectionView.EmptyView>
-                        </CollectionView>
-                    </Grid>
-                </Border>
+                  RowDefinitions="Auto, Auto, *" RowSpacing="6" Padding="16,4,16,0">
+                <controls:MonthComparisonCard Grid.Row="0" Margin="0,0,0,4" />
+                <!-- Same widths as the rows: Datum, Titel, Kategorie, Konto, Betrag -->
+                <Grid Grid.Row="1" ColumnDefinitions="96,2*,*,*,120" ColumnSpacing="12" Padding="14,4">
+                    <HorizontalStackLayout Grid.Column="0" Spacing="4"
+                                           SemanticProperties.Description="{loc:Translate Lbl_Datum}">
+                        <Label Text="{loc:Translate Lbl_Datum}" Style="{StaticResource TransactionTableHeader}" />
+                        <Label Text="{Binding DatumSortIndicator}" Style="{StaticResource TransactionTableHeader}" FontSize="9" />
+                        <HorizontalStackLayout.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding SortByCommand}" CommandParameter="Datum" />
+                        </HorizontalStackLayout.GestureRecognizers>
+                    </HorizontalStackLayout>
+                    <HorizontalStackLayout Grid.Column="1" Spacing="4"
+                                           SemanticProperties.Description="{loc:Translate Lbl_Titel}">
+                        <Label Text="{loc:Translate Lbl_Titel}" Style="{StaticResource TransactionTableHeader}" />
+                        <Label Text="{Binding TitelSortIndicator}" Style="{StaticResource TransactionTableHeader}" FontSize="9" />
+                        <HorizontalStackLayout.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding SortByCommand}" CommandParameter="Titel" />
+                        </HorizontalStackLayout.GestureRecognizers>
+                    </HorizontalStackLayout>
+                    <HorizontalStackLayout Grid.Column="2" Spacing="4"
+                                           SemanticProperties.Description="{loc:Translate Lbl_Kategorie}">
+                        <Label Text="{loc:Translate Lbl_Kategorie}" Style="{StaticResource TransactionTableHeader}" />
+                        <Label Text="{Binding KategorieSortIndicator}" Style="{StaticResource TransactionTableHeader}" FontSize="9" />
+                        <HorizontalStackLayout.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding SortByCommand}" CommandParameter="Kategorie" />
+                        </HorizontalStackLayout.GestureRecognizers>
+                    </HorizontalStackLayout>
+                    <HorizontalStackLayout Grid.Column="3" Spacing="4"
+                                           SemanticProperties.Description="{loc:Translate Lbl_Konto}">
+                        <Label Text="{loc:Translate Lbl_Konto}" Style="{StaticResource TransactionTableHeader}" />
+                        <Label Text="{Binding KontoSortIndicator}" Style="{StaticResource TransactionTableHeader}" FontSize="9" />
+                        <HorizontalStackLayout.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding SortByCommand}" CommandParameter="Konto" />
+                        </HorizontalStackLayout.GestureRecognizers>
+                    </HorizontalStackLayout>
+                    <HorizontalStackLayout Grid.Column="4" Spacing="4" HorizontalOptions="End"
+                                           SemanticProperties.Description="{loc:Translate Lbl_Betrag}">
+                        <Label Text="{loc:Translate Lbl_Betrag}" Style="{StaticResource TransactionTableHeader}" />
+                        <Label Text="{Binding BetragSortIndicator}" Style="{StaticResource TransactionTableHeader}" FontSize="9" />
+                        <HorizontalStackLayout.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding SortByCommand}" CommandParameter="Betrag" />
+                        </HorizontalStackLayout.GestureRecognizers>
+                    </HorizontalStackLayout>
+                </Grid>
+                <CollectionView Grid.Row="2" AutomationId="transactions.month-table"
+                                ItemsSource="{Binding DesktopGroups}"
+                                SelectionMode="None">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="presentation:TransactionTableGroup">
+                            <VerticalStackLayout Spacing="8" Padding="0,0,0,12">
+                                <!-- Day header: weekday + date left, net day sum (without transfers) right -->
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="6,8,6,0"
+                                      IsVisible="{Binding HasKopf}"
+                                      SemanticProperties.Description="{Binding KopfBeschreibung}"
+                                      SemanticProperties.HeadingLevel="Level2">
+                                    <Label Text="{Binding KopfText}"
+                                           FontSize="13" FontAttributes="Bold"
+                                           LineBreakMode="TailTruncation"
+                                           TextColor="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}" />
+                                    <Label Grid.Column="1"
+                                           Text="{Binding SummeText}"
+                                           IsVisible="{Binding HasSumme}"
+                                           FontSize="13"
+                                           HorizontalTextAlignment="End"
+                                           TextColor="{AppThemeBinding Light={StaticResource TextTertiary}, Dark={StaticResource Gray600}}" />
+                                </Grid>
+                                <Border StrokeShape="RoundRectangle 18" Stroke="Transparent" Padding="4"
+                                        BackgroundColor="{AppThemeBinding Light={StaticResource CardBackground}, Dark={StaticResource CardBackgroundDark}}">
+                                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding Rows}"
+                                                         BindableLayout.ItemTemplate="{StaticResource TransactionTableRowTemplate}" />
+                                </Border>
+                            </VerticalStackLayout>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                <CollectionView.EmptyView>
+                    <controls:EmptyStateView IconImage="transactions.png"
+                                             IconAccessibilityDescription="{loc:Translate Nav_Transaktionen}"
+                                             Message="{loc:Translate Empty_KeineTransaktionen}"
+                                             Hint="{loc:Translate Empty_HintTransaktionen}"
+                                             ActionText="{loc:Translate Btn_ErsteTransaktion}"
+                                             ActionCommand="{Binding GoToDetailCommand}" />
+                </CollectionView.EmptyView>
+                </CollectionView>
             </Grid>
 
             </Grid>

@@ -519,11 +519,14 @@ public class TransactionsViewModelTests
         // Default: newest first
         Assert.Equal(new[] { "t-rewe", "t-gehalt", "t-aldi" }, viewModel.DesktopRows.Select(r => r.Transaction.Id));
         Assert.Equal("▼", viewModel.DatumSortIndicator);
+        Assert.Equal(3, viewModel.DesktopGroups.Count); // one block per day
+
 
         viewModel.SortByCommand.Execute("Titel");
         Assert.Equal(new[] { "t-aldi", "t-gehalt", "t-rewe" }, viewModel.DesktopRows.Select(r => r.Transaction.Id));
         Assert.Equal("▲", viewModel.TitelSortIndicator);
         Assert.Equal(string.Empty, viewModel.DatumSortIndicator);
+        Assert.False(Assert.Single(viewModel.DesktopGroups).HasKopf); // flat when not sorted by date
 
         viewModel.SortByCommand.Execute("Titel");
         Assert.Equal(new[] { "t-rewe", "t-gehalt", "t-aldi" }, viewModel.DesktopRows.Select(r => r.Transaction.Id));

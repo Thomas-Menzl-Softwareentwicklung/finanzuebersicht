@@ -103,4 +103,52 @@ public class TransactionTableTests
         Assert.Equal("▼", TransactionTable.Indicator(TransactionSortColumn.Titel, TransactionSortColumn.Titel, false));
         Assert.Equal(string.Empty, TransactionTable.Indicator(TransactionSortColumn.Datum, TransactionSortColumn.Titel, true));
     }
+
+    [Fact]
+    public void Group_ByDate_OneBlockPerDayWithHeaderAndSum()
+    {
+        var sorted = TransactionTable.Sort(Rows(), TransactionSortColumn.Datum, ascending: false, De);
+
+        var groups = TransactionTableGrouping.Group(sorted, TransactionSortColumn.Datum, De, De, new DateTime(2026, 11, 30));
+
+        Assert.Equal(3, groups.Count);
+        Assert.Equal("Montag, 26. Oktober", groups[0].KopfText);
+        Assert.Equal("-58,19 €", Plain(groups[0].SummeText));
+        Assert.Equal("dc", Ids(groups[1].Rows));
+        Assert.Equal("-336,00 €", Plain(groups[1].SummeText));
+        Assert.Equal("+4.132,60 €", Plain(groups[2].SummeText));
+        Assert.True(groups.All(g => g.HasKopf));
+    }
+
+    [Fact]
+    public void Group_ByOtherColumn_SingleBlockWithoutHeader()
+    {
+        var sorted = TransactionTable.Sort(Rows(), TransactionSortColumn.Betrag, ascending: true, De);
+
+        var groups = TransactionTableGrouping.Group(sorted, TransactionSortColumn.Betrag, De, De, new DateTime(2026, 11, 30));
+
+        var group = Assert.Single(groups);
+        Assert.False(group.HasKopf);
+        Assert.False(group.HasSumme);
+        Assert.Equal("dacb", Ids(group.Rows));
+    }
+
+    [Fact]
+    public void Group_TransferOnlyDay_HasNoSum()
+    {
+        var rows = TransactionTable.BuildRows(
+            [new Transaction { Titel = "Umbuchung", Betrag = 100m, IsTransfer = true, Datum = new DateTime(2026, 10, 5) }],
+            Categories, Accounts, De, De);
+
+        var group = Assert.Single(TransactionTableGrouping.Group(rows, TransactionSortColumn.Datum, De, De, new DateTime(2026, 11, 30)));
+
+        Assert.True(group.HasKopf);
+        Assert.False(group.HasSumme);
+    }
+
+    [Fact]
+    public void Group_Empty_ReturnsNoBlocks()
+    {
+        Assert.Empty(TransactionTableGrouping.Group([], TransactionSortColumn.Datum, De, De, DateTime.Today));
+    }
 }

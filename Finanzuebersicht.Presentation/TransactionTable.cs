@@ -119,3 +119,69 @@ public static class TransactionTable
     private static string Lookup(IReadOnlyDictionary<string, string>? map, string? id) =>
         id != null && map != null && map.TryGetValue(id, out var name) ? name : string.Empty;
 }
+
+/// <summary>
+/// A block of table rows. Sorted by date the table shows one block per day with weekday header and day sum,
+/// like the day cards on iPhone; sorted by another column it is one block without header.
+/// </summary>
+public sealed class TransactionTableGroup(string kopfText, string summeText, IReadOnlyList<TransactionTableRow> rows)
+{
+    public string KopfText { get; } = kopfText;
+    public string SummeText { get; } = summeText;
+    public bool HasKopf => KopfText.Length > 0;
+    public bool HasSumme => SummeText.Length > 0;
+    public IReadOnlyList<TransactionTableRow> Rows { get; } = rows;
+
+    /// <summary>Screen reader text for the day header.</summary>
+    public string KopfBeschreibung => HasSumme ? $"{KopfText}, {SummeText}" : KopfText;
+}
+
+public static class TransactionTableGrouping
+{
+    /// <param name="sortedRows">Rows already in display order.</param>
+    public static List<TransactionTableGroup> Group(
+        IReadOnlyList<TransactionTableRow> sortedRows,
+        TransactionSortColumn column,
+        CultureInfo culture,
+        CultureInfo currencyCulture,
+        DateTime today)
+    {
+        if (sortedRows.Count == 0)
+            return [];
+
+        if (column != TransactionSortColumn.Datum)
+            return [new TransactionTableGroup(string.Empty, string.Empty, sortedRows)];
+
+        var groups = new List<TransactionTableGroup>();
+        var current = new List<TransactionTableRow>();
+        DateTime? day = null;
+
+        void Flush()
+        {
+            if (day is null || current.Count == 0)
+                return;
+            var countable = current.Where(r => !r.Transaction.IsTransfer).ToList();
+            var summe = countable.Count == 0
+                ? string.Empty
+                : TransactionGroup.FormatSigned(countable.Sum(r => r.SignedAmount), currencyCulture);
+            groups.Add(new TransactionTableGroup(
+                TransactionGroup.FormatKopfText(day.Value, isMonthGroup: false, culture, today),
+                summe,
+                current));
+            current = [];
+        }
+
+        foreach (var row in sortedRows)
+        {
+            var d = row.Transaction.Datum.Date;
+            if (day != d)
+            {
+                Flush();
+                day = d;
+            }
+            current.Add(row);
+        }
+        Flush();
+        return groups;
+    }
+}

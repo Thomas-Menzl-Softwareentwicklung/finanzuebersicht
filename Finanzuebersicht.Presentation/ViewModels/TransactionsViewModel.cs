@@ -138,6 +138,10 @@ public partial class TransactionsViewModel(
     [ObservableProperty]
     private ObservableCollection<TransactionTableRow> desktopRows = [];
 
+    /// <summary>Rows as shown: one block per day when sorted by date, otherwise one block.</summary>
+    [ObservableProperty]
+    private ObservableCollection<TransactionTableGroup> desktopGroups = [];
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(DatumSortIndicator))]
     [NotifyPropertyChangedFor(nameof(TitelSortIndicator))]
@@ -180,8 +184,18 @@ public partial class TransactionsViewModel(
             SortAscending = TransactionTable.DefaultAscending(parsed);
         }
 
-        DesktopRows = new ObservableCollection<TransactionTableRow>(
-            TransactionTable.Sort(DesktopRows, SortColumn, SortAscending, System.Globalization.CultureInfo.CurrentCulture));
+        SetDesktopRows(TransactionTable.Sort(DesktopRows, SortColumn, SortAscending, System.Globalization.CultureInfo.CurrentCulture));
+    }
+
+    private void SetDesktopRows(List<TransactionTableRow> sorted)
+    {
+        DesktopRows = new ObservableCollection<TransactionTableRow>(sorted);
+        DesktopGroups = new ObservableCollection<TransactionTableGroup>(TransactionTableGrouping.Group(
+            sorted,
+            SortColumn,
+            System.Globalization.CultureInfo.CurrentCulture,
+            Finanzuebersicht.Core.Services.CurrencyCulture.Instance,
+            DateTime.Today));
     }
 
     [RelayCommand]
@@ -207,8 +221,7 @@ public partial class TransactionsViewModel(
             AccountMap,
             System.Globalization.CultureInfo.CurrentCulture,
             Finanzuebersicht.Core.Services.CurrencyCulture.Instance);
-        DesktopRows = new ObservableCollection<TransactionTableRow>(
-            TransactionTable.Sort(rows, SortColumn, SortAscending, System.Globalization.CultureInfo.CurrentCulture));
+        SetDesktopRows(TransactionTable.Sort(rows, SortColumn, SortAscending, System.Globalization.CultureInfo.CurrentCulture));
 
         SelectedRow = null;
         SelectRow(selectedId == null ? null : DesktopRows.FirstOrDefault(r => r.Transaction.Id == selectedId));
