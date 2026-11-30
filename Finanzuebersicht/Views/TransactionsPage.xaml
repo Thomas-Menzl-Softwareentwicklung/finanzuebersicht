@@ -392,6 +392,41 @@
                                 IsGrouped="False"
                                 SelectionMode="None"
                                 ItemTemplate="{StaticResource TransactionGroupCardTemplate}">
+                    <!-- Monatsvergleich: Ausgaben dieses Monats ggü. Vormonat (scrollt mit der Liste) -->
+                    <CollectionView.Header>
+                        <Border Margin="16,4,16,0" Padding="14,10"
+                                StrokeShape="RoundRectangle 14" Stroke="Transparent"
+                                IsVisible="{Binding ShowMonatsVergleich}"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource CardBackground}, Dark={StaticResource CardBackgroundDark}}"
+                                SemanticProperties.Description="{Binding MonatsVergleichBeschreibung}">
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+                                <VerticalStackLayout Spacing="1" VerticalOptions="Center">
+                                    <Label Text="{loc:Translate Lbl_Ausgaben}" FontSize="11"
+                                           TextColor="{AppThemeBinding Light={StaticResource TextTertiary}, Dark={StaticResource Gray600}}" />
+                                    <Label Text="{Binding AusgabenMonatText}" FontSize="16" FontAttributes="Bold" />
+                                </VerticalStackLayout>
+                                <Label Grid.Column="1" Text="{Binding VergleichText}"
+                                       FontSize="13" FontAttributes="Bold"
+                                       VerticalOptions="Center" LineBreakMode="WordWrap"
+                                       TextColor="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}">
+                                    <Label.Triggers>
+                                        <DataTrigger TargetType="Label" Binding="{Binding IsAusgabenNiedriger}" Value="True">
+                                            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Einnahme}, Dark={StaticResource EinnahmeDark}}" />
+                                        </DataTrigger>
+                                    </Label.Triggers>
+                                </Label>
+                                <!-- Mini-Balken: Vormonat grau, aktueller Monat blau -->
+                                <HorizontalStackLayout Grid.Column="2" Spacing="3" HeightRequest="28" VerticalOptions="Center">
+                                    <BoxView WidthRequest="10" HeightRequest="{Binding VormonatBarHeight}" VerticalOptions="End"
+                                             CornerRadius="2"
+                                             Color="{AppThemeBinding Light={StaticResource Gray300}, Dark={StaticResource Gray700}}" />
+                                    <BoxView WidthRequest="10" HeightRequest="{Binding AktuellBarHeight}" VerticalOptions="End"
+                                             CornerRadius="2"
+                                             Color="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}" />
+                                </HorizontalStackLayout>
+                            </Grid>
+                        </Border>
+                    </CollectionView.Header>
                     <CollectionView.EmptyView>
                         <controls:EmptyStateView IconImage="transactions.png"
                                                  IconAccessibilityDescription="{loc:Translate Nav_Transaktionen}"

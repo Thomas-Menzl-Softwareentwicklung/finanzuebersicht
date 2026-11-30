@@ -96,6 +96,43 @@ public partial class TransactionsViewModel(
     [ObservableProperty]
     private bool isLoading;
 
+    // --- Monatsvergleich (Ausgaben ggü. Vormonat) ---
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowMonatsVergleich))]
+    [NotifyPropertyChangedFor(nameof(AusgabenMonatText))]
+    [NotifyPropertyChangedFor(nameof(VergleichText))]
+    [NotifyPropertyChangedFor(nameof(IsAusgabenNiedriger))]
+    [NotifyPropertyChangedFor(nameof(AktuellBarHeight))]
+    [NotifyPropertyChangedFor(nameof(VormonatBarHeight))]
+    [NotifyPropertyChangedFor(nameof(MonatsVergleichBeschreibung))]
+    private MonthExpenseComparison monatsVergleich = new(0m, 0m);
+
+    private const double MiniBarMaxHeight = 28;
+    private const double MiniBarMinHeight = 3;
+
+    public bool ShowMonatsVergleich => MonatsVergleich.HasData;
+
+    public string AusgabenMonatText =>
+        MonatsVergleich.Aktuell.ToString("C", Finanzuebersicht.Core.Services.CurrencyCulture.Instance);
+
+    public string AktuellerMonatName =>
+        AktuellerMonat.ToString("MMMM", System.Globalization.CultureInfo.CurrentCulture);
+
+    /// <summary>"−46 % ggü. September" or "September: keine Ausgaben".</summary>
+    public string VergleichText => MonatsVergleich.HasVormonat
+        ? $"{MonatsVergleich.FormatChange(System.Globalization.CultureInfo.CurrentCulture)} {_loc.GetString(ResourceKeys.Lbl_VergleichVormonat, VormonatChipLabel)}"
+        : _loc.GetString(ResourceKeys.Lbl_VormonatKeineAusgaben, VormonatChipLabel);
+
+    public bool IsAusgabenNiedriger => MonatsVergleich.IsLower;
+
+    public double AktuellBarHeight => MiniBarMinHeight + (MiniBarMaxHeight - MiniBarMinHeight) * MonatsVergleich.AktuellRatio;
+
+    public double VormonatBarHeight => MiniBarMinHeight + (MiniBarMaxHeight - MiniBarMinHeight) * MonatsVergleich.VormonatRatio;
+
+    public string MonatsVergleichBeschreibung =>
+        _loc.GetString(ResourceKeys.A11y_AusgabenVergleich, AktuellerMonatName, AusgabenMonatText, VergleichText);
+
     // --- Suche & Filter ---
 
     [ObservableProperty]
@@ -308,6 +345,9 @@ public partial class TransactionsViewModel(
     {
         OnPropertyChanged(nameof(VormonatChipLabel));
         OnPropertyChanged(nameof(NaechsterChipLabel));
+        OnPropertyChanged(nameof(AktuellerMonatName));
+        OnPropertyChanged(nameof(VergleichText));
+        OnPropertyChanged(nameof(MonatsVergleichBeschreibung));
     }
 
     protected override async Task OnMonthChangedAsync()
@@ -465,6 +505,7 @@ public partial class TransactionsViewModel(
                 CategoryNameMap = data.CategoryNameMap;
                 ColorMap = data.ColorMap;
                 AccountMap = data.AccountMap;
+                MonatsVergleich = new MonthExpenseComparison(data.AusgabenMonat, data.AusgabenVormonat);
 
                 if (AvailableKategorien.Count == 0)
                     await LoadKategorienAsync();
@@ -694,6 +735,8 @@ public partial class TransactionsViewModel(
     {
         CurrencyDisplayRefresh.RebindTransactionGroups(TransaktionsGruppen);
         CurrencyDisplayRefresh.RebindTransactionGroups(SearchErgebnisGruppen);
+        OnPropertyChanged(nameof(AusgabenMonatText));
+        OnPropertyChanged(nameof(MonatsVergleichBeschreibung));
         if (TransactionTemplates.Count > 0)
             TransactionTemplates = CurrencyDisplayRefresh.Clone(TransactionTemplates);
     }
