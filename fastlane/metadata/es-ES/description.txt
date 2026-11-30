@@ -20,5 +20,5 @@ Mantén tus datos al día en iPhone, iPad y Mac con tu iCloud privado. La sincro
 
 Para iPhone, iPad y Mac. Disponible en alemán, inglés, español y francés. Con modo oscuro y compatibilidad con VoiceOver.
 
-Política de privacidad: https://finanzuebersicht.thomasmenzl.de/en/privacy.html
+Política de privacidad: https://finanzuebersicht.thomasmenzl.de/es/privacy.html
 Condiciones de uso: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/

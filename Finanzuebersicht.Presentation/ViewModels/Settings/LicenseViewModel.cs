@@ -352,14 +352,19 @@ public partial class LicenseViewModel : ObservableObject
 
     private string ResolvePrivacyPolicyUrl()
     {
-        // German site for German; every other language (en, es, fr, …) gets the English site.
+        // The site has de, es and fr pages; every other language gets the English one.
         var code = _loc.CurrentLanguageCode;
         if (string.IsNullOrEmpty(code))
             code = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
 
-        return code.StartsWith("de", StringComparison.OrdinalIgnoreCase)
-            ? StoreLegalUrls.PrivacyPolicyDe
-            : StoreLegalUrls.PrivacyPolicyEn;
+        var language = code.Length >= 2 ? code[..2].ToLowerInvariant() : code;
+        return language switch
+        {
+            "de" => StoreLegalUrls.PrivacyPolicyDe,
+            "es" => StoreLegalUrls.PrivacyPolicyEs,
+            "fr" => StoreLegalUrls.PrivacyPolicyFr,
+            _ => StoreLegalUrls.PrivacyPolicyEn,
+        };
     }
 
     private async Task OpenLegalUrlAsync(string url)

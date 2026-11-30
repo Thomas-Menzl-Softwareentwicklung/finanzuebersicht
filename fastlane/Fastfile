@@ -44,6 +44,20 @@ def require_mac_screenshots!
   end
 end
 
+# es-ES and fr-FR use the English store screenshots for now (no own captures).
+ENGLISH_SCREENSHOT_LOCALES = %w[es-ES fr-FR].freeze
+
+def mirror_english_screenshots!(screenshots_path)
+  source = File.join(screenshots_path, "en-US")
+  UI.user_error!("No en-US screenshots in #{screenshots_path}") unless File.directory?(source)
+
+  ENGLISH_SCREENSHOT_LOCALES.each do |locale|
+    target = File.join(screenshots_path, locale)
+    FileUtils.rm_rf(target)
+    FileUtils.cp_r(source, target)
+  end
+end
+
 def require_store_ipa!
   unless File.exist?(STORE_IPA_PATH)
     UI.user_error!(
@@ -196,6 +210,7 @@ platform :ios do
   lane :upload_listing do
     require_asc_api_key!
     render_store_screenshots
+    mirror_english_screenshots!(STORE_SCREENSHOTS_PATH)
     upload_to_app_store(listing_upload_options(
       platform: "ios", skip_screenshots: false, screenshots_path: STORE_SCREENSHOTS_PATH
     ))
@@ -211,6 +226,7 @@ platform :ios do
   lane :upload_listing_mac do
     require_asc_api_key!
     render_store_screenshots_mac
+    mirror_english_screenshots!(MAC_STORE_SCREENSHOTS_PATH)
     # iOS + Mac share ASC_APP_VERSION (both on 1.25+).
     opts = listing_upload_options(
       platform: "osx",
