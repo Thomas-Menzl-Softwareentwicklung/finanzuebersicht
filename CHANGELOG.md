@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Hinzugefügt
+
+- Transaktionen: Monatsvergleich über der Liste: Ausgaben des Monats, Veränderung zum Vormonat in Prozent und Mini-Balken; berücksichtigt den Kontofilter
+
 ### Geändert
 
 - Transaktionen: Tageskopf mit Wochentag und Tagessumme (ohne Umbuchungen); zweite Zeile zeigt Kategorie, Konto (ab zwei Konten) und „Dauerauftrag“

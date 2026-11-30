@@ -411,6 +411,9 @@ Bitte starte die App neu.</value></data>
   <data name="Lbl_BudgetAufgebraucht" xml:space="preserve"><value>Budget aufgebraucht oder überschritten</value></data>
   <data name="Lbl_HaeufigVerwendet" xml:space="preserve"><value>Häufig verwendet</value></data>
   <data name="Lbl_AusDauerauftrag" xml:space="preserve"><value>Dauerauftrag</value></data>
+  <data name="Lbl_VergleichVormonat" xml:space="preserve"><value>ggü. {0}</value></data>
+  <data name="Lbl_VormonatKeineAusgaben" xml:space="preserve"><value>{0}: keine Ausgaben</value></data>
+  <data name="A11y_AusgabenVergleich" xml:space="preserve"><value>Ausgaben im {0}: {1}, {2}</value></data>
   <data name="Lbl_ImportFilterAlle" xml:space="preserve"><value>Alle</value></data>
   <data name="Lbl_ImportFilterBereit" xml:space="preserve"><value>Bereit</value></data>
   <data name="Lbl_ImportFilterDuplikate" xml:space="preserve"><value>Duplikate</value></data>
