@@ -477,7 +477,24 @@
                                 SelectionMode="None"
                                 ItemTemplate="{StaticResource TransactionGroupCardTemplate}">
                     <CollectionView.Header>
-                        <controls:MonthComparisonCard Margin="16,4,16,0" />
+                        <VerticalStackLayout Spacing="8">
+                            <!-- Kontofilter (Tipp aufs Konto im Dashboard): Chip mit ✕ hebt ihn auf -->
+                            <ContentView IsVisible="{Binding HasAccountFilter}">
+                            <Border HorizontalOptions="Start" Margin="16,8,16,0"
+                                    Padding="12,6,8,6" StrokeShape="RoundRectangle 16" Stroke="Transparent"
+                                    BackgroundColor="{AppThemeBinding Light={StaticResource SidebarSelection}, Dark={StaticResource SidebarSelectionDark}}">
+                                <HorizontalStackLayout Spacing="8">
+                                    <Label Text="{Binding AccountFilterText}" FontSize="14" FontAttributes="Bold" VerticalOptions="Center" />
+                                    <Button Text="✕" FontSize="13" Padding="0" WidthRequest="28" HeightRequest="28" CornerRadius="14"
+                                            BackgroundColor="Transparent"
+                                            TextColor="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}"
+                                            SemanticProperties.Description="{loc:Translate A11y_KontoFilterEntfernen}"
+                                            Command="{Binding ClearAccountFilterCommand}" />
+                                </HorizontalStackLayout>
+                            </Border>
+                            </ContentView>
+                            <controls:MonthComparisonCard Margin="16,4,16,0" />
+                        </VerticalStackLayout>
                     </CollectionView.Header>
                     <CollectionView.EmptyView>
                         <controls:EmptyStateView IconImage="transactions.png"
