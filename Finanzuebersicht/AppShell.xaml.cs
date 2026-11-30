@@ -34,7 +34,10 @@ public partial class AppShell : Shell
 
 		if (DesktopChrome.IsDesktop)
 		{
-			// TabBar stays visible for discoverability; "Gehe zu" + ⌘1–⌘5 are extras.
+			// SPIKE #354: Flyout fest als Sidebar, Tab-Leiste ausblenden. "Gehe zu" + ⌘1–⌘5 bleiben.
+			FlyoutBehavior = FlyoutBehavior.Locked;
+			if (Items.Count > 0)
+				Shell.SetTabBarIsVisible(Items[0], false);
 			RebuildGoToItems();
 			DesktopMenuBridge.GoToRouteAsync = GoToTabAsync;
 			DesktopMenuBridge.OpenSettingsHandler = () => _ = OpenSettingsAsync();
