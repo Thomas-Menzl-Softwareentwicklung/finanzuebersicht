@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Mac sidebar (#354): Shell flyout content. Main areas, accounts with balance, management + settings. -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:vm="clr-namespace:Finanzuebersicht.ViewModels"
+             xmlns:controls="clr-namespace:Finanzuebersicht.Controls"
+             x:Class="Finanzuebersicht.Controls.SidebarView"
+             x:DataType="vm:SidebarViewModel"
+             BackgroundColor="{AppThemeBinding Light={StaticResource SidebarBackground}, Dark={StaticResource SidebarBackgroundDark}}">
+
+    <ContentView.Resources>
+        <DataTemplate x:Key="SidebarItemTemplate" x:DataType="vm:SidebarItem">
+            <Border StrokeShape="RoundRectangle 7" Stroke="Transparent" Padding="8,5" Margin="0,1"
+                    BackgroundColor="Transparent"
+                    SemanticProperties.Description="{Binding Title}">
+                <Border.Triggers>
+                    <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+                        <Setter Property="BackgroundColor"
+                                Value="{AppThemeBinding Light={StaticResource SidebarSelection}, Dark={StaticResource SidebarSelectionDark}}" />
+                    </DataTrigger>
+                </Border.Triggers>
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer
+                        Command="{Binding Source={RelativeSource AncestorType={x:Type controls:SidebarView}}, Path=BindingContext.NavigateCommand}"
+                        CommandParameter="{Binding .}" />
+                </Border.GestureRecognizers>
+                <Grid ColumnDefinitions="18,*" ColumnSpacing="9">
+                    <Image Source="{Binding Icon}" WidthRequest="16" HeightRequest="16" VerticalOptions="Center">
+                        <Image.Behaviors>
+                            <toolkit:IconTintColorBehavior
+                                TintColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}" />
+                        </Image.Behaviors>
+                    </Image>
+                    <Label Grid.Column="1" Text="{Binding Title}" FontSize="13" VerticalOptions="Center"
+                           LineBreakMode="TailTruncation"
+                           TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource TextPrimaryDark}}" />
+                </Grid>
+            </Border>
+        </DataTemplate>
+    </ContentView.Resources>
+
+    <Grid RowDefinitions="*,Auto" Padding="10,8,10,10">
+        <ScrollView>
+            <VerticalStackLayout Spacing="2">
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Sections}"
+                                     BindableLayout.ItemTemplate="{StaticResource SidebarItemTemplate}" />
+
+                <!-- Konten mit Saldo -->
+                <VerticalStackLayout IsVisible="{Binding HasAccounts}" Spacing="0" Margin="0,14,0,0">
+                    <Label Text="{Binding AccountsHeader}" FontSize="11" FontAttributes="Bold" Margin="8,0,8,4"
+                           TextColor="{AppThemeBinding Light={StaticResource TextTertiary}, Dark={StaticResource Gray600}}"
+                           SemanticProperties.HeadingLevel="Level2" />
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding Accounts}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:SidebarAccount">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Padding="8,4">
+                                    <Grid.GestureRecognizers>
+                                        <TapGestureRecognizer
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type controls:SidebarView}}, Path=BindingContext.OpenAccountCommand}"
+                                            CommandParameter="{Binding .}" />
+                                    </Grid.GestureRecognizers>
+                                    <Label Text="{Binding Name}" FontSize="13" LineBreakMode="TailTruncation"
+                                           TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource TextPrimaryDark}}" />
+                                    <Label Grid.Column="1" Text="{Binding SaldoText}" FontSize="12" HorizontalTextAlignment="End"
+                                           TextColor="{AppThemeBinding Light={StaticResource TextTertiary}, Dark={StaticResource Gray600}}">
+                                        <Label.Triggers>
+                                            <DataTrigger TargetType="Label" Binding="{Binding IsNegative}" Value="True">
+                                                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Ausgabe}, Dark={StaticResource AusgabeDark}}" />
+                                            </DataTrigger>
+                                        </Label.Triggers>
+                                    </Label>
+                                </Grid>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Padding="8,6,8,0">
+                        <Label Text="{Binding GesamtSaldoLabel}" FontSize="12" FontAttributes="Bold"
+                               TextColor="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}" />
+                        <Label Grid.Column="1" Text="{Binding GesamtSaldoText}" FontSize="12" FontAttributes="Bold"
+                               TextColor="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}" />
+                    </Grid>
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- Verwaltung + Einstellungen unten -->
+        <VerticalStackLayout Grid.Row="1" Spacing="0"
+                             BindableLayout.ItemsSource="{Binding FooterItems}"
+                             BindableLayout.ItemTemplate="{StaticResource SidebarItemTemplate}" />
+    </Grid>
+</ContentView>

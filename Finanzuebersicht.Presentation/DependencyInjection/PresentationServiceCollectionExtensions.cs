@@ -34,6 +34,8 @@ public static class PresentationServiceCollectionExtensions
         services.AddTransient<TransactionTemplatesCoordinator>();
         services.AddTransient<TransactionSearchCoordinator>();
         services.AddTransient<TransactionsViewModel>();
+        // Mac sidebar: one instance per app, lives as long as the Shell (#354).
+        services.AddSingleton<SidebarViewModel>();
         services.AddTransient<TransactionDetailViewModel>();
         services.AddTransient<QuickExpenseCaptureViewModel>();
         services.AddTransient<RecurringTransactionsViewModel>();

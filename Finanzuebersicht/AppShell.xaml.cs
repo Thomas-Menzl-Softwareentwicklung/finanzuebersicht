@@ -1,8 +1,10 @@
+using Finanzuebersicht.Controls;
 using Finanzuebersicht.Helpers;
 using Finanzuebersicht.Navigation;
 using Finanzuebersicht.Presentation.Services;
 using Finanzuebersicht.Resources.Strings;
 using Finanzuebersicht.Services;
+using Finanzuebersicht.ViewModels;
 using Finanzuebersicht.Views;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -12,6 +14,7 @@ public partial class AppShell : Shell
 {
 	IAppEvents? _appEvents;
 	bool _desktopLanguageHooked;
+	SidebarViewModel? _sidebar;
 
 	public AppShell()
 	{
@@ -34,7 +37,8 @@ public partial class AppShell : Shell
 
 		if (DesktopChrome.IsDesktop)
 		{
-			// SPIKE #354: Flyout fest als Sidebar, Tab-Leiste ausblenden. "Gehe zu" + ⌘1–⌘5 bleiben.
+			// Mac sidebar (#354): Shell flyout stays open as sidebar, tab bar hidden.
+			// Content is our own SidebarView (set once services are available). "Gehe zu" + ⌘1–⌘5 stay.
 			FlyoutBehavior = FlyoutBehavior.Locked;
 			if (Items.Count > 0)
 				Shell.SetTabBarIsVisible(Items[0], false);
@@ -68,11 +72,28 @@ public partial class AppShell : Shell
 
 		_desktopLanguageHooked = true;
 		_appEvents.LanguageChanged += OnDesktopLanguageChanged;
+
+		_sidebar = Handler.MauiContext.Services.GetService<SidebarViewModel>();
+		if (_sidebar is null)
+			return;
+
+		FlyoutContent = new SidebarView { BindingContext = _sidebar };
+		_sidebar.UpdateCurrentLocation(CurrentState?.Location?.ToString());
+		_appEvents.DataChanged += OnSidebarDataChanged;
+		_appEvents.CurrencyChanged += OnSidebarDataChanged;
+		_ = _sidebar.LoadAsync();
+	}
+
+	void OnSidebarDataChanged()
+	{
+		if (_sidebar is { } sidebar)
+			MainThread.BeginInvokeOnMainThread(() => _ = sidebar.LoadAsync());
 	}
 
 	void OnDesktopLanguageChanged()
 	{
 		RebuildGoToItems();
+		_sidebar?.RefreshTitles();
 		if (CurrentPage is Page page)
 			DesktopChrome.RefreshPageActions(page);
 #if MACCATALYST
@@ -95,6 +116,7 @@ public partial class AppShell : Shell
 
 	void OnShellNavigated(object? sender, ShellNavigatedEventArgs e)
 	{
+		_sidebar?.UpdateCurrentLocation(e.Current?.Location?.ToString());
 		if (CurrentPage is Page page)
 			DesktopChrome.PublishPageActions(page);
 	}
