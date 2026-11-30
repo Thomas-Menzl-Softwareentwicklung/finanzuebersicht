@@ -10,7 +10,8 @@ public class SidebarViewModelTests
     private static SidebarViewModel CreateSut(
         out INavigationService navigation,
         List<Account>? accounts = null,
-        List<Transaction>? transactions = null)
+        List<Transaction>? transactions = null,
+        AccountFilterState? accountFilter = null)
     {
         navigation = Substitute.For<INavigationService>();
         var accountRepository = Substitute.For<IAccountRepository>();
@@ -21,7 +22,8 @@ public class SidebarViewModelTests
         var loc = Substitute.For<ILocalizationService>();
         loc.GetString(Arg.Any<string>()).Returns(ci => $"[{ci.Arg<string>()}]");
 
-        return new SidebarViewModel(navigation, new GetAccountBalancesUseCase(accountRepository, transactionRepository), loc);
+        return new SidebarViewModel(navigation, new GetAccountBalancesUseCase(accountRepository, transactionRepository), loc,
+            accountFilter: accountFilter);
     }
 
     [Fact]
@@ -107,5 +109,56 @@ public class SidebarViewModelTests
 
         await navigation.Received(1).GoToAsync(Routes.AccountDetail,
             Arg.Is<IDictionary<string, object>>(d => (string)d[NavigationQueryKeys.AccountId] == "giro"));
+    }
+
+    [Fact]
+    public async Task FilterByAccount_SetsFilter_NavigatesToTransactions_SecondClickClears()
+    {
+        var filter = new AccountFilterState();
+        var sut = CreateSut(out var navigation,
+            accounts: [new Account { Id = "giro", Name = "Girokonto" }, new Account { Id = "cc", Name = "Kreditkarte" }],
+            accountFilter: filter);
+        await sut.LoadAsync();
+        var giro = sut.Accounts.Single(a => a.Id == "giro");
+
+        await sut.FilterByAccountCommand.ExecuteAsync(giro);
+
+        Assert.Equal("giro", filter.AccountId);
+        Assert.True(giro.IsFiltered);
+        Assert.False(sut.Accounts.Single(a => a.Id == "cc").IsFiltered);
+        await navigation.Received(1).GoToAsync(Routes.TransactionsTab);
+
+        await sut.FilterByAccountCommand.ExecuteAsync(giro);
+
+        Assert.Null(filter.AccountId);
+        Assert.False(giro.IsFiltered);
+    }
+
+    [Fact]
+    public async Task AccountFilterClearedElsewhere_UpdatesHighlight()
+    {
+        var filter = new AccountFilterState();
+        var sut = CreateSut(out _, accounts: [new Account { Id = "giro", Name = "Girokonto" }], accountFilter: filter);
+        await sut.LoadAsync();
+        filter.Set("giro");
+        Assert.True(sut.Accounts.Single().IsFiltered);
+
+        filter.Set(null);
+
+        Assert.False(sut.Accounts.Single().IsFiltered);
+    }
+
+    [Fact]
+    public void ToggleCompact_HidesTitlesAndAccounts()
+    {
+        var sut = CreateSut(out _);
+        Assert.True(sut.IsExpanded);
+
+        sut.ToggleCompactCommand.Execute(null);
+
+        Assert.True(sut.IsCompact);
+        Assert.False(sut.IsExpanded);
+        Assert.False(sut.ShowAccounts);
+        Assert.Equal("›", sut.ToggleGlyph);
     }
 }

@@ -439,6 +439,14 @@ public static class ResourceKeys
     public const string Lbl_VergleichVormonat = nameof(Lbl_VergleichVormonat);
     public const string Lbl_VormonatKeineAusgaben = nameof(Lbl_VormonatKeineAusgaben);
     public const string Lbl_InspectorLeer = nameof(Lbl_InspectorLeer);
+    public const string Lbl_KontoFilter = nameof(Lbl_KontoFilter);
+    public const string A11y_KontoFilterEntfernen = nameof(A11y_KontoFilterEntfernen);
+    public const string Menu_SeitenleisteUmschalten = nameof(Menu_SeitenleisteUmschalten);
+    public const string A11y_SeitenleisteEinklappen = nameof(A11y_SeitenleisteEinklappen);
+    public const string A11y_SeitenleisteAusklappen = nameof(A11y_SeitenleisteAusklappen);
+    public const string Dlg_UngespeicherteAenderungen = nameof(Dlg_UngespeicherteAenderungen);
+    public const string Dlg_UngespeicherteAenderungenFrage = nameof(Dlg_UngespeicherteAenderungenFrage);
+    public const string Btn_Verwerfen = nameof(Btn_Verwerfen);
     public const string A11y_AusgabenVergleich = nameof(A11y_AusgabenVergleich);
     public const string Lbl_ImportFilterAlle = nameof(Lbl_ImportFilterAlle);
     public const string Lbl_ImportFilterBereit = nameof(Lbl_ImportFilterBereit);

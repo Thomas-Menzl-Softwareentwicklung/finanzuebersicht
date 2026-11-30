@@ -11,6 +11,7 @@ using Finanzuebersicht.Core.Services;
 using Finanzuebersicht.Models;
 using Finanzuebersicht.Navigation;
 using Finanzuebersicht.Presentation.Services;
+using Finanzuebersicht.Resources.Strings;
 using Finanzuebersicht.ViewModels;
 using Microsoft.Extensions.Logging;
 
@@ -532,11 +533,11 @@ public class TransactionsViewModelTests
         Assert.Equal(new[] { "t-rewe", "t-gehalt", "t-aldi" }, viewModel.DesktopRows.Select(r => r.Transaction.Id));
 
         var gehalt = viewModel.DesktopRows.Single(r => r.Transaction.Id == "t-gehalt");
-        viewModel.SelectRowCommand.Execute(gehalt);
+        await viewModel.SelectRowCommand.ExecuteAsync(gehalt);
         Assert.True(gehalt.IsSelected);
 
         var rewe = viewModel.DesktopRows.Single(r => r.Transaction.Id == "t-rewe");
-        viewModel.SelectRowCommand.Execute(rewe);
+        await viewModel.SelectRowCommand.ExecuteAsync(rewe);
         Assert.False(gehalt.IsSelected);
         Assert.True(rewe.IsSelected);
 
@@ -549,12 +550,17 @@ public class TransactionsViewModelTests
     }
 
     private static (TransactionsViewModel Vm, ITransactionRepository SaveRepository, List<Transaction> Data) CreateInspectorSut()
+        => CreateInspectorSut(out _);
+
+    private static (TransactionsViewModel Vm, ITransactionRepository SaveRepository, List<Transaction> Data) CreateInspectorSut(
+        out IDialogService dialogService, AccountFilterState? accountFilter = null)
     {
         var monthStart = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
         var data = new List<Transaction>
         {
             new() { Id = "t-rewe", Titel = "Rewe", Betrag = 58m, Typ = TransactionType.Ausgabe, Datum = monthStart.AddDays(2), KategorieId = "cat-food" },
             new() { Id = "t-move", Titel = "Umbuchung", Betrag = 100m, Typ = TransactionType.Ausgabe, Datum = monthStart.AddDays(1), IsTransfer = true, TransferGroupId = "g1" },
+            new() { Id = "t-kino", Titel = "Kino", Betrag = 24m, Typ = TransactionType.Ausgabe, Datum = monthStart, KategorieId = "cat-ent", AccountId = "acc-cc" },
         };
 
         var transactionRepository = Substitute.For<ITransactionRepository>();
@@ -567,7 +573,10 @@ public class TransactionsViewModelTests
             new() { Id = "cat-ent", Name = "Unterhaltung" },
         }));
         var accountRepository = Substitute.For<IAccountRepository>();
-        accountRepository.GetAccountsAsync().Returns(_ => Task.FromResult(new List<Account>()));
+        accountRepository.GetAccountsAsync().Returns(_ => Task.FromResult(new List<Account>
+        {
+            new() { Id = "acc-cc", Name = "Kreditkarte" },
+        }));
         var saveRepository = Substitute.For<ITransactionRepository>();
         saveRepository.SaveTransactionAsync(Arg.Any<Transaction>()).Returns(Task.CompletedTask);
 
@@ -578,13 +587,14 @@ public class TransactionsViewModelTests
             categoryRepository,
             accountRepository,
             accountRepository,
+            out dialogService,
             out _,
             out _,
             out _,
             out _,
             out _,
-            out _,
-            saveRepository);
+            saveRepository,
+            accountFilter: accountFilter);
         return (vm, saveRepository, data);
     }
 
@@ -597,7 +607,7 @@ public class TransactionsViewModelTests
         Assert.True(vm.IsInspectorEmpty);
         Assert.False(vm.SaveInspectorCommand.CanExecute(null));
 
-        vm.SelectRowCommand.Execute(vm.DesktopRows.Single(r => r.Transaction.Id == "t-rewe"));
+        await vm.SelectRowCommand.ExecuteAsync(vm.DesktopRows.Single(r => r.Transaction.Id == "t-rewe"));
         await vm.RevertInspectorCommand.ExecuteAsync(null); // awaits the form fill
 
         Assert.True(vm.IsInspectorEditing);
@@ -613,7 +623,7 @@ public class TransactionsViewModelTests
         var (vm, _, _) = CreateInspectorSut();
         await vm.LoadTransaktionenCommand.ExecuteAsync(null);
 
-        vm.SelectRowCommand.Execute(vm.DesktopRows.Single(r => r.Transaction.Id == "t-move"));
+        await vm.SelectRowCommand.ExecuteAsync(vm.DesktopRows.Single(r => r.Transaction.Id == "t-move"));
 
         Assert.True(vm.IsInspectorTransfer);
         Assert.False(vm.IsInspectorEditing);
@@ -626,7 +636,7 @@ public class TransactionsViewModelTests
     {
         var (vm, saveRepository, _) = CreateInspectorSut();
         await vm.LoadTransaktionenCommand.ExecuteAsync(null);
-        vm.SelectRowCommand.Execute(vm.DesktopRows.Single(r => r.Transaction.Id == "t-rewe"));
+        await vm.SelectRowCommand.ExecuteAsync(vm.DesktopRows.Single(r => r.Transaction.Id == "t-rewe"));
         await vm.RevertInspectorCommand.ExecuteAsync(null);
 
         vm.Inspector!.Titel = "Rewe Markt";
@@ -642,7 +652,7 @@ public class TransactionsViewModelTests
     {
         var (vm, saveRepository, _) = CreateInspectorSut();
         await vm.LoadTransaktionenCommand.ExecuteAsync(null);
-        vm.SelectRowCommand.Execute(vm.DesktopRows.Single(r => r.Transaction.Id == "t-rewe"));
+        await vm.SelectRowCommand.ExecuteAsync(vm.DesktopRows.Single(r => r.Transaction.Id == "t-rewe"));
         await vm.RevertInspectorCommand.ExecuteAsync(null);
 
         vm.Inspector!.Titel = "Tippfehler";
@@ -657,13 +667,101 @@ public class TransactionsViewModelTests
     {
         var (vm, _, data) = CreateInspectorSut();
         await vm.LoadTransaktionenCommand.ExecuteAsync(null);
-        vm.SelectRowCommand.Execute(vm.DesktopRows.Single(r => r.Transaction.Id == "t-rewe"));
+        await vm.SelectRowCommand.ExecuteAsync(vm.DesktopRows.Single(r => r.Transaction.Id == "t-rewe"));
 
         data.RemoveAll(t => t.Id == "t-rewe");
         await vm.LoadTransaktionenCommand.ExecuteAsync(null);
 
         Assert.Null(vm.SelectedRow);
         Assert.True(vm.IsInspectorEmpty);
+    }
+
+    [Fact]
+    public async Task Inspector_SwitchRowWithoutChanges_DoesNotAsk()
+    {
+        var (vm, _, _) = CreateInspectorSut(out var dialog);
+        await vm.LoadTransaktionenCommand.ExecuteAsync(null);
+        await vm.SelectRowCommand.ExecuteAsync(vm.DesktopRows.Single(r => r.Transaction.Id == "t-rewe"));
+
+        await vm.SelectRowCommand.ExecuteAsync(vm.DesktopRows.Single(r => r.Transaction.Id == "t-kino"));
+
+        await dialog.DidNotReceive().ShowConfirmationAsync(
+            ResourceKeys.Dlg_UngespeicherteAenderungen, Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>());
+        Assert.Equal("t-kino", vm.SelectedRow?.Transaction.Id);
+        Assert.Equal("Kino", vm.Inspector!.Titel);
+    }
+
+    [Fact]
+    public async Task Inspector_SwitchRowWithChanges_Discard_LeavesTransactionUnchanged()
+    {
+        var (vm, saveRepository, _) = CreateInspectorSut(out var dialog);
+        await vm.LoadTransaktionenCommand.ExecuteAsync(null);
+        await vm.SelectRowCommand.ExecuteAsync(vm.DesktopRows.Single(r => r.Transaction.Id == "t-rewe"));
+        vm.Inspector!.Titel = "Rewe geändert";
+        dialog.ShowConfirmationAsync(ResourceKeys.Dlg_UngespeicherteAenderungen, Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>())
+            .Returns(Task.FromResult(false));
+
+        await vm.SelectRowCommand.ExecuteAsync(vm.DesktopRows.Single(r => r.Transaction.Id == "t-kino"));
+
+        await dialog.Received(1).ShowConfirmationAsync(
+            ResourceKeys.Dlg_UngespeicherteAenderungen, Arg.Any<string>(), ResourceKeys.Btn_Speichern, ResourceKeys.Btn_Verwerfen);
+        await saveRepository.DidNotReceive().SaveTransactionAsync(Arg.Any<Transaction>());
+        Assert.Equal("t-kino", vm.SelectedRow?.Transaction.Id);
+        Assert.Equal("Kino", vm.Inspector.Titel);
+    }
+
+    [Fact]
+    public async Task Inspector_SwitchRowWithChanges_Save_StoresThenSelectsNewRow()
+    {
+        var (vm, saveRepository, _) = CreateInspectorSut(out var dialog);
+        await vm.LoadTransaktionenCommand.ExecuteAsync(null);
+        await vm.SelectRowCommand.ExecuteAsync(vm.DesktopRows.Single(r => r.Transaction.Id == "t-rewe"));
+        vm.Inspector!.Titel = "Rewe geändert";
+        dialog.ShowConfirmationAsync(ResourceKeys.Dlg_UngespeicherteAenderungen, Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>())
+            .Returns(Task.FromResult(true));
+
+        await vm.SelectRowCommand.ExecuteAsync(vm.DesktopRows.Single(r => r.Transaction.Id == "t-kino"));
+
+        await saveRepository.Received(1).SaveTransactionAsync(Arg.Is<Transaction>(t => t.Id == "t-rewe" && t.Titel == "Rewe geändert"));
+        Assert.Equal("t-kino", vm.SelectedRow?.Transaction.Id);
+        Assert.True(vm.SelectedRow!.IsSelected);
+        Assert.Single(vm.DesktopRows, r => r.IsSelected);
+    }
+
+    [Fact]
+    public async Task Inspector_AfterSave_NoLongerDirty()
+    {
+        var (vm, _, _) = CreateInspectorSut(out var dialog);
+        await vm.LoadTransaktionenCommand.ExecuteAsync(null);
+        await vm.SelectRowCommand.ExecuteAsync(vm.DesktopRows.Single(r => r.Transaction.Id == "t-rewe"));
+        vm.Inspector!.Titel = "Rewe Markt";
+        Assert.True(vm.Inspector.HasUnsavedChanges);
+
+        await vm.SaveInspectorCommand.ExecuteAsync(null);
+
+        Assert.False(vm.Inspector.HasUnsavedChanges);
+    }
+
+    [Fact]
+    public async Task AccountFilter_FromSidebar_ShowsOnlyThatAccount_AndClears()
+    {
+        var filter = new AccountFilterState();
+        var (vm, _, _) = CreateInspectorSut(out _, filter);
+        await vm.LoadTransaktionenCommand.ExecuteAsync(null);
+        Assert.Equal(3, vm.DesktopRows.Count);
+        Assert.False(vm.HasAccountFilter);
+
+        filter.Set("acc-cc");
+        await vm.LoadTransaktionenCommand.ExecuteAsync(null); // settle the reload the change started
+
+        Assert.True(vm.HasAccountFilter);
+        Assert.Equal(new[] { "t-kino" }, vm.DesktopRows.Select(r => r.Transaction.Id));
+
+        vm.ClearAccountFilterCommand.Execute(null);
+        await vm.LoadTransaktionenCommand.ExecuteAsync(null);
+
+        Assert.False(vm.HasAccountFilter);
+        Assert.Equal(3, vm.DesktopRows.Count);
     }
 
     [Fact]
@@ -952,7 +1050,8 @@ public class TransactionsViewModelTests
         IFilePicker? filePicker = null,
         PrepareCsvImportUseCase? prepareCsvImportUseCase = null,
         IImportSessionStore? importSessionStore = null,
-        IUncategorizedCategoryService? uncategorizedCategoryService = null)
+        IUncategorizedCategoryService? uncategorizedCategoryService = null,
+        AccountFilterState? accountFilter = null)
     {
         dialogService = Substitute.For<IDialogService>();
         dialogService.ShowAlertAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>())
@@ -1095,6 +1194,7 @@ public class TransactionsViewModelTests
                 navigationService,
                 dialogService,
                 feedbackService,
-                appEvents));
+                appEvents),
+            accountFilter: accountFilter);
     }
 }

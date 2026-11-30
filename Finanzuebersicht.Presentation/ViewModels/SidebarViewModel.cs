@@ -20,18 +20,22 @@ public sealed partial class SidebarViewModel : ObservableObject
     private readonly GetAccountBalancesUseCase _getAccountBalancesUseCase;
     private readonly ILocalizationService _loc;
     private readonly ILogger<SidebarViewModel>? _logger;
+    private readonly AccountFilterState _accountFilter;
     private string _currentLocation = string.Empty;
 
     public SidebarViewModel(
         INavigationService navigationService,
         GetAccountBalancesUseCase getAccountBalancesUseCase,
         ILocalizationService localizationService,
-        ILogger<SidebarViewModel>? logger = null)
+        ILogger<SidebarViewModel>? logger = null,
+        AccountFilterState? accountFilter = null)
     {
         _navigationService = navigationService;
         _getAccountBalancesUseCase = getAccountBalancesUseCase;
         _loc = localizationService;
         _logger = logger;
+        _accountFilter = accountFilter ?? new AccountFilterState();
+        _accountFilter.Changed += SyncAccountFilter;
 
         Sections =
         [
@@ -54,7 +58,27 @@ public sealed partial class SidebarViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasAccounts))]
+    [NotifyPropertyChangedFor(nameof(ShowAccounts))]
     private ObservableCollection<SidebarAccount> accounts = [];
+
+    /// <summary>Collapsed sidebar: icons only, no titles and no account list (⌃⌘S or the chevron).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsExpanded))]
+    [NotifyPropertyChangedFor(nameof(ShowAccounts))]
+    [NotifyPropertyChangedFor(nameof(ToggleGlyph))]
+    [NotifyPropertyChangedFor(nameof(ToggleDescription))]
+    private bool isCompact;
+
+    public bool IsExpanded => !IsCompact;
+
+    public bool ShowAccounts => HasAccounts && !IsCompact;
+
+    public string ToggleGlyph => IsCompact ? "›" : "‹";
+
+    public string ToggleDescription => _loc.GetString(IsCompact ? ResourceKeys.A11y_SeitenleisteAusklappen : ResourceKeys.A11y_SeitenleisteEinklappen);
+
+    [RelayCommand]
+    private void ToggleCompact() => IsCompact = !IsCompact;
 
     [ObservableProperty]
     private string gesamtSaldoText = string.Empty;
@@ -77,6 +101,7 @@ public sealed partial class SidebarViewModel : ObservableObject
 
             Accounts = new ObservableCollection<SidebarAccount>(active.Select(b =>
                 new SidebarAccount(b.AccountId, b.AccountName, b.Saldo, b.Saldo.ToString("C", culture))));
+            SyncAccountFilter();
             GesamtSaldoText = active.Sum(b => b.Saldo).ToString("C", culture);
         }
         catch (Exception ex)
@@ -97,6 +122,26 @@ public sealed partial class SidebarViewModel : ObservableObject
         return _navigationService.GoToAsync(item.Route);
     }
 
+    /// <summary>
+    /// Account click: shows the transactions of this account (month view). Clicking the
+    /// filtered account again clears the filter.
+    /// </summary>
+    [RelayCommand]
+    private Task FilterByAccount(SidebarAccount? account)
+    {
+        if (account is null)
+            return Task.CompletedTask;
+        _accountFilter.Toggle(account.Id);
+        return _navigationService.GoToAsync(Routes.TransactionsTab);
+    }
+
+    private void SyncAccountFilter()
+    {
+        foreach (var account in Accounts)
+            account.IsFiltered = account.Id == _accountFilter.AccountId;
+    }
+
+    /// <summary>Context menu: opens the account for editing.</summary>
     [RelayCommand]
     private Task OpenAccount(SidebarAccount? account)
     {
@@ -130,6 +175,7 @@ public sealed partial class SidebarViewModel : ObservableObject
             item.Title = _loc.GetString(item.TitleKey);
         OnPropertyChanged(nameof(AccountsHeader));
         OnPropertyChanged(nameof(GesamtSaldoLabel));
+        OnPropertyChanged(nameof(ToggleDescription));
     }
 }
 
@@ -149,7 +195,15 @@ public sealed partial class SidebarItem(string titleKey, string route, string ic
     private bool isSelected;
 }
 
-public sealed record SidebarAccount(string Id, string Name, decimal Saldo, string SaldoText)
+public sealed partial class SidebarAccount(string id, string name, decimal saldo, string saldoText) : ObservableObject
 {
+    public string Id { get; } = id;
+    public string Name { get; } = name;
+    public decimal Saldo { get; } = saldo;
+    public string SaldoText { get; } = saldoText;
     public bool IsNegative => Saldo < 0;
+
+    /// <summary>Transactions are currently filtered to this account.</summary>
+    [ObservableProperty]
+    private bool isFiltered;
 }

@@ -45,6 +45,7 @@ public partial class AppShell : Shell
 			RebuildGoToItems();
 			DesktopMenuBridge.GoToRouteAsync = GoToTabAsync;
 			DesktopMenuBridge.OpenSettingsHandler = () => _ = OpenSettingsAsync();
+			DesktopMenuBridge.ToggleSidebarHandler = () => _sidebar?.ToggleCompactCommand.Execute(null);
 			DesktopMenuBridge.FocusSearchHandler = FocusTransactionsSearch;
 			Navigated += OnShellNavigated;
 			HandlerChanged += OnDesktopHandlerChanged;
@@ -78,11 +79,29 @@ public partial class AppShell : Shell
 			return;
 
 		FlyoutContent = new SidebarView { BindingContext = _sidebar };
+		_sidebar.IsCompact = Preferences.Default.Get(SidebarCompactKey, false);
+		ApplySidebarWidth();
+		_sidebar.PropertyChanged += OnSidebarPropertyChanged;
 		_sidebar.UpdateCurrentLocation(CurrentState?.Location?.ToString());
 		_appEvents.DataChanged += OnSidebarDataChanged;
 		_appEvents.CurrencyChanged += OnSidebarDataChanged;
 		_ = _sidebar.LoadAsync();
 	}
+
+	const string SidebarCompactKey = "sidebar.compact";
+	const double SidebarWidth = 250;
+	const double SidebarCompactWidth = 64;
+
+	void OnSidebarPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+	{
+		if (e.PropertyName != nameof(SidebarViewModel.IsCompact) || _sidebar is null)
+			return;
+		Preferences.Default.Set(SidebarCompactKey, _sidebar.IsCompact);
+		ApplySidebarWidth();
+	}
+
+	void ApplySidebarWidth() =>
+		FlyoutWidth = _sidebar?.IsCompact == true ? SidebarCompactWidth : SidebarWidth;
 
 	void OnSidebarDataChanged()
 	{

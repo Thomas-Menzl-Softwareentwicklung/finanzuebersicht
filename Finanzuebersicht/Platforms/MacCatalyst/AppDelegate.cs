@@ -41,6 +41,7 @@ public class AppDelegate : MauiUIApplicationDelegate
 		BuildSearchKeyCommand(builder);
 		BuildEscapeCommand(builder);
 		BuildSettingsCommand(builder);
+		BuildSidebarCommand(builder);
 	}
 
 	static void BuildGoToMenu(IUIMenuBuilder builder, string title)
@@ -207,6 +208,30 @@ public class AppDelegate : MauiUIApplicationDelegate
 
 	[Export("onDesktopEscape:")]
 	void OnDesktopEscape(UIKeyCommand command) => DesktopMenuBridge.DismissModal();
+
+	static void BuildSidebarCommand(IUIMenuBuilder builder)
+	{
+		// Standard Mac shortcut ⌃⌘S, placed at the top of the View menu.
+		var title = LocalizationResourceManager.Current[ResourceKeys.Menu_SeitenleisteUmschalten];
+		var toggle = UIKeyCommand.Create(
+			title,
+			null,
+			new Selector("onDesktopToggleSidebar:"),
+			"s",
+			UIKeyModifierFlags.Command | UIKeyModifierFlags.Control,
+			null);
+		var menu = UIMenu.Create(
+			string.Empty,
+			null,
+			UIMenuIdentifier.None,
+			UIMenuOptions.DisplayInline,
+			[toggle]);
+		if (UIMenuIdentifier.View.GetConstant() is { } viewId)
+			builder.InsertChildMenuAtStart(menu, viewId);
+	}
+
+	[Export("onDesktopToggleSidebar:")]
+	void OnDesktopToggleSidebar(UIKeyCommand command) => DesktopMenuBridge.ToggleSidebar();
 
 	[Export("onDesktopSettings:")]
 	void OnDesktopSettings(UIKeyCommand command) => DesktopMenuBridge.OpenSettings();
