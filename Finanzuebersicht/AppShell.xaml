@@ -9,9 +9,14 @@
     Title="{loc:Translate Title_AppName}"
     Shell.TabBarBackgroundColor="{AppThemeBinding Light={StaticResource CardBackground}, Dark={StaticResource CardBackgroundDark}}"
     Shell.TabBarTitleColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}"
-    Shell.TabBarUnselectedColor="{AppThemeBinding Light={StaticResource TextTertiary}, Dark={StaticResource Gray600}}">
+    Shell.TabBarUnselectedColor="{AppThemeBinding Light={StaticResource TextTertiary}, Dark={StaticResource Gray600}}"
+    FlyoutBehavior="Disabled"
+    FlyoutWidth="250"
+    FlyoutBackgroundColor="{AppThemeBinding Light={StaticResource SidebarBackground}, Dark={StaticResource SidebarBackgroundDark}}">
 
-    <TabBar>
+    <!-- #354: FlyoutItem (AsMultipleItems) statt TabBar. iPhone/iPad: FlyoutBehavior=Disabled,
+         rendert weiter als Tabs. Mac: Flyout fest eingeblendet als Sidebar, Tab-Leiste aus, Inhalt = SidebarView (AppShell.xaml.cs). -->
+    <FlyoutItem FlyoutDisplayOptions="AsMultipleItems">
         <ShellContent
             AutomationId="{x:Static screenshot:ScreenshotAutomationIds.TabDashboard}"
             Title="{loc:Translate Nav_Dashboard}"
@@ -47,7 +52,7 @@
             ContentTemplate="{DataTemplate views:SparZielePage}"
             Route="SparZielePage" />
 
-    </TabBar>
+    </FlyoutItem>
 
     <Shell.ToolbarItems>
         <ToolbarItem AutomationProperties.AutomationId="{x:Static screenshot:ScreenshotAutomationIds.ToolbarSettings}"

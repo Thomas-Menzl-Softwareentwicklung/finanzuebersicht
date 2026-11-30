@@ -4,6 +4,7 @@
 
 ### Hinzugefügt
 
+- Mac: feste Seitenleiste statt Tab-Leiste (#354): Dashboard, Transaktionen, Daueraufträge, Sparziele; darunter Konten mit Saldo und Gesamtsaldo; unten Verwaltung und Einstellungen. ⌘1–⌘5 und „Gehe zu“ bleiben
 - Transaktionen: Monatsvergleich über der Liste: Ausgaben des Monats, Veränderung zum Vormonat in Prozent und Mini-Balken; berücksichtigt den Kontofilter
 
 ### Geändert
