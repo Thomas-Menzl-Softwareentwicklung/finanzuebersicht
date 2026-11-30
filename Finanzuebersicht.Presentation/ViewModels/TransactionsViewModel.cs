@@ -133,6 +133,100 @@ public partial class TransactionsViewModel(
     public string MonatsVergleichBeschreibung =>
         _loc.GetString(ResourceKeys.A11y_AusgabenVergleich, AktuellerMonatName, AusgabenMonatText, VergleichText);
 
+    // --- Desktop-Tabelle (Mac): sortierbare Spalten, Zeilenauswahl ---
+
+    [ObservableProperty]
+    private ObservableCollection<TransactionTableRow> desktopRows = [];
+
+    /// <summary>Rows as shown: one block per day when sorted by date, otherwise one block.</summary>
+    [ObservableProperty]
+    private ObservableCollection<TransactionTableGroup> desktopGroups = [];
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(DatumSortIndicator))]
+    [NotifyPropertyChangedFor(nameof(TitelSortIndicator))]
+    [NotifyPropertyChangedFor(nameof(KategorieSortIndicator))]
+    [NotifyPropertyChangedFor(nameof(KontoSortIndicator))]
+    [NotifyPropertyChangedFor(nameof(BetragSortIndicator))]
+    private TransactionSortColumn sortColumn = TransactionSortColumn.Datum;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(DatumSortIndicator))]
+    [NotifyPropertyChangedFor(nameof(TitelSortIndicator))]
+    [NotifyPropertyChangedFor(nameof(KategorieSortIndicator))]
+    [NotifyPropertyChangedFor(nameof(KontoSortIndicator))]
+    [NotifyPropertyChangedFor(nameof(BetragSortIndicator))]
+    private bool sortAscending;
+
+    [ObservableProperty]
+    private TransactionTableRow? selectedRow;
+
+    public string DatumSortIndicator => TransactionTable.Indicator(TransactionSortColumn.Datum, SortColumn, SortAscending);
+    public string TitelSortIndicator => TransactionTable.Indicator(TransactionSortColumn.Titel, SortColumn, SortAscending);
+    public string KategorieSortIndicator => TransactionTable.Indicator(TransactionSortColumn.Kategorie, SortColumn, SortAscending);
+    public string KontoSortIndicator => TransactionTable.Indicator(TransactionSortColumn.Konto, SortColumn, SortAscending);
+    public string BetragSortIndicator => TransactionTable.Indicator(TransactionSortColumn.Betrag, SortColumn, SortAscending);
+
+    /// <summary>Header click: same column flips the direction, a new column starts with its default direction.</summary>
+    [RelayCommand]
+    private void SortBy(string? column)
+    {
+        if (!Enum.TryParse<TransactionSortColumn>(column, ignoreCase: true, out var parsed))
+            return;
+
+        if (parsed == SortColumn)
+        {
+            SortAscending = !SortAscending;
+        }
+        else
+        {
+            SortColumn = parsed;
+            SortAscending = TransactionTable.DefaultAscending(parsed);
+        }
+
+        SetDesktopRows(TransactionTable.Sort(DesktopRows, SortColumn, SortAscending, System.Globalization.CultureInfo.CurrentCulture));
+    }
+
+    private void SetDesktopRows(List<TransactionTableRow> sorted)
+    {
+        DesktopRows = new ObservableCollection<TransactionTableRow>(sorted);
+        DesktopGroups = new ObservableCollection<TransactionTableGroup>(TransactionTableGrouping.Group(
+            sorted,
+            SortColumn,
+            System.Globalization.CultureInfo.CurrentCulture,
+            Finanzuebersicht.Core.Services.CurrencyCulture.Instance,
+            DateTime.Today));
+    }
+
+    [RelayCommand]
+    private void SelectRow(TransactionTableRow? row)
+    {
+        if (ReferenceEquals(row, SelectedRow))
+            return;
+
+        if (SelectedRow != null)
+            SelectedRow.IsSelected = false;
+        if (row != null)
+            row.IsSelected = true;
+        SelectedRow = row;
+    }
+
+    /// <summary>Rebuilds the table rows from the month groups, keeping sort order and the selected transaction.</summary>
+    private void RebuildDesktopRows()
+    {
+        var selectedId = SelectedRow?.Transaction.Id;
+        var rows = TransactionTable.BuildRows(
+            TransaktionsGruppen.SelectMany(g => g),
+            CategoryNameMap,
+            AccountMap,
+            System.Globalization.CultureInfo.CurrentCulture,
+            Finanzuebersicht.Core.Services.CurrencyCulture.Instance);
+        SetDesktopRows(TransactionTable.Sort(rows, SortColumn, SortAscending, System.Globalization.CultureInfo.CurrentCulture));
+
+        SelectedRow = null;
+        SelectRow(selectedId == null ? null : DesktopRows.FirstOrDefault(r => r.Transaction.Id == selectedId));
+    }
+
     // --- Suche & Filter ---
 
     [ObservableProperty]
@@ -506,6 +600,7 @@ public partial class TransactionsViewModel(
                 ColorMap = data.ColorMap;
                 AccountMap = data.AccountMap;
                 MonatsVergleich = new MonthExpenseComparison(data.AusgabenMonat, data.AusgabenVormonat);
+                RebuildDesktopRows();
 
                 if (AvailableKategorien.Count == 0)
                     await LoadKategorienAsync();
@@ -737,6 +832,7 @@ public partial class TransactionsViewModel(
         CurrencyDisplayRefresh.RebindTransactionGroups(SearchErgebnisGruppen);
         OnPropertyChanged(nameof(AusgabenMonatText));
         OnPropertyChanged(nameof(MonatsVergleichBeschreibung));
+        RebuildDesktopRows();
         if (TransactionTemplates.Count > 0)
             TransactionTemplates = CurrencyDisplayRefresh.Clone(TransactionTemplates);
     }
