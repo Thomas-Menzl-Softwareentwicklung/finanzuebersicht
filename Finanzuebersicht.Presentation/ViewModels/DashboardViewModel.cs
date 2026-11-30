@@ -271,7 +271,8 @@ public partial class DashboardViewModel : MonthNavigationViewModel, ILocalizable
 
     public bool ShowHeroSaldo => HasKontenUebersicht || HasSelectedAccountSaldo;
 
-    public bool ShowKontenInsightRow => ShowInsightRows && HasKontenUebersicht;
+    /// <summary>Accounts row on the dashboard from two accounts on, independent of the optional insight rows.</summary>
+    public bool ShowKontenInsightRow => KontenUebersicht.Count >= 2;
 
     public bool ShowBudgetInsightRow => _insightsCoordinator.ShowBudgetInsightRow(ShowInsightRows, BudgetHinweise);
 

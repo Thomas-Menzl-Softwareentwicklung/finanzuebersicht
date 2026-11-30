@@ -271,8 +271,8 @@
                                              Placeholder="{loc:Translate Lbl_AlleKonten}"
                                              IsVisible="{Binding HasKontenUebersicht}" />
 
-                    <!-- Kompakte Insight-Zeilen (optional, standardmäßig aus) -->
-                    <VerticalStackLayout Spacing="8" IsVisible="{Binding ShowInsightRows}">
+                    <!-- Konten (ab zwei Konten): aufklappbar, Tipp auf ein Konto öffnet dessen Buchungen -->
+                    <VerticalStackLayout Spacing="8" IsVisible="{Binding ShowKontenInsightRow}">
                         <controls:DashboardInsightRow Title="{loc:Translate Lbl_KontenUebersicht}"
                                                       Detail="{Binding KontenCompactSummary}"
                                                       TapCommand="{Binding ToggleAccountsSectionCommand}"
@@ -304,6 +304,10 @@
                                 </CollectionView.ItemTemplate>
                             </CollectionView>
                         </VerticalStackLayout>
+                    </VerticalStackLayout>
+
+                    <!-- Kompakte Insight-Zeilen (optional, standardmäßig aus) -->
+                    <VerticalStackLayout Spacing="8" IsVisible="{Binding ShowInsightRows}">
                         <controls:DashboardInsightRow Title="{loc:Translate Lbl_BudgetHinweise}"
                                                       Detail="{Binding BudgetInsightDetail}"
                                                       IsVisible="{Binding ShowBudgetInsightRow}" />
