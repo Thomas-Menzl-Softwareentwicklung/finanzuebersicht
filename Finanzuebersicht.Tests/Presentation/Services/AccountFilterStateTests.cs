@@ -52,4 +52,20 @@ public class AccountFilterStateTests
         Assert.False(sut.IsActive);
         Assert.Equal(0, count);
     }
+
+    [Fact]
+    public void ShowOnly_ReplacesFilterWithThatAccount()
+    {
+        var sut = new AccountFilterState();
+        sut.Toggle("giro");
+        sut.Toggle("cc");
+        var count = 0;
+        sut.Changed += () => count++;
+
+        sut.ShowOnly("tagesgeld");
+        sut.ShowOnly("tagesgeld");
+
+        Assert.Equal(new[] { "tagesgeld" }, sut.AccountIds);
+        Assert.Equal(1, count);
+    }
 }
