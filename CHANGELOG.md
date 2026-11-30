@@ -1,5 +1,12 @@
 # Änderungsverlauf
 
+## [Unreleased]
+
+### Geändert
+
+- Transaktionen: Tageskopf mit Wochentag und Tagessumme (ohne Umbuchungen); zweite Zeile zeigt Kategorie, Konto (ab zwei Konten) und „Dauerauftrag“
+- Transaktionen: Ausgaben in normaler Textfarbe, Einnahmen grün, Umbuchungen grau; Rot bleibt Warnungen vorbehalten
+
 ## [1.25] - Unreleased
 
 ### Hinzugefügt

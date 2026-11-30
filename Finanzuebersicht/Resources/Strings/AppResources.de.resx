@@ -410,6 +410,7 @@ Bitte starte die App neu.</value></data>
   <data name="Lbl_BudgetWarnung80" xml:space="preserve"><value>80 % des Budgets verbraucht</value></data>
   <data name="Lbl_BudgetAufgebraucht" xml:space="preserve"><value>Budget aufgebraucht oder überschritten</value></data>
   <data name="Lbl_HaeufigVerwendet" xml:space="preserve"><value>Häufig verwendet</value></data>
+  <data name="Lbl_AusDauerauftrag" xml:space="preserve"><value>Dauerauftrag</value></data>
   <data name="Lbl_ImportFilterAlle" xml:space="preserve"><value>Alle</value></data>
   <data name="Lbl_ImportFilterBereit" xml:space="preserve"><value>Bereit</value></data>
   <data name="Lbl_ImportFilterDuplikate" xml:space="preserve"><value>Duplikate</value></data>

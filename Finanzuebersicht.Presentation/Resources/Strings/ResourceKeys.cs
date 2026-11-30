@@ -435,6 +435,7 @@ public static class ResourceKeys
     public const string Lbl_BudgetWarnung80 = nameof(Lbl_BudgetWarnung80);
     public const string Lbl_BudgetAufgebraucht = nameof(Lbl_BudgetAufgebraucht);
     public const string Lbl_HaeufigVerwendet = nameof(Lbl_HaeufigVerwendet);
+    public const string Lbl_AusDauerauftrag = nameof(Lbl_AusDauerauftrag);
     public const string Lbl_ImportFilterAlle = nameof(Lbl_ImportFilterAlle);
     public const string Lbl_ImportFilterBereit = nameof(Lbl_ImportFilterBereit);
     public const string Lbl_ImportFilterDuplikate = nameof(Lbl_ImportFilterDuplikate);
