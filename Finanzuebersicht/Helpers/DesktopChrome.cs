@@ -20,6 +20,15 @@ public static class DesktopChrome
 
     public static bool IsPhone => CoreDesktop.IsPhone;
 
+    /// <summary>iPad (any orientation). Uses the wide layout but keeps touch chrome (no menus, no hover).</summary>
+    public static bool IsTablet => !IsDesktop && DeviceInfo.Current.Idiom == DeviceIdiom.Tablet;
+
+    /// <summary>Sidebar, transactions table with inspector, two-column "Planung": Mac and iPad.</summary>
+    public static bool IsWideLayout => IsDesktop || IsTablet;
+
+    /// <summary>Tab bar, day cards and switchable "Planung": iPhone.</summary>
+    public static bool IsPhoneLayout => !IsWideLayout;
+
     public static readonly BindableProperty SuppressSwipeOnDesktopProperty =
         BindableProperty.CreateAttached(
             "SuppressSwipeOnDesktop",

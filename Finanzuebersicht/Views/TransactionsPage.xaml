@@ -468,10 +468,10 @@
             <!-- Monatsansicht (normal) -->
             <Grid IsVisible="{Binding IsMonthMode}">
 
-            <!-- Phone/iPad: Tageskarten -->
+            <!-- iPhone: Tageskarten -->
             <RefreshView Command="{Binding LoadTransaktionenCommand}"
                          IsRefreshing="{Binding IsLoading}"
-                         IsVisible="{x:Static helpers:DesktopChrome.IsPhone}">
+                         IsVisible="{x:Static helpers:DesktopChrome.IsPhoneLayout}">
                 <CollectionView AutomationId="transactions.month-list" ItemsSource="{Binding TransaktionsGruppen}"
                                 IsGrouped="False"
                                 SelectionMode="None"
@@ -509,10 +509,10 @@
 
             </Grid>
 
-            <!-- Phone/iPad: Suchergebnisse als Karten (Mac: gleiche Tabelle wie der Monat) -->
+            <!-- iPhone: Suchergebnisse als Karten (Mac/iPad: gleiche Tabelle wie der Monat) -->
             <!-- InputTransparent: this wrapper is visible on phone also in month mode and lies over the
                  month list; without it, taps and swipes on the day cards never arrive (#437 regression). -->
-            <Grid IsVisible="{x:Static helpers:DesktopChrome.IsPhone}"
+            <Grid IsVisible="{x:Static helpers:DesktopChrome.IsPhoneLayout}"
                   InputTransparent="True" CascadeInputTransparent="False">
             <!-- Suchergebnisse / Gesamt.
                  Grid (Auto,*) statt VerticalStackLayout: CollectionView needs a bounded
@@ -543,10 +543,10 @@
             </Grid>
             </Grid>
 
-            <!-- Mac: Tabelle im Look der Tageskarten, für den Monat und für Suche/Gesamt. Nach Datum sortiert:
+            <!-- Mac/iPad: Tabelle im Look der Tageskarten, für den Monat und für Suche/Gesamt. Nach Datum sortiert:
                  ein Block pro Tag mit Tageskopf und Summe; nach anderer Spalte: ein durchgehender Block.
                  Klick auf Spaltenkopf sortiert, Einfachklick wählt aus, Doppelklick öffnet. -->
-            <Grid IsVisible="{x:Static helpers:DesktopChrome.IsDesktop}"
+            <Grid IsVisible="{x:Static helpers:DesktopChrome.IsWideLayout}"
                   ColumnDefinitions="*, 340" ColumnSpacing="16" Padding="0,0,16,12">
             <Grid Grid.Column="0" RowDefinitions="Auto, Auto, Auto, *" RowSpacing="6" Padding="16,4,0,0">
                 <!-- Kontofilter aus der Sidebar: Chip mit ✕ hebt ihn auf -->

@@ -16,6 +16,7 @@
 - iPhone/iPad: Rückfrage beim Verlassen einer bearbeiteten Buchung mit ungespeicherten Änderungen (Speichern oder Verwerfen), auch beim Zurückwischen oder Tab-Wechsel
 - iPhone/iPad: Tab „Planung“ statt „Daueraufträge“, oben umschaltbar zwischen Daueraufträgen und Cashflow der nächsten 30 Tage (Auswahl bleibt erhalten)
 - Dashboard: Zeile „Kontenübersicht“ ab zwei Konten immer sichtbar (aufklappbar); Tipp auf ein Konto öffnet die Buchungen dieses Kontos, Chip mit ✕ hebt den Filter auf (wie die Mac-Seitenleiste)
+- iPad: Seitenleiste wie am Mac (im Hochformat nur Icons), Transaktionen als sortierbare Tabelle mit Inspector rechts, „Planung“ zweispaltig
 
 ### Behoben
 
