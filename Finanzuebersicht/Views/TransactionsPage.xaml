@@ -18,6 +18,8 @@
     <views:BaseContentPage.Resources>
         <conv:TransactionTypToColorConverter x:Key="TypToColor" />
         <conv:BetragDisplayConverter x:Key="BetragDisplay" />
+        <conv:TransactionAmountColorConverter x:Key="AmountColor" />
+        <conv:TransactionSubtitleConverter x:Key="TransactionSubtitle" />
         <conv:KategorieIdToIconConverter x:Key="KategorieIdToIcon" />
         <conv:KategorieIdToColorConverter x:Key="KategorieIdToColor" />
         <conv:KategorieIdToNameConverter x:Key="KategorieIdToName" />
@@ -35,11 +37,21 @@
              one card per TransactionGroup with rows rendered via BindableLayout. -->
         <DataTemplate x:Key="TransactionGroupCardTemplate" x:DataType="models:TransactionGroup">
             <VerticalStackLayout Padding="16,0,16,12" Spacing="8">
-                <Label Text="{Binding DatumFormatiert}"
-                       FontSize="12" FontAttributes="Bold"
-                       TextTransform="Uppercase"
-                       TextColor="{AppThemeBinding Light={StaticResource TextTertiary}, Dark={StaticResource Gray600}}"
-                       Margin="6,8,6,0" />
+                <!-- Day header: weekday + date left, net day sum (without transfers) right -->
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="6,8,6,0"
+                      SemanticProperties.Description="{Binding KopfBeschreibung}"
+                      SemanticProperties.HeadingLevel="Level2">
+                    <Label Text="{Binding KopfText}"
+                           FontSize="13" FontAttributes="Bold"
+                           LineBreakMode="TailTruncation"
+                           TextColor="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}" />
+                    <Label Grid.Column="1"
+                           Text="{Binding SummeFormatiert}"
+                           IsVisible="{Binding HasSumme}"
+                           FontSize="13"
+                           HorizontalTextAlignment="End"
+                           TextColor="{AppThemeBinding Light={StaticResource TextTertiary}, Dark={StaticResource Gray600}}" />
+                </Grid>
                 <Border StrokeShape="RoundRectangle 18" Stroke="Transparent"
                         BackgroundColor="{AppThemeBinding Light={StaticResource CardBackground}, Dark={StaticResource CardBackgroundDark}}"
                         Padding="4,0">
@@ -108,9 +120,10 @@
                                                    TextColor="{AppThemeBinding Light={StaticResource TextTertiary}, Dark={StaticResource Gray600}}"
                                                    LineBreakMode="TailTruncation">
                                                 <Label.Text>
-                                                    <MultiBinding Converter="{StaticResource KategorieIdToName}">
-                                                        <Binding Path="KategorieId" />
+                                                    <MultiBinding Converter="{StaticResource TransactionSubtitle}">
+                                                        <Binding Path="." />
                                                         <Binding Source="{RelativeSource AncestorType={x:Type views:BaseContentPage}}" Path="BindingContext.CategoryNameMap" />
+                                                        <Binding Source="{RelativeSource AncestorType={x:Type views:BaseContentPage}}" Path="BindingContext.AccountMap" />
                                                     </MultiBinding>
                                                 </Label.Text>
                                             </Label>
@@ -146,7 +159,7 @@
                                                 </Image>
                                             </HorizontalStackLayout>
                                             <Label Text="{Binding ., Converter={StaticResource BetragDisplay}}"
-                                                   TextColor="{Binding Typ, Converter={StaticResource TypToColor}}"
+                                                   TextColor="{Binding ., Converter={StaticResource AmountColor}}"
                                                    FontSize="15" FontAttributes="Bold"
                                                    VerticalTextAlignment="Center" />
                                         </HorizontalStackLayout>
