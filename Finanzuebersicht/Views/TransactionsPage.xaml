@@ -80,11 +80,12 @@
                         <Binding Source="{RelativeSource AncestorType={x:Type views:BaseContentPage}}" Path="BindingContext.AccountMap" />
                     </MultiBinding>
                 </SemanticProperties.Description>
-                <Grid ColumnDefinitions="96,2*,*,*,120" ColumnSpacing="12">
+                <Grid ColumnDefinitions="96,*,1.4*,0.9*,110" ColumnSpacing="12">
                     <Label Grid.Column="0" Text="{Binding DateText}" Style="{StaticResource TransactionTableCell}"
                            TextColor="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}" />
                     <Label Grid.Column="1" Text="{Binding Titel}" Style="{StaticResource TransactionTableCell}" FontAttributes="Bold" />
-                    <HorizontalStackLayout Grid.Column="2" Spacing="6" VerticalOptions="Center">
+                    <!-- Grid instead of HorizontalStackLayout: long category names truncate instead of overlapping the account column -->
+                    <Grid Grid.Column="2" ColumnDefinitions="26,*" ColumnSpacing="6" VerticalOptions="Center">
                         <Border WidthRequest="26" HeightRequest="26" StrokeShape="RoundRectangle 8" Stroke="Transparent"
                                 VerticalOptions="Center">
                             <Border.BackgroundColor>
@@ -102,8 +103,8 @@
                                 </Label.Text>
                             </Label>
                         </Border>
-                        <Label Text="{Binding CategoryName}" Style="{StaticResource TransactionTableCell}" />
-                    </HorizontalStackLayout>
+                        <Label Grid.Column="1" Text="{Binding CategoryName}" Style="{StaticResource TransactionTableCell}" />
+                    </Grid>
                     <Label Grid.Column="3" Text="{Binding AccountName}" Style="{StaticResource TransactionTableCell}"
                            TextColor="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}" />
                     <Label Grid.Column="4" Text="{Binding AmountText}" Style="{StaticResource TransactionTableCell}"
@@ -573,7 +574,7 @@
                            TextColor="{AppThemeBinding Light={StaticResource TextTertiary}, Dark={StaticResource Gray600}}" />
                 </Grid>
                 <!-- Same widths as the rows: Datum, Titel, Kategorie, Konto, Betrag -->
-                <Grid Grid.Row="2" ColumnDefinitions="96,2*,*,*,120" ColumnSpacing="12" Padding="14,4">
+                <Grid Grid.Row="2" ColumnDefinitions="96,*,1.4*,0.9*,110" ColumnSpacing="12" Padding="14,4">
                     <HorizontalStackLayout Grid.Column="0" Spacing="4"
                                            SemanticProperties.Description="{loc:Translate Lbl_Datum}">
                         <Label Text="{loc:Translate Lbl_Datum}" Style="{StaticResource TransactionTableHeader}" />
