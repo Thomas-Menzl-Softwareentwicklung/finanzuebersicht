@@ -1,6 +1,9 @@
-What's new in version 1.26:
+What's new in version 1.27:
 
-• App lock: Protect your financial data with Face ID, Touch ID, or your device passcode. On Mac, unlock with Touch ID or your login password. Turn it on under Settings → App lock.
-• Choose whether the app locks immediately or after 1, 5, or 15 minutes in the background.
-• Your financial data is hidden in the app switcher, even when app lock is turned off.
-• Updated components and stability improvements.
+• New Mac design: a sidebar with areas and account balances, transactions as a sortable table with an inspector, search across all months, and filters for one or more accounts.
+• New Planning area with recurring transactions and cashflow, on Mac, iPhone, and iPad.
+• iPad: sidebar, table with inspector, and a two-column Planning view.
+• Transactions: day headers with weekday and daily total, plus a comparison of spending with the previous month.
+• Dashboard: tap an account to open its transactions; the account overview now sits right below the total balance.
+• The app asks before unsaved changes are lost.
+• The app is now also available in Spanish and French.

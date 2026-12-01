@@ -1,6 +1,9 @@
-Nouveautés de la version 1.26 :
+Nouveautés de la version 1.27 :
 
-• Verrouillage de l’app : protégez vos données financières avec Face ID, Touch ID ou le code de l’appareil. Sur Mac, déverrouillez avec Touch ID ou votre mot de passe de session. Activez-le dans Réglages → Verrouillage de l’app.
-• Choisissez si l’app se verrouille immédiatement ou après 1, 5 ou 15 minutes en arrière-plan.
-• Vos données financières sont masquées dans le sélecteur d’apps, même lorsque le verrouillage est désactivé.
-• Composants mis à jour et améliorations de la stabilité.
+• Nouveau design sur Mac : barre latérale avec sections et soldes des comptes, opérations dans un tableau triable avec inspecteur, recherche sur tous les mois et filtres pour un ou plusieurs comptes.
+• Nouvelle section Planification avec opérations récurrentes et trésorerie, sur Mac, iPhone et iPad.
+• iPad : barre latérale, tableau avec inspecteur et Planification sur deux colonnes.
+• Opérations : en-tête de jour avec jour de la semaine et total du jour, et comparaison des dépenses avec le mois précédent.
+• Synthèse : touchez un compte pour afficher ses opérations ; la vue des comptes se trouve juste sous le solde total.
+• L’app vous demande confirmation avant de perdre des modifications non enregistrées.
+• L’app est désormais disponible en espagnol et en français.

@@ -1,6 +1,9 @@
-Neu in Version 1.26:
+Neu in Version 1.27:
 
-• App-Sperre: Schütze deine Finanzdaten mit Face ID, Touch ID oder deinem Gerätecode. Auf dem Mac entsperrst du mit Touch ID oder deinem Anmeldepasswort. Du schaltest sie unter Einstellungen → App-Sperre ein.
-• Du legst fest, ob die App sofort oder erst nach 1, 5 oder 15 Minuten im Hintergrund wieder gesperrt wird.
-• Im App-Umschalter sind deine Finanzdaten verdeckt, auch wenn die App-Sperre ausgeschaltet ist.
-• Aktualisierte Komponenten und Stabilitätsverbesserungen.
+• Neues Design auf dem Mac: Seitenleiste mit Bereichen und Kontoständen, Buchungen als sortierbare Tabelle mit Inspector, Suche über alle Monate und Filter für ein oder mehrere Konten.
+• Neuer Bereich „Planung“ mit Daueraufträgen und Cashflow, auf Mac, iPhone und iPad.
+• iPad: Seitenleiste, Tabelle mit Inspector und zweispaltige Planung.
+• Transaktionen: Tageskopf mit Wochentag und Tagessumme sowie Vergleich der Ausgaben mit dem Vormonat.
+• Dashboard: Tipp auf ein Konto öffnet dessen Buchungen, die Kontenübersicht steht direkt unter dem Gesamtsaldo.
+• Rückfrage, bevor ungespeicherte Änderungen verloren gehen.
+• Die App gibt es jetzt auch auf Spanisch und Französisch.
