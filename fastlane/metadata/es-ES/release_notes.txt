@@ -1,6 +1,9 @@
-Novedades de la versión 1.26:
+Novedades de la versión 1.27:
 
-• Bloqueo de la app: protege tus datos financieros con Face ID, Touch ID o el código del dispositivo. En el Mac, desbloquea con Touch ID o tu contraseña de inicio de sesión. Actívalo en Ajustes → Bloqueo de la app.
-• Elige si la app se bloquea inmediatamente o tras 1, 5 o 15 minutos en segundo plano.
-• Tus datos financieros se ocultan en el selector de apps, aunque el bloqueo de la app esté desactivado.
-• Componentes actualizados y mejoras de estabilidad.
+• Nuevo diseño en el Mac: barra lateral con secciones y saldos de las cuentas, movimientos en una tabla ordenable con inspector, búsqueda en todos los meses y filtros para una o varias cuentas.
+• Nueva sección Planificación con movimientos periódicos y flujo de caja, en Mac, iPhone y iPad.
+• iPad: barra lateral, tabla con inspector y Planificación en dos columnas.
+• Movimientos: encabezado diario con día de la semana y total del día, y comparación de los gastos con el mes anterior.
+• Resumen: toca una cuenta para ver sus movimientos; el resumen de cuentas aparece justo debajo del saldo total.
+• La app te pregunta antes de que se pierdan cambios sin guardar.
+• La app ya está disponible en español y francés.
