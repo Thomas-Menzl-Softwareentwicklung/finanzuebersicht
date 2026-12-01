@@ -272,22 +272,32 @@ final class FinanzuebersichtUITests: XCTestCase {
 
     @MainActor
     func testScreenshots() throws {
+        // Every shot opens its own demo scene (same as the Mac capture script). iPad now shows
+        // a sidebar instead of a tab bar, so tab taps would only work on iPhone.
         let app = XCUIApplication(bundleIdentifier: Self.mauiBundleIdentifier)
         setupSnapshot(app)
-        app.launchArguments += ["--screenshot-demo"]
-        app.launch()
+        let captureArguments = app.launchArguments + ["--screenshot-demo"]
 
-        waitFor("page.dashboard", in: app, timeout: 30)
+        func open(_ scene: String, waitingFor pageId: String) {
+            app.terminate()
+            app.launchArguments = captureArguments + ["--screenshot-scene", scene]
+            app.launch()
+            waitFor(pageId, in: app, timeout: 30)
+        }
+
+        open("dashboard", waitingFor: "page.dashboard")
         waitForSeededContent(in: app)
         snapshot("01-dashboard")
 
-        tapTab(Tab.transactions, in: app)
-        waitFor("page.transactions", in: app)
+        open("transactions", waitingFor: "page.transactions")
+        XCTAssertTrue(waitForAnyMarker(["REWE", "Gehalt", "Miete", "Salary", "Rent"], in: app, timeout: 15))
         snapshot("02-transactions")
 
-        // Capture remaining tabs before opening the sheet so a stuck sheet cannot block iPad.
-        tapTab(Tab.recurring, in: app)
-        waitFor("page.recurring", in: app)
+        open("quick-expense", waitingFor: "page.quick-expense")
+        XCTAssertTrue(waitForAnyMarker(["Kaffee und Kuchen", "Coffee and cake"], in: app, timeout: 15))
+        snapshot("03-quick-expense")
+
+        open("recurring", waitingFor: "page.recurring")
         if app.staticTexts["Rent"].exists {
             XCTAssertFalse(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Ausgabe")).firstMatch.exists,
                            "English recurring rows must not show the German enum name")
@@ -296,42 +306,22 @@ final class FinanzuebersichtUITests: XCTestCase {
                       "Recurring expenses must show their amount with an expense sign")
         snapshot("04-recurring")
 
-        tapTab(Tab.management, in: app)
-        waitFor("page.management", in: app)
+        open("management", waitingFor: "page.management")
         snapshot("05-management")
-        waitFor("management.accounts", in: app).tap()
-        XCTAssertTrue(waitForAnyMarker(["Girokonto", "Checking Account"], in: app, timeout: 10))
-        snapshot("08-accounts")
 
-        tapTab(Tab.savings, in: app)
-        waitFor("page.savings", in: app)
-        // Capture the savings motif later in its own fully loaded scene.
-
-        tapSettings(in: app)
-        waitFor("page.settings", in: app)
-        snapshot("07-settings")
-
-        // Use the real import flow; isolated screenshot sessions provide a fictional CSV.
-        tapTab(Tab.transactions, in: app)
-        waitFor("transactions.import", in: app).tap()
-        waitFor("page.import-preview", in: app, timeout: 30)
-        XCTAssertTrue(waitForAnyMarker(["REWE", "Netflix"], in: app, timeout: 15))
-        snapshot("09-import")
-
-        let captureArguments = app.launchArguments
-        app.terminate()
-        app.launchArguments = captureArguments + ["--screenshot-scene", "savings"]
-        app.launch()
-        waitFor("page.savings", in: app, timeout: 30)
+        open("savings", waitingFor: "page.savings")
         waitForSavingsCardLayout(in: app)
         snapshot("06-savings")
 
-        // Relaunch into a filled real quick-entry page; no keyboard or empty modal.
-        app.terminate()
-        app.launchArguments = captureArguments + ["--screenshot-scene", "quick-expense"]
-        app.launch()
-        waitFor("page.quick-expense", in: app, timeout: 30)
-        XCTAssertTrue(waitForAnyMarker(["Kaffee und Kuchen", "Coffee and cake"], in: app, timeout: 15))
-        snapshot("03-quick-expense")
+        open("settings", waitingFor: "page.settings")
+        snapshot("07-settings")
+
+        open("accounts", waitingFor: "page.management")
+        XCTAssertTrue(waitForAnyMarker(["Girokonto", "Checking Account"], in: app, timeout: 10))
+        snapshot("08-accounts")
+
+        open("import", waitingFor: "page.import-preview")
+        XCTAssertTrue(waitForAnyMarker(["REWE", "Netflix"], in: app, timeout: 15))
+        snapshot("09-import")
     }
 }
