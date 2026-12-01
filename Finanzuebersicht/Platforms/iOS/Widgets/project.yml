@@ -8,6 +8,8 @@ options:
   knownRegions:
     - en
     - de
+    - es
+    - fr
     - Base
 
 settings:

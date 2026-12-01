@@ -1,0 +1,600 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <!-- Navigation / Tabs -->
+  <data name="Nav_Dashboard" xml:space="preserve"><value>Resumen</value></data>
+  <data name="Nav_Transaktionen" xml:space="preserve"><value>Movimientos</value></data>
+  <data name="Nav_Dauerauftraege" xml:space="preserve"><value>Periódicos</value></data>
+  <data name="Nav_Kategorien" xml:space="preserve"><value>Categorías</value></data>
+  <data name="Nav_Verwaltung" xml:space="preserve"><value>Gestión</value></data>
+  <data name="Nav_Einstellungen" xml:space="preserve"><value>Ajustes</value></data>
+  <data name="Nav_Cashflow" xml:space="preserve"><value>Flujo de caja (30 días)</value></data>
+  <data name="Title_Cashflow" xml:space="preserve"><value>Previsión de flujo de caja</value></data>
+
+  <!-- Page Titles -->
+  <data name="Title_Transaktion" xml:space="preserve"><value>Movimiento</value></data>
+  <data name="Title_Dauerauftrag" xml:space="preserve"><value>Movimiento periódico</value></data>
+  <data name="Title_NeueKategorie" xml:space="preserve"><value>Nueva categoría</value></data>
+  <data name="Title_KategorieBearbeiten" xml:space="preserve"><value>Editar categoría</value></data>
+  <data name="Title_Jahresansicht" xml:space="preserve"><value>Vista anual</value></data>
+  <data name="Title_Umbuchung" xml:space="preserve"><value>Traspaso</value></data>
+  <data name="Title_KontoHinzufuegen" xml:space="preserve"><value>Añadir cuenta</value></data>
+  <data name="Title_KontoBearbeiten" xml:space="preserve"><value>Editar cuenta</value></data>
+
+  <!-- Labels -->
+  <data name="Lbl_Name" xml:space="preserve"><value>Nombre</value></data>
+  <data name="Lbl_Icon" xml:space="preserve"><value>Icono</value></data>
+  <data name="Lbl_Farbe" xml:space="preserve"><value>Color</value></data>
+  <data name="Lbl_Typ" xml:space="preserve"><value>Tipo</value></data>
+  <data name="Lbl_Betrag" xml:space="preserve"><value>Importe</value></data>
+  <data name="Lbl_VariableAmount" xml:space="preserve"><value>Importe variable</value></data>
+  <data name="Lbl_Titel" xml:space="preserve"><value>Título</value></data>
+  <data name="Lbl_Kategorie" xml:space="preserve"><value>Categoría</value></data>
+  <data name="Lbl_Konto" xml:space="preserve"><value>Cuenta</value></data>
+  <data name="Lbl_Konten" xml:space="preserve"><value>Cuentas</value></data>
+  <data name="Lbl_AlleKonten" xml:space="preserve"><value>Todas las cuentas</value></data>
+  <data name="Lbl_Kontosaldo" xml:space="preserve"><value>Saldo de la cuenta</value></data>
+  <data name="Lbl_Anfangssaldo" xml:space="preserve"><value>Saldo inicial</value></data>
+  <data name="Lbl_AnfangssaldoStichtag" xml:space="preserve"><value>Fecha de referencia (opcional)</value></data>
+  <data name="Hint_Anfangssaldo" xml:space="preserve"><value>Saldo anterior a los movimientos registrados. Los cambios afectan al saldo de la cuenta.</value></data>
+  <data name="Fmt_KontoSaldoAufschluesselung" xml:space="preserve"><value>Saldo inicial {0} · Movimientos {1}</value></data>
+  <data name="Lbl_KontenUebersicht" xml:space="preserve"><value>Resumen de cuentas</value></data>
+  <data name="Lbl_Gesamtsaldo" xml:space="preserve"><value>Saldo total</value></data>
+  <data name="Lbl_GesamtsaldoAktiv" xml:space="preserve"><value>Saldo total (cuentas activas)</value></data>
+  <data name="A11y_KontoUebersichtTippen" xml:space="preserve"><value>Toca para filtrar por esta cuenta</value></data>
+  <data name="Lbl_Archiviert" xml:space="preserve"><value>Archivada</value></data>
+  <data name="Lbl_VonKonto" xml:space="preserve"><value>Cuenta de origen</value></data>
+  <data name="Lbl_NachKonto" xml:space="preserve"><value>Cuenta de destino</value></data>
+  <data name="Btn_Archivieren" xml:space="preserve"><value>Archivar</value></data>
+  <data name="Btn_Aktivieren" xml:space="preserve"><value>Activar</value></data>
+  <data name="Hint_Systemkonto" xml:space="preserve"><value>La cuenta del sistema no se puede archivar ni eliminar.</value></data>
+  <data name="Lbl_Datum" xml:space="preserve"><value>Fecha</value></data>
+  <data name="Lbl_Startdatum" xml:space="preserve"><value>Fecha de inicio</value></data>
+  <data name="Lbl_Enddatum" xml:space="preserve"><value>Fecha de fin</value></data>
+  <data name="Lbl_EnddatumFestlegen" xml:space="preserve"><value>Definir fecha de fin</value></data>
+  <data name="Lbl_Aktiv" xml:space="preserve"><value>Activo</value></data>
+  <data name="Lbl_Einnahme" xml:space="preserve"><value>Ingreso</value></data>
+  <data name="Lbl_Ausgabe" xml:space="preserve"><value>Gasto</value></data>
+  <data name="Lbl_Einnahmen" xml:space="preserve"><value>Ingresos</value></data>
+  <data name="Lbl_Ausgaben" xml:space="preserve"><value>Gastos</value></data>
+  <data name="Lbl_Bilanz" xml:space="preserve"><value>Balance</value></data>
+  <data name="Lbl_Monat" xml:space="preserve"><value>Mes</value></data>
+  <data name="Lbl_Jahr" xml:space="preserve"><value>Año</value></data>
+  <data name="Lbl_Prognose" xml:space="preserve"><value>(Previsión)</value></data>
+  <data name="Lbl_AusgabenNachKategorie" xml:space="preserve"><value>Gastos por categoría</value></data>
+  <data name="Lbl_EinnahmenNachKategorie" xml:space="preserve"><value>Ingresos por categoría</value></data>
+  <data name="Lbl_Jahresausgaben" xml:space="preserve"><value>Gastos anuales</value></data>
+  <data name="Lbl_AusgabenProMonat" xml:space="preserve"><value>Gastos por mes</value></data>
+  <data name="Lbl_Darstellung" xml:space="preserve"><value>Apariencia</value></data>
+  <data name="Lbl_Speicherort" xml:space="preserve"><value>Almacenamiento de datos</value></data>
+  <data name="Lbl_Ueber" xml:space="preserve"><value>Acerca de</value></data>
+  <data name="Lbl_VerwendeteBibliotheken" xml:space="preserve"><value>Bibliotecas utilizadas</value></data>
+  <data name="Lbl_Verwendungszweck" xml:space="preserve"><value>Concepto</value></data>
+  <data name="Lbl_DatenWerdenGespeichert" xml:space="preserve"><value>Los datos se guardan aquí:</value></data>
+  <data name="Lbl_Sprache" xml:space="preserve"><value>Idioma</value></data>
+  <data name="Hint_WeitereSprache" xml:space="preserve"><value>¿Necesitas otro idioma? Solicítalo por correo electrónico, sin fecha de entrega garantizada.</value></data>
+  <data name="Btn_SpracheAnfragen" xml:space="preserve"><value>Solicitar un idioma</value></data>
+  <data name="Mail_SubjectSpracheAnfragen" xml:space="preserve"><value>Finanzübersicht: solicitud de idioma</value></data>
+  <data name="Lbl_Anzeigewaehrung" xml:space="preserve"><value>Moneda de visualización</value></data>
+  <data name="Lbl_KategorienColon" xml:space="preserve"><value>Categorías:</value></data>
+
+  <!-- Buttons -->
+  <data name="Btn_Speichern" xml:space="preserve"><value>Guardar</value></data>
+  <data name="Btn_Loeschen" xml:space="preserve"><value>Eliminar</value></data>
+  <data name="Btn_Abbrechen" xml:space="preserve"><value>Cancelar</value></data>
+  <data name="Btn_OK" xml:space="preserve"><value>OK</value></data>
+  <data name="Btn_Aktualisieren" xml:space="preserve"><value>Actualizar</value></data>
+  <data name="A11y_Aktualisieren" xml:space="preserve"><value>Actualizar lista</value></data>
+  <data name="Menu_Aktionen" xml:space="preserve"><value>Acciones</value></data>
+  <data name="Menu_GeheZu" xml:space="preserve"><value>Ir a</value></data>
+  <data name="Menu_Suchen" xml:space="preserve"><value>Buscar</value></data>
+  <data name="Menu_Ablage" xml:space="preserve"><value>Archivo</value></data>
+  <data name="Btn_OrdnerWaehlen" xml:space="preserve"><value>Elegir carpeta</value></data>
+  <data name="Btn_Zuruecksetzen" xml:space="preserve"><value>Restablecer</value></data>
+  <data name="Btn_System" xml:space="preserve"><value>Sistema</value></data>
+  <data name="Btn_Hell" xml:space="preserve"><value>Claro</value></data>
+  <data name="Btn_Dunkel" xml:space="preserve"><value>Oscuro</value></data>
+  <data name="Btn_Ja" xml:space="preserve"><value>Sí</value></data>
+  <data name="Btn_Nein" xml:space="preserve"><value>No</value></data>
+  <data name="Btn_AktivInaktiv" xml:space="preserve"><value>Activar/desactivar</value></data>
+
+  <!-- Hints / Placeholders -->
+  <data name="Hint_Kategoriename" xml:space="preserve"><value>Nombre de la categoría</value></data>
+  <data name="Hint_Betrag" xml:space="preserve"><value>0,00</value></data>
+  <data name="Hint_Beschreibung" xml:space="preserve"><value>Descripción</value></data>
+  <data name="Hint_Titelbeispiel" xml:space="preserve"><value>p. ej., alquiler, Netflix, nómina</value></data>
+  <data name="Hint_KategorieWaehlen" xml:space="preserve"><value>Seleccionar categoría</value></data>
+  <data name="Hint_KontoWaehlen" xml:space="preserve"><value>Seleccionar cuenta</value></data>
+  <data name="Hint_iCloudTipp" xml:space="preserve"><value>💡 Consejo: elige una carpeta en iCloud Drive para hacer una copia de seguridad automática de tus datos.</value></data>
+  <data name="Hint_SpeicherortAppContainer" xml:space="preserve"><value>En el iPhone y el iPad, los datos permanecen en el entorno aislado de la app. La ruta anterior es fija y no se puede cambiar.</value></data>
+
+  <!-- Empty States -->
+  <data name="Empty_KeineKategorien" xml:space="preserve"><value>No hay categorías</value></data>
+  <data name="Empty_KeineDauerauftraege" xml:space="preserve"><value>No hay movimientos periódicos</value></data>
+  <data name="Empty_KeineTransaktionen" xml:space="preserve"><value>No hay movimientos este mes</value></data>
+  <data name="Empty_KeineSuchergebnisse" xml:space="preserve"><value>No se han encontrado movimientos</value></data>
+  <data name="Empty_KeineDashboardDaten" xml:space="preserve"><value>No hay datos para este periodo</value></data>
+  <data name="Empty_KeineJahresDaten" xml:space="preserve"><value>No hay datos para este año</value></data>
+  <data name="Empty_NochKeineTransaktionen" xml:space="preserve"><value>Todavía no hay movimientos</value></data>
+  <data name="Empty_KeinCashflow" xml:space="preserve"><value>No hay ingresos ni gastos previstos en los próximos 30 días.</value></data>
+  <data name="Empty_KeineKonten" xml:space="preserve"><value>Todavía no hay cuentas</value></data>
+  <data name="Empty_KontenHinweis" xml:space="preserve"><value>Crea una cuenta para asignarle movimientos y movimientos periódicos.</value></data>
+  <data name="Btn_ZuTransaktionen" xml:space="preserve"><value>Añadir el primer movimiento</value></data>
+
+  <!-- Error Messages -->
+  <data name="Err_Titel" xml:space="preserve"><value>Error</value></data>
+  <data name="Err_UngueltigerBetrag" xml:space="preserve"><value>Importe no válido</value></data>
+  <data name="Err_IstSaldoErforderlich" xml:space="preserve"><value>El saldo real está vacío. Introduce el saldo de tu extracto.</value></data>
+  <data name="Err_IstSaldoUngueltig" xml:space="preserve"><value>El saldo real no es un importe válido.</value></data>
+  <data name="Err_BetragGroesserNull" xml:space="preserve"><value>El importe debe ser mayor que 0</value></data>
+  <data name="Err_TitelErforderlich" xml:space="preserve"><value>El título es obligatorio</value></data>
+  <data name="Err_KategorieErforderlich" xml:space="preserve"><value>La categoría es obligatoria</value></data>
+  <data name="Err_SpeichernFehlgeschlagen" xml:space="preserve"><value>Error al guardar: {0}</value></data>
+  <data name="Err_LoeschenFehlgeschlagen" xml:space="preserve"><value>Error al eliminar: {0}</value></data>
+  <data name="Err_LadenFehlgeschlagen" xml:space="preserve"><value>Error al cargar los datos: {0}</value></data>
+  <data name="Err_TransferKontenUnterschiedlich" xml:space="preserve"><value>Selecciona cuentas de origen y destino distintas.</value></data>
+  <data name="Err_TransferKontenErforderlich" xml:space="preserve"><value>Selecciona una cuenta de origen y una de destino.</value></data>
+  <data name="Err_KontoNichtGefunden" xml:space="preserve"><value>No se ha encontrado la cuenta seleccionada.</value></data>
+  <data name="Err_KontoArchiviert" xml:space="preserve"><value>Las cuentas archivadas no se pueden usar para esta acción.</value></data>
+  <data name="Err_DauerauftragNichtGefunden" xml:space="preserve"><value>No se ha encontrado el movimiento periódico.</value></data>
+  <data name="Err_DauerauftragBereitsGebucht" xml:space="preserve"><value>Esta repetición del movimiento periódico ya está registrada.</value></data>
+  <data name="Err_KeinAktivesKonto" xml:space="preserve"><value>No hay ninguna cuenta activa para registrar el movimiento.</value></data>
+  <data name="Err_StandardkontoNichtLoeschen" xml:space="preserve"><value>La cuenta predeterminada no se puede eliminar.</value></data>
+  <data name="Err_SystemkontoNichtArchivieren" xml:space="preserve"><value>Las cuentas del sistema no se pueden archivar.</value></data>
+  <data name="Err_KontoSaldoNichtGefunden" xml:space="preserve"><value>No se ha podido calcular el saldo de la cuenta.</value></data>
+  <data name="Err_UmbuchungNichtBearbeitbar" xml:space="preserve"><value>Los traspasos no se pueden editar como un movimiento individual.</value></data>
+  <data name="Err_OrdnerNichtWaehlbar" xml:space="preserve"><value>No se ha podido seleccionar la carpeta: {0}</value></data>
+  <data name="Err_SucheFehlgeschlagen" xml:space="preserve"><value>No se ha podido completar la búsqueda.</value></data>
+  <data name="Err_ProErforderlich" xml:space="preserve"><value>Esta función requiere Finanzübersicht Pro.</value></data>
+  <data name="Err_LimitErreicht" xml:space="preserve"><value>Has alcanzado el límite gratuito ({0}/{1}). Desbloquea Pro para un uso ilimitado.</value></data>
+  <data name="Err_BackupNichtGefunden" xml:space="preserve"><value>No se ha encontrado la copia de seguridad seleccionada.</value></data>
+  <data name="Err_BackupBeschaedigt" xml:space="preserve"><value>El archivo de copia de seguridad está dañado o incompleto.</value></data>
+  <data name="Err_BackupSchemaInkompatibel" xml:space="preserve"><value>Esta copia de seguridad no es compatible con esta versión de la app.</value></data>
+
+  <data name="Lic_SectionTitle" xml:space="preserve"><value>Licencia</value></data>
+  <data name="Lic_ChannelDirect" xml:space="preserve"><value>Distribución: compilación directa (GitHub / compilada por ti)</value></data>
+  <data name="Lic_ChannelStore" xml:space="preserve"><value>Distribución: App Store</value></data>
+  <data name="Lic_TierFree" xml:space="preserve"><value>Plan: Free</value></data>
+  <data name="Lic_TierPro" xml:space="preserve"><value>Plan: Pro</value></data>
+  <data name="Lic_SyncUnavailableDirect" xml:space="preserve"><value>Sincronización en la nube: no disponible en compilaciones directas</value></data>
+  <data name="Lic_SyncInactive" xml:space="preserve"><value>Sincronización en la nube: inactiva</value></data>
+  <data name="Lic_SyncActive" xml:space="preserve"><value>Sincronización en la nube: activa</value></data>
+  <data name="Lic_SyncEntitledComingSoon" xml:space="preserve"><value>Sincronización en la nube: con derecho (motor próximamente)</value></data>
+  <data name="Lic_DirectFullLocal" xml:space="preserve"><value>Todas las funciones locales desbloqueadas. La sincronización solo se ofrece a través del App Store.</value></data>
+  <data name="Lic_FreeLimitsHint" xml:space="preserve"><value>Límites gratuitos: 3 cuentas, 8 movimientos periódicos, 1 objetivo de ahorro, 3 plantillas. La importación CSV y el flujo de caja requieren Pro.</value></data>
+  <data name="Lic_StubHint" xml:space="preserve"><value>Stub de StoreKit (dev): cambia los derechos hasta que se conecten las compras reales.</value></data>
+  <data name="Lic_StubPro" xml:space="preserve"><value>Stub: Pro desbloqueado</value></data>
+  <data name="Lic_StubSync" xml:space="preserve"><value>Stub: suscripción de sincronización</value></data>
+  <data name="Lic_StubApply" xml:space="preserve"><value>Aplicar derechos del stub</value></data>
+  <data name="Lic_BuyPro" xml:space="preserve"><value>Desbloquear Pro</value></data>
+  <data name="Lic_BuySync" xml:space="preserve"><value>Suscribirse a la sincronización</value></data>
+  <data name="Lic_RestorePurchases" xml:space="preserve"><value>Restaurar compras</value></data>
+  <data name="Lic_PurchaseSuccess" xml:space="preserve"><value>Pro desbloqueado</value></data>
+  <data name="Lic_SyncPurchaseSuccess" xml:space="preserve"><value>Suscripción de sincronización activa</value></data>
+  <data name="Lic_PurchaseFailed" xml:space="preserve"><value>No se ha podido completar la compra.</value></data>
+  <data name="Lic_RestoreSuccess" xml:space="preserve"><value>Compras restauradas</value></data>
+  <data name="Lic_RestoreEmpty" xml:space="preserve"><value>No se han encontrado compras para este Apple ID</value></data>
+  <data name="Lic_SyncComingSoon" xml:space="preserve"><value>Sincronización en la nube: próximamente (aún no a la venta)</value></data>
+  <data name="Lic_SyncAvailable" xml:space="preserve"><value>Sincronización en la nube: suscripción anual para iPhone, iPad y Mac</value></data>
+  <data name="Lic_SyncPurchaseLater" xml:space="preserve"><value>La suscripción anual de sincronización se ofrecerá cuando CloudKit esté listo.</value></data>
+  <data name="Lic_UseStoreKit" xml:space="preserve"><value>Usar compras del App Store (quitar stub)</value></data>
+  <data name="Lic_PrivacyPolicy" xml:space="preserve"><value>Política de privacidad</value></data>
+  <data name="Lic_TermsOfUse" xml:space="preserve"><value>Condiciones de uso (EULA)</value></data>
+  <data name="Sync_EnableLabel" xml:space="preserve"><value>Sincronización con iCloud</value></data>
+  <data name="Sync_LastSync" xml:space="preserve"><value>Última sincronización: {0}</value></data>
+  <data name="Sync_NeverSynced" xml:space="preserve"><value>Aún no sincronizado</value></data>
+  <data name="Sync_Error" xml:space="preserve"><value>Error de sincronización: {0}</value></data>
+  <data name="Sync_PausedRenew" xml:space="preserve"><value>La sincronización con iCloud está en pausa. Renueva tu suscripción para continuar.</value></data>
+  <data name="Sync_BlockedBothHaveData" xml:space="preserve"><value>No se puede activar la sincronización en la nube porque tanto este dispositivo como iCloud contienen datos. Crea una copia de seguridad (Ajustes → Copia de seguridad) y usa un dispositivo vacío o datos de iCloud vacíos antes de activarla.</value></data>
+  <data name="Sync_BlockedNoEntitlement" xml:space="preserve"><value>La sincronización en la nube requiere una suscripción de sincronización activa.</value></data>
+  <data name="Sync_BlockedUnsupported" xml:space="preserve"><value>La sincronización en la nube no es compatible con este dispositivo o versión del sistema.</value></data>
+  <data name="Sync_BlockedNoICloud" xml:space="preserve"><value>Inicia sesión en iCloud en Ajustes del sistema y activa iCloud Drive para usar la sincronización en la nube.</value></data>
+  <data name="Sync_ReplaceLocalWithCloudTitle" xml:space="preserve"><value>¿Reemplazar los datos de este dispositivo?</value></data>
+  <data name="Sync_ReplaceLocalWithCloudMessage" xml:space="preserve"><value>Este dispositivo e iCloud contienen datos. Se creará una copia de seguridad y, después, los datos de este dispositivo se eliminarán y se reemplazarán por la copia de iCloud. iCloud no se modifica.</value></data>
+  <data name="Sync_ReplaceLocalWithCloudAccept" xml:space="preserve"><value>Usar datos de iCloud</value></data>
+
+  <!-- Confirmation Dialogs -->
+  <data name="Dlg_KategorieLoeschen" xml:space="preserve"><value>Eliminar categoría</value></data>
+  <data name="Dlg_KategorieLoeschenFrage" xml:space="preserve"><value>¿Seguro que quieres eliminar «{0}»?</value></data>
+  <data name="Dlg_KontoLoeschen" xml:space="preserve"><value>Eliminar cuenta</value></data>
+  <data name="Dlg_KontoLoeschenFrage" xml:space="preserve"><value>¿Seguro que quieres eliminar «{0}»?</value></data>
+  <data name="Dlg_KontoArchivieren" xml:space="preserve"><value>Archivar cuenta</value></data>
+  <data name="Dlg_KontoArchivierenFrage" xml:space="preserve"><value>¿Archivar «{0}»? Ya no estará disponible para nuevos movimientos.</value></data>
+  <data name="Dlg_KontoReaktivieren" xml:space="preserve"><value>Reactivar cuenta</value></data>
+  <data name="Dlg_KontoReaktivierenFrage" xml:space="preserve"><value>¿Reactivar «{0}»?</value></data>
+  <data name="Dlg_DauerauftragLoeschen" xml:space="preserve"><value>Eliminar movimiento periódico</value></data>
+  <data name="Dlg_DauerauftragLoeschenFrage" xml:space="preserve"><value>¿Seguro que quieres eliminar «{0}»?</value></data>
+  <data name="Dlg_DauerauftragBuchen" xml:space="preserve"><value>Registrar movimiento periódico</value></data>
+  <data name="Dlg_DauerauftragBuchenFrage" xml:space="preserve"><value>¿Registrar «{0}» para el {1}?</value></data>
+  <data name="Dlg_VariableAmount" xml:space="preserve"><value>Confirmar importe</value></data>
+  <data name="Dlg_VariableAmountQuestion" xml:space="preserve"><value>Introduce el importe de «{0}» con vencimiento el {1}.</value></data>
+  <data name="Lbl_AmountEstimate" xml:space="preserve"><value>Estimación</value></data>
+  <data name="Dlg_DauerauftragUeberspringen" xml:space="preserve"><value>Omitir repetición</value></data>
+  <data name="Dlg_DauerauftragUeberspringenFrage" xml:space="preserve"><value>¿Omitir «{0}» en esta fecha de vencimiento?</value></data>
+  <data name="Btn_AlsAusgefuehrtBuchen" xml:space="preserve"><value>Registrar</value></data>
+  <data name="Btn_TerminUeberspringen" xml:space="preserve"><value>Omitir</value></data>
+  <data name="Btn_TerminVerschieben" xml:space="preserve"><value>Aplazar</value></data>
+  <data name="Dlg_TransaktionLoeschen" xml:space="preserve"><value>Eliminar movimiento</value></data>
+  <data name="Dlg_TransaktionLoeschenFrage" xml:space="preserve"><value>¿Seguro que quieres eliminar «{0}»?</value></data>
+  <data name="Dlg_UmbuchungLoeschen" xml:space="preserve"><value>Eliminar traspaso</value></data>
+  <data name="Dlg_UmbuchungLoeschenFrage" xml:space="preserve"><value>¿Seguro que quieres eliminar el traspaso «{0}»? Se eliminarán ambos asientos.</value></data>
+  <data name="Dlg_SparZielLoeschen" xml:space="preserve"><value>Eliminar objetivo de ahorro</value></data>
+  <data name="Dlg_SparZielLoeschenFrage" xml:space="preserve"><value>¿Seguro que quieres eliminar «{0}»?</value></data>
+
+  <!-- Settings Messages -->
+  <data name="Stn_UngueltigerOrdner" xml:space="preserve"><value>Carpeta no válida</value></data>
+  <data name="Stn_UngueltigerOrdnerDesc" xml:space="preserve"><value>La carpeta seleccionada está en un directorio temporal y no se puede usar como ubicación de almacenamiento.
+
+Elige una carpeta de tu directorio personal (p. ej., iCloud Drive o Documentos).</value></data>
+  <data name="Stn_SpeicherortGeaendert" xml:space="preserve"><value>Ubicación de almacenamiento cambiada</value></data>
+  <data name="Stn_SpeicherortGeaendertDesc" xml:space="preserve"><value>A partir del próximo reinicio, los datos se guardarán en
+{0}
+
+Reinicia la app.</value></data>
+  <data name="Stn_SpeicherortZurueckgesetzt" xml:space="preserve"><value>Ubicación de almacenamiento restablecida</value></data>
+  <data name="Stn_SpeicherortZurueckgesetztDesc" xml:space="preserve"><value>A partir del próximo reinicio, los datos se guardarán en el directorio predeterminado.
+
+Reinicia la app.</value></data>
+  <data name="Hint_SpeicherortNeustart" xml:space="preserve"><value>Es necesario reiniciar: hasta entonces, los datos permanecen en la ubicación actual.</value></data>
+  <data name="Stn_SpracheDeutsch" xml:space="preserve"><value>Alemán</value></data>
+  <data name="Stn_SpracheEnglisch" xml:space="preserve"><value>Inglés</value></data>
+  <data name="Stn_SpracheSpanisch" xml:space="preserve"><value>Español</value></data>
+  <data name="Stn_SpracheFranzoesisch" xml:space="preserve"><value>Francés</value></data>
+  <data name="Stn_SpracheSystem" xml:space="preserve"><value>Sistema</value></data>
+  <data name="Stn_CurrencyEur" xml:space="preserve"><value>EUR</value></data>
+  <data name="Stn_CurrencyChf" xml:space="preserve"><value>CHF</value></data>
+  <data name="Stn_CurrencyUsd" xml:space="preserve"><value>USD</value></data>
+  <data name="Stn_CurrencyGbp" xml:space="preserve"><value>GBP</value></data>
+
+  <!-- Status -->
+  <data name="Status_Aktiv" xml:space="preserve"><value>Activo</value></data>
+  <data name="Status_Inaktiv" xml:space="preserve"><value>Inactivo</value></data>
+
+  <!-- System Category Names -->
+  <data name="SysCat_Lebensmittel" xml:space="preserve"><value>Alimentación</value></data>
+  <data name="SysCat_Transport" xml:space="preserve"><value>Transporte</value></data>
+  <data name="SysCat_Wohnen" xml:space="preserve"><value>Vivienda</value></data>
+  <data name="SysCat_Unterhaltung" xml:space="preserve"><value>Ocio</value></data>
+  <data name="SysCat_Gesundheit" xml:space="preserve"><value>Salud</value></data>
+  <data name="SysCat_Gehalt" xml:space="preserve"><value>Nómina</value></data>
+  <data name="SysCat_Sonstiges" xml:space="preserve"><value>Otros</value></data>
+
+  <!-- Import Messages -->
+  <data name="Msg_ImportFehlgeschlagen_Title" xml:space="preserve"><value>Error en la importación</value></data>
+  <data name="Msg_ImportUnbekannterFehler" xml:space="preserve"><value>Error desconocido durante la importación.</value></data>
+  <data name="Msg_ImportServiceNichtVerfuegbar" xml:space="preserve"><value>El servicio de importación no está disponible.</value></data>
+  <data name="Msg_ImportAbgeschlossen_Title" xml:space="preserve"><value>Importación completada</value></data>
+  <data name="Msg_ImportiertCount" xml:space="preserve"><value>Importados: {0} movimientos</value></data>
+  <data name="Msg_ImportFehler_Title" xml:space="preserve"><value>Error durante la importación</value></data>
+  <data name="Msg_ImportDuplikateCount" xml:space="preserve"><value>Duplicados: {0}</value></data>
+  <data name="Msg_ImportFehlerCount" xml:space="preserve"><value>Errores: {0}</value></data>
+  <data name="Msg_ImportVorschauNichtVerfuegbar_Title" xml:space="preserve"><value>Vista previa de importación no disponible</value></data>
+  <data name="Msg_ImportVorschauNichtVerfuegbar_Body" xml:space="preserve"><value>No se ha encontrado ninguna vista previa de importación activa.</value></data>
+  <data name="Msg_ImportVorschauNichtsAusgewaehlt_Title" xml:space="preserve"><value>Nada seleccionado</value></data>
+  <data name="Msg_ImportVorschauNichtsAusgewaehlt_Body" xml:space="preserve"><value>Selecciona al menos una fila importable.</value></data>
+
+  <!-- Backup / Restore / Export -->
+  <data name="Stn_NoBackupYet" xml:space="preserve"><value>Aún no se ha creado ninguna copia de seguridad</value></data>
+  <data name="Stn_LastBackupSeconds" xml:space="preserve"><value>Última copia de seguridad hace unos segundos</value></data>
+  <data name="Stn_LastBackupMinutes" xml:space="preserve"><value>Última copia de seguridad hace {0} minutos</value></data>
+  <data name="Stn_LastBackupHours" xml:space="preserve"><value>Última copia de seguridad hace {0} horas</value></data>
+  <data name="Stn_LastBackupDays" xml:space="preserve"><value>Última copia de seguridad hace {0} días</value></data>
+  <data name="Msg_BackupServiceNotAvailable" xml:space="preserve"><value>El servicio de copias de seguridad no está disponible</value></data>
+  <data name="Msg_BackupSuccessTitle" xml:space="preserve"><value>Copia de seguridad realizada</value></data>
+  <data name="Msg_BackupCreatedBody" xml:space="preserve"><value>Copia de seguridad creada con {0} categorías, {1} movimientos y {2} movimientos periódicos</value></data>
+  <data name="Msg_BackupFailedTitle" xml:space="preserve"><value>Error al crear la copia de seguridad</value></data>
+  <data name="Msg_NoBackupsTitle" xml:space="preserve"><value>No hay copias de seguridad</value></data>
+  <data name="Msg_NoBackupsDesc" xml:space="preserve"><value>Todavía no se ha creado ninguna copia de seguridad.</value></data>
+  <data name="Msg_AvailableBackupsTitle" xml:space="preserve"><value>Copias de seguridad disponibles</value></data>
+  <data name="Msg_AndMoreBackups" xml:space="preserve"><value>... y {0} más</value></data>
+  <data name="Msg_RestoreConfirmTitle" xml:space="preserve"><value>Restaurar copia de seguridad</value></data>
+  <data name="Msg_RestoreConfirmBody" xml:space="preserve"><value>¿Quieres restaurar la copia de seguridad del {0} con {1} movimientos? Se sobrescribirán los datos actuales.</value></data>
+  <data name="Msg_RestoreSuccessTitle" xml:space="preserve"><value>Restauración correcta</value></data>
+  <data name="Msg_RestoreSuccessDesc" xml:space="preserve"><value>La copia de seguridad se ha restaurado correctamente.</value></data>
+  <data name="Msg_RestoreFailedTitle" xml:space="preserve"><value>Error en la restauración</value></data>
+  <data name="Msg_RestoreInconsistentTitle" xml:space="preserve"><value>⚠️ Los datos pueden ser incoherentes</value></data>
+  <data name="Msg_RestoreInconsistentDesc" xml:space="preserve"><value>La restauración ha fallado y la reversión también. Es posible que tus datos estén en un estado incoherente. Reinicia la app y revisa tus datos. Se recomienda restaurar desde otra copia de seguridad.</value></data>
+  <data name="Msg_CSVExportedTitle" xml:space="preserve"><value>CSV exportado</value></data>
+  <data name="Msg_CSVExportedBody" xml:space="preserve"><value>Datos exportados a:
+{0}</value></data>
+  <data name="Msg_CSVExportFailedTitle" xml:space="preserve"><value>Error al exportar el CSV</value></data>
+
+  <!-- Zusätzliche Übersetzungen ergänzt -->
+  <data name="Lbl_OriginalDatum" xml:space="preserve"><value>Fecha original</value></data>
+  <data name="Lbl_NeuesDatum" xml:space="preserve"><value>Nueva fecha</value></data>
+  <data name="Hint_NotizOptional" xml:space="preserve"><value>Nota (opcional)</value></data>
+  <data name="Lbl_Intervall" xml:space="preserve"><value>Intervalo</value></data>
+  <data name="Lbl_IntervallFaktor" xml:space="preserve"><value>Factor de intervalo</value></data>
+  <data name="Lbl_ErinnerungTage" xml:space="preserve"><value>Recordatorio (días antes)</value></data>
+  <data name="Lbl_Ausnahmen" xml:space="preserve"><value>Excepciones</value></data>
+  <data name="Btn_SkipNextInstance" xml:space="preserve"><value>Omitir la próxima repetición</value></data>
+  <data name="Btn_ShiftInstance" xml:space="preserve"><value>Aplazar repetición</value></data>
+  <data name="Btn_BackupCreate" xml:space="preserve"><value>💾 Crear copia de seguridad</value></data>
+  <data name="Btn_BackupManage" xml:space="preserve"><value>📂 Gestionar copias de seguridad</value></data>
+  <data name="Btn_BackupRestore" xml:space="preserve"><value>📥 Restaurar</value></data>
+  <data name="Btn_ExportCSV" xml:space="preserve"><value>📊 Exportar CSV</value></data>
+  <data name="Msg_BackupRestoreTitle" xml:space="preserve"><value>Copia de seguridad y restauración</value></data>
+  <data name="Ttl_BackupAuswaehlen" xml:space="preserve"><value>Seleccionar copia de seguridad</value></data>
+  <data name="Lbl_BackupTransaktionen" xml:space="preserve"><value>{0} movimientos, {1} categorías</value></data>
+  <data name="Lbl_BackupDatum" xml:space="preserve"><value>Creada: {0}</value></data>
+  <data name="Btn_BackupWiederherstellen" xml:space="preserve"><value>Restaurar</value></data>
+  <data name="Empty_KeineBackupsVorhanden" xml:space="preserve"><value>No se han encontrado copias de seguridad en la carpeta configurada.</value></data>
+  <data name="Msg_BackupRestoreConfirmTitle" xml:space="preserve"><value>Restaurar copia de seguridad</value></data>
+  <data name="Msg_BackupRestoreConfirmBody" xml:space="preserve"><value>¿Restaurar la copia de seguridad del {0}? Se sobrescribirán todos los datos actuales.</value></data>
+  <data name="Msg_BackupRestoreDesc" xml:space="preserve"><value>Crea copias de seguridad de tus datos y restáuralas cuando lo necesites.</value></data>
+  <data name="Btn_NeueTransaktion" xml:space="preserve"><value>+ Movimiento</value></data>
+  <data name="Btn_ActionAusgabe" xml:space="preserve"><value>+ Gasto</value></data>
+  <data name="Btn_ActionKategorie" xml:space="preserve"><value>+ Categoría</value></data>
+  <data name="Btn_ActionKonto" xml:space="preserve"><value>+ Cuenta</value></data>
+  <data name="Btn_ActionSparziel" xml:space="preserve"><value>+ Objetivo de ahorro</value></data>
+  <data name="Btn_ActionDauerauftrag" xml:space="preserve"><value>+ Periódico</value></data>
+  <data name="Btn_Import" xml:space="preserve"><value>Importar</value></data>
+  <data name="Btn_Filter" xml:space="preserve"><value>Filtrar</value></data>
+  <data name="Btn_Umbuchen" xml:space="preserve"><value>Traspasar</value></data>
+  <data name="Btn_SchnellAusgabe" xml:space="preserve"><value>Rápido</value></data>
+  <data name="Btn_UnkategorisiertFilter" xml:space="preserve"><value>Sin categoría ({0})</value></data>
+  <data name="Btn_UnkategorisiertFilterZero" xml:space="preserve"><value>Sin categoría</value></data>
+  <data name="Btn_FilterZuruecksetzen" xml:space="preserve"><value>Quitar filtro</value></data>
+  <data name="Title_ShiftInstance" xml:space="preserve"><value>Aplazar repetición</value></data>
+  <data name="Title_SchnellAusgabe" xml:space="preserve"><value>Gasto rápido</value></data>
+  <data name="Lbl_SchnellAusgabeHinweis" xml:space="preserve"><value>Solo importe y nota; asigna la categoría y la cuenta más tarde.</value></data>
+  <data name="Lbl_Info" xml:space="preserve"><value>Nota</value></data>
+  <data name="Hint_SchnellAusgabeInfo" xml:space="preserve"><value>p. ej., café</value></data>
+  <data name="Msg_SchnellAusgabeGespeichert" xml:space="preserve"><value>Gasto guardado (sin categoría)</value></data>
+  <data name="Msg_KeineUnkategorisierten" xml:space="preserve"><value>No hay movimientos sin categoría.</value></data>
+  <data name="A11y_SchnellAusgabe" xml:space="preserve"><value>Registro rápido de gastos</value></data>
+  <data name="Stn_WidgetShortcutsTitle" xml:space="preserve"><value>Accesos rápidos del widget</value></data>
+  <data name="Stn_WidgetShortcutsHint" xml:space="preserve"><value>Hasta cuatro accesos rápidos en el widget de la pantalla de inicio. Las posiciones vacías se ocultan. Al tocar se registra al instante; el botón de editar abre Gasto rápido.</value></data>
+  <data name="Stn_WidgetShortcutSlot" xml:space="preserve"><value>Posición {0}</value></data>
+  <data name="Stn_WidgetShortcutTitle" xml:space="preserve"><value>Título</value></data>
+  <data name="Stn_WidgetShortcutAmount" xml:space="preserve"><value>Importe</value></data>
+  <data name="Msg_WidgetShortcutsGespeichert" xml:space="preserve"><value>Accesos rápidos del widget guardados</value></data>
+  <data name="Btn_Hinzufuegen" xml:space="preserve"><value>+</value></data>
+  <data name="Btn_Prev" xml:space="preserve"><value>‹</value></data>
+  <data name="Btn_Next" xml:space="preserve"><value>›</value></data>
+  <data name="Title_AppName" xml:space="preserve"><value>Finanzübersicht</value></data>
+  <data name="Lbl_FrameworkInfo" xml:space="preserve"><value>.NET 10 · MAUI · MVVM</value></data>
+  <data name="Icn_Recurring" xml:space="preserve"><value>🔄</value></data>
+
+  <!-- Budgeting & Forecasting -->
+  <data name="Nav_SparZiele" xml:space="preserve"><value>Ahorro</value></data>
+  <data name="Title_SparZiele" xml:space="preserve"><value>Objetivos de ahorro</value></data>
+  <data name="Title_SparZielBearbeiten" xml:space="preserve"><value>Editar objetivo de ahorro</value></data>
+  <data name="Btn_BeitragBuchen" xml:space="preserve"><value>Registrar aportación</value></data>
+  <data name="Btn_Buchen" xml:space="preserve"><value>Registrar</value></data>
+  <data name="Lbl_Cashflow30Tage" xml:space="preserve"><value>Próximos 30 días</value></data>
+  <data name="Lbl_DashboardInsightRows" xml:space="preserve"><value>Filas compactas</value></data>
+  <data name="Lbl_Insights" xml:space="preserve"><value>Análisis</value></data>
+  <data name="Fmt_BudgetUeberLimitCount" xml:space="preserve"><value>{0} por encima del presupuesto</value></data>
+  <data name="Lbl_CashflowNetto" xml:space="preserve"><value>Previsión neta</value></data>
+  <data name="Fmt_CashflowSummary" xml:space="preserve"><value>Ingresos {0} · Gastos {1}</value></data>
+  <data name="Fmt_SparZielFortschritt" xml:space="preserve"><value>{0} de {1}</value></data>
+  <data name="Lbl_Jahresdetails" xml:space="preserve"><value>Detalles del año</value></data>
+  <data name="Lbl_MonatlichesBudget" xml:space="preserve"><value>Presupuesto mensual</value></data>
+  <data name="Lbl_ZielBetrag" xml:space="preserve"><value>Importe objetivo</value></data>
+  <data name="Lbl_AktuellerBetrag" xml:space="preserve"><value>Importe actual</value></data>
+  <data name="Lbl_Faelligkeit" xml:space="preserve"><value>Fecha límite</value></data>
+  <data name="Lbl_Fortschritt" xml:space="preserve"><value>Progreso</value></data>
+  <data name="Lbl_SparZiel" xml:space="preserve"><value>Objetivo de ahorro</value></data>
+  <data name="Hint_SparZielOptional" xml:space="preserve"><value>Sin objetivo de ahorro</value></data>
+  <data name="Lbl_MonatlicheSparrate" xml:space="preserve"><value>Ahorro mensual</value></data>
+  <data name="Lbl_VerknuepftAusBuchungen" xml:space="preserve"><value>De movimientos:</value></data>
+  <data name="Lbl_PrognoseZielerreichung" xml:space="preserve"><value>Previsión:</value></data>
+  <data name="Lbl_Forecast" xml:space="preserve"><value>Previsión</value></data>
+  <data name="Lbl_ForecastNaechsterMonat" xml:space="preserve"><value>Previsto el próximo mes (Ø 3 M)</value></data>
+  <data name="Lbl_SuchergebnisseAnzahl" xml:space="preserve"><value>{0} resultado(s)</value></data>
+  <data name="Lbl_AlleKategorien" xml:space="preserve"><value>Todas las categorías</value></data>
+  <data name="Lbl_AlleTypen" xml:space="preserve"><value>Todos los tipos</value></data>
+  <data name="Lbl_Gesamt" xml:space="preserve"><value>Todo</value></data>
+  <data name="A11y_GesamtAnzeigen" xml:space="preserve"><value>Mostrar todos los movimientos</value></data>
+  <data name="Lbl_VonDatum" xml:space="preserve"><value>Desde</value></data>
+  <data name="Lbl_BisDatum" xml:space="preserve"><value>Hasta</value></data>
+  <data name="Hint_SucheTransaktionen" xml:space="preserve"><value>Buscar movimientos…</value></data>
+  <data name="Hint_IntervallWaehlen" xml:space="preserve"><value>Seleccionar intervalo</value></data>
+  <data name="A11y_FilterUmschalten" xml:space="preserve"><value>Mostrar u ocultar filtros</value></data>
+  <data name="Lbl_DauerauftraegeFaellig" xml:space="preserve"><value>🔔 {0} movimientos periódicos vencen pronto</value></data>
+  <data name="Lbl_DauerauftraegeFaellig_Singular" xml:space="preserve"><value>🔔 {0} movimiento periódico vence pronto</value></data>
+  <data name="Hint_HeuteFaellig" xml:space="preserve"><value>Vence hoy</value></data>
+  <data name="Hint_UeberfaelligSeitTagen" xml:space="preserve"><value>Vencido hace {0} días</value></data>
+  <data name="Hint_FaelligInTagen" xml:space="preserve"><value>Vence en {0} días</value></data>
+  <data name="Lbl_OhneKategorie" xml:space="preserve"><value>Sin categoría</value></data>
+  <data name="Lbl_BudgetVon" xml:space="preserve"><value>de {0}</value></data>
+  <data name="Lbl_Von" xml:space="preserve"><value>de</value></data>
+  <data name="Lbl_UeberBudget" xml:space="preserve"><value>por encima del presupuesto</value></data>
+  <data name="Lbl_BudgetHinweise" xml:space="preserve"><value>Avisos de presupuesto</value></data>
+  <data name="Lbl_BudgetVerbraucht" xml:space="preserve"><value>Presupuesto usado</value></data>
+  <data name="Lbl_TagesbudgetBisMonatsende" xml:space="preserve"><value>Presupuesto diario hasta fin de mes</value></data>
+  <data name="Lbl_BudgetWarnung80" xml:space="preserve"><value>80 % del presupuesto usado</value></data>
+  <data name="Lbl_BudgetAufgebraucht" xml:space="preserve"><value>Presupuesto agotado o superado</value></data>
+  <data name="Lbl_HaeufigVerwendet" xml:space="preserve"><value>Usados con frecuencia</value></data>
+  <data name="Lbl_AusDauerauftrag" xml:space="preserve"><value>Periódico</value></data>
+  <data name="Lbl_VergleichVormonat" xml:space="preserve"><value>frente a {0}</value></data>
+  <data name="Lbl_VormonatKeineAusgaben" xml:space="preserve"><value>{0}: sin gastos</value></data>
+  <data name="Lbl_InspectorLeer" xml:space="preserve"><value>Selecciona un movimiento para editarlo aquí.</value></data>
+  <data name="Nav_Planung" xml:space="preserve"><value>Planificación</value></data>
+  <data name="A11y_Ausgewaehlt" xml:space="preserve"><value>seleccionado</value></data>
+  <data name="Lbl_KontoFilter" xml:space="preserve"><value>Cuenta: {0}</value></data>
+  <data name="Lbl_KontenFilter" xml:space="preserve"><value>Cuentas: {0}</value></data>
+  <data name="A11y_KontoFilterEntfernen" xml:space="preserve"><value>Quitar filtro de cuenta</value></data>
+  <data name="Menu_SeitenleisteUmschalten" xml:space="preserve"><value>Mostrar/ocultar barra lateral</value></data>
+  <data name="A11y_SeitenleisteEinklappen" xml:space="preserve"><value>Contraer barra lateral</value></data>
+  <data name="A11y_SeitenleisteAusklappen" xml:space="preserve"><value>Expandir barra lateral</value></data>
+  <data name="Dlg_UngespeicherteAenderungen" xml:space="preserve"><value>Cambios sin guardar</value></data>
+  <data name="Dlg_UngespeicherteAenderungenFrage" xml:space="preserve"><value>¿Quieres guardar los cambios en «{0}»?</value></data>
+  <data name="Btn_Verwerfen" xml:space="preserve"><value>Descartar</value></data>
+  <data name="A11y_AusgabenVergleich" xml:space="preserve"><value>Gastos en {0}: {1}, {2}</value></data>
+  <data name="Lbl_ImportFilterAlle" xml:space="preserve"><value>Todas</value></data>
+  <data name="Lbl_ImportFilterBereit" xml:space="preserve"><value>Listas</value></data>
+  <data name="Lbl_ImportFilterDuplikate" xml:space="preserve"><value>Duplicadas</value></data>
+  <data name="Lbl_ImportFilterProbleme" xml:space="preserve"><value>Problemas</value></data>
+  <data name="Lbl_ImportFilterAusgeschlossen" xml:space="preserve"><value>Excluidas</value></data>
+  <data name="Lbl_ImportStatusBereit" xml:space="preserve"><value>Lista</value></data>
+  <data name="Lbl_ImportStatusDuplikat" xml:space="preserve"><value>Duplicado</value></data>
+  <data name="Lbl_ImportStatusUngueltig" xml:space="preserve"><value>No válida</value></data>
+  <data name="Lbl_ImportStatusUnkategorisiert" xml:space="preserve"><value>Sin categoría</value></data>
+  <data name="Lbl_ImportStatusSpeicherfehler" xml:space="preserve"><value>Error al guardar</value></data>
+  <data name="Lbl_ImportStatusUnbekannt" xml:space="preserve"><value>Desconocido</value></data>
+  <data name="Lbl_ImportBereitCount" xml:space="preserve"><value>Listas: {0}</value></data>
+  <data name="Lbl_ImportDuplikateCount" xml:space="preserve"><value>Duplicadas: {0}</value></data>
+  <data name="Lbl_ImportProblemeCount" xml:space="preserve"><value>Problemas: {0}</value></data>
+  <data name="Lbl_ImportAusgewaehltCount" xml:space="preserve"><value>Seleccionadas: {0}</value></data>
+  <data name="Lbl_ImportCategorySourceRule" xml:space="preserve"><value>Categoría sugerida por una regla de palabras clave</value></data>
+  <data name="Lbl_ImportCategorySourceHistory" xml:space="preserve"><value>Categoría sugerida según tus movimientos anteriores</value></data>
+  <data name="Lbl_ImportCategorySourceNone" xml:space="preserve"><value>Sin sugerencia de categoría</value></data>
+  <data name="Lbl_ImportCategorySelectionCount" xml:space="preserve"><value>Seleccionados para cambiar la categoría: {0}</value></data>
+  <data name="Btn_ImportKategorienBearbeiten" xml:space="preserve"><value>Asignar categorías a varios movimientos</value></data>
+  <data name="Btn_ImportKategorienFertig" xml:space="preserve"><value>Terminar de asignar categorías</value></data>
+  <data name="Btn_ImportGleicherZahlungspartner" xml:space="preserve"><value>Seleccionar el mismo beneficiario</value></data>
+  <data name="Btn_ImportKategorieZuweisen" xml:space="preserve"><value>Asignar categoría</value></data>
+  <data name="Btn_ImportAuswahlAufheben" xml:space="preserve"><value>Quitar selección</value></data>
+  <data name="Msg_ImportStatusMissingDate" xml:space="preserve"><value>Falta la fecha del movimiento</value></data>
+  <data name="Msg_ImportStatusUnparsableAmount" xml:space="preserve"><value>No se ha podido leer el importe</value></data>
+  <data name="Msg_ImportStatusPossibleDuplicate" xml:space="preserve"><value>Posible duplicado</value></data>
+  <data name="Msg_ImportStatusCategoryUnresolved" xml:space="preserve"><value>Categoría no asignada</value></data>
+  <data name="Msg_ImportFileReadFailed" xml:space="preserve"><value>No se ha podido leer el archivo.</value></data>
+  <data name="Msg_ImportNoParserMatched" xml:space="preserve"><value>No se ha encontrado ningún formato compatible o el archivo no contiene registros.</value></data>
+  <data name="Btn_Duplizieren" xml:space="preserve"><value>Duplicar</value></data>
+  <data name="Btn_Verwenden" xml:space="preserve"><value>Usar</value></data>
+  <data name="Btn_AlsVorlageSpeichern" xml:space="preserve"><value>Guardar como plantilla</value></data>
+  <data name="Dlg_VorlageLoeschen" xml:space="preserve"><value>Eliminar plantilla</value></data>
+  <data name="Dlg_VorlageLoeschenFrage" xml:space="preserve"><value>¿Eliminar la plantilla «{0}»?</value></data>
+  <data name="Msg_VorlageGespeichert_Title" xml:space="preserve"><value>Plantilla guardada</value></data>
+  <data name="Msg_VorlageGespeichert_Body" xml:space="preserve"><value>La plantilla de movimiento ya está disponible en Usados con frecuencia.</value></data>
+  <data name="Hint_BudgetOptional" xml:space="preserve"><value>0,00 (sin presupuesto)</value></data>
+  <data name="Empty_ImportVorschauLeer" xml:space="preserve"><value>No hay filas para el filtro actual.</value></data>
+  <data name="Ttl_ImportVorschau" xml:space="preserve"><value>Vista previa de importación</value></data>
+  <data name="Ttl_ImportZuordnung" xml:space="preserve"><value>Asignar columnas</value></data>
+  <data name="Lbl_ImportKopfzeile" xml:space="preserve"><value>Fila de encabezado</value></data>
+  <data name="Lbl_ImportSpalteDatum" xml:space="preserve"><value>Fecha</value></data>
+  <data name="Lbl_ImportSpalteBetrag" xml:space="preserve"><value>Importe</value></data>
+  <data name="Lbl_ImportSpalteTitel" xml:space="preserve"><value>Título / beneficiario</value></data>
+  <data name="Lbl_ImportSpalteZahler" xml:space="preserve"><value>Ordenante</value></data>
+  <data name="Lbl_ImportSpalteZweck" xml:space="preserve"><value>Concepto</value></data>
+  <data name="Lbl_ImportSpalteTyp" xml:space="preserve"><value>Tipo / signo</value></data>
+  <data name="Lbl_ImportSpalteIban" xml:space="preserve"><value>IBAN</value></data>
+  <data name="Lbl_ImportDatumsformat" xml:space="preserve"><value>Formato de fecha</value></data>
+  <data name="Lbl_ImportDezimalstil" xml:space="preserve"><value>Números decimales</value></data>
+  <data name="Lbl_ImportDezimalKomma" xml:space="preserve"><value>1.234,56</value></data>
+  <data name="Lbl_ImportDezimalPunkt" xml:space="preserve"><value>1,234.56</value></data>
+  <data name="Lbl_ImportSpalteKeine" xml:space="preserve"><value>— sin usar —</value></data>
+  <data name="Btn_ImportWeiter" xml:space="preserve"><value>Continuar</value></data>
+  <data name="Btn_ImportSpaltenNeu" xml:space="preserve"><value>Volver a asignar columnas</value></data>
+  <data name="Msg_ImportCsvNotTabular" xml:space="preserve"><value>El archivo está vacío o no es un CSV válido.</value></data>
+  <data name="Msg_ImportCsvNeedsMapping" xml:space="preserve"><value>Hay que asignar las columnas de este archivo.</value></data>
+  <data name="Msg_ImportProfilSpeichernFehlgeschlagen" xml:space="preserve"><value>No se ha podido guardar el perfil de importación.</value></data>
+  <data name="Hint_BudgetNull" xml:space="preserve"><value>Pon 0 para quitar el presupuesto</value></data>
+  <data name="Hint_ZielTitel" xml:space="preserve"><value>p. ej., vacaciones, portátil nuevo</value></data>
+  <data name="Empty_KeineSparZiele" xml:space="preserve"><value>Todavía no hay objetivos de ahorro</value></data>
+  <data name="Btn_NeuesZiel" xml:space="preserve"><value>+ Nuevo objetivo</value></data>
+  <data name="Btn_ZielHinzufuegen" xml:space="preserve"><value>Añadir objetivo</value></data>
+  <data name="A11y_VorherigerMonat" xml:space="preserve"><value>Mes anterior</value></data>
+  <data name="A11y_NaechsterMonat" xml:space="preserve"><value>Mes siguiente</value></data>
+  <data name="A11y_AktuellerMonat" xml:space="preserve"><value>Mes actual</value></data>
+  <data name="A11y_VorherigesJahr" xml:space="preserve"><value>Año anterior</value></data>
+  <data name="A11y_NaechstesJahr" xml:space="preserve"><value>Año siguiente</value></data>
+  <data name="A11y_TransaktionHinzufuegen" xml:space="preserve"><value>Añadir nuevo movimiento</value></data>
+  <data name="A11y_UmbuchungHinzufuegen" xml:space="preserve"><value>Añadir nuevo traspaso</value></data>
+  <data name="A11y_CsvImport" xml:space="preserve"><value>Iniciar importación CSV</value></data>
+  <data name="Fab_Umbuchen" xml:space="preserve"><value>↔</value></data>
+  <data name="Fab_Import" xml:space="preserve"><value>↓</value></data>
+  <data name="Fab_Schnell" xml:space="preserve"><value>⚡</value></data>
+  <data name="A11y_KategorieHinzufuegen" xml:space="preserve"><value>Añadir nueva categoría</value></data>
+  <data name="A11y_KontoHinzufuegen" xml:space="preserve"><value>Añadir nueva cuenta</value></data>
+  <data name="A11y_SparZielHinzufuegen" xml:space="preserve"><value>Añadir nuevo objetivo de ahorro</value></data>
+  <data name="A11y_DauerauftragHinzufuegen" xml:space="preserve"><value>Añadir nuevo movimiento periódico</value></data>
+  <data name="A11y_BudgetBalken" xml:space="preserve"><value>Progreso del presupuesto de la categoría</value></data>
+  <data name="A11y_SparZielBalken" xml:space="preserve"><value>Progreso del objetivo de ahorro</value></data>
+  <data name="A11y_DauerauftraegeBannerHint" xml:space="preserve"><value>Abre la pestaña de movimientos periódicos</value></data>
+  <data name="A11y_HintBetrag" xml:space="preserve"><value>Introduce el importe, p. ej., 12,50</value></data>
+  <data name="A11y_HintTitel" xml:space="preserve"><value>Descripción breve del movimiento</value></data>
+  <data name="A11y_HintBudget" xml:space="preserve"><value>Déjalo vacío para no tener límite de presupuesto</value></data>
+  <data name="A11y_ChartLeer" xml:space="preserve"><value>Sin datos</value></data>
+  <data name="A11y_ChartCategorySegment" xml:space="preserve"><value>{0} {1}, {2}</value></data>
+  <data name="A11y_ChartUndWeitere" xml:space="preserve"><value>y {0} más</value></data>
+  <data name="A11y_ChartMonthSegment" xml:space="preserve"><value>{0} {1}</value></data>
+  <data name="A11y_ChartForecastSegment" xml:space="preserve"><value>{0} previsión {1}</value></data>
+  <data name="A11y_TransaktionZeile" xml:space="preserve"><value>{0}, {1}, {2}, cuenta {3}, {4}</value></data>
+  <data name="A11y_KategorieZeile" xml:space="preserve"><value>{0}, {1}</value></data>
+  <data name="A11y_KontoZeile" xml:space="preserve"><value>{0}, {1}, saldo {2}, {3}</value></data>
+  <data name="A11y_DauerauftragZeile" xml:space="preserve"><value>{0}, {1}, {2}, {3}</value></data>
+  <data name="A11y_SparZielZeile" xml:space="preserve"><value>{0}, {1} de {2}, {3} por ciento</value></data>
+  <data name="A11y_SelectionField" xml:space="preserve"><value>{0}, {1}, toca para cambiar</value></data>
+  <data name="A11y_SelectionFieldLeer" xml:space="preserve"><value>{0}, toca para seleccionar</value></data>
+  <data name="A11y_SegmentUmschalten" xml:space="preserve"><value>Cambiar vista</value></data>
+  <data name="A11y_CreateFormPanel" xml:space="preserve"><value>Formulario para crear una nueva entrada</value></data>
+  <data name="A11y_FormSheetDialog" xml:space="preserve"><value>Diálogo: {0}</value></data>
+  <data name="RecurrenceInterval_Daily" xml:space="preserve"><value>Diario</value></data>
+  <data name="RecurrenceInterval_Weekly" xml:space="preserve"><value>Semanal</value></data>
+  <data name="RecurrenceInterval_Monthly" xml:space="preserve"><value>Mensual</value></data>
+  <data name="RecurrenceInterval_Quarterly" xml:space="preserve"><value>Trimestral</value></data>
+  <data name="RecurrenceInterval_Yearly" xml:space="preserve"><value>Anual</value></data>
+  <data name="AccountType_Girokonto" xml:space="preserve"><value>Cuenta corriente</value></data>
+  <data name="AccountType_Tagesgeld" xml:space="preserve"><value>Cuenta de ahorro</value></data>
+  <data name="AccountType_Kreditkarte" xml:space="preserve"><value>Tarjeta de crédito</value></data>
+  <data name="AccountType_Bargeld" xml:space="preserve"><value>Efectivo</value></data>
+  <data name="AccountType_Depot" xml:space="preserve"><value>Cuenta de valores</value></data>
+  <data name="AccountType_Sonstiges" xml:space="preserve"><value>Otra</value></data>
+  <data name="Btn_Weiter" xml:space="preserve"><value>Continuar</value></data>
+  <data name="Btn_Fertig" xml:space="preserve"><value>Listo</value></data>
+  <data name="Btn_Ueberspringen" xml:space="preserve"><value>Omitir</value></data>
+  <data name="Btn_Zurueck" xml:space="preserve"><value>Atrás</value></data>
+  <data name="Btn_Abgleichen" xml:space="preserve"><value>Conciliar</value></data>
+  <data name="Btn_ErsteTransaktion" xml:space="preserve"><value>Añadir el primer movimiento</value></data>
+  <data name="Btn_ErsterDauerauftrag" xml:space="preserve"><value>Añadir movimiento periódico</value></data>
+  <data name="Empty_HintTransaktionen" xml:space="preserve"><value>Registra ingresos y gastos para ver tu resumen.</value></data>
+  <data name="Empty_HintDauerauftraege" xml:space="preserve"><value>Configura el alquiler, las suscripciones y otros movimientos periódicos.</value></data>
+  <data name="Empty_HintSparZiele" xml:space="preserve"><value>Define un objetivo de ahorro y sigue tu progreso.</value></data>
+  <data name="Empty_HintCashflow" xml:space="preserve"><value>Las previsiones aparecen en cuanto haya movimientos o movimientos periódicos.</value></data>
+  <data name="Empty_HintKategorien" xml:space="preserve"><value>Organiza tus ingresos y gastos con categorías propias.</value></data>
+  <data name="Empty_HintBackups" xml:space="preserve"><value>Crea una copia de seguridad en Ajustes para verla aquí.</value></data>
+  <data name="Lbl_Hilfe" xml:space="preserve"><value>Ayuda</value></data>
+  <data name="Hint_EinrichtungWiederholen" xml:space="preserve"><value>Vuelve a ver el tour de bienvenida y los primeros pasos cuando quieras.</value></data>
+  <data name="Btn_EinrichtungWiederholen" xml:space="preserve"><value>Repetir el tour de configuración</value></data>
+  <data name="Msg_Gespeichert" xml:space="preserve"><value>Guardado</value></data>
+  <data name="Msg_Geloescht" xml:space="preserve"><value>Eliminado</value></data>
+  <data name="Btn_Rueckgaengig" xml:space="preserve"><value>Deshacer</value></data>
+  <data name="Lbl_BerechneterSaldo" xml:space="preserve"><value>Saldo calculado</value></data>
+  <data name="Lbl_IstSaldo" xml:space="preserve"><value>Saldo real (banco)</value></data>
+  <data name="Lbl_SaldoAbgleich" xml:space="preserve"><value>Conciliar saldo</value></data>
+  <data name="Hint_IstSaldo" xml:space="preserve"><value>según el extracto</value></data>
+  <data name="Hint_SaldoAbgleich" xml:space="preserve"><value>Introduce el saldo de tu extracto bancario. El saldo inicial se ajustará automáticamente.</value></data>
+  <data name="Msg_SaldoAbgeglichen" xml:space="preserve"><value>Saldo conciliado</value></data>
+  <data name="Onboarding_PageTitle" xml:space="preserve"><value>Bienvenida</value></data>
+  <data name="Onboarding_TitleWelcome" xml:space="preserve"><value>Te damos la bienvenida a Finanzübersicht</value></data>
+  <data name="Onboarding_TitleAccount" xml:space="preserve"><value>Define tu saldo inicial</value></data>
+  <data name="Onboarding_TitleFirstTransaction" xml:space="preserve"><value>Registra tu primer movimiento</value></data>
+  <data name="Onboarding_TitleBackup" xml:space="preserve"><value>Protege tus datos</value></data>
+  <data name="Onboarding_DescWelcome" xml:space="preserve"><value>Controla cuentas, presupuestos y ahorros, todo guardado localmente en tu dispositivo.</value></data>
+  <data name="Onboarding_DescAccount" xml:space="preserve"><value>Si quieres, define un saldo inicial para que el saldo de tu cuenta coincida con el del banco.</value></data>
+  <data name="Onboarding_DescFirstTransaction" xml:space="preserve"><value>Añade un ingreso o un gasto para llenar tu resumen.</value></data>
+  <data name="Onboarding_DescBackup" xml:space="preserve"><value>Configura la ubicación de las copias de seguridad y crea copias periódicas en Ajustes.</value></data>
+  <data name="Onboarding_TitleDone" xml:space="preserve"><value>¡Todo listo!</value></data>
+  <data name="Onboarding_DescDone" xml:space="preserve"><value>Puedes repetir esta configuración cuando quieras en Ajustes. ¡Disfruta de Finanzübersicht!</value></data>
+  <data name="Onboarding_Btn_Anfangssaldo" xml:space="preserve"><value>Editar saldo de la cuenta</value></data>
+  <data name="Onboarding_Btn_ErsteTransaktion" xml:space="preserve"><value>Añadir movimiento</value></data>
+  <data name="Onboarding_Btn_Einstellungen" xml:space="preserve"><value>Abrir Ajustes</value></data>
+  <data name="Onboarding_Btn_ZumDashboard" xml:space="preserve"><value>Ir al resumen</value></data>
+  <data name="AppLock_Title" xml:space="preserve"><value>Bloqueo de la app</value></data>
+  <data name="AppLock_Description" xml:space="preserve"><value>Protege esta app con la autenticación del dispositivo. Esto no cifra tus archivos de datos.</value></data>
+  <data name="AppLock_Enable" xml:space="preserve"><value>Pedir autenticación al abrir</value></data>
+  <data name="AppLock_Delay" xml:space="preserve"><value>Bloquear al volver del segundo plano</value></data>
+  <data name="AppLock_Immediately" xml:space="preserve"><value>Inmediatamente</value></data>
+  <data name="AppLock_OneMinute" xml:space="preserve"><value>1 minuto</value></data>
+  <data name="AppLock_FiveMinutes" xml:space="preserve"><value>5 minutos</value></data>
+  <data name="AppLock_FifteenMinutes" xml:space="preserve"><value>15 minutos</value></data>
+  <data name="AppLock_UnlockLabel" xml:space="preserve"><value>Desbloquear</value></data>
+  <data name="AppLock_UnlockUnavailable" xml:space="preserve"><value>La autenticación del dispositivo no está disponible. Comprueba que hay un código de dispositivo configurado e inténtalo de nuevo.</value></data>
+  <data name="AppLock_AuthenticationFailed" xml:space="preserve"><value>Error de autenticación. Inténtalo de nuevo.</value></data>
+  <data name="AppLock_RetryLabel" xml:space="preserve"><value>Reintentar</value></data>
+  <data name="AppLock_UnlockReason" xml:space="preserve"><value>Desbloquea Finanzübersicht para ver tus datos financieros.</value></data>
+  <data name="AppLock_AuthenticationUnavailable" xml:space="preserve"><value>La autenticación del sistema no está disponible en este dispositivo.</value></data>
+  <data name="AppLock_SettingsLoadError" xml:space="preserve"><value>No se han podido leer los ajustes del bloqueo de la app.</value></data>
+  <data name="AppLock_ChangeCancelled" xml:space="preserve"><value>Cambio cancelado. Los ajustes no se han modificado.</value></data>
+  <data name="AppLock_SettingsSaved" xml:space="preserve"><value>Ajustes del bloqueo de la app guardados.</value></data>
+  <data name="AppLock_SaveError" xml:space="preserve"><value>No se ha podido guardar el ajuste.</value></data>
+  <data name="AppLock_UpdateError" xml:space="preserve"><value>No se ha podido actualizar el bloqueo de la app de forma segura. Reinicia la app.</value></data>
+</root>

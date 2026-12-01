@@ -14,6 +14,15 @@ public sealed class DisplayCurrencyService : IDisplayCurrencyService
         ["GBP"] = "en-GB",
     };
 
+    // Same currency, but the number layout of the app language where that language
+    // uses the currency natively (EUR: 1.234,56 € in es-ES, 1 234,56 € in fr-FR).
+    private static readonly Dictionary<(string Code, string Language), string> CultureByCodeAndLanguage = new()
+    {
+        [("EUR", "es")] = "es-ES",
+        [("EUR", "fr")] = "fr-FR",
+        [("CHF", "fr")] = "fr-CH",
+    };
+
     private readonly ISettingsService _settings;
     private string _currencyCode;
 
@@ -28,7 +37,8 @@ public sealed class DisplayCurrencyService : IDisplayCurrencyService
 
     public string CurrencyCode => _currencyCode;
 
-    public CultureInfo FormatCulture => ResolveCulture(_currencyCode);
+    public CultureInfo FormatCulture =>
+        ResolveCulture(_currencyCode, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
 
     public event Action? Changed;
 
@@ -71,8 +81,16 @@ public sealed class DisplayCurrencyService : IDisplayCurrencyService
         return CultureByCode.ContainsKey(code) ? code : "EUR";
     }
 
-    private static CultureInfo ResolveCulture(string code)
+    /// <summary>
+    /// Formatting culture for <paramref name="code"/>; <paramref name="uiLanguage"/> is the
+    /// two-letter app language (e.g. "fr") and only changes the layout, never the currency.
+    /// </summary>
+    public static CultureInfo ResolveCulture(string code, string? uiLanguage)
     {
+        if (uiLanguage is not null &&
+            CultureByCodeAndLanguage.TryGetValue((code, uiLanguage), out var localized))
+            return CultureInfo.GetCultureInfo(localized);
+
         if (!CultureByCode.TryGetValue(code, out var cultureName))
             cultureName = "de-DE";
 

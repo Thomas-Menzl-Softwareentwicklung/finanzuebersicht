@@ -57,6 +57,8 @@ public partial class AppearanceViewModel : ObservableObject
         {
             "de" => 1,
             "en" => 2,
+            "es" => 3,
+            "fr" => 4,
             _ => 0
         };
 
@@ -82,6 +84,8 @@ public partial class AppearanceViewModel : ObservableObject
         {
             1 => "de",
             2 => "en",
+            3 => "es",
+            4 => "fr",
             _ => string.Empty
         };
 

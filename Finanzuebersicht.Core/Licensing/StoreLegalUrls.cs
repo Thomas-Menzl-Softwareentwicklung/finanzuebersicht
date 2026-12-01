@@ -11,4 +11,6 @@ public static class StoreLegalUrls
 
     public const string PrivacyPolicyDe = "https://finanzuebersicht.thomasmenzl.de/privacy.html";
     public const string PrivacyPolicyEn = "https://finanzuebersicht.thomasmenzl.de/en/privacy.html";
+    public const string PrivacyPolicyEs = "https://finanzuebersicht.thomasmenzl.de/es/privacy.html";
+    public const string PrivacyPolicyFr = "https://finanzuebersicht.thomasmenzl.de/fr/privacy.html";
 }

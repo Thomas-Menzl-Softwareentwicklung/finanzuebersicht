@@ -243,6 +243,8 @@ Please restart the app.</value></data>
   <data name="Hint_SpeicherortNeustart" xml:space="preserve"><value>Restart required: Until then, data stays at the current storage location.</value></data>
   <data name="Stn_SpracheDeutsch" xml:space="preserve"><value>German</value></data>
   <data name="Stn_SpracheEnglisch" xml:space="preserve"><value>English</value></data>
+  <data name="Stn_SpracheSpanisch" xml:space="preserve"><value>Spanish</value></data>
+  <data name="Stn_SpracheFranzoesisch" xml:space="preserve"><value>French</value></data>
   <data name="Stn_SpracheSystem" xml:space="preserve"><value>System Language</value></data>
   <data name="Stn_CurrencyEur" xml:space="preserve"><value>EUR</value></data>
   <data name="Stn_CurrencyChf" xml:space="preserve"><value>CHF</value></data>

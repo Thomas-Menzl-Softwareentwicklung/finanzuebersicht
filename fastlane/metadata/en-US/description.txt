@@ -18,7 +18,7 @@ Pro gives you unlimited accounts, recurring transactions, savings goals, and tem
 OPTIONAL ICLOUD SYNC
 Keep your data up to date across iPhone, iPad, and Mac using your private iCloud. Sync is a separate yearly subscription and does not require Pro. Local use does not require a subscription.
 
-For iPhone, iPad, and Mac. Available in German and English. With Dark Mode and VoiceOver support.
+For iPhone, iPad, and Mac. Available in German, English, Spanish, and French. With Dark Mode and VoiceOver support.
 
 Privacy Policy: https://finanzuebersicht.thomasmenzl.de/en/privacy.html
 Terms of Use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
