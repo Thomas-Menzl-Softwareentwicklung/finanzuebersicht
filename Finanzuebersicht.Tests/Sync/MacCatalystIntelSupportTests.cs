@@ -33,7 +33,8 @@ public class MacCatalystIntelSupportTests
         var csproj = File.ReadAllText(FindRepoFile("Finanzuebersicht/Finanzuebersicht.csproj"));
         Assert.DoesNotContain("<UseInterpreter", csproj, StringComparison.Ordinal);
         Assert.DoesNotContain("<MtouchInterpreter", csproj, StringComparison.Ordinal);
-        Assert.Contains(
+        // CoreCLR bundles no runtimeconfig.bin, so the old merge workaround is gone too.
+        Assert.DoesNotContain(
             "AlignMacCatalystRuntimeConfigForUniversalMerge",
             csproj,
             StringComparison.Ordinal);
