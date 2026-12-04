@@ -1,8 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
-		<TargetFrameworks Condition="'$(OS)' == 'Windows_NT'">net10.0-ios;net10.0-maccatalyst;net10.0-windows10.0.19041.0</TargetFrameworks>
-		<TargetFrameworks Condition="'$(OS)' != 'Windows_NT'">net10.0-ios;net10.0-maccatalyst</TargetFrameworks>
+		<TargetFrameworks Condition="'$(OS)' == 'Windows_NT'">net11.0-ios;net11.0-maccatalyst;net11.0-windows10.0.19041.0</TargetFrameworks>
+		<TargetFrameworks Condition="'$(OS)' != 'Windows_NT'">net11.0-ios;net11.0-maccatalyst</TargetFrameworks>
 
 		<OutputType>Exe</OutputType>
 		<RootNamespace>Finanzuebersicht</RootNamespace>
@@ -69,18 +69,12 @@
 		     -p:RuntimeIdentifier=maccatalyst-arm64 for Store publish. -->
 		<RuntimeIdentifiers Condition="'$(Configuration)' == 'Release' AND $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst' AND '$(RuntimeIdentifier)' == ''">maccatalyst-x64;maccatalyst-arm64</RuntimeIdentifiers>
 		<UserDialogs>false</UserDialogs>
-		<!-- Debug (all Apple targets): interpreter. -->
-		<UseInterpreter Condition="'$(Configuration)' == 'Debug'">true</UseInterpreter>
 	</PropertyGroup>
 
-	<!-- Intel Mac Catalyst Release must not link the interpreter: 1.21.16/18/19 all
-	     SIGSEGV/SIGABRT in UIApplication.Main / [AppDelegate init] (null registrar IMP).
-	     Apple Silicon is AOT-only; MtouchInterpreter=-all still sets mono_aot_only and
-	     1.21.21 SIGABRTed in load_aot_module during runtime init. UseInterpreter on
-	     arm64 only (MAUI docs) so missing AOT can fall back to the interpreter. -->
-	<PropertyGroup Condition="'$(RuntimeIdentifier)' == 'maccatalyst-arm64' AND '$(Configuration)' == 'Release'">
-		<UseInterpreter>true</UseInterpreter>
-	</PropertyGroup>
+	<!-- .NET 11: CoreCLR replaces Mono on iOS/Mac Catalyst. UseInterpreter/MtouchInterpreter
+	     have no effect anymore (warning -> error with TreatWarningsAsErrors), so the Mono-era
+	     Debug interpreter and the arm64-only Release interpreter block were removed. The Intel
+	     crashes of 1.21.16-1.21.21 were Mono-specific; re-test the Intel Release build. -->
 
 	<ItemGroup>
 		<!-- App Icon: MauiIcon compiles Assets.car + CFBundleIconName; Platforms/*/appicon.appiconset adds light/dark/tinted. -->
@@ -119,10 +113,10 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<PackageReference Include="Microsoft.Maui.Controls" Version="10.0.120" />
+		<PackageReference Include="Microsoft.Maui.Controls" Version="11.0.10" />
 		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="11.0.0" />
 		<PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
-		<PackageReference Include="CommunityToolkit.Maui" Version="16.0.0" />
+		<PackageReference Include="CommunityToolkit.Maui" Version="17.0.0" />
 	</ItemGroup>
 
 	<ItemGroup>
