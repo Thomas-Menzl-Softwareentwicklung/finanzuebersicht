@@ -39,6 +39,21 @@ public class SettingsPageResourceTests
         Assert.True(missing.Length == 0, $"Unresolved resources in {relativePath}: " + string.Join(", ", missing));
     }
 
+    [Theory]
+    [InlineData("Finanzuebersicht/Controls/SettingsRow.xaml")]
+    [InlineData("Finanzuebersicht/Views/SettingsPage.xaml")]
+    public void TappableRows_AreButtonsForVoiceOverAndKeyboard(string relativePath)
+    {
+        // A tap gesture alone has no button trait and no keyboard focus on Mac Catalyst.
+        var page = XDocument.Load(Path.Combine(FindRepositoryRoot(), relativePath));
+        var elements = page.Descendants().ToArray();
+
+        Assert.DoesNotContain(elements, e => e.Name.LocalName == "TapGestureRecognizer");
+        Assert.Contains(elements, e => e.Name.LocalName == "Button"
+            && e.Attribute("Command") is not null
+            && e.Attribute("SemanticProperties.Description") is not null);
+    }
+
     private static void CollectKeys(string path, HashSet<string> keys)
     {
         XNamespace xaml = "http://schemas.microsoft.com/winfx/2009/xaml";

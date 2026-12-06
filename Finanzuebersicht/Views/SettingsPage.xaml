@@ -20,34 +20,47 @@
             <Border StrokeShape="RoundRectangle 12"
                     Stroke="{AppThemeBinding Light={StaticResource Separator}, Dark={StaticResource SeparatorDark}}"
                     BackgroundColor="{AppThemeBinding Light={StaticResource CardBackground}, Dark={StaticResource CardBackgroundDark}}"
-                    Padding="16,14"
-                    SemanticProperties.Description="{loc:Translate Stn_ProAndPurchases}">
-                <Border.GestureRecognizers>
-                    <TapGestureRecognizer Command="{Binding OpenPurchasesCommand}" />
-                </Border.GestureRecognizers>
-                <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12">
-                    <Image Source="{x:Static icons:AppIcons.BrandMark}"
+                    Padding="0">
+                <Grid>
+                <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12" Padding="16,14">
+                    <Image AutomationProperties.IsInAccessibleTree="False"
+                           Source="{x:Static icons:AppIcons.BrandMark}"
                            WidthRequest="40"
                            HeightRequest="40"
                            Aspect="AspectFit"
                            VerticalOptions="Center" />
                     <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
-                        <Label Text="{loc:Translate Stn_ProAndPurchases}"
+                        <Label AutomationProperties.IsInAccessibleTree="False"
+                               Text="{loc:Translate Stn_ProAndPurchases}"
                                FontSize="17"
                                FontAttributes="Bold"
                                TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource TextPrimaryDark}}" />
-                        <Label Text="{Binding License.TierLabel}"
+                        <Label AutomationProperties.IsInAccessibleTree="False"
+                               Text="{Binding License.TierLabel}"
                                FontSize="13"
                                TextColor="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}" />
-                        <Label Text="{loc:Translate Stn_ProAndPurchasesHint}"
+                        <Label AutomationProperties.IsInAccessibleTree="False"
+                               Text="{loc:Translate Stn_ProAndPurchasesHint}"
                                FontSize="12"
                                TextColor="{AppThemeBinding Light={StaticResource TextTertiary}, Dark={StaticResource Gray400}}" />
                     </VerticalStackLayout>
-                    <Label Grid.Column="2"
+                    <Label AutomationProperties.IsInAccessibleTree="False"
+                               Grid.Column="2"
                            Text="›"
                            FontSize="20"
                            VerticalTextAlignment="Center"
                            TextColor="{AppThemeBinding Light={StaticResource Gray400}, Dark={StaticResource Gray600}}" />
+                </Grid>
+                    <!-- Transparent button on top: button trait for VoiceOver, keyboard focus on Mac. -->
+                    <Button
+                            Text=""
+                            Padding="0"
+                            CornerRadius="0"
+                            BorderWidth="0"
+                            BackgroundColor="Transparent"
+                            Command="{Binding OpenPurchasesCommand}"
+                            SemanticProperties.Description="{loc:Translate Stn_ProAndPurchases}"
+                            SemanticProperties.Hint="{Binding License.TierLabel}" />
                 </Grid>
             </Border>
 
