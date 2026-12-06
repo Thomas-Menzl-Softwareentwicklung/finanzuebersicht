@@ -11,6 +11,7 @@ using Finanzuebersicht.Presentation;
 using Finanzuebersicht.Presentation.Services;
 using Finanzuebersicht.Services;
 using Finanzuebersicht.Services.AppLock;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
 namespace Finanzuebersicht;
@@ -270,6 +271,7 @@ public partial class App : global::Microsoft.Maui.Controls.Application
 				await _recurringGenerationService.GeneratePendingRecurringTransactionsAsync();
 				await ProcessQuickExpenseInboxAsync();
 				await RunCloudSyncIfEnabledAsync();
+				await SyncLocalNotificationsAsync();
 			}
 		}
 		catch (Exception ex)
@@ -319,6 +321,12 @@ public partial class App : global::Microsoft.Maui.Controls.Application
 		if (string.IsNullOrEmpty(host) && uri.AbsolutePath.StartsWith("/", StringComparison.Ordinal))
 			host = uri.AbsolutePath.Trim('/');
 
+		if (string.Equals(host, "notification", StringComparison.OrdinalIgnoreCase))
+		{
+			await HandleNotificationLinkAsync(uri);
+			return;
+		}
+
 		if (!string.Equals(host, "quick-expense", StringComparison.OrdinalIgnoreCase))
 			return;
 
@@ -360,6 +368,37 @@ public partial class App : global::Microsoft.Maui.Controls.Application
 			await _navigationService.GoToAsync(Routes.TransactionsTab);
 			await _navigationService.GoToAsync(Routes.QuickExpenseCapture, parameters);
 		});
+	}
+
+	/// <summary>A tapped local notification, forwarded by the platform delegate as <c>finanzuebersicht://notification?…</c>.</summary>
+	private async Task HandleNotificationLinkAsync(Uri uri)
+	{
+		var data = new Dictionary<string, string>(StringComparer.Ordinal);
+		foreach (var part in uri.Query.TrimStart('?').Split('&', StringSplitOptions.RemoveEmptyEntries))
+		{
+			var eq = part.IndexOf('=');
+			if (eq > 0)
+				data[Uri.UnescapeDataString(part[..eq])] = Uri.UnescapeDataString(part[(eq + 1)..]);
+		}
+
+		DateTime? delivered = data.TryGetValue("delivered", out var raw)
+			&& DateTime.TryParse(raw, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var parsed)
+				? parsed.ToLocalTime()
+				: null;
+
+		var router = IPlatformApplication.Current?.Services.GetService<Finanzuebersicht.Presentation.Services.Notifications.NotificationTapRouter>();
+		if (router is null)
+			return;
+
+		await MainThread.InvokeOnMainThreadAsync(() => router.HandleAsync(data, delivered));
+	}
+
+	/// <summary>Re-plans local notifications with the current language, or cancels them when off. Never prompts.</summary>
+	private static async Task SyncLocalNotificationsAsync()
+	{
+		var scheduler = IPlatformApplication.Current?.Services.GetService<Finanzuebersicht.Presentation.Services.Notifications.MonthReviewNotificationScheduler>();
+		if (scheduler is not null)
+			await scheduler.SyncAsync();
 	}
 
 	private async Task RunCloudSyncIfEnabledAsync()

@@ -130,6 +130,13 @@ namespace Finanzuebersicht.Core.Services
         /// </summary>
         public const string DisplayCurrency = "DisplayCurrency";
 
+        // Monatsrückblick und Mitteilungen
+        /// <summary>Whether the local "monthly review" notification on the 1st is on (true/false). Default off.</summary>
+        public const string MonthReviewNotificationEnabled = "MonthReviewNotificationEnabled";
+
+        /// <summary>Month (yyyy-MM) whose dashboard review hint the user dismissed.</summary>
+        public const string MonthReviewHintDismissedMonth = "MonthReviewHintDismissedMonth";
+
         // Licensing stubs (Store builds until StoreKit is wired)
         /// <summary>Stub: Pro unlocked (true/false). Ignored for Direct builds.</summary>
         public const string LicenseStubHasPro = "License.Stub.HasPro";

@@ -673,6 +673,48 @@ public static class ResourceKeys
     public const string Menu_GeheZu = nameof(Menu_GeheZu);
     public const string Menu_Suchen = nameof(Menu_Suchen);
 
+    // 1.28 — Monatsrückblick und Mitteilungen
+    public const string Notif_MonthReview_Title = nameof(Notif_MonthReview_Title);
+    public const string Notif_MonthReview_Body = nameof(Notif_MonthReview_Body);
+    public const string Notif_PermissionDenied = nameof(Notif_PermissionDenied);
+    public const string Notif_Btn_OpenSystemSettings = nameof(Notif_Btn_OpenSystemSettings);
+    public const string Review_PageTitle = nameof(Review_PageTitle);
+    public const string Review_Eyebrow = nameof(Review_Eyebrow);
+    public const string Review_Saved = nameof(Review_Saved);
+    public const string Review_Overspent = nameof(Review_Overspent);
+    public const string Review_Fmt_SavingsRate = nameof(Review_Fmt_SavingsRate);
+    public const string Review_Fmt_IncomeExpenses = nameof(Review_Fmt_IncomeExpenses);
+    public const string Review_Fmt_SavedMore = nameof(Review_Fmt_SavedMore);
+    public const string Review_Fmt_SavedLess = nameof(Review_Fmt_SavedLess);
+    public const string Review_BudgetsTitle = nameof(Review_BudgetsTitle);
+    public const string Review_Fmt_BudgetsKept = nameof(Review_Fmt_BudgetsKept);
+    public const string Review_Fmt_BudgetsOver = nameof(Review_Fmt_BudgetsOver);
+    public const string Review_BudgetsAllKept = nameof(Review_BudgetsAllKept);
+    public const string Review_NoBudgets = nameof(Review_NoBudgets);
+    public const string Review_GoalsTitle = nameof(Review_GoalsTitle);
+    public const string Review_Fmt_GoalProgress = nameof(Review_Fmt_GoalProgress);
+    public const string Review_GoalReached = nameof(Review_GoalReached);
+    public const string Review_NoGoals = nameof(Review_NoGoals);
+    public const string Review_CategoriesTitle = nameof(Review_CategoriesTitle);
+    public const string Review_CategoryNew = nameof(Review_CategoryNew);
+    public const string Review_Empty = nameof(Review_Empty);
+    public const string Review_InProgress = nameof(Review_InProgress);
+    public const string Review_Btn_Share = nameof(Review_Btn_Share);
+    public const string Review_Fmt_Btn_ViewMonth = nameof(Review_Fmt_Btn_ViewMonth);
+    public const string Review_Fmt_ShareTitle = nameof(Review_Fmt_ShareTitle);
+    public const string Review_ShareError = nameof(Review_ShareError);
+    public const string Review_Fmt_DashboardLink = nameof(Review_Fmt_DashboardLink);
+    public const string Review_Fmt_HintTitle = nameof(Review_Fmt_HintTitle);
+    public const string Review_HintBody = nameof(Review_HintBody);
+    public const string Review_HintDismiss = nameof(Review_HintDismiss);
+    public const string Onboarding_TitleReviewNotification = nameof(Onboarding_TitleReviewNotification);
+    public const string Onboarding_DescReviewNotification = nameof(Onboarding_DescReviewNotification);
+    public const string Onboarding_Btn_EnableReviewNotification = nameof(Onboarding_Btn_EnableReviewNotification);
+    public const string Onboarding_ReviewNotificationOn = nameof(Onboarding_ReviewNotificationOn);
+    public const string Stn_Notifications = nameof(Stn_Notifications);
+    public const string Stn_NotifMonthReviewHint = nameof(Stn_NotifMonthReviewHint);
+    public const string Stn_NotificationsFooter = nameof(Stn_NotificationsFooter);
+
     // Frei verfügbar / Budget-Tempo
     public const string Lbl_FreiVerfuegbar = nameof(Lbl_FreiVerfuegbar);
     public const string Fmt_FreiVerfuegbarDetail = nameof(Fmt_FreiVerfuegbarDetail);

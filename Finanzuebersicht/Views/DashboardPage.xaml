@@ -534,6 +534,9 @@
                         </VerticalStackLayout>
                     </Border>
 
+                    <!-- Monatsrückblick (Paket 5): Hinweis in den ersten Monatstagen und Link zum gewählten Monat. -->
+                    <controls:MonthReviewCard Month="{Binding AktuellerMonat}" IsVisible="{Binding ShowMonthView}" />
+
                     <!-- Paket 3: Verlauf der letzten 6 Monate + Kennzahlen (eigene ContentView) -->
                     <ContentView IsVisible="{Binding ShowMonthView}">
                         <controls:DashboardTrendView x:Name="TrendView" BindingContext="{Binding Trend}" />

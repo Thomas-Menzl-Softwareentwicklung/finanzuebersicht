@@ -32,6 +32,8 @@ public partial class AppShell : Shell
 		Routing.RegisterRoute(Routes.SettingsPurchases, typeof(SettingsPurchasesPage));
 		Routing.RegisterRoute(Routes.SettingsWidgets, typeof(SettingsWidgetsPage));
 		Routing.RegisterRoute(Routes.SettingsAbout, typeof(SettingsAboutPage));
+		Routing.RegisterRoute(Routes.SettingsNotifications, typeof(SettingsNotificationsPage));
+		Routing.RegisterRoute(Routes.MonthReview, typeof(MonthReviewPage));
 		Routing.RegisterRoute(Routes.BackupList, typeof(BackupListPage));
 		Routing.RegisterRoute(Routes.ImportPreview, typeof(ImportPreviewPage));
 		Routing.RegisterRoute(Routes.ImportMapping, typeof(ImportMappingPage));

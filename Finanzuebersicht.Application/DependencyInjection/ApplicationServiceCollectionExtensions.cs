@@ -38,6 +38,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddTransient<LoadMonthTrendUseCase>();
         services.AddTransient<LoadDashboardYearUseCase>();
         services.AddTransient<LoadForecastUseCase>();
+        services.AddTransient<LoadMonthReviewUseCase>();
         services.AddTransient<LoadCashflowOutlookUseCase>();
         services.AddTransient<GetDefaultBudgetTotalUseCase>();
         services.AddTransient<LoadFreeToSpendUseCase>();

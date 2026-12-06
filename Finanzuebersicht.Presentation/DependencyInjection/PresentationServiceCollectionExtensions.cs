@@ -65,7 +65,8 @@ public static class PresentationServiceCollectionExtensions
                 sp.GetRequiredService<LicenseViewModel>(),
                 sp.GetRequiredService<QuickExpenseWidgetPresetsViewModel>(),
                 sp.GetRequiredService<AppLockViewModel>(),
-                sp.GetRequiredService<INavigationService>()));
+                sp.GetRequiredService<INavigationService>(),
+                sp.GetRequiredService<NotificationSettingsViewModel>()));
         services.AddTransient<SparZieleViewModel>();
         services.AddTransient<SparZielDetailViewModel>();
         services.AddTransient<BackupListViewModel>();
@@ -74,6 +75,11 @@ public static class PresentationServiceCollectionExtensions
         services.AddTransient<CashflowViewModel>();
         services.AddTransient<FixedCostsViewModel>();
         services.AddTransient<OnboardingViewModel>();
+        services.AddTransient<MonthReviewViewModel>();
+        services.AddTransient<MonthReviewCardViewModel>();
+        services.AddTransient<NotificationSettingsViewModel>();
+        services.AddSingleton<Finanzuebersicht.Presentation.Services.Notifications.MonthReviewNotificationScheduler>();
+        services.AddSingleton<Finanzuebersicht.Presentation.Services.Notifications.NotificationTapRouter>();
 
         return services;
     }

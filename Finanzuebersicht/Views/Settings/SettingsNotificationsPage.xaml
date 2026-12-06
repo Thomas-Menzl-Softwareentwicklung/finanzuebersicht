@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Finanzuebersicht.ViewModels"
+             xmlns:loc="clr-namespace:Finanzuebersicht.Extensions"
+             xmlns:controls="clr-namespace:Finanzuebersicht.Controls"
+             x:Class="Finanzuebersicht.Views.SettingsNotificationsPage"
+             x:DataType="vm:NotificationSettingsViewModel"
+             Title="{loc:Translate Stn_Notifications}"
+             BackgroundColor="{AppThemeBinding Light={StaticResource PageBackground}, Dark={StaticResource PageBackgroundDark}}">
+
+    <controls:DesktopContentHost>
+        <ScrollView Padding="16">
+            <VerticalStackLayout Spacing="8" Padding="0,0,0,24">
+
+            <Border StrokeShape="RoundRectangle 12"
+                    Stroke="{AppThemeBinding Light={StaticResource Separator}, Dark={StaticResource SeparatorDark}}"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource CardBackground}, Dark={StaticResource CardBackgroundDark}}"
+                    Padding="16,12">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                        <Label Text="{loc:Translate Review_PageTitle}"
+                               FontSize="16"
+                               TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource TextPrimaryDark}}" />
+                        <Label Text="{loc:Translate Stn_NotifMonthReviewHint}"
+                               FontSize="13"
+                               TextColor="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}" />
+                    </VerticalStackLayout>
+                    <Switch Grid.Column="1"
+                            VerticalOptions="Center"
+                            IsToggled="{Binding IsMonthReviewEnabled}"
+                            SemanticProperties.Description="{loc:Translate Review_PageTitle}"
+                            SemanticProperties.Hint="{loc:Translate Stn_NotifMonthReviewHint}" />
+                </Grid>
+            </Border>
+
+            <VerticalStackLayout Spacing="6" Padding="16,4" IsVisible="{Binding ShowPermissionHint}">
+                <Label Text="{loc:Translate Notif_PermissionDenied}"
+                       FontSize="13"
+                       TextColor="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}" />
+                <Button Text="{loc:Translate Notif_Btn_OpenSystemSettings}"
+                        Command="{Binding OpenSystemSettingsCommand}"
+                        HorizontalOptions="Start"
+                        Padding="0"
+                        BackgroundColor="Transparent"
+                        TextColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}" />
+            </VerticalStackLayout>
+
+            <Label Text="{loc:Translate Stn_NotificationsFooter}"
+                   Margin="16,4,16,0"
+                   FontSize="12"
+                   TextColor="{AppThemeBinding Light={StaticResource TextTertiary}, Dark={StaticResource Gray400}}" />
+
+            </VerticalStackLayout>
+        </ScrollView>
+    </controls:DesktopContentHost>
+</ContentPage>

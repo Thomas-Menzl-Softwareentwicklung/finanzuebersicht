@@ -670,6 +670,48 @@ Reinicia la app.</value></data>
   <data name="Pro_Close" xml:space="preserve"><value>Cerrar</value></data>
   <data name="AppLock_SaveError" xml:space="preserve"><value>No se ha podido guardar el ajuste.</value></data>
   <data name="AppLock_UpdateError" xml:space="preserve"><value>No se ha podido actualizar el bloqueo de la app de forma segura. Reinicia la app.</value></data>
+  <!-- 1.28 Monatsrückblick und Mitteilungen -->
+  <data name="Notif_MonthReview_Title" xml:space="preserve"><value>Tu resumen mensual está listo</value></data>
+  <data name="Notif_MonthReview_Body" xml:space="preserve"><value>Mira cómo te fue el mes pasado.</value></data>
+  <data name="Notif_PermissionDenied" xml:space="preserve"><value>Las notificaciones están desactivadas para Finanzübersicht. Puedes permitirlas en los ajustes del sistema.</value></data>
+  <data name="Notif_Btn_OpenSystemSettings" xml:space="preserve"><value>Abrir ajustes del sistema</value></data>
+  <data name="Review_PageTitle" xml:space="preserve"><value>Resumen mensual</value></data>
+  <data name="Review_Eyebrow" xml:space="preserve"><value>Tu resumen</value></data>
+  <data name="Review_Saved" xml:space="preserve"><value>Ahorrado</value></data>
+  <data name="Review_Overspent" xml:space="preserve"><value>Gastado más de lo ingresado</value></data>
+  <data name="Review_Fmt_SavingsRate" xml:space="preserve"><value>{0} % de ahorro</value></data>
+  <data name="Review_Fmt_IncomeExpenses" xml:space="preserve"><value>Ingresos {0} · Gastos {1}</value></data>
+  <data name="Review_Fmt_SavedMore" xml:space="preserve"><value>{0} más ahorrado que en {1}</value></data>
+  <data name="Review_Fmt_SavedLess" xml:space="preserve"><value>{0} menos ahorrado que en {1}</value></data>
+  <data name="Review_BudgetsTitle" xml:space="preserve"><value>Presupuestos cumplidos</value></data>
+  <data name="Review_Fmt_BudgetsKept" xml:space="preserve"><value>{0} de {1}</value></data>
+  <data name="Review_Fmt_BudgetsOver" xml:space="preserve"><value>Superados: {0}</value></data>
+  <data name="Review_BudgetsAllKept" xml:space="preserve"><value>Todos cumplidos</value></data>
+  <data name="Review_NoBudgets" xml:space="preserve"><value>Crea presupuestos en Categorías</value></data>
+  <data name="Review_GoalsTitle" xml:space="preserve"><value>Metas de ahorro</value></data>
+  <data name="Review_Fmt_GoalProgress" xml:space="preserve"><value>ahora {0} %</value></data>
+  <data name="Review_GoalReached" xml:space="preserve"><value>Alcanzada</value></data>
+  <data name="Review_NoGoals" xml:space="preserve"><value>Aún no hay metas de ahorro</value></data>
+  <data name="Review_CategoriesTitle" xml:space="preserve"><value>Adónde fue tu dinero</value></data>
+  <data name="Review_CategoryNew" xml:space="preserve"><value>nuevo</value></data>
+  <data name="Review_Empty" xml:space="preserve"><value>Aún no hay movimientos en este mes.</value></data>
+  <data name="Review_InProgress" xml:space="preserve"><value>El mes aún no ha terminado, datos de hoy.</value></data>
+  <data name="Review_Btn_Share" xml:space="preserve"><value>Compartir como imagen</value></data>
+  <data name="Review_Fmt_Btn_ViewMonth" xml:space="preserve"><value>Ver {0}</value></data>
+  <data name="Review_Fmt_ShareTitle" xml:space="preserve"><value>Mi resumen mensual {0}</value></data>
+  <data name="Review_ShareError" xml:space="preserve"><value>No se pudo crear la imagen.</value></data>
+  <data name="Review_Fmt_DashboardLink" xml:space="preserve"><value>Ver resumen de {0}</value></data>
+  <data name="Review_Fmt_HintTitle" xml:space="preserve"><value>Tu resumen de {0} está listo</value></data>
+  <data name="Review_HintBody" xml:space="preserve"><value>Ahorro, presupuestos y metas de un vistazo.</value></data>
+  <data name="Review_HintDismiss" xml:space="preserve"><value>Ocultar aviso</value></data>
+  <data name="Onboarding_TitleReviewNotification" xml:space="preserve"><value>Resumen mensual</value></data>
+  <data name="Onboarding_DescReviewNotification" xml:space="preserve"><value>El día 1 de cada mes, una notificación puede recordarte tu resumen. Está desactivada hasta que la actives.</value></data>
+  <data name="Onboarding_Btn_EnableReviewNotification" xml:space="preserve"><value>Activar notificación</value></data>
+  <data name="Onboarding_ReviewNotificationOn" xml:space="preserve"><value>Activada. Puedes desactivarla en Ajustes.</value></data>
+  <data name="Stn_Notifications" xml:space="preserve"><value>Notificaciones</value></data>
+  <data name="Stn_NotifMonthReviewHint" xml:space="preserve"><value>El día 1 de cada mes</value></data>
+  <data name="Stn_NotificationsFooter" xml:space="preserve"><value>Las notificaciones se programan en este dispositivo. No se envía nada a ningún servidor.</value></data>
+
   <!-- Frei verfügbar / Budget-Tempo -->
   <data name="Lbl_FreiVerfuegbar" xml:space="preserve"><value>Disponible para gastar</value></data>
   <data name="Fmt_FreiVerfuegbarDetail" xml:space="preserve"><value>quedan {0} días · {1} al día</value></data>

@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<views:BaseContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                       xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                       xmlns:vm="clr-namespace:Finanzuebersicht.ViewModels"
+                       xmlns:views="clr-namespace:Finanzuebersicht.Views"
+                       xmlns:loc="clr-namespace:Finanzuebersicht.Extensions"
+                       xmlns:controls="clr-namespace:Finanzuebersicht.Controls"
+                       xmlns:conv="clr-namespace:Finanzuebersicht.Converters"
+                       x:Class="Finanzuebersicht.Views.MonthReviewPage"
+                       x:DataType="vm:MonthReviewViewModel"
+                       Title="{loc:Translate Review_PageTitle}"
+                       BackgroundColor="{AppThemeBinding Light={StaticResource PageBackground}, Dark={StaticResource PageBackgroundDark}}">
+
+    <ContentPage.Resources>
+        <conv:InvertBoolConverter x:Key="InvertBool" />
+        <Style x:Key="ReviewCard" TargetType="Border">
+            <Setter Property="StrokeShape" Value="RoundRectangle 14" />
+            <Setter Property="StrokeThickness" Value="0" />
+            <Setter Property="Padding" Value="16" />
+            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource CardBackground}, Dark={StaticResource CardBackgroundDark}}" />
+        </Style>
+        <Style x:Key="ReviewCaption" TargetType="Label">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}" />
+        </Style>
+        <Style x:Key="ReviewCardTitle" TargetType="Label">
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource TextPrimaryDark}}" />
+        </Style>
+    </ContentPage.Resources>
+
+    <controls:DesktopContentHost>
+        <ScrollView>
+            <VerticalStackLayout Spacing="14" Padding="16,8,16,24" MaximumWidthRequest="640">
+
+                <!-- Everything inside ShareContent ends up in the shared image. -->
+                <VerticalStackLayout x:Name="ShareContent"
+                                     Spacing="14"
+                                     Padding="0,8"
+                                     BackgroundColor="{AppThemeBinding Light={StaticResource PageBackground}, Dark={StaticResource PageBackgroundDark}}">
+
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="{loc:Translate Review_Eyebrow}"
+                               FontSize="13"
+                               FontAttributes="Bold"
+                               TextTransform="Uppercase"
+                               CharacterSpacing="0.6"
+                               TextColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}" />
+                        <Label Text="{Binding MonthTitle}"
+                               FontSize="32"
+                               FontAttributes="Bold"
+                               SemanticProperties.HeadingLevel="Level1"
+                               TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource TextPrimaryDark}}" />
+                        <Label Text="{loc:Translate Review_InProgress}"
+                               IsVisible="{Binding IsMonthInProgress}"
+                               Style="{StaticResource ReviewCaption}" />
+                    </VerticalStackLayout>
+
+                    <Border Style="{StaticResource ReviewCard}" IsVisible="{Binding HasData, Converter={StaticResource InvertBool}}">
+                        <Label Text="{loc:Translate Review_Empty}" Style="{StaticResource ReviewCaption}" FontSize="15" />
+                    </Border>
+
+                    <VerticalStackLayout Spacing="14" IsVisible="{Binding HasData}">
+
+                        <!-- Savings -->
+                        <Border Style="{StaticResource ReviewCard}">
+                            <VerticalStackLayout Spacing="6">
+                                <Label Text="{Binding SavedLabel}" Style="{StaticResource ReviewCaption}" />
+                                <HorizontalStackLayout Spacing="10">
+                                    <Label x:Name="SavedAmount"
+                                           Text="{Binding SavedAmountText}"
+                                           FontSize="38"
+                                           FontAttributes="Bold"
+                                           VerticalTextAlignment="End"
+                                           TextColor="{AppThemeBinding Light={StaticResource Einnahme}, Dark={StaticResource EinnahmeDark}}">
+                                        <Label.Triggers>
+                                            <DataTrigger TargetType="Label" Binding="{Binding SavedPositive}" Value="False">
+                                                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Ausgabe}, Dark={StaticResource AusgabeDark}}" />
+                                            </DataTrigger>
+                                        </Label.Triggers>
+                                    </Label>
+                                    <Label Text="{Binding SavingsRateText}"
+                                           FontSize="14"
+                                           FontAttributes="Bold"
+                                           VerticalTextAlignment="End"
+                                           Margin="0,0,0,7"
+                                           TextColor="{AppThemeBinding Light={StaticResource Einnahme}, Dark={StaticResource EinnahmeDark}}" />
+                                </HorizontalStackLayout>
+                                <Label Text="{Binding IncomeExpensesText}" Style="{StaticResource ReviewCaption}" />
+                                <Label Text="{Binding ComparisonText}" Style="{StaticResource ReviewCaption}" />
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <!-- Budgets -->
+                        <Border Style="{StaticResource ReviewCard}">
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="{loc:Translate Review_BudgetsTitle}" Style="{StaticResource ReviewCaption}" />
+                                <Label Text="{Binding BudgetsValue}"
+                                       FontSize="24"
+                                       FontAttributes="Bold"
+                                       IsVisible="{Binding HasBudgets}"
+                                       TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource TextPrimaryDark}}" />
+                                <Label Text="{Binding BudgetsDetail}" FontSize="13" Style="{StaticResource ReviewCaption}">
+                                    <Label.Triggers>
+                                        <DataTrigger TargetType="Label" Binding="{Binding BudgetsOverspent}" Value="True">
+                                            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Ausgabe}, Dark={StaticResource AusgabeDark}}" />
+                                        </DataTrigger>
+                                    </Label.Triggers>
+                                </Label>
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <!-- Savings goals -->
+                        <Border Style="{StaticResource ReviewCard}">
+                            <VerticalStackLayout Spacing="12">
+                                <Label Text="{loc:Translate Review_GoalsTitle}" Style="{StaticResource ReviewCardTitle}" />
+                                <Label Text="{loc:Translate Review_NoGoals}"
+                                       Style="{StaticResource ReviewCaption}"
+                                       IsVisible="{Binding HasGoals, Converter={StaticResource InvertBool}}" />
+                                <VerticalStackLayout Spacing="12" BindableLayout.ItemsSource="{Binding Sparziele}">
+                                    <BindableLayout.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:MonthReviewGoalItem">
+                                            <VerticalStackLayout Spacing="4">
+                                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                                                    <Label Text="{Binding Icon}" FontSize="15" AutomationProperties.IsInAccessibleTree="False" />
+                                                    <Label Grid.Column="1" Text="{Binding Titel}" FontSize="15"
+                                                           LineBreakMode="TailTruncation"
+                                                           TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource TextPrimaryDark}}" />
+                                                    <Label Grid.Column="2" Text="{Binding ContributionText}" FontSize="15" FontAttributes="Bold"
+                                                           TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource TextPrimaryDark}}" />
+                                                </Grid>
+                                                <ProgressBar Progress="{Binding Progress}"
+                                                             ProgressColor="{AppThemeBinding Light={StaticResource Einnahme}, Dark={StaticResource EinnahmeDark}}" />
+                                                <Label Text="{Binding ProgressText}" FontSize="12" Style="{StaticResource ReviewCaption}" />
+                                            </VerticalStackLayout>
+                                        </DataTemplate>
+                                    </BindableLayout.ItemTemplate>
+                                </VerticalStackLayout>
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <!-- Categories vs previous month -->
+                        <Border Style="{StaticResource ReviewCard}">
+                            <VerticalStackLayout Spacing="12">
+                                <Label Text="{loc:Translate Review_CategoriesTitle}" Style="{StaticResource ReviewCardTitle}" />
+                                <VerticalStackLayout Spacing="12" BindableLayout.ItemsSource="{Binding Kategorien}">
+                                    <BindableLayout.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:MonthReviewCategoryItem">
+                                            <VerticalStackLayout Spacing="4">
+                                                <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8">
+                                                    <Label Text="{Binding Icon}" FontSize="14" AutomationProperties.IsInAccessibleTree="False" />
+                                                    <Label Grid.Column="1" Text="{Binding Name}" FontSize="14"
+                                                           LineBreakMode="TailTruncation"
+                                                           TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource TextPrimaryDark}}" />
+                                                    <Label Grid.Column="2" Text="{Binding AmountText}" FontSize="14" FontAttributes="Bold"
+                                                           TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource TextPrimaryDark}}" />
+                                                    <Label Grid.Column="3" Text="{Binding ChangeText}" FontSize="14"
+                                                           MinimumWidthRequest="52" HorizontalTextAlignment="End"
+                                                           TextColor="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}">
+                                                        <Label.Triggers>
+                                                            <DataTrigger TargetType="Label" Binding="{Binding IsIncrease}" Value="True">
+                                                                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Ausgabe}, Dark={StaticResource AusgabeDark}}" />
+                                                                <Setter Property="FontAttributes" Value="Bold" />
+                                                            </DataTrigger>
+                                                            <DataTrigger TargetType="Label" Binding="{Binding IsDecrease}" Value="True">
+                                                                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Einnahme}, Dark={StaticResource EinnahmeDark}}" />
+                                                                <Setter Property="FontAttributes" Value="Bold" />
+                                                            </DataTrigger>
+                                                        </Label.Triggers>
+                                                    </Label>
+                                                </Grid>
+                                                <ProgressBar Progress="{Binding Share}"
+                                                             ProgressColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}" />
+                                            </VerticalStackLayout>
+                                        </DataTemplate>
+                                    </BindableLayout.ItemTemplate>
+                                </VerticalStackLayout>
+                            </VerticalStackLayout>
+                        </Border>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                    <Button x:Name="ShareButton"
+                            Text="{loc:Translate Review_Btn_Share}"
+                            Clicked="OnShareClicked"
+                            IsEnabled="{Binding HasData}"
+                            CornerRadius="12"
+                            HeightRequest="50"
+                            FontAttributes="Bold"
+                            TextColor="White"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}" />
+                    <Button Grid.Column="1"
+                            Text="{Binding PreviousMonthText}"
+                            Command="{Binding PreviousMonthCommand}"
+                            CornerRadius="12"
+                            HeightRequest="50"
+                            FontAttributes="Bold"
+                            TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource TextPrimaryDark}}"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource Separator}, Dark={StaticResource SeparatorDark}}" />
+                </Grid>
+                <Button Text="{Binding NextMonthText}"
+                        Command="{Binding NextMonthCommand}"
+                        IsVisible="{Binding CanGoNext}"
+                        BackgroundColor="Transparent"
+                        TextColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}" />
+            </VerticalStackLayout>
+        </ScrollView>
+    </controls:DesktopContentHost>
+</views:BaseContentPage>
