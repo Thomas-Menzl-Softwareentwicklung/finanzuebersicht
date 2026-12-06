@@ -183,6 +183,11 @@ public static class MauiProgram
 		builder.Services.AddTransient<CategoryDetailPage>();
 		builder.Services.AddTransient<AccountDetailPage>();
 		builder.Services.AddTransient<SettingsPage>();
+		builder.Services.AddTransient<SettingsAppLockPage>();
+		builder.Services.AddTransient<SettingsDataPage>();
+		builder.Services.AddTransient<SettingsPurchasesPage>();
+		builder.Services.AddTransient<SettingsWidgetsPage>();
+		builder.Services.AddTransient<SettingsAboutPage>();
 		builder.Services.AddTransient<SparZielePage>();
 		builder.Services.AddTransient<SparZielDetailPage>();
 		builder.Services.AddTransient<BackupListPage>();

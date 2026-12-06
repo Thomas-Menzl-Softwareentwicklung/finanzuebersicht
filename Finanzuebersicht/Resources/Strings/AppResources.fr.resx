@@ -597,6 +597,23 @@ Veuillez redémarrer l’app.</value></data>
   <data name="AppLock_SettingsSaved" xml:space="preserve"><value>Réglages du verrouillage de l’app enregistrés.</value></data>
   <data name="AppLock_SummaryOff" xml:space="preserve"><value>Désactivé</value></data>
   <data name="AppLock_SummaryOn" xml:space="preserve"><value>Activé, {0}</value></data>
+  <data name="Stn_DebugOnly" xml:space="preserve"><value>Uniquement dans les builds de débogage</value></data>
+  <data name="Stn_DataAndBackup" xml:space="preserve"><value>Données et sauvegarde</value></data>
+  <data name="Stn_Widgets" xml:space="preserve"><value>Widgets</value></data>
+  <data name="Stn_AboutApp" xml:space="preserve"><value>À propos de l’app</value></data>
+  <data name="Stn_ProAndPurchases" xml:space="preserve"><value>Pro et achats</value></data>
+  <data name="Sync_RowOn" xml:space="preserve"><value>Activée</value></data>
+  <data name="Sync_RowOff" xml:space="preserve"><value>Désactivée</value></data>
+  <data name="Sync_RowNoSubscription" xml:space="preserve"><value>Aucun abonnement</value></data>
+  <data name="Stn_ProAndPurchasesHint" xml:space="preserve"><value>Pro, synchronisation iCloud, restaurer les achats</value></data>
+  <data name="Stn_GroupGeneral" xml:space="preserve"><value>GÉNÉRAL</value></data>
+  <data name="Stn_GroupFeatures" xml:space="preserve"><value>FONCTIONS</value></data>
+  <data name="Stn_GroupSecurityData" xml:space="preserve"><value>SÉCURITÉ ET DONNÉES</value></data>
+  <data name="Stn_GroupHelpInfo" xml:space="preserve"><value>AIDE ET INFOS</value></data>
+  <data name="Stn_SuggestLanguage" xml:space="preserve"><value>Suggérer une langue</value></data>
+  <data name="Stn_ICloudSync" xml:space="preserve"><value>Synchronisation iCloud</value></data>
+  <data name="Stn_ProSection" xml:space="preserve"><value>Finanzübersicht Pro · achat unique</value></data>
+  <data name="Stn_SyncSection" xml:space="preserve"><value>Synchronisation iCloud · abonnement annuel</value></data>
   <data name="AppLock_SaveError" xml:space="preserve"><value>Le réglage n’a pas pu être enregistré.</value></data>
   <data name="AppLock_UpdateError" xml:space="preserve"><value>Le verrouillage de l’app n’a pas pu être mis à jour en toute sécurité. Veuillez redémarrer l’app.</value></data>
 </root>

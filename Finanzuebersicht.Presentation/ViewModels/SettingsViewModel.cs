@@ -26,4 +26,19 @@ public partial class SettingsViewModel(
     [RelayCommand]
     private Task ShowOnboardingAgain()
         => navigationService.GoToAsync(Routes.Onboarding);
+
+    [RelayCommand]
+    private Task OpenAppLock() => navigationService.GoToAsync(Routes.SettingsAppLock);
+
+    [RelayCommand]
+    private Task OpenData() => navigationService.GoToAsync(Routes.SettingsData);
+
+    [RelayCommand]
+    private Task OpenPurchases() => navigationService.GoToAsync(Routes.SettingsPurchases);
+
+    [RelayCommand]
+    private Task OpenWidgets() => navigationService.GoToAsync(Routes.SettingsWidgets);
+
+    [RelayCommand]
+    private Task OpenAbout() => navigationService.GoToAsync(Routes.SettingsAbout);
 }

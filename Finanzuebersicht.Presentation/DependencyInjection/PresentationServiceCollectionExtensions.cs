@@ -49,6 +49,7 @@ public static class PresentationServiceCollectionExtensions
         services.AddTransient<LicenseViewModel>();
         services.AddTransient<QuickExpenseWidgetPresetsViewModel>();
         services.AddTransient<AppLockViewModel>();
+        services.AddTransient<SettingsDataViewModel>();
         services.AddTransient<AboutViewModel>(sp =>
             new AboutViewModel(appAssembly, sp.GetService<Microsoft.Extensions.Logging.ILogger<AboutViewModel>>()));
         services.AddTransient<SettingsViewModel>(sp =>

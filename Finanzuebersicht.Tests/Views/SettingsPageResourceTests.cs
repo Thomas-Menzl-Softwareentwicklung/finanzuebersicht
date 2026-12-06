@@ -5,14 +5,27 @@ namespace Finanzuebersicht.Tests.Views;
 
 public class SettingsPageResourceTests
 {
-    [Fact]
-    public void SettingsPage_StaticResourcesResolveBeforeNavigation()
+    public static TheoryData<string> SettingsPages => new()
+    {
+        "Finanzuebersicht/Views/SettingsPage.xaml",
+        "Finanzuebersicht/Views/Settings/SettingsAppLockPage.xaml",
+        "Finanzuebersicht/Views/Settings/SettingsDataPage.xaml",
+        "Finanzuebersicht/Views/Settings/SettingsPurchasesPage.xaml",
+        "Finanzuebersicht/Views/Settings/SettingsWidgetsPage.xaml",
+        "Finanzuebersicht/Views/Settings/SettingsAboutPage.xaml",
+    };
+
+    [Theory]
+    [MemberData(nameof(SettingsPages))]
+    public void SettingsPages_StaticResourcesResolveBeforeNavigation(string relativePath)
     {
         var root = FindRepositoryRoot();
-        var page = XDocument.Load(Path.Combine(root, "Finanzuebersicht/Views/SettingsPage.xaml"));
+        var path = Path.Combine(root, relativePath);
+        Assert.True(File.Exists(path), "Missing settings page: " + relativePath);
+        var page = XDocument.Load(path);
         var keys = new HashSet<string>(StringComparer.Ordinal);
         CollectKeys(Path.Combine(root, "Finanzuebersicht/App.xaml"), keys);
-        CollectKeys(Path.Combine(root, "Finanzuebersicht/Views/SettingsPage.xaml"), keys);
+        CollectKeys(path, keys);
 
         // A missing StaticResource throws while MAUI constructs the page, before OnAppearing.
         var missing = page.Descendants().Attributes()
@@ -22,7 +35,7 @@ public class SettingsPageResourceTests
             .Distinct()
             .ToArray();
 
-        Assert.True(missing.Length == 0, "Unresolved Settings resources: " + string.Join(", ", missing));
+        Assert.True(missing.Length == 0, $"Unresolved resources in {relativePath}: " + string.Join(", ", missing));
     }
 
     private static void CollectKeys(string path, HashSet<string> keys)
