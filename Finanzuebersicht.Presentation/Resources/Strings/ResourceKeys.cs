@@ -50,6 +50,17 @@ public static class ResourceKeys
     public const string Lbl_AusgabenNachKategorie = nameof(Lbl_AusgabenNachKategorie);
     public const string Lbl_EinnahmenNachKategorie = nameof(Lbl_EinnahmenNachKategorie);
     public const string Lbl_Jahresausgaben = nameof(Lbl_Jahresausgaben);
+    public const string Lbl_TrendLetzteMonate = nameof(Lbl_TrendLetzteMonate);
+    public const string Lbl_Gespart = nameof(Lbl_Gespart);
+    public const string Lbl_DurchschnittAusgaben = nameof(Lbl_DurchschnittAusgaben);
+    public const string Lbl_BesterMonat = nameof(Lbl_BesterMonat);
+    public const string Lbl_Ausgegeben = nameof(Lbl_Ausgegeben);
+    public const string Fmt_DashboardSparquote = nameof(Fmt_DashboardSparquote);
+    public const string Fmt_DashboardMonate = nameof(Fmt_DashboardMonate);
+    public const string Lbl_DashboardEinMonat = nameof(Lbl_DashboardEinMonat);
+    public const string Fmt_DashboardBesterMonatGespart = nameof(Fmt_DashboardBesterMonatGespart);
+    public const string Fmt_A11yTrendMonat = nameof(Fmt_A11yTrendMonat);
+    public const string A11y_TrendChart = nameof(A11y_TrendChart);
     public const string Lbl_AusgabenProMonat = nameof(Lbl_AusgabenProMonat);
     public const string Lbl_Darstellung = nameof(Lbl_Darstellung);
     public const string Lbl_Speicherort = nameof(Lbl_Speicherort);
@@ -448,6 +459,30 @@ public static class ResourceKeys
     public const string RecurrenceInterval_Quarterly = nameof(RecurrenceInterval_Quarterly);
     public const string RecurrenceInterval_Yearly = nameof(RecurrenceInterval_Yearly);
 
+    // Planung: Fixkosten (1.28)
+    public const string Lbl_PlanungFixkosten = nameof(Lbl_PlanungFixkosten);
+    public const string Lbl_PlanungCashflow = nameof(Lbl_PlanungCashflow);
+    public const string Lbl_FixkostenProMonat = nameof(Lbl_FixkostenProMonat);
+    public const string Lbl_FixkostenProJahr = nameof(Lbl_FixkostenProJahr);
+    public const string Lbl_FixkostenAufteilung = nameof(Lbl_FixkostenAufteilung);
+    public const string Lbl_FixkostenSonstige = nameof(Lbl_FixkostenSonstige);
+    public const string Lbl_FixkostenAufMonatGerechnet = nameof(Lbl_FixkostenAufMonatGerechnet);
+    public const string Lbl_FixkostenAlleTage = nameof(Lbl_FixkostenAlleTage);
+    public const string Lbl_FixkostenAlleWochen = nameof(Lbl_FixkostenAlleWochen);
+    public const string Lbl_FixkostenAlleMonate = nameof(Lbl_FixkostenAlleMonate);
+    public const string Lbl_FixkostenAlleQuartale = nameof(Lbl_FixkostenAlleQuartale);
+    public const string Lbl_FixkostenAlleJahre = nameof(Lbl_FixkostenAlleJahre);
+    public const string Lbl_FixkostenVariabel = nameof(Lbl_FixkostenVariabel);
+    public const string Lbl_FixkostenNichtMitgerechnet = nameof(Lbl_FixkostenNichtMitgerechnet);
+    public const string Lbl_FixkostenFreeLimit = nameof(Lbl_FixkostenFreeLimit);
+    public const string Empty_KeineFixkosten = nameof(Empty_KeineFixkosten);
+    public const string Empty_HintFixkosten = nameof(Empty_HintFixkosten);
+    public const string Pro_FeatureFixkostenHinweise = nameof(Pro_FeatureFixkostenHinweise);
+    public const string Pro_FixkostenHinweiseTitel = nameof(Pro_FixkostenHinweiseTitel);
+    public const string Pro_FixkostenHinweiseSub = nameof(Pro_FixkostenHinweiseSub);
+    public const string Pro_FixkostenHinweisBeispiel1 = nameof(Pro_FixkostenHinweisBeispiel1);
+    public const string Pro_FixkostenHinweisBeispiel2 = nameof(Pro_FixkostenHinweisBeispiel2);
+
     public const string AccountType_Girokonto = nameof(AccountType_Girokonto);
     public const string AccountType_Tagesgeld = nameof(AccountType_Tagesgeld);
     public const string AccountType_Kreditkarte = nameof(AccountType_Kreditkarte);
@@ -679,4 +714,18 @@ public static class ResourceKeys
     public const string Stn_Notifications = nameof(Stn_Notifications);
     public const string Stn_NotifMonthReviewHint = nameof(Stn_NotifMonthReviewHint);
     public const string Stn_NotificationsFooter = nameof(Stn_NotificationsFooter);
+
+    // Frei verfügbar / Budget-Tempo
+    public const string Lbl_FreiVerfuegbar = nameof(Lbl_FreiVerfuegbar);
+    public const string Fmt_FreiVerfuegbarDetail = nameof(Fmt_FreiVerfuegbarDetail);
+    public const string Fmt_FreiVerfuegbarDetailLetzterTag = nameof(Fmt_FreiVerfuegbarDetailLetzterTag);
+    public const string Fmt_FreiVerfuegbarUeberBudget = nameof(Fmt_FreiVerfuegbarUeberBudget);
+    public const string Fmt_FreiVerfuegbarRechnung = nameof(Fmt_FreiVerfuegbarRechnung);
+    public const string Fmt_TempoUnterPlan = nameof(Fmt_TempoUnterPlan);
+    public const string Fmt_TempoUeberPlan = nameof(Fmt_TempoUeberPlan);
+    public const string Lbl_TempoImPlan = nameof(Lbl_TempoImPlan);
+    public const string Lbl_TempoUeberBudget = nameof(Lbl_TempoUeberBudget);
+    public const string Fmt_TempoStrich = nameof(Fmt_TempoStrich);
+    public const string Lbl_FreiVerfuegbarOhneBudget = nameof(Lbl_FreiVerfuegbarOhneBudget);
+    public const string Btn_BudgetsFestlegen = nameof(Btn_BudgetsFestlegen);
 }

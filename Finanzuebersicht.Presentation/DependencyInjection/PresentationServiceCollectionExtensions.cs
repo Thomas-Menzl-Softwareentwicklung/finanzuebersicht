@@ -24,7 +24,9 @@ public static class PresentationServiceCollectionExtensions
         services.AddTransient<DashboardCashflowPreviewCoordinator>();
         services.AddTransient<DashboardDueRecurringCoordinator>();
         services.AddTransient<DashboardExpandSettingsHelper>();
+        services.AddTransient<FreeToSpendCardViewModel>();
         services.AddTransient<DashboardViewModel>();
+        services.AddTransient<DashboardTrendViewModel>();
         services.AddTransient<CategoriesListCoordinator>();
         services.AddTransient<AccountsListCoordinator>();
         services.AddTransient<CategoriesViewModel>();
@@ -71,6 +73,7 @@ public static class PresentationServiceCollectionExtensions
         services.AddTransient<ImportPreviewViewModel>();
         services.AddTransient<ImportMappingViewModel>();
         services.AddTransient<CashflowViewModel>();
+        services.AddTransient<FixedCostsViewModel>();
         services.AddTransient<OnboardingViewModel>();
         services.AddTransient<MonthReviewViewModel>();
         services.AddTransient<MonthReviewCardViewModel>();

@@ -35,15 +35,18 @@ public static class ApplicationServiceCollectionExtensions
         services.AddTransient<ReconcileAccountBalanceUseCase>();
 
         services.AddTransient<LoadDashboardMonthUseCase>();
+        services.AddTransient<LoadMonthTrendUseCase>();
         services.AddTransient<LoadDashboardYearUseCase>();
         services.AddTransient<LoadForecastUseCase>();
         services.AddTransient<LoadMonthReviewUseCase>();
         services.AddTransient<LoadCashflowOutlookUseCase>();
         services.AddTransient<GetDefaultBudgetTotalUseCase>();
+        services.AddTransient<LoadFreeToSpendUseCase>();
 
         services.AddTransient<DeleteRecurringTransactionUseCase>();
         services.AddTransient<LoadRecurringTransactionDetailDataUseCase>();
         services.AddTransient<LoadRecurringTransactionsUseCase>();
+        services.AddTransient<LoadFixedCostsUseCase>();
         services.AddTransient<ToggleRecurringTransactionActiveUseCase>();
         services.AddTransient<AddRecurringExceptionUseCase>();
         services.AddTransient<RemoveRecurringExceptionUseCase>();

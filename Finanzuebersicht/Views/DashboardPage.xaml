@@ -300,6 +300,9 @@
                         </Border>
                     </Grid>
 
+                    <!-- Frei verfügbar + Budget-Tempo (nur aktueller Monat, unabhängig vom Kontofilter) -->
+                    <controls:FreeToSpendCard BindingContext="{Binding FreeToSpendCard}" />
+
                     <!-- Konto-Filter dezent -->
                     <controls:SelectionField ItemsSource="{Binding AvailableKonten}"
                                              SelectedItem="{Binding SelectedKontoFilterItem, Mode=TwoWay}"
@@ -366,22 +369,20 @@
                             <!-- Monatsinhalt -->
                             <VerticalStackLayout Spacing="4" IsVisible="{Binding ShowMonthView}">
 
-                                <!-- Phone: full-width categories. Larger screens retain the donut. -->
+                                <!-- Kategorie-Donut (auch auf dem iPhone, dort über der Liste) -->
                                 <VerticalStackLayout Spacing="8"
                                                      IsVisible="{Binding KategorieAusgaben, Converter={StaticResource CountToBool}}">
                                     <Label Text="{loc:Translate Lbl_AusgabenNachKategorie}"
                                            FontSize="15" FontAttributes="Bold"
                                            SemanticProperties.HeadingLevel="Level2" />
-                                    <Grid ColumnSpacing="{OnIdiom Phone=0, Default=12}">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="{OnIdiom Phone=0, Default=120}" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <GraphicsView x:Name="MonthDonutChart" WidthRequest="120" HeightRequest="120"
-                                                      IsVisible="{OnIdiom Phone=False, Default=True}"
+                                    <Grid ColumnDefinitions="{OnIdiom Phone='*', Default='140, *'}"
+                                          RowDefinitions="{OnIdiom Phone='Auto, Auto', Default='Auto'}"
+                                          ColumnSpacing="16" RowSpacing="8">
+                                        <GraphicsView x:Name="MonthDonutChart" WidthRequest="140" HeightRequest="140"
                                                       VerticalOptions="Start" HorizontalOptions="Center"
                                                       SemanticProperties.Description="{Binding MonthDonutAccessibilitySummary}" />
-                                        <VerticalStackLayout Grid.Column="1" Spacing="0"
+                                        <VerticalStackLayout Grid.Row="{OnIdiom Phone=1, Default=0}"
+                                                             Grid.Column="{OnIdiom Phone=0, Default=1}" Spacing="0"
                                                              BindableLayout.ItemsSource="{Binding KategorieAusgaben}"
                                                              BindableLayout.ItemTemplate="{StaticResource DashboardCategoryRow}" />
                                     </Grid>
@@ -508,16 +509,14 @@
                                                TextColor="{AppThemeBinding Light={StaticResource TextTertiary}, Dark={StaticResource Gray600}}" />
                                     </Grid>
                                     <VerticalStackLayout Spacing="8" IsVisible="{Binding IsYearCategoriesExpanded}">
-                                        <Grid ColumnSpacing="{OnIdiom Phone=0, Default=12}">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="{OnIdiom Phone=0, Default=120}" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <GraphicsView x:Name="YearDonutChart" WidthRequest="120" HeightRequest="120"
-                                                          IsVisible="{OnIdiom Phone=False, Default=True}"
+                                        <Grid ColumnDefinitions="{OnIdiom Phone='*', Default='140, *'}"
+                                              RowDefinitions="{OnIdiom Phone='Auto, Auto', Default='Auto'}"
+                                              ColumnSpacing="16" RowSpacing="8">
+                                            <GraphicsView x:Name="YearDonutChart" WidthRequest="140" HeightRequest="140"
                                                           VerticalOptions="Start" HorizontalOptions="Center"
                                                           SemanticProperties.Description="{Binding YearDonutAccessibilitySummary}" />
-                                            <VerticalStackLayout Grid.Column="1" Spacing="0"
+                                            <VerticalStackLayout Grid.Row="{OnIdiom Phone=1, Default=0}"
+                                                                 Grid.Column="{OnIdiom Phone=0, Default=1}" Spacing="0"
                                                                  BindableLayout.ItemsSource="{Binding JahrKategorien}"
                                                                  BindableLayout.ItemTemplate="{StaticResource DashboardCategoryRow}" />
                                         </Grid>
@@ -537,6 +536,11 @@
 
                     <!-- Monatsrückblick (Paket 5): Hinweis in den ersten Monatstagen und Link zum gewählten Monat. -->
                     <controls:MonthReviewCard Month="{Binding AktuellerMonat}" IsVisible="{Binding ShowMonthView}" />
+
+                    <!-- Paket 3: Verlauf der letzten 6 Monate + Kennzahlen (eigene ContentView) -->
+                    <ContentView IsVisible="{Binding ShowMonthView}">
+                        <controls:DashboardTrendView x:Name="TrendView" BindingContext="{Binding Trend}" />
+                    </ContentView>
 
                 </VerticalStackLayout>
 

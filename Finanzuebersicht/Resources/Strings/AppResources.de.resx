@@ -68,6 +68,17 @@
   <data name="Lbl_AusgabenNachKategorie" xml:space="preserve"><value>Ausgaben nach Kategorie</value></data>
   <data name="Lbl_EinnahmenNachKategorie" xml:space="preserve"><value>Einnahmen nach Kategorie</value></data>
   <data name="Lbl_Jahresausgaben" xml:space="preserve"><value>Jahresausgaben</value></data>
+  <data name="Lbl_TrendLetzteMonate" xml:space="preserve"><value>Letzte 6 Monate</value></data>
+  <data name="Lbl_Gespart" xml:space="preserve"><value>Gespart</value></data>
+  <data name="Lbl_DurchschnittAusgaben" xml:space="preserve"><value>Ø Ausgaben</value></data>
+  <data name="Lbl_BesterMonat" xml:space="preserve"><value>Bester Monat</value></data>
+  <data name="Lbl_Ausgegeben" xml:space="preserve"><value>ausgegeben</value></data>
+  <data name="Fmt_DashboardSparquote" xml:space="preserve"><value>{0} % Quote</value></data>
+  <data name="Fmt_DashboardMonate" xml:space="preserve"><value>{0} Monate</value></data>
+  <data name="Lbl_DashboardEinMonat" xml:space="preserve"><value>1 Monat</value></data>
+  <data name="Fmt_DashboardBesterMonatGespart" xml:space="preserve"><value>{0} gespart</value></data>
+  <data name="Fmt_A11yTrendMonat" xml:space="preserve"><value>{0}: Einnahmen {1}, Ausgaben {2}</value></data>
+  <data name="A11y_TrendChart" xml:space="preserve"><value>Einnahmen und Ausgaben der letzten 6 Monate</value></data>
   <data name="Lbl_AusgabenProMonat" xml:space="preserve"><value>Ausgaben pro Monat</value></data>
   <data name="Lbl_Darstellung" xml:space="preserve"><value>Darstellung</value></data>
   <data name="Lbl_Speicherort" xml:space="preserve"><value>Speicherort</value></data>
@@ -533,6 +544,28 @@ Bitte starte die App neu.</value></data>
   <data name="RecurrenceInterval_Monthly" xml:space="preserve"><value>Monatlich</value></data>
   <data name="RecurrenceInterval_Quarterly" xml:space="preserve"><value>Quartal</value></data>
   <data name="RecurrenceInterval_Yearly" xml:space="preserve"><value>Jährlich</value></data>
+  <data name="Lbl_PlanungFixkosten" xml:space="preserve"><value>Fixkosten</value></data>
+  <data name="Lbl_PlanungCashflow" xml:space="preserve"><value>Cashflow</value></data>
+  <data name="Lbl_FixkostenProMonat" xml:space="preserve"><value>Pro Monat</value></data>
+  <data name="Lbl_FixkostenProJahr" xml:space="preserve"><value>Pro Jahr</value></data>
+  <data name="Lbl_FixkostenAufteilung" xml:space="preserve"><value>Aufteilung nach Kategorie</value></data>
+  <data name="Lbl_FixkostenSonstige" xml:space="preserve"><value>Sonstiges</value></data>
+  <data name="Lbl_FixkostenAufMonatGerechnet" xml:space="preserve"><value>{0} {1} · auf den Monat gerechnet</value></data>
+  <data name="Lbl_FixkostenAlleTage" xml:space="preserve"><value>Alle {0} Tage</value></data>
+  <data name="Lbl_FixkostenAlleWochen" xml:space="preserve"><value>Alle {0} Wochen</value></data>
+  <data name="Lbl_FixkostenAlleMonate" xml:space="preserve"><value>Alle {0} Monate</value></data>
+  <data name="Lbl_FixkostenAlleQuartale" xml:space="preserve"><value>Alle {0} Quartale</value></data>
+  <data name="Lbl_FixkostenAlleJahre" xml:space="preserve"><value>Alle {0} Jahre</value></data>
+  <data name="Lbl_FixkostenVariabel" xml:space="preserve"><value>variabel, letzter Betrag</value></data>
+  <data name="Lbl_FixkostenNichtMitgerechnet" xml:space="preserve"><value>{0} pausiert oder beendet, nicht mitgerechnet</value></data>
+  <data name="Lbl_FixkostenFreeLimit" xml:space="preserve"><value>{0} von {1} in Free</value></data>
+  <data name="Empty_KeineFixkosten" xml:space="preserve"><value>Noch keine Fixkosten</value></data>
+  <data name="Empty_HintFixkosten" xml:space="preserve"><value>Lege wiederkehrende Ausgaben wie Miete oder Abos an, dann siehst du hier, was jeden Monat fest weggeht.</value></data>
+  <data name="Pro_FeatureFixkostenHinweise" xml:space="preserve"><value>Fixkosten-Hinweise</value></data>
+  <data name="Pro_FixkostenHinweiseTitel" xml:space="preserve"><value>Hinweise zu deinen Fixkosten</value></data>
+  <data name="Pro_FixkostenHinweiseSub" xml:space="preserve"><value>Mit Pro siehst du Preiserhöhungen und anstehende Jahreszahlungen und wirst vor Kündigungsfristen erinnert.</value></data>
+  <data name="Pro_FixkostenHinweisBeispiel1" xml:space="preserve"><value>Abo ist teurer geworden</value></data>
+  <data name="Pro_FixkostenHinweisBeispiel2" xml:space="preserve"><value>Jahreszahlung in 30 Tagen</value></data>
   <data name="AccountType_Girokonto" xml:space="preserve"><value>Girokonto</value></data>
   <data name="AccountType_Tagesgeld" xml:space="preserve"><value>Tagesgeld</value></data>
   <data name="AccountType_Kreditkarte" xml:space="preserve"><value>Kreditkarte</value></data>
@@ -679,4 +712,18 @@ Bitte starte die App neu.</value></data>
   <data name="Stn_Notifications" xml:space="preserve"><value>Mitteilungen</value></data>
   <data name="Stn_NotifMonthReviewHint" xml:space="preserve"><value>Am 1. jedes Monats</value></data>
   <data name="Stn_NotificationsFooter" xml:space="preserve"><value>Mitteilungen werden auf diesem Gerät geplant. Es wird nichts an einen Server gesendet.</value></data>
+
+  <!-- Frei verfügbar / Budget-Tempo -->
+  <data name="Lbl_FreiVerfuegbar" xml:space="preserve"><value>Frei verfügbar</value></data>
+  <data name="Fmt_FreiVerfuegbarDetail" xml:space="preserve"><value>noch {0} Tage · {1} pro Tag</value></data>
+  <data name="Fmt_FreiVerfuegbarDetailLetzterTag" xml:space="preserve"><value>letzter Tag · heute {0}</value></data>
+  <data name="Fmt_FreiVerfuegbarUeberBudget" xml:space="preserve"><value>{0} über Budget</value></data>
+  <data name="Fmt_FreiVerfuegbarRechnung" xml:space="preserve"><value>Budgets {0} − Fixkosten {1} − ausgegeben {2}</value></data>
+  <data name="Fmt_TempoUnterPlan" xml:space="preserve"><value>{0} unter Plan</value></data>
+  <data name="Fmt_TempoUeberPlan" xml:space="preserve"><value>{0} über Plan</value></data>
+  <data name="Lbl_TempoImPlan" xml:space="preserve"><value>im Plan</value></data>
+  <data name="Lbl_TempoUeberBudget" xml:space="preserve"><value>Budget aufgebraucht</value></data>
+  <data name="Fmt_TempoStrich" xml:space="preserve"><value>Strich = wo du heute (Tag {0} von {1}) stehen dürftest</value></data>
+  <data name="Lbl_FreiVerfuegbarOhneBudget" xml:space="preserve"><value>Lege Budgets für deine Kategorien fest, dann siehst du hier, wie viel diesen Monat noch frei verfügbar ist.</value></data>
+  <data name="Btn_BudgetsFestlegen" xml:space="preserve"><value>Budgets festlegen</value></data>
 </root>

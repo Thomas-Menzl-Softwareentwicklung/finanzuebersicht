@@ -41,28 +41,29 @@
 
     <Grid RowDefinitions="*, Auto">
         <controls:DesktopContentHost Grid.Row="0">
-        <!-- „Planung“: Mac/iPad links Daueraufträge, rechts Cashflow der nächsten 30 Tage.
-             iPhone: oben umschaltbar, beide Inhalte in Spalte 0 (Code-Behind). -->
+        <!-- „Planung“: Umschalter Daueraufträge | Fixkosten | Cashflow über Spalte 0.
+             Mac/iPad: rechts der Cashflow der nächsten 30 Tage; ist „Cashflow“ gewählt, nimmt er die
+             ganze Breite ein und die rechte Spalte klappt zu. iPhone: eine Spalte (Code-Behind). -->
         <Grid x:Name="PlanungGrid" RowDefinitions="Auto, *" ColumnDefinitions="*, Auto" ColumnSpacing="20">
         <Border x:Name="PlanungSegment" Grid.Row="0" Grid.Column="0"
-                IsVisible="False"
                 Margin="16,8,16,6" Padding="2"
                 StrokeThickness="0" StrokeShape="RoundRectangle 9"
                 BackgroundColor="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray900}}">
-            <Grid ColumnDefinitions="*, *" ColumnSpacing="2">
+            <Grid ColumnDefinitions="*, *, *" ColumnSpacing="2">
                 <Button x:Name="SegmentDauerauftraege" Grid.Column="0"
                         Text="{loc:Translate Nav_Dauerauftraege}"
                         Style="{StaticResource PlanungSegmentButton}"
                         Clicked="OnSegmentDauerauftraegeClicked" />
-                <Button x:Name="SegmentCashflow" Grid.Column="1"
-                        Text="{loc:Translate Lbl_Cashflow30Tage}"
+                <Button x:Name="SegmentFixkosten" Grid.Column="1"
+                        Text="{loc:Translate Lbl_PlanungFixkosten}"
+                        Style="{StaticResource PlanungSegmentButton}"
+                        Clicked="OnSegmentFixkostenClicked" />
+                <Button x:Name="SegmentCashflow" Grid.Column="2"
+                        Text="{loc:Translate Lbl_PlanungCashflow}"
                         Style="{StaticResource PlanungSegmentButton}"
                         Clicked="OnSegmentCashflowClicked" />
             </Grid>
         </Border>
-        <Label Grid.Row="0" Grid.Column="0" Text="{loc:Translate Nav_Dauerauftraege}"
-               IsVisible="{x:Static helpers:DesktopChrome.IsWideLayout}"
-               Style="{StaticResource PlanungHeader}" />
         <RefreshView x:Name="DauerauftraegePane" Grid.Row="1" Grid.Column="0"
                      Command="{Binding LoadDauerauftraegeCommand}"
                      IsRefreshing="{Binding IsLoading}">
@@ -182,8 +183,11 @@
             </CollectionView.ItemTemplate>
         </CollectionView>
     </RefreshView>
-        <Label Grid.Row="0" Grid.Column="1" Text="{loc:Translate Lbl_Cashflow30Tage}"
+        <!-- BindingContext (FixedCostsViewModel) is set in code -->
+        <controls:FixedCostsView x:Name="FixkostenPane" Grid.Row="1" Grid.Column="0" IsVisible="False" />
+        <Label x:Name="CashflowHeader" Grid.Row="0" Grid.Column="1" Text="{loc:Translate Lbl_Cashflow30Tage}"
                IsVisible="{x:Static helpers:DesktopChrome.IsWideLayout}"
+               VerticalOptions="Center"
                Style="{StaticResource PlanungHeader}" />
         <!-- BindingContext (CashflowViewModel) is set in code -->
         <controls:CashflowView x:Name="CashflowPane" Grid.Row="1" Grid.Column="1"
