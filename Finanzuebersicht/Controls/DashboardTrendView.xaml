@@ -40,13 +40,13 @@
                     <HorizontalStackLayout Grid.Column="1" Spacing="10" VerticalOptions="Center"
                                            AutomationProperties.IsInAccessibleTree="False">
                         <HorizontalStackLayout Spacing="4">
-                            <BoxView WidthRequest="8" HeightRequest="8" CornerRadius="2" VerticalOptions="Center"
-                                     Color="{AppThemeBinding Light={StaticResource Einnahme}, Dark={StaticResource EinnahmeDark}}" />
+                            <Border WidthRequest="8" HeightRequest="8" StrokeShape="RoundRectangle 2" Stroke="Transparent" VerticalOptions="Center"
+                                    BackgroundColor="{AppThemeBinding Light={StaticResource Einnahme}, Dark={StaticResource EinnahmeDark}}" />
                             <Label Text="{loc:Translate Lbl_Einnahmen}" Style="{StaticResource TrendCaption}" FontSize="12" />
                         </HorizontalStackLayout>
                         <HorizontalStackLayout Spacing="4">
-                            <BoxView WidthRequest="8" HeightRequest="8" CornerRadius="2" VerticalOptions="Center"
-                                     Color="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}" />
+                            <Border WidthRequest="8" HeightRequest="8" StrokeShape="RoundRectangle 2" Stroke="Transparent" VerticalOptions="Center"
+                                    BackgroundColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}" />
                             <Label Text="{loc:Translate Lbl_Ausgaben}" Style="{StaticResource TrendCaption}" FontSize="12" />
                         </HorizontalStackLayout>
                     </HorizontalStackLayout>

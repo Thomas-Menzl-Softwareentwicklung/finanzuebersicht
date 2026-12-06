@@ -30,12 +30,13 @@ public class DonutChartDrawable : IDrawable
             Color.FromArgb("#6C6C70"),
             Color.FromArgb("#8E8E93"));
 
+    // Der Donut steht in einer Karte: Loch in Kartenfarbe.
     private static Color HoleColor =>
         ColorResourceHelper.GetThemeColor(
-            "PageBackground",
-            "PageBackgroundDark",
-            Color.FromArgb("#F2F2F7"),
-            Color.FromArgb("#1C1C1E"));
+            "CardBackground",
+            "CardBackgroundDark",
+            Color.FromArgb("#FFFFFF"),
+            Color.FromArgb("#2C2C2E"));
 
     public IReadOnlyList<CategorySummary> Items { get; set; } = [];
 
