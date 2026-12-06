@@ -281,6 +281,40 @@ public class DashboardViewModelTests
         Assert.Equal(3, viewModel.Trend.Bars[^1].Month);
     }
 
+    [Fact]
+    public async Task LoadDashboard_ShowsFreeToSpendCardOnlyForCurrentMonthView()
+    {
+        var clock = new FixedClock(new DateTime(2026, 3, 15));
+        var budgetRepository = Substitute.For<IBudgetRepository>();
+        budgetRepository.GetBudgetsAsync().Returns(new List<CategoryBudget> { new() { KategorieId = "cat-1", Betrag = 300m } });
+        var transactionRepository = Substitute.For<ITransactionRepository>();
+        transactionRepository.GetTransactionsAsync(Arg.Any<DateTime>(), Arg.Any<DateTime>())
+            .Returns(Task.FromResult(new List<Transaction>()));
+        var recurringRepository = Substitute.For<IRecurringTransactionRepository>();
+        recurringRepository.GetRecurringTransactionsAsync().Returns(new List<RecurringTransaction>());
+        var card = new FreeToSpendCardViewModel(
+            new LoadFreeToSpendUseCase(budgetRepository, transactionRepository, recurringRepository, clock),
+            Substitute.For<ILocalizationService>(),
+            Substitute.For<INavigationService>());
+        var accountRepository = Substitute.For<IAccountRepository>();
+        accountRepository.GetAccountsAsync().Returns(Task.FromResult(new List<Account>()));
+        var viewModel = CreateSut(accountRepository, transactionRepository, Substitute.For<ISettingsService>(),
+            clock, freeToSpendCard: card);
+
+        await viewModel.LoadDashboardCommand.ExecuteAsync(null);
+        Assert.Same(card, viewModel.FreeToSpendCard);
+        Assert.True(card.ShowCard);
+
+        await viewModel.NextMonthCommand.ExecuteAsync(null);
+        Assert.False(card.ShowCard);
+
+        await viewModel.PreviousMonthCommand.ExecuteAsync(null);
+        Assert.True(card.ShowCard);
+
+        await viewModel.ZeigeJahrCommand.ExecuteAsync(null);
+        Assert.False(card.ShowCard);
+    }
+
     private static DashboardViewModel CreateSut()
     {
         var accountRepository = Substitute.For<IAccountRepository>();
@@ -312,7 +346,8 @@ public class DashboardViewModelTests
         ISettingsService settingsService,
         Finanzuebersicht.Core.Services.IClock? clock = null,
         INavigationService? navigationService = null,
-        AccountFilterState? accountFilter = null)
+        AccountFilterState? accountFilter = null,
+        FreeToSpendCardViewModel? freeToSpendCard = null)
     {
         var categoryRepository = Substitute.For<ICategoryRepository>();
         categoryRepository.GetCategoriesAsync().Returns(Task.FromResult(new List<Category>
@@ -381,6 +416,7 @@ public class DashboardViewModelTests
             Substitute.For<IQuickExpenseCaptureSheetService>(),
             clock,
             accountFilter: accountFilter,
-            trend: new DashboardTrendViewModel(new LoadMonthTrendUseCase(transactionRepository), localizationService));
+            trend: new DashboardTrendViewModel(new LoadMonthTrendUseCase(transactionRepository), localizationService),
+            freeToSpendCard: freeToSpendCard);
     }
 }

@@ -671,4 +671,17 @@ Please restart the app.</value></data>
   <data name="Pro_Close" xml:space="preserve"><value>Close</value></data>
   <data name="AppLock_SaveError" xml:space="preserve"><value>The setting could not be saved.</value></data>
   <data name="AppLock_UpdateError" xml:space="preserve"><value>App lock could not be updated safely. Please restart the app.</value></data>
+  <!-- Frei verfügbar / Budget-Tempo -->
+  <data name="Lbl_FreiVerfuegbar" xml:space="preserve"><value>Available to spend</value></data>
+  <data name="Fmt_FreiVerfuegbarDetail" xml:space="preserve"><value>{0} days left · {1} per day</value></data>
+  <data name="Fmt_FreiVerfuegbarDetailLetzterTag" xml:space="preserve"><value>last day · {0} today</value></data>
+  <data name="Fmt_FreiVerfuegbarUeberBudget" xml:space="preserve"><value>{0} over budget</value></data>
+  <data name="Fmt_FreiVerfuegbarRechnung" xml:space="preserve"><value>Budgets {0} − fixed costs {1} − spent {2}</value></data>
+  <data name="Fmt_TempoUnterPlan" xml:space="preserve"><value>{0} under plan</value></data>
+  <data name="Fmt_TempoUeberPlan" xml:space="preserve"><value>{0} over plan</value></data>
+  <data name="Lbl_TempoImPlan" xml:space="preserve"><value>on track</value></data>
+  <data name="Lbl_TempoUeberBudget" xml:space="preserve"><value>Budget used up</value></data>
+  <data name="Fmt_TempoStrich" xml:space="preserve"><value>Line = where you could be today (day {0} of {1})</value></data>
+  <data name="Lbl_FreiVerfuegbarOhneBudget" xml:space="preserve"><value>Set budgets for your categories to see how much is still available to spend this month.</value></data>
+  <data name="Btn_BudgetsFestlegen" xml:space="preserve"><value>Set budgets</value></data>
 </root>

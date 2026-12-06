@@ -672,4 +672,18 @@ public static class ResourceKeys
     public const string Menu_Ablage = nameof(Menu_Ablage);
     public const string Menu_GeheZu = nameof(Menu_GeheZu);
     public const string Menu_Suchen = nameof(Menu_Suchen);
+
+    // Frei verfügbar / Budget-Tempo
+    public const string Lbl_FreiVerfuegbar = nameof(Lbl_FreiVerfuegbar);
+    public const string Fmt_FreiVerfuegbarDetail = nameof(Fmt_FreiVerfuegbarDetail);
+    public const string Fmt_FreiVerfuegbarDetailLetzterTag = nameof(Fmt_FreiVerfuegbarDetailLetzterTag);
+    public const string Fmt_FreiVerfuegbarUeberBudget = nameof(Fmt_FreiVerfuegbarUeberBudget);
+    public const string Fmt_FreiVerfuegbarRechnung = nameof(Fmt_FreiVerfuegbarRechnung);
+    public const string Fmt_TempoUnterPlan = nameof(Fmt_TempoUnterPlan);
+    public const string Fmt_TempoUeberPlan = nameof(Fmt_TempoUeberPlan);
+    public const string Lbl_TempoImPlan = nameof(Lbl_TempoImPlan);
+    public const string Lbl_TempoUeberBudget = nameof(Lbl_TempoUeberBudget);
+    public const string Fmt_TempoStrich = nameof(Fmt_TempoStrich);
+    public const string Lbl_FreiVerfuegbarOhneBudget = nameof(Lbl_FreiVerfuegbarOhneBudget);
+    public const string Btn_BudgetsFestlegen = nameof(Btn_BudgetsFestlegen);
 }

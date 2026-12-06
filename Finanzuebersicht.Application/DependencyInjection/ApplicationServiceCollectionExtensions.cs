@@ -40,6 +40,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddTransient<LoadForecastUseCase>();
         services.AddTransient<LoadCashflowOutlookUseCase>();
         services.AddTransient<GetDefaultBudgetTotalUseCase>();
+        services.AddTransient<LoadFreeToSpendUseCase>();
 
         services.AddTransient<DeleteRecurringTransactionUseCase>();
         services.AddTransient<LoadRecurringTransactionDetailDataUseCase>();

@@ -670,4 +670,17 @@ Veuillez redémarrer l’app.</value></data>
   <data name="Pro_Close" xml:space="preserve"><value>Fermer</value></data>
   <data name="AppLock_SaveError" xml:space="preserve"><value>Le réglage n’a pas pu être enregistré.</value></data>
   <data name="AppLock_UpdateError" xml:space="preserve"><value>Le verrouillage de l’app n’a pas pu être mis à jour en toute sécurité. Veuillez redémarrer l’app.</value></data>
+  <!-- Frei verfügbar / Budget-Tempo -->
+  <data name="Lbl_FreiVerfuegbar" xml:space="preserve"><value>Disponible</value></data>
+  <data name="Fmt_FreiVerfuegbarDetail" xml:space="preserve"><value>encore {0} jours · {1} par jour</value></data>
+  <data name="Fmt_FreiVerfuegbarDetailLetzterTag" xml:space="preserve"><value>dernier jour · {0} aujourd’hui</value></data>
+  <data name="Fmt_FreiVerfuegbarUeberBudget" xml:space="preserve"><value>{0} au-dessus du budget</value></data>
+  <data name="Fmt_FreiVerfuegbarRechnung" xml:space="preserve"><value>Budgets {0} − charges fixes {1} − dépensé {2}</value></data>
+  <data name="Fmt_TempoUnterPlan" xml:space="preserve"><value>{0} en dessous du plan</value></data>
+  <data name="Fmt_TempoUeberPlan" xml:space="preserve"><value>{0} au-dessus du plan</value></data>
+  <data name="Lbl_TempoImPlan" xml:space="preserve"><value>dans les temps</value></data>
+  <data name="Lbl_TempoUeberBudget" xml:space="preserve"><value>Budget épuisé</value></data>
+  <data name="Fmt_TempoStrich" xml:space="preserve"><value>Trait = où vous pourriez en être aujourd’hui (jour {0} sur {1})</value></data>
+  <data name="Lbl_FreiVerfuegbarOhneBudget" xml:space="preserve"><value>Définissez des budgets pour vos catégories pour voir ici ce qui reste disponible ce mois-ci.</value></data>
+  <data name="Btn_BudgetsFestlegen" xml:space="preserve"><value>Définir des budgets</value></data>
 </root>

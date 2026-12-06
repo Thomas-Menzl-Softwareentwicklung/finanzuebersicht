@@ -300,6 +300,9 @@
                         </Border>
                     </Grid>
 
+                    <!-- Frei verfügbar + Budget-Tempo (nur aktueller Monat, unabhängig vom Kontofilter) -->
+                    <controls:FreeToSpendCard BindingContext="{Binding FreeToSpendCard}" />
+
                     <!-- Konto-Filter dezent -->
                     <controls:SelectionField ItemsSource="{Binding AvailableKonten}"
                                              SelectedItem="{Binding SelectedKontoFilterItem, Mode=TwoWay}"
