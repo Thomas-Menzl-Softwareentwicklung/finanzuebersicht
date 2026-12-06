@@ -638,4 +638,45 @@ Please restart the app.</value></data>
   <data name="Pro_Close" xml:space="preserve"><value>Close</value></data>
   <data name="AppLock_SaveError" xml:space="preserve"><value>The setting could not be saved.</value></data>
   <data name="AppLock_UpdateError" xml:space="preserve"><value>App lock could not be updated safely. Please restart the app.</value></data>
+  <!-- 1.28 Monatsrückblick und Mitteilungen -->
+  <data name="Notif_MonthReview_Title" xml:space="preserve"><value>Your monthly review is ready</value></data>
+  <data name="Notif_MonthReview_Body" xml:space="preserve"><value>See how last month went.</value></data>
+  <data name="Notif_PermissionDenied" xml:space="preserve"><value>Notifications are turned off for Finanzübersicht. You can allow them in system settings.</value></data>
+  <data name="Notif_Btn_OpenSystemSettings" xml:space="preserve"><value>Open system settings</value></data>
+  <data name="Review_PageTitle" xml:space="preserve"><value>Monthly review</value></data>
+  <data name="Review_Eyebrow" xml:space="preserve"><value>Your review</value></data>
+  <data name="Review_Saved" xml:space="preserve"><value>Saved</value></data>
+  <data name="Review_Overspent" xml:space="preserve"><value>Spent more than earned</value></data>
+  <data name="Review_Fmt_SavingsRate" xml:space="preserve"><value>{0} % savings rate</value></data>
+  <data name="Review_Fmt_IncomeExpenses" xml:space="preserve"><value>Income {0} · Expenses {1}</value></data>
+  <data name="Review_Fmt_SavedMore" xml:space="preserve"><value>{0} more saved than in {1}</value></data>
+  <data name="Review_Fmt_SavedLess" xml:space="preserve"><value>{0} less saved than in {1}</value></data>
+  <data name="Review_BudgetsTitle" xml:space="preserve"><value>Budgets kept</value></data>
+  <data name="Review_Fmt_BudgetsKept" xml:space="preserve"><value>{0} of {1}</value></data>
+  <data name="Review_Fmt_BudgetsOver" xml:space="preserve"><value>Over: {0}</value></data>
+  <data name="Review_BudgetsAllKept" xml:space="preserve"><value>All kept</value></data>
+  <data name="Review_NoBudgets" xml:space="preserve"><value>Set budgets in Categories</value></data>
+  <data name="Review_GoalsTitle" xml:space="preserve"><value>Savings goals</value></data>
+  <data name="Review_Fmt_GoalProgress" xml:space="preserve"><value>now {0} %</value></data>
+  <data name="Review_GoalReached" xml:space="preserve"><value>Reached</value></data>
+  <data name="Review_NoGoals" xml:space="preserve"><value>No savings goals yet</value></data>
+  <data name="Review_CategoriesTitle" xml:space="preserve"><value>Where your money went</value></data>
+  <data name="Review_CategoryNew" xml:space="preserve"><value>new</value></data>
+  <data name="Review_Empty" xml:space="preserve"><value>There are no transactions for this month yet.</value></data>
+  <data name="Review_InProgress" xml:space="preserve"><value>This month isn't over yet, figures as of today.</value></data>
+  <data name="Review_Btn_Share" xml:space="preserve"><value>Share as image</value></data>
+  <data name="Review_Fmt_Btn_ViewMonth" xml:space="preserve"><value>View {0}</value></data>
+  <data name="Review_Fmt_ShareTitle" xml:space="preserve"><value>My monthly review {0}</value></data>
+  <data name="Review_ShareError" xml:space="preserve"><value>The image could not be created.</value></data>
+  <data name="Review_Fmt_DashboardLink" xml:space="preserve"><value>View {0} review</value></data>
+  <data name="Review_Fmt_HintTitle" xml:space="preserve"><value>Your {0} review is ready</value></data>
+  <data name="Review_HintBody" xml:space="preserve"><value>Savings rate, budgets and goals at a glance.</value></data>
+  <data name="Review_HintDismiss" xml:space="preserve"><value>Dismiss hint</value></data>
+  <data name="Onboarding_TitleReviewNotification" xml:space="preserve"><value>Monthly review</value></data>
+  <data name="Onboarding_DescReviewNotification" xml:space="preserve"><value>On the 1st of each month, a notification can remind you of your review. It stays off unless you turn it on.</value></data>
+  <data name="Onboarding_Btn_EnableReviewNotification" xml:space="preserve"><value>Turn on notification</value></data>
+  <data name="Onboarding_ReviewNotificationOn" xml:space="preserve"><value>Turned on. You can turn it off again in Settings.</value></data>
+  <data name="Stn_Notifications" xml:space="preserve"><value>Notifications</value></data>
+  <data name="Stn_NotifMonthReviewHint" xml:space="preserve"><value>On the 1st of each month</value></data>
+  <data name="Stn_NotificationsFooter" xml:space="preserve"><value>Notifications stay on this device. Nothing is sent to a server.</value></data>
 </root>

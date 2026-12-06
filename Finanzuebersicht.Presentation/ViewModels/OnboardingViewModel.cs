@@ -6,6 +6,7 @@ using Finanzuebersicht.Core.Services;
 using Finanzuebersicht.Models;
 using Finanzuebersicht.Navigation;
 using Finanzuebersicht.Presentation.Services;
+using Finanzuebersicht.Presentation.Services.Notifications;
 using Finanzuebersicht.Resources.Strings;
 
 namespace Finanzuebersicht.ViewModels;
@@ -18,7 +19,8 @@ public partial class OnboardingViewModel(
     LoadAccountsUseCase loadAccountsUseCase,
     ILicenseService? licenseService = null,
     ISettingsService? settingsService = null,
-    IProOverviewService? proOverview = null) : ObservableObject
+    IProOverviewService? proOverview = null,
+    MonthReviewNotificationScheduler? monthReviewNotifications = null) : ObservableObject
 {
     private readonly IOnboardingCoordinator _onboardingCoordinator = onboardingCoordinator;
     private readonly INavigationService _navigationService = navigationService;
@@ -32,7 +34,21 @@ public partial class OnboardingViewModel(
     [ObservableProperty]
     private int selectedCurrencyIndex = displayCurrency.SelectedIndex;
 
-    public int TotalSteps => 5;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowEnableReviewNotification))]
+    private bool isReviewNotificationEnabled = monthReviewNotifications?.IsEnabled ?? false;
+
+    [ObservableProperty]
+    private string reviewNotificationStatus = monthReviewNotifications?.IsEnabled == true
+        ? localizationService.GetString(ResourceKeys.Onboarding_ReviewNotificationOn)
+        : string.Empty;
+
+    [ObservableProperty]
+    private bool showOpenNotificationSettings;
+
+    private const int ReviewNotificationStep = 4;
+
+    public int TotalSteps => 6;
 
     public string StepIndicator => $"{CurrentStep + 1} / {TotalSteps}";
 
@@ -40,6 +56,8 @@ public partial class OnboardingViewModel(
     public bool ShowAccountActions => CurrentStep == 1;
     public bool ShowTransactionActions => CurrentStep == 2;
     public bool ShowBackupActions => CurrentStep == 3;
+    public bool ShowReviewNotificationActions => CurrentStep == ReviewNotificationStep;
+    public bool ShowEnableReviewNotification => !IsReviewNotificationEnabled;
 
     public string StepTitle => CurrentStep switch
     {
@@ -47,6 +65,7 @@ public partial class OnboardingViewModel(
         1 => _loc.GetString(ResourceKeys.Onboarding_TitleAccount),
         2 => _loc.GetString(ResourceKeys.Onboarding_TitleFirstTransaction),
         3 => _loc.GetString(ResourceKeys.Onboarding_TitleBackup),
+        ReviewNotificationStep => _loc.GetString(ResourceKeys.Onboarding_TitleReviewNotification),
         _ => _loc.GetString(ResourceKeys.Onboarding_TitleDone)
     };
 
@@ -56,6 +75,7 @@ public partial class OnboardingViewModel(
         1 => _loc.GetString(ResourceKeys.Onboarding_DescAccount),
         2 => _loc.GetString(ResourceKeys.Onboarding_DescFirstTransaction),
         3 => _loc.GetString(ResourceKeys.Onboarding_DescBackup),
+        ReviewNotificationStep => _loc.GetString(ResourceKeys.Onboarding_DescReviewNotification),
         _ => _loc.GetString(ResourceKeys.Onboarding_DescDone)
     };
 
@@ -78,6 +98,7 @@ public partial class OnboardingViewModel(
         OnPropertyChanged(nameof(ShowAccountActions));
         OnPropertyChanged(nameof(ShowTransactionActions));
         OnPropertyChanged(nameof(ShowBackupActions));
+        OnPropertyChanged(nameof(ShowReviewNotificationActions));
     }
 
     partial void OnSelectedCurrencyIndexChanged(int value)
@@ -143,6 +164,24 @@ public partial class OnboardingViewModel(
     [RelayCommand]
     private Task OpenSettings()
         => _navigationService.GoToAsync(Routes.Settings);
+
+    /// <summary>Opt-in only: the review notification stays off unless the user taps this.</summary>
+    [RelayCommand]
+    private async Task EnableReviewNotification()
+    {
+        if (monthReviewNotifications is null)
+            return;
+
+        IsReviewNotificationEnabled = await monthReviewNotifications.EnableAsync();
+        ShowOpenNotificationSettings = !IsReviewNotificationEnabled;
+        ReviewNotificationStatus = _loc.GetString(IsReviewNotificationEnabled
+            ? ResourceKeys.Onboarding_ReviewNotificationOn
+            : ResourceKeys.Notif_PermissionDenied);
+    }
+
+    [RelayCommand]
+    private Task OpenNotificationSettings()
+        => monthReviewNotifications?.OpenSystemSettingsAsync() ?? Task.CompletedTask;
 
     private void CompleteNavigationPending()
     {

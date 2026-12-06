@@ -3,6 +3,8 @@ using Finanzuebersicht.Core.Licensing;
 using Finanzuebersicht.Core.Services;
 using Finanzuebersicht.Navigation;
 using Finanzuebersicht.Presentation.Services;
+using Finanzuebersicht.Presentation.Services.Notifications;
+using Finanzuebersicht.Resources.Strings;
 using Finanzuebersicht.ViewModels;
 
 namespace Finanzuebersicht.Tests.ViewModels;
@@ -14,6 +16,7 @@ public class OnboardingViewModelTests
     private readonly IProOverviewService _pro = Substitute.For<IProOverviewService>();
     private readonly INavigationService _navigation = Substitute.For<INavigationService>();
     private readonly IOnboardingCoordinator _coordinator = Substitute.For<IOnboardingCoordinator>();
+    private readonly ILocalNotificationService _notifications = Substitute.For<ILocalNotificationService>();
 
     public OnboardingViewModelTests()
     {
@@ -89,6 +92,76 @@ public class OnboardingViewModelTests
         await _pro.DidNotReceiveWithAnyArgs().ShowAsync(default!);
     }
 
+    [Fact]
+    public void ReviewNotificationStep_ComesRightBeforeTheLastStep()
+    {
+        var sut = CreateSut();
+
+        sut.CurrentStep = sut.TotalSteps - 2;
+
+        Assert.Equal(6, sut.TotalSteps);
+        Assert.True(sut.ShowReviewNotificationActions);
+        Assert.Equal(ResourceKeys.Onboarding_TitleReviewNotification, sut.StepTitle);
+        Assert.Equal(ResourceKeys.Onboarding_DescReviewNotification, sut.StepDescription);
+        Assert.False(sut.ShowBackupActions);
+    }
+
+    [Fact]
+    public async Task ReviewNotificationStep_IsOffUntilTheUserTurnsItOn()
+    {
+        var sut = CreateSut();
+
+        sut.CurrentStep = sut.TotalSteps - 2;
+        await sut.NextCommand.ExecuteAsync(null);
+
+        Assert.False(sut.IsReviewNotificationEnabled);
+        Assert.False(_store.ContainsKey(SettingsKeys.MonthReviewNotificationEnabled));
+        await _notifications.DidNotReceive().RequestPermissionAsync();
+        await _notifications.DidNotReceiveWithAnyArgs().ScheduleAsync(default!);
+    }
+
+    [Fact]
+    public async Task EnableReviewNotification_WhenAllowed_SchedulesAndShowsConfirmation()
+    {
+        _notifications.RequestPermissionAsync().Returns(true);
+        var sut = CreateSut();
+        sut.CurrentStep = sut.TotalSteps - 2;
+
+        await sut.EnableReviewNotificationCommand.ExecuteAsync(null);
+
+        Assert.True(sut.IsReviewNotificationEnabled);
+        Assert.Equal("true", _store[SettingsKeys.MonthReviewNotificationEnabled]);
+        Assert.Equal(ResourceKeys.Onboarding_ReviewNotificationOn, sut.ReviewNotificationStatus);
+        Assert.False(sut.ShowOpenNotificationSettings);
+        await _notifications.Received(1).ScheduleAsync(Arg.Is<LocalNotification>(n => n.Id == MonthReviewNotificationScheduler.NotificationId));
+    }
+
+    [Fact]
+    public async Task EnableReviewNotification_WhenDenied_ExplainsHowToAllowIt()
+    {
+        _notifications.RequestPermissionAsync().Returns(false);
+        var sut = CreateSut();
+        sut.CurrentStep = sut.TotalSteps - 2;
+
+        await sut.EnableReviewNotificationCommand.ExecuteAsync(null);
+
+        Assert.False(sut.IsReviewNotificationEnabled);
+        Assert.Equal(ResourceKeys.Notif_PermissionDenied, sut.ReviewNotificationStatus);
+        Assert.True(sut.ShowOpenNotificationSettings);
+    }
+
+    [Fact]
+    public void ReviewNotificationStep_ShowsWhenItIsAlreadyOn()
+    {
+        _store[SettingsKeys.MonthReviewNotificationEnabled] = "true";
+
+        var sut = CreateSut();
+        sut.CurrentStep = sut.TotalSteps - 2;
+
+        Assert.True(sut.IsReviewNotificationEnabled);
+        Assert.Equal(ResourceKeys.Onboarding_ReviewNotificationOn, sut.ReviewNotificationStatus);
+    }
+
     private static async Task FinishAsync(OnboardingViewModel sut)
     {
         sut.CurrentStep = sut.TotalSteps - 1;
@@ -112,6 +185,7 @@ public class OnboardingViewModelTests
             new LoadAccountsUseCase(Substitute.For<Finanzuebersicht.Core.Services.IAccountRepository>()),
             license,
             _settings,
-            _pro);
+            _pro,
+            new MonthReviewNotificationScheduler(_notifications, _settings, loc));
     }
 }

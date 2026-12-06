@@ -21,4 +21,6 @@ public static class NavigationQueryKeys
     public const string CategoryId = "CategoryId";
     public const string Amount = "Amount";
     public const string Title = "Title";
+    /// <summary>First day of a month (<see cref="DateTime"/>), e.g. for the monthly review.</summary>
+    public const string Month = "Month";
 }

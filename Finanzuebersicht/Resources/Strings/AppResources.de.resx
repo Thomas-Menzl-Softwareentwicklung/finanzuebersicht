@@ -638,4 +638,45 @@ Bitte starte die App neu.</value></data>
   <data name="Pro_Close" xml:space="preserve"><value>Schließen</value></data>
   <data name="AppLock_SaveError" xml:space="preserve"><value>Die Einstellung konnte nicht gespeichert werden.</value></data>
   <data name="AppLock_UpdateError" xml:space="preserve"><value>Die App-Sperre konnte nicht sicher aktualisiert werden. Bitte starte die App neu.</value></data>
+  <!-- 1.28 Monatsrückblick und Mitteilungen -->
+  <data name="Notif_MonthReview_Title" xml:space="preserve"><value>Dein Monatsrückblick ist da</value></data>
+  <data name="Notif_MonthReview_Body" xml:space="preserve"><value>Sieh dir an, wie dein letzter Monat gelaufen ist.</value></data>
+  <data name="Notif_PermissionDenied" xml:space="preserve"><value>Mitteilungen sind für Finanzübersicht ausgeschaltet. Du kannst sie in den Systemeinstellungen erlauben.</value></data>
+  <data name="Notif_Btn_OpenSystemSettings" xml:space="preserve"><value>Systemeinstellungen öffnen</value></data>
+  <data name="Review_PageTitle" xml:space="preserve"><value>Monatsrückblick</value></data>
+  <data name="Review_Eyebrow" xml:space="preserve"><value>Dein Rückblick</value></data>
+  <data name="Review_Saved" xml:space="preserve"><value>Gespart</value></data>
+  <data name="Review_Overspent" xml:space="preserve"><value>Mehr ausgegeben als eingenommen</value></data>
+  <data name="Review_Fmt_SavingsRate" xml:space="preserve"><value>{0} % Sparquote</value></data>
+  <data name="Review_Fmt_IncomeExpenses" xml:space="preserve"><value>Einnahmen {0} · Ausgaben {1}</value></data>
+  <data name="Review_Fmt_SavedMore" xml:space="preserve"><value>{0} mehr gespart als im {1}</value></data>
+  <data name="Review_Fmt_SavedLess" xml:space="preserve"><value>{0} weniger gespart als im {1}</value></data>
+  <data name="Review_BudgetsTitle" xml:space="preserve"><value>Budgets eingehalten</value></data>
+  <data name="Review_Fmt_BudgetsKept" xml:space="preserve"><value>{0} von {1}</value></data>
+  <data name="Review_Fmt_BudgetsOver" xml:space="preserve"><value>{0} drüber</value></data>
+  <data name="Review_BudgetsAllKept" xml:space="preserve"><value>Alle eingehalten</value></data>
+  <data name="Review_NoBudgets" xml:space="preserve"><value>Budgets legst du in den Kategorien fest</value></data>
+  <data name="Review_GoalsTitle" xml:space="preserve"><value>Sparziele</value></data>
+  <data name="Review_Fmt_GoalProgress" xml:space="preserve"><value>jetzt {0} %</value></data>
+  <data name="Review_GoalReached" xml:space="preserve"><value>Erreicht</value></data>
+  <data name="Review_NoGoals" xml:space="preserve"><value>Noch keine Sparziele</value></data>
+  <data name="Review_CategoriesTitle" xml:space="preserve"><value>Wohin dein Geld ging</value></data>
+  <data name="Review_CategoryNew" xml:space="preserve"><value>neu</value></data>
+  <data name="Review_Empty" xml:space="preserve"><value>Für diesen Monat gibt es noch keine Buchungen.</value></data>
+  <data name="Review_InProgress" xml:space="preserve"><value>Der Monat läuft noch, Stand heute.</value></data>
+  <data name="Review_Btn_Share" xml:space="preserve"><value>Als Bild teilen</value></data>
+  <data name="Review_Fmt_Btn_ViewMonth" xml:space="preserve"><value>{0} ansehen</value></data>
+  <data name="Review_Fmt_ShareTitle" xml:space="preserve"><value>Mein Monatsrückblick {0}</value></data>
+  <data name="Review_ShareError" xml:space="preserve"><value>Das Bild konnte nicht erstellt werden.</value></data>
+  <data name="Review_Fmt_DashboardLink" xml:space="preserve"><value>Rückblick {0} ansehen</value></data>
+  <data name="Review_Fmt_HintTitle" xml:space="preserve"><value>Dein Rückblick für {0} ist da</value></data>
+  <data name="Review_HintBody" xml:space="preserve"><value>Sparquote, Budgets und Sparziele auf einen Blick.</value></data>
+  <data name="Review_HintDismiss" xml:space="preserve"><value>Hinweis ausblenden</value></data>
+  <data name="Onboarding_TitleReviewNotification" xml:space="preserve"><value>Monatsrückblick</value></data>
+  <data name="Onboarding_DescReviewNotification" xml:space="preserve"><value>Am 1. jedes Monats kann dich eine Mitteilung an deinen Rückblick erinnern. Sie bleibt aus, bis du sie einschaltest.</value></data>
+  <data name="Onboarding_Btn_EnableReviewNotification" xml:space="preserve"><value>Mitteilung einschalten</value></data>
+  <data name="Onboarding_ReviewNotificationOn" xml:space="preserve"><value>Eingeschaltet. In den Einstellungen kannst du sie wieder ausschalten.</value></data>
+  <data name="Stn_Notifications" xml:space="preserve"><value>Mitteilungen</value></data>
+  <data name="Stn_NotifMonthReviewHint" xml:space="preserve"><value>Am 1. jedes Monats</value></data>
+  <data name="Stn_NotificationsFooter" xml:space="preserve"><value>Mitteilungen werden auf diesem Gerät geplant. Es wird nichts an einen Server gesendet.</value></data>
 </root>
