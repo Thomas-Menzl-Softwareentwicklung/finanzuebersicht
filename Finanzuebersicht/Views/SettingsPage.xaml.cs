@@ -49,5 +49,6 @@ public partial class SettingsPage : ContentPage
         vm.Appearance.RefreshLabels();
         vm.AppLock.RefreshLocalizedStrings();
         vm.Backup.RefreshLastBackupInfo();
+        vm.License.RefreshLocalizedStrings();
     }
 }

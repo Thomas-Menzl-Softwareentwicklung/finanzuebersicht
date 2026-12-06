@@ -146,6 +146,9 @@ public partial class LicenseViewModel : ObservableObject
         RefreshFromService();
     }
 
+    /// <summary>Re-reads every localized label after an in-app language change.</summary>
+    public void RefreshLocalizedStrings() => RefreshFromService();
+
     partial void OnCloudSyncEnabledChanged(bool value)
     {
         OnPropertyChanged(nameof(SyncRowValue));

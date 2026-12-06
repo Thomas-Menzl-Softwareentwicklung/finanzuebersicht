@@ -83,6 +83,18 @@ public class LicenseViewModelTests
     }
 
     [Fact]
+    public void RefreshLocalizedStrings_RereadsTierLabelInNewLanguage()
+    {
+        var localization = CreateLocalizationService();
+        var sut = CreateSut(CreateLicenseService(canUseCloudSync: false, isImplemented: true), localization: localization);
+        localization.GetString(ResourceKeys.Lic_TierFree).Returns("Tarif : Gratuit");
+
+        sut.RefreshLocalizedStrings();
+
+        Assert.Equal("Tarif : Gratuit", sut.TierLabel);
+    }
+
+    [Fact]
     public void ShowSyncRow_OnlyForStoreBuildsWithSync()
     {
         Assert.True(CreateSut(CreateLicenseService(canUseCloudSync: false, isImplemented: true)).ShowSyncRow);
