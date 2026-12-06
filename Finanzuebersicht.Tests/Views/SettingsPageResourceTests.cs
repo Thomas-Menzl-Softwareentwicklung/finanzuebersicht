@@ -14,6 +14,7 @@ public class SettingsPageResourceTests
         "Finanzuebersicht/Views/Settings/SettingsWidgetsPage.xaml",
         "Finanzuebersicht/Views/Settings/SettingsAboutPage.xaml",
         "Finanzuebersicht/Controls/SettingsRow.xaml",
+        "Finanzuebersicht/Views/Pro/ProOverviewPage.xaml",
     };
 
     [Theory]
@@ -52,6 +53,19 @@ public class SettingsPageResourceTests
         Assert.Contains(elements, e => e.Name.LocalName == "Button"
             && e.Attribute("Command") is not null
             && e.Attribute("SemanticProperties.Description") is not null);
+    }
+
+    [Fact]
+    public void ProOverviewPage_BuyAndContinueShareStyle()
+    {
+        // Onboarding rule: "Continue" carries the same weight as the purchase button.
+        var page = XDocument.Load(Path.Combine(FindRepositoryRoot(), "Finanzuebersicht/Views/Pro/ProOverviewPage.xaml"));
+        var buttons = page.Descendants().Where(e => e.Name.LocalName == "Button").ToArray();
+        var buy = buttons.Single(b => (string?)b.Attribute("Command") == "{Binding BuyCommand}");
+        var next = buttons.Single(b => (string?)b.Attribute("IsVisible") == "{Binding IsOnboarding}");
+
+        Assert.NotNull(buy.Attribute("Style"));
+        Assert.Equal((string?)buy.Attribute("Style"), (string?)next.Attribute("Style"));
     }
 
     private static void CollectKeys(string path, HashSet<string> keys)
