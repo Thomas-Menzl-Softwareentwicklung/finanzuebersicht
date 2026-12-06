@@ -70,6 +70,7 @@ public static class PresentationServiceCollectionExtensions
         services.AddTransient<ImportPreviewViewModel>();
         services.AddTransient<ImportMappingViewModel>();
         services.AddTransient<CashflowViewModel>();
+        services.AddTransient<FixedCostsViewModel>();
         services.AddTransient<OnboardingViewModel>();
 
         return services;

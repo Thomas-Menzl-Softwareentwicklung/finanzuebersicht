@@ -43,6 +43,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddTransient<DeleteRecurringTransactionUseCase>();
         services.AddTransient<LoadRecurringTransactionDetailDataUseCase>();
         services.AddTransient<LoadRecurringTransactionsUseCase>();
+        services.AddTransient<LoadFixedCostsUseCase>();
         services.AddTransient<ToggleRecurringTransactionActiveUseCase>();
         services.AddTransient<AddRecurringExceptionUseCase>();
         services.AddTransient<RemoveRecurringExceptionUseCase>();
