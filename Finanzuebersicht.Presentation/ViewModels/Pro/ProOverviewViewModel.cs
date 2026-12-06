@@ -118,9 +118,9 @@ public sealed partial class ProOverviewViewModel : ObservableObject
 
     private IReadOnlyList<ProFeatureItem> BuildFeatures() =>
     [
-        new(_loc.GetString(ResourceKeys.Pro_FeatureCashflow), _loc.GetString(ResourceKeys.Pro_FeatureCashflowSub), "year.png"),
-        new(_loc.GetString(ResourceKeys.Pro_FeatureCsvImport), _loc.GetString(ResourceKeys.Pro_FeatureCsvImportSub), "fab_import.png"),
-        new(_loc.GetString(ResourceKeys.Pro_FeatureQuickCapture), _loc.GetString(ResourceKeys.Pro_FeatureQuickCaptureSub), "fab_schnell.png"),
+        new(_loc.GetString(ResourceKeys.Pro_FeatureCashflow), _loc.GetString(ResourceKeys.Pro_FeatureCashflowSub), "pro_cashflow.png"),
+        new(_loc.GetString(ResourceKeys.Pro_FeatureCsvImport), _loc.GetString(ResourceKeys.Pro_FeatureCsvImportSub), "pro_import.png"),
+        new(_loc.GetString(ResourceKeys.Pro_FeatureQuickCapture), _loc.GetString(ResourceKeys.Pro_FeatureQuickCaptureSub), "pro_quick.png"),
         new(
             _loc.GetString(ResourceKeys.Pro_FeatureNoLimits),
             _loc.GetString(
@@ -129,6 +129,6 @@ public sealed partial class ProOverviewViewModel : ObservableObject
                 FreeTierLimits.MaxRecurringTransactions,
                 FreeTierLimits.MaxSparZiele,
                 FreeTierLimits.MaxTemplates),
-            "savings.png")
+            "pro_limits.png")
     ];
 }

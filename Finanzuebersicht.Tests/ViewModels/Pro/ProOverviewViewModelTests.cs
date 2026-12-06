@@ -19,6 +19,29 @@ public class ProOverviewViewModelTests
     }
 
     [Fact]
+    public void FeatureIcons_ExistAndAreTintedForLightAndDark()
+    {
+        var images = Path.Combine(FindRepositoryRoot(), "Finanzuebersicht", "Resources", "Images");
+        foreach (var feature in CreateSut(out _, out _).Features)
+        {
+            var svg = Path.Combine(images, Path.ChangeExtension(feature.IconSource, ".svg"));
+            Assert.True(File.Exists(svg), svg);
+            var content = File.ReadAllText(svg);
+            Assert.DoesNotContain("#FFFFFF", content, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain("\"#000\"", content);
+            Assert.DoesNotContain("currentColor", content);
+        }
+    }
+
+    private static string FindRepositoryRoot()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "Finanzuebersicht.slnx")))
+            dir = dir.Parent;
+        return dir?.FullName ?? throw new InvalidOperationException("Repository root not found");
+    }
+
+    [Fact]
     public async Task BuyButtonText_WithPrice_ShowsPrice()
     {
         var sut = CreateSut(out _, out _, price: "4,99 €");
