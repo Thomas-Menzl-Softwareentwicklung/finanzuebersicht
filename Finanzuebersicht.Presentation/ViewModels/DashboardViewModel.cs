@@ -393,10 +393,12 @@ public partial class DashboardViewModel : MonthNavigationViewModel, ILocalizable
         IClock? clock = null,
         ILogger<DashboardViewModel>? logger = null,
         AccountFilterState? accountFilter = null,
-        DashboardTrendViewModel? trend = null) : base(clock)
+        DashboardTrendViewModel? trend = null,
+        FreeToSpendCardViewModel? freeToSpendCard = null) : base(clock)
     {
         _accountFilter = accountFilter;
         Trend = trend;
+        FreeToSpendCard = freeToSpendCard;
         _clock = clock ?? SystemClock.Instance;
         _aktuellesJahr = _clock.Today.Year;
         _minJahr = _clock.Today.Year - 10;
@@ -462,6 +464,7 @@ public partial class DashboardViewModel : MonthNavigationViewModel, ILocalizable
                 }
                 await LadeFaelligeDauerauftraegeAsync();
                 await LoadCashflowPreviewAsync();
+                await LoadFreeToSpendAsync();
                 HasAnyDataLoaded = _foundTransactions || HasKontenUebersicht || HasMonthData || HasYearData;
                 OnPropertyChanged(nameof(ShowSecondarySections));
             } while (_reloadQueued);
@@ -533,6 +536,19 @@ public partial class DashboardViewModel : MonthNavigationViewModel, ILocalizable
 
     /// <summary>Verlauf der letzten sechs Monate mit Kennzahlen (Paket 3, eigene ContentView).</summary>
     public DashboardTrendViewModel? Trend { get; }
+
+    /// <summary>"Frei verfügbar" card; shown in the month view of the current month only.</summary>
+    public FreeToSpendCardViewModel? FreeToSpendCard { get; }
+
+    private Task LoadFreeToSpendAsync()
+    {
+        if (FreeToSpendCard is null)
+            return Task.CompletedTask;
+
+        var today = _clock.Today;
+        var isCurrentMonth = AktuellerMonat.Year == today.Year && AktuellerMonat.Month == today.Month;
+        return FreeToSpendCard.LoadAsync(IsMonthView && isCurrentMonth);
+    }
 
     /// <summary>
     /// Tap on an account in the overview: opens the transactions of that account (chip ✕ clears it),
@@ -822,6 +838,7 @@ public partial class DashboardViewModel : MonthNavigationViewModel, ILocalizable
     {
         OnPropertyChanged(nameof(SummarySaldoLabel));
         OnPropertyChanged(nameof(DueRecurringText));
+        FreeToSpendCard?.RefreshTexts();
         UpdateInsightSummaries();
         UpdateChartAccessibilitySummaries();
         Trend?.Refresh();
@@ -847,6 +864,7 @@ public partial class DashboardViewModel : MonthNavigationViewModel, ILocalizable
         OnPropertyChanged(nameof(CashflowProjectedIncome));
         OnPropertyChanged(nameof(CashflowProjectedExpenses));
         UpdateCashflowSummaryText();
+        FreeToSpendCard?.RefreshTexts();
         OnPropertyChanged(nameof(TrendProzent));
 
         if (KategorieAusgaben.Count > 0)

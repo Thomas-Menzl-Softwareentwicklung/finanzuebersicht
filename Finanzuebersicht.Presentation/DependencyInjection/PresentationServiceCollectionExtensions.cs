@@ -24,6 +24,7 @@ public static class PresentationServiceCollectionExtensions
         services.AddTransient<DashboardCashflowPreviewCoordinator>();
         services.AddTransient<DashboardDueRecurringCoordinator>();
         services.AddTransient<DashboardExpandSettingsHelper>();
+        services.AddTransient<FreeToSpendCardViewModel>();
         services.AddTransient<DashboardViewModel>();
         services.AddTransient<DashboardTrendViewModel>();
         services.AddTransient<CategoriesListCoordinator>();
