@@ -144,6 +144,8 @@ public static class MauiProgram
 		builder.Services.AddSingleton<IAppEvents, AppEvents>();
 		builder.Services.AddSingleton<IWidgetTimelineReloader, MauiWidgetTimelineReloader>();
 		builder.Services.AddSingleton<ICreateFormModalService, CreateFormModalService>();
+		builder.Services.AddSingleton<IProOverviewService, ProOverviewSheetService>();
+		builder.Services.AddTransient<ProOverviewPage>();
 		builder.Services.AddSingleton<ICategoryCreateSheetService, CategoryCreateSheetService>();
 		builder.Services.AddSingleton<IAccountCreateSheetService, AccountCreateSheetService>();
 		builder.Services.AddSingleton<ISparZielCreateSheetService, SparZielCreateSheetService>();

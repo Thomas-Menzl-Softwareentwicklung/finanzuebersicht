@@ -16,7 +16,43 @@
         <conv:InvertBoolConverter x:Key="InvertBool" />
     </ContentView.Resources>
 
-    <RefreshView Command="{Binding LoadCashflowCommand}" IsRefreshing="{Binding IsLoading}">
+    <Grid>
+    <!-- Free tier: calm inline card instead of an automatic Pro sheet (opens only on tap). -->
+    <Border IsVisible="{Binding IsProLocked}"
+            VerticalOptions="Start"
+            Margin="16,8"
+            Padding="20"
+            StrokeShape="RoundRectangle 12"
+            Stroke="{AppThemeBinding Light={StaticResource Separator}, Dark={StaticResource SeparatorDark}}"
+            BackgroundColor="{AppThemeBinding Light={StaticResource CardBackground}, Dark={StaticResource CardBackgroundDark}}">
+        <VerticalStackLayout Spacing="10" HorizontalOptions="Center">
+            <Image Source="pro_cashflow.png"
+                   WidthRequest="36"
+                   HeightRequest="36"
+                   HorizontalOptions="Center"
+                   AutomationProperties.IsInAccessibleTree="False" />
+            <Label Text="{Binding ProLockedTitle}"
+                   FontSize="16"
+                   FontAttributes="Bold"
+                   HorizontalTextAlignment="Center"
+                   TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource TextPrimaryDark}}" />
+            <Label Text="{loc:Translate Pro_FeatureCashflowSub}"
+                   FontSize="14"
+                   HorizontalTextAlignment="Center"
+                   TextColor="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}" />
+            <Button Text="{loc:Translate Pro_SeeWhatsIncluded}"
+                    Command="{Binding ShowProOverviewCommand}"
+                    HorizontalOptions="Center"
+                    FontSize="14"
+                    Padding="16,8"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}"
+                    TextColor="White" />
+        </VerticalStackLayout>
+    </Border>
+
+    <RefreshView Command="{Binding LoadCashflowCommand}"
+                 IsRefreshing="{Binding IsLoading}"
+                 IsVisible="{Binding IsProLocked, Converter={StaticResource InvertBool}}">
         <CollectionView ItemsSource="{Binding Days}"
                         SelectionMode="None"
                         Margin="16,0">
@@ -106,4 +142,5 @@
             </CollectionView.ItemTemplate>
         </CollectionView>
     </RefreshView>
+    </Grid>
 </ContentView>

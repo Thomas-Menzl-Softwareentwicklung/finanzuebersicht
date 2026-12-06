@@ -1,3 +1,4 @@
+using Finanzuebersicht.Core.Licensing;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -20,7 +21,8 @@ public partial class SparZielDetailViewModel(
     IDialogService dialogService,
     IFeedbackService feedbackService,
     IAppEvents appEvents,
-    ILogger<SparZielDetailViewModel>? logger = null) : ObservableObject, IApplyQueryAttributes, IAutoLoadViewModel, ILocalizableViewModel
+    ILogger<SparZielDetailViewModel>? logger = null,
+    IProOverviewService? proOverview = null) : ObservableObject, IApplyQueryAttributes, IAutoLoadViewModel, ILocalizableViewModel
 {
     private readonly SaveSparZielUseCase _saveSparZielUseCase = saveSparZielUseCase;
     private readonly DeleteSparZielUseCase _deleteSparZielUseCase = deleteSparZielUseCase;
@@ -206,6 +208,11 @@ public partial class SparZielDetailViewModel(
             if (IsEditing)
                 await LoadProgressAsync();
             return true;
+        }
+        catch (FeatureGateException ex)
+        {
+            await ProGate.ShowAsync(proOverview, _dialogService, _loc, ProOverviewRequest.FromGate(ex, _loc));
+            return false;
         }
         catch (Exception ex)
         {

@@ -35,6 +35,17 @@ public class LicenseViewModelTests
     }
 
     [Fact]
+    public async Task ShowProOverview_OpensWithSettingsSource()
+    {
+        var pro = Substitute.For<IProOverviewService>();
+        var sut = CreateSut(CreateLicenseService(canUseCloudSync: false, isImplemented: true), proOverview: pro);
+
+        await sut.ShowProOverviewCommand.ExecuteAsync(null);
+
+        await pro.Received(1).ShowAsync(Arg.Is<ProOverviewRequest>(r => r.Source == ProOverviewSource.Settings && r.Reason == null));
+    }
+
+    [Fact]
     public async Task CanToggleCloudSync_IsFalseWhenEntitlementExpired()
     {
         var license = CreateLicenseService(canUseCloudSync: false, isImplemented: true);
@@ -472,7 +483,8 @@ public class LicenseViewModelTests
         ClearLocalSyncedDataUseCase? clearUseCase = null,
         DisableCloudSyncUseCase? disableUseCase = null,
         IAppEvents? appEvents = null,
-        IExternalBrowser? browser = null)
+        IExternalBrowser? browser = null,
+        IProOverviewService? proOverview = null)
     {
         var metadata = metadataStore ?? Substitute.For<ISyncMetadataStore>();
         var cloudSyncOrchestrator = orchestrator ?? Substitute.For<ICloudSyncOrchestrator>();
@@ -493,7 +505,8 @@ public class LicenseViewModelTests
             new RecordCloudSyncErrorUseCase(metadata),
             new StartCloudSyncUseCase(cloudSyncOrchestrator),
             appEvents ?? Substitute.For<IAppEvents>(),
-            browser ?? Substitute.For<IExternalBrowser>());
+            browser ?? Substitute.For<IExternalBrowser>(),
+            proOverview);
     }
 
     private static ILicenseService CreateLicenseService(bool canUseCloudSync, bool isImplemented)

@@ -615,6 +615,27 @@ Please restart the app.</value></data>
   <data name="Stn_ICloudSync" xml:space="preserve"><value>iCloud Sync</value></data>
   <data name="Stn_ProSection" xml:space="preserve"><value>Finanzübersicht Pro · one-time purchase</value></data>
   <data name="Stn_SyncSection" xml:space="preserve"><value>iCloud Sync · yearly subscription</value></data>
+  <data name="Pro_Title" xml:space="preserve"><value>Finanzübersicht Pro</value></data>
+  <data name="Pro_Tagline" xml:space="preserve"><value>Buy once, keep it forever. No subscription.</value></data>
+  <data name="Pro_FeatureCashflow" xml:space="preserve"><value>30-day cash flow preview</value></data>
+  <data name="Pro_FeatureCashflowSub" xml:space="preserve"><value>See how your balance will develop</value></data>
+  <data name="Pro_FeatureCsvImport" xml:space="preserve"><value>CSV import from your bank statement</value></data>
+  <data name="Pro_FeatureCsvImportSub" xml:space="preserve"><value>With category suggestions and duplicate detection</value></data>
+  <data name="Pro_FeatureQuickCapture" xml:space="preserve"><value>Quick entry widget</value></data>
+  <data name="Pro_FeatureQuickCaptureSub" xml:space="preserve"><value>Log an expense with one tap, on iPhone and iPad</value></data>
+  <data name="Pro_FeatureNoLimits" xml:space="preserve"><value>No limits</value></data>
+  <data name="Pro_FeatureNoLimitsSub" xml:space="preserve"><value>Free: {0} accounts, {1} recurring transactions, {2} savings goal, {3} templates</value></data>
+  <data name="Pro_BuyWithPrice" xml:space="preserve"><value>Unlock once · {0}</value></data>
+  <data name="Pro_SyncNote" xml:space="preserve"><value>iCloud Sync is a separate subscription</value></data>
+  <data name="Pro_HasPro" xml:space="preserve"><value>You have Pro. Thank you!</value></data>
+  <data name="Pro_ReasonFeature" xml:space="preserve"><value>{0} is part of Pro.</value></data>
+  <data name="Pro_ReasonLimitAccounts" xml:space="preserve"><value>You are using {0} of {1} accounts in Free.</value></data>
+  <data name="Pro_ReasonLimitRecurringTransactions" xml:space="preserve"><value>You are using {0} of {1} recurring transactions in Free.</value></data>
+  <data name="Pro_ReasonLimitSparZiele" xml:space="preserve"><value>You are using {0} of {1} savings goals in Free.</value></data>
+  <data name="Pro_ReasonLimitTemplates" xml:space="preserve"><value>You are using {0} of {1} templates in Free.</value></data>
+  <data name="Pro_Continue" xml:space="preserve"><value>Continue</value></data>
+  <data name="Pro_SeeWhatsIncluded" xml:space="preserve"><value>What's included in Pro?</value></data>
+  <data name="Pro_Close" xml:space="preserve"><value>Close</value></data>
   <data name="AppLock_SaveError" xml:space="preserve"><value>The setting could not be saved.</value></data>
   <data name="AppLock_UpdateError" xml:space="preserve"><value>App lock could not be updated safely. Please restart the app.</value></data>
 </root>

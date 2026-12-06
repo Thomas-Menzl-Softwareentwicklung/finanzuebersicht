@@ -36,6 +36,14 @@
                            IsVisible="{Binding ShowProHint}"
                            FontSize="13"
                            TextColor="{AppThemeBinding Light={StaticResource Warning}, Dark={StaticResource WarningDark}}" />
+                    <Button Text="{loc:Translate Pro_SeeWhatsIncluded}"
+                            IsVisible="{Binding ShowProHint}"
+                            Command="{Binding ShowProOverviewCommand}"
+                            HorizontalOptions="Start"
+                            Padding="0"
+                            FontSize="14"
+                            BackgroundColor="Transparent"
+                            TextColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}" />
 
                     <!-- HasProAccess only (not CanEdit/IsBusy): disabling Entries mid-save drops focus
                          before TwoWay Text is committed on iOS. -->

@@ -66,6 +66,11 @@ namespace Finanzuebersicht.Core.Services
         public const string OnboardingCompleted = "OnboardingCompleted";
 
         /// <summary>
+        /// Whether the Pro overview was already shown once after finishing onboarding (true/false).
+        /// </summary>
+        public const string ProOverviewShownAfterOnboarding = "ProOverviewShownAfterOnboarding";
+
+        /// <summary>
         /// Whether the dashboard budget section is expanded (true/false).
         /// </summary>
         public const string DashboardBudgetExpanded = "DashboardBudgetExpanded";

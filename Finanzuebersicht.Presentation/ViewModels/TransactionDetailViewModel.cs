@@ -1,3 +1,4 @@
+using Finanzuebersicht.Core.Licensing;
 using System.Collections.ObjectModel;
 using Microsoft.Extensions.Logging;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -23,7 +24,8 @@ public partial class TransactionDetailViewModel(
     IAppEvents appEvents,
     ILogger<TransactionDetailViewModel>? logger = null,
     Finanzuebersicht.Core.Services.IClock? clock = null,
-    SaveTransactionTemplateUseCase? saveTransactionTemplateUseCase = null) : ObservableObject, IAutoLoadViewModel, IApplyQueryAttributes
+    SaveTransactionTemplateUseCase? saveTransactionTemplateUseCase = null,
+    IProOverviewService? proOverview = null) : ObservableObject, IAutoLoadViewModel, IApplyQueryAttributes
 {
     private readonly SaveTransactionDetailUseCase _saveTransactionDetailUseCase = saveTransactionDetailUseCase;
     private readonly LoadTransactionDetailDataUseCase _loadTransactionDetailDataUseCase = loadTransactionDetailDataUseCase;
@@ -346,7 +348,15 @@ public partial class TransactionDetailViewModel(
             Verwendungszweck = Verwendungszweck ?? string.Empty
         };
 
-        await _saveTransactionTemplateUseCase.ExecuteAsync(template);
+        try
+        {
+            await _saveTransactionTemplateUseCase.ExecuteAsync(template);
+        }
+        catch (FeatureGateException ex)
+        {
+            await ProGate.ShowAsync(proOverview, _dialogService, _loc, ProOverviewRequest.FromGate(ex, _loc));
+            return;
+        }
         await _dialogService.ShowAlertAsync(
             _loc.GetString(ResourceKeys.Msg_VorlageGespeichert_Title),
             _loc.GetString(ResourceKeys.Msg_VorlageGespeichert_Body),
