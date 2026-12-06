@@ -13,7 +13,8 @@ public partial class SettingsViewModel(
     LicenseViewModel license,
     QuickExpenseWidgetPresetsViewModel widgetPresets,
     AppLockViewModel appLock,
-    INavigationService navigationService) : ObservableObject
+    INavigationService navigationService,
+    NotificationSettingsViewModel? notifications = null) : ObservableObject
 {
     public AppearanceViewModel Appearance { get; } = appearance;
     public StorageViewModel Storage { get; } = storage;
@@ -22,6 +23,7 @@ public partial class SettingsViewModel(
     public LicenseViewModel License { get; } = license;
     public QuickExpenseWidgetPresetsViewModel WidgetPresets { get; } = widgetPresets;
     public AppLockViewModel AppLock { get; } = appLock;
+    public NotificationSettingsViewModel? Notifications { get; } = notifications;
 
     [RelayCommand]
     private Task ShowOnboardingAgain()
@@ -41,4 +43,7 @@ public partial class SettingsViewModel(
 
     [RelayCommand]
     private Task OpenAbout() => navigationService.GoToAsync(Routes.SettingsAbout);
+
+    [RelayCommand]
+    private Task OpenNotifications() => navigationService.GoToAsync(Routes.SettingsNotifications);
 }

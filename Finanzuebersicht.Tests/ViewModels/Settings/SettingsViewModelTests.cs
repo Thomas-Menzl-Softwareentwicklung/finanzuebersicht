@@ -13,6 +13,7 @@ public class SettingsViewModelTests
         { nameof(SettingsViewModel.OpenPurchasesCommand), Routes.SettingsPurchases },
         { nameof(SettingsViewModel.OpenWidgetsCommand), Routes.SettingsWidgets },
         { nameof(SettingsViewModel.OpenAboutCommand), Routes.SettingsAbout },
+        { nameof(SettingsViewModel.OpenNotificationsCommand), Routes.SettingsNotifications },
     };
 
     [Theory]

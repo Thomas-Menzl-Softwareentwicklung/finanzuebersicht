@@ -139,6 +139,11 @@ public static class MauiProgram
 		builder.Services.AddSingleton<IExternalBrowser, MauiExternalBrowser>();
 		builder.Services.AddSingleton<IFeedbackService, MauiFeedbackService>();
 		builder.Services.AddSingleton<IOnboardingCoordinator, OnboardingCoordinator>();
+#if IOS || MACCATALYST
+		builder.Services.AddSingleton<Finanzuebersicht.Presentation.Services.Notifications.ILocalNotificationService, Finanzuebersicht.Services.Notifications.AppleLocalNotificationService>();
+#else
+		builder.Services.AddSingleton<Finanzuebersicht.Presentation.Services.Notifications.ILocalNotificationService, Finanzuebersicht.Presentation.Services.Notifications.UnavailableLocalNotificationService>();
+#endif
 		builder.Services.AddSingleton<IMainThreadDispatcher, MauiMainThreadDispatcher>();
 		builder.Services.AddSingleton<Finanzuebersicht.Presentation.Services.IFilePicker, MauiFilePicker>();
 		builder.Services.AddSingleton<IAppEvents, AppEvents>();
@@ -190,6 +195,8 @@ public static class MauiProgram
 		builder.Services.AddTransient<SettingsPurchasesPage>();
 		builder.Services.AddTransient<SettingsWidgetsPage>();
 		builder.Services.AddTransient<SettingsAboutPage>();
+		builder.Services.AddTransient<SettingsNotificationsPage>();
+		builder.Services.AddTransient<MonthReviewPage>();
 		builder.Services.AddTransient<SparZielePage>();
 		builder.Services.AddTransient<SparZielDetailPage>();
 		builder.Services.AddTransient<BackupListPage>();

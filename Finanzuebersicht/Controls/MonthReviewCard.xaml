@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Dashboard entry to the monthly review (package 5): a hint in the first days of a month and a link
+     for the selected month. Self-contained with its own view model, so the dashboard only places it. -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Finanzuebersicht.ViewModels"
+             xmlns:loc="clr-namespace:Finanzuebersicht.Extensions"
+             x:Class="Finanzuebersicht.Controls.MonthReviewCard"
+             x:DataType="vm:MonthReviewCardViewModel">
+    <VerticalStackLayout x:Name="Root" Spacing="10">
+
+        <Border StrokeShape="RoundRectangle 14"
+                StrokeThickness="0"
+                Padding="16,12,8,12"
+                IsVisible="{Binding ShowHint}"
+                BackgroundColor="{AppThemeBinding Light={StaticResource PrimaryTint}, Dark={StaticResource PrimaryTintDark}}">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
+                <Grid.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding OpenHintReviewCommand}" />
+                </Grid.GestureRecognizers>
+                <VerticalStackLayout Spacing="2"
+                                     SemanticProperties.Description="{Binding HintTitle}"
+                                     SemanticProperties.Hint="{loc:Translate Review_HintBody}">
+                    <Label Text="{Binding HintTitle}"
+                           FontSize="15"
+                           FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource TextPrimaryDark}}" />
+                    <Label Text="{loc:Translate Review_HintBody}"
+                           FontSize="13"
+                           TextColor="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}" />
+                </VerticalStackLayout>
+                <Button Grid.Column="1"
+                        Text="✕"
+                        FontSize="15"
+                        WidthRequest="44"
+                        HeightRequest="44"
+                        Padding="0"
+                        VerticalOptions="Center"
+                        BackgroundColor="Transparent"
+                        TextColor="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}"
+                        SemanticProperties.Description="{loc:Translate Review_HintDismiss}"
+                        Command="{Binding DismissHintCommand}" />
+            </Grid>
+        </Border>
+
+        <Border StrokeShape="RoundRectangle 14"
+                StrokeThickness="0"
+                Padding="16,14"
+                IsVisible="{Binding ShowLink}"
+                BackgroundColor="{AppThemeBinding Light={StaticResource CardBackground}, Dark={StaticResource CardBackgroundDark}}">
+            <Grid ColumnDefinitions="*,Auto">
+                <Label Text="{Binding LinkText}"
+                       FontSize="15"
+                       FontAttributes="Bold"
+                       VerticalTextAlignment="Center"
+                       TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource TextPrimaryDark}}" />
+                <Label Grid.Column="1"
+                       Text="›"
+                       FontSize="20"
+                       VerticalTextAlignment="Center"
+                       AutomationProperties.IsInAccessibleTree="False"
+                       TextColor="{AppThemeBinding Light={StaticResource Gray400}, Dark={StaticResource Gray600}}" />
+                <!-- Transparent button on top: button trait for VoiceOver, keyboard focus on Mac. -->
+                <Button Grid.ColumnSpan="2"
+                        Text=""
+                        Padding="0"
+                        BorderWidth="0"
+                        BackgroundColor="Transparent"
+                        SemanticProperties.Description="{Binding LinkText}"
+                        Command="{Binding OpenReviewCommand}" />
+            </Grid>
+        </Border>
+    </VerticalStackLayout>
+</ContentView>

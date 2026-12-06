@@ -30,6 +30,8 @@ public partial class SettingsPage : ContentPage
             vm.AppLock.RefreshLocalizedStrings();
             vm.Backup.RefreshLastBackupInfo();
             await vm.AppLock.LoadCommand.ExecuteAsync(null);
+            if (vm.Notifications is not null)
+                await vm.Notifications.LoadCommand.ExecuteAsync(null);
             await vm.License.InitializeAsync();
             await vm.WidgetPresets.LoadAsync();
         }
@@ -48,6 +50,7 @@ public partial class SettingsPage : ContentPage
             return;
         vm.Appearance.RefreshLabels();
         vm.AppLock.RefreshLocalizedStrings();
+        vm.Notifications?.RefreshLocalizedStrings();
         vm.Backup.RefreshLastBackupInfo();
         vm.License.RefreshLocalizedStrings();
     }

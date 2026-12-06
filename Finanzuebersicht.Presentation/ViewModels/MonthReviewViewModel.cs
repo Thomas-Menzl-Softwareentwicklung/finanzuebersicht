@@ -16,7 +16,7 @@ public partial class MonthReviewViewModel(
     ILocalizationService localization,
     IClock clock,
     ILogger<MonthReviewViewModel>? logger = null,
-    CultureInfo? culture = null) : ObservableObject, IApplyQueryAttributes, ILocalizableViewModel, ICurrencyRefreshViewModel
+    CultureInfo? culture = null) : ObservableObject, IApplyQueryAttributes, ILocalizableViewModel, IAutoLoadViewModel
 {
     private MonthReviewData? _data;
     private DateTime _month = FirstOfMonth(clock.Today).AddMonths(-1);
@@ -35,6 +35,8 @@ public partial class MonthReviewViewModel(
 
     [ObservableProperty]
     private IReadOnlyList<MonthReviewGoalItem> sparziele = [];
+
+    public System.Windows.Input.ICommand AutoLoadCommand => LoadCommand;
 
     public DateTime Month => _month;
     public string MonthTitle => _month.ToString("MMMM yyyy", Culture);
@@ -151,8 +153,6 @@ public partial class MonthReviewViewModel(
         }
         RaiseAll();
     }
-
-    public void RefreshCurrencyDisplay() => RefreshLocalizedStrings();
 
     private MonthReviewCategoryItem ToItem(MonthReviewCategory category)
     {
