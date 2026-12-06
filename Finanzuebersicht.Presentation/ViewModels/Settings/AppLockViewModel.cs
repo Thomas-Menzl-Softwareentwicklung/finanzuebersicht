@@ -17,6 +17,8 @@ public partial class AppLockViewModel : ObservableObject, ILocalizableViewModel
     private readonly ILocalizationService _localization;
     private AppLockOptions _currentOptions = AppLockOptions.Default;
     private string? _statusResourceKey;
+    private bool _loaded;
+    private bool _suppressApply;
 
     [ObservableProperty] private bool isEnabled;
     [ObservableProperty] private int selectedDelaySeconds = 300;
@@ -24,11 +26,52 @@ public partial class AppLockViewModel : ObservableObject, ILocalizableViewModel
     [ObservableProperty] private bool isAvailable;
     [ObservableProperty] private bool isBusy;
     [ObservableProperty] private string statusText = string.Empty;
+    [ObservableProperty] private string summaryText = string.Empty;
 
     public IReadOnlyList<AppLockDelayOption> DelayOptions { get; private set; } = [];
 
     partial void OnSelectedDelaySecondsChanged(int value)
-        => SelectedDelayOption = DelayOptions.FirstOrDefault(x => x.Seconds == value);
+    {
+        SelectedDelayOption = DelayOptions.FirstOrDefault(x => x.Seconds == value);
+        UpdateSummary();
+        ApplyIfUserChange();
+    }
+
+    partial void OnIsEnabledChanged(bool value)
+    {
+        UpdateSummary();
+        ApplyIfUserChange();
+    }
+
+    /// <summary>Changes take effect immediately; Load and reverts set values without re-applying.</summary>
+    private void ApplyIfUserChange()
+    {
+        if (!_loaded || _suppressApply || IsBusy)
+            return;
+        _ = ApplyCommand.ExecuteAsync(null);
+    }
+
+    private void SetSilently(bool enabled, int delaySeconds)
+    {
+        _suppressApply = true;
+        try
+        {
+            IsEnabled = enabled;
+            SelectedDelaySeconds = delaySeconds;
+        }
+        finally
+        {
+            _suppressApply = false;
+        }
+    }
+
+    private void UpdateSummary()
+    {
+        var delay = DelayOptions.FirstOrDefault(x => x.Seconds == SelectedDelaySeconds)?.Name ?? string.Empty;
+        SummaryText = IsEnabled
+            ? string.Format(_localization.GetString(ResourceKeys.AppLock_SummaryOn), delay)
+            : _localization.GetString(ResourceKeys.AppLock_SummaryOff);
+    }
 
     partial void OnSelectedDelayOptionChanged(AppLockDelayOption? value)
     {
@@ -62,6 +105,7 @@ public partial class AppLockViewModel : ObservableObject, ILocalizableViewModel
         SelectedDelayOption = DelayOptions.FirstOrDefault(x => x.Seconds == SelectedDelaySeconds);
         if (_statusResourceKey is not null)
             StatusText = _localization.GetString(_statusResourceKey);
+        UpdateSummary();
     }
 
     [RelayCommand]
@@ -74,8 +118,7 @@ public partial class AppLockViewModel : ObservableObject, ILocalizableViewModel
             await _coordinator.InitializeAsync();
             _currentOptions = await _settings.LoadAsync();
             _currentOptions = Normalize(_currentOptions);
-            IsEnabled = _currentOptions.Enabled;
-            SelectedDelaySeconds = _currentOptions.DelaySeconds;
+            SetSilently(_currentOptions.Enabled, _currentOptions.DelaySeconds);
             IsAvailable = await _authentication.IsAvailableAsync();
             if (!IsAvailable)
                 SetStatus(ResourceKeys.AppLock_AuthenticationUnavailable);
@@ -83,12 +126,13 @@ public partial class AppLockViewModel : ObservableObject, ILocalizableViewModel
         catch
         {
             IsAvailable = false;
-            IsEnabled = _currentOptions.Enabled;
+            SetSilently(_currentOptions.Enabled, _currentOptions.DelaySeconds);
             SetStatus(ResourceKeys.AppLock_SettingsLoadError);
         }
         finally
         {
             IsBusy = false;
+            _loaded = true;
         }
     }
 
@@ -99,7 +143,7 @@ public partial class AppLockViewModel : ObservableObject, ILocalizableViewModel
             return;
         if (IsEnabled && !IsAvailable)
         {
-            IsEnabled = _currentOptions.Enabled;
+            SetSilently(_currentOptions.Enabled, _currentOptions.DelaySeconds);
             SetStatus(ResourceKeys.AppLock_AuthenticationUnavailable);
             return;
         }
@@ -111,8 +155,7 @@ public partial class AppLockViewModel : ObservableObject, ILocalizableViewModel
             var next = new AppLockOptions(IsEnabled, SelectedDelaySeconds);
             if (!await _coordinator.ChangeOptionsAsync(next, _localization.GetString(ResourceKeys.AppLock_UnlockReason)))
             {
-                IsEnabled = _currentOptions.Enabled;
-                SelectedDelaySeconds = _currentOptions.DelaySeconds;
+                SetSilently(_currentOptions.Enabled, _currentOptions.DelaySeconds);
                 SetStatus(ResourceKeys.AppLock_ChangeCancelled);
                 return;
             }
@@ -121,8 +164,7 @@ public partial class AppLockViewModel : ObservableObject, ILocalizableViewModel
         }
         catch (Exception)
         {
-            IsEnabled = _currentOptions.Enabled;
-            SelectedDelaySeconds = _currentOptions.DelaySeconds;
+            SetSilently(_currentOptions.Enabled, _currentOptions.DelaySeconds);
             SetStatus(ResourceKeys.AppLock_SaveError);
         }
         finally

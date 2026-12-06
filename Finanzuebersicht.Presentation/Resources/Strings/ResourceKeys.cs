@@ -230,6 +230,8 @@ public static class ResourceKeys
     public const string AppLock_SettingsLoadError = nameof(AppLock_SettingsLoadError);
     public const string AppLock_ChangeCancelled = nameof(AppLock_ChangeCancelled);
     public const string AppLock_SettingsSaved = nameof(AppLock_SettingsSaved);
+    public const string AppLock_SummaryOff = nameof(AppLock_SummaryOff);
+    public const string AppLock_SummaryOn = nameof(AppLock_SummaryOn);
     public const string AppLock_SaveError = nameof(AppLock_SaveError);
     public const string AppLock_UpdateError = nameof(AppLock_UpdateError);
     public const string Stn_UngueltigerOrdner = nameof(Stn_UngueltigerOrdner);

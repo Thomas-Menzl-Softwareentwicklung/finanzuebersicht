@@ -596,6 +596,8 @@ Bitte starte die App neu.</value></data>
   <data name="AppLock_SettingsLoadError" xml:space="preserve"><value>Die App-Sperreinstellungen konnten nicht gelesen werden.</value></data>
   <data name="AppLock_ChangeCancelled" xml:space="preserve"><value>Änderung abgebrochen. Die Einstellungen bleiben unverändert.</value></data>
   <data name="AppLock_SettingsSaved" xml:space="preserve"><value>App-Sperreinstellungen gespeichert.</value></data>
+  <data name="AppLock_SummaryOff" xml:space="preserve"><value>Aus</value></data>
+  <data name="AppLock_SummaryOn" xml:space="preserve"><value>Ein, {0}</value></data>
   <data name="AppLock_SaveError" xml:space="preserve"><value>Die Einstellung konnte nicht gespeichert werden.</value></data>
   <data name="AppLock_UpdateError" xml:space="preserve"><value>Die App-Sperre konnte nicht sicher aktualisiert werden. Bitte starte die App neu.</value></data>
 </root>

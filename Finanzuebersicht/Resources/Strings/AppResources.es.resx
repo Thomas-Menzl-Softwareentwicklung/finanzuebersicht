@@ -595,6 +595,8 @@ Reinicia la app.</value></data>
   <data name="AppLock_SettingsLoadError" xml:space="preserve"><value>No se han podido leer los ajustes del bloqueo de la app.</value></data>
   <data name="AppLock_ChangeCancelled" xml:space="preserve"><value>Cambio cancelado. Los ajustes no se han modificado.</value></data>
   <data name="AppLock_SettingsSaved" xml:space="preserve"><value>Ajustes del bloqueo de la app guardados.</value></data>
+  <data name="AppLock_SummaryOff" xml:space="preserve"><value>Desactivado</value></data>
+  <data name="AppLock_SummaryOn" xml:space="preserve"><value>Activado, {0}</value></data>
   <data name="AppLock_SaveError" xml:space="preserve"><value>No se ha podido guardar el ajuste.</value></data>
   <data name="AppLock_UpdateError" xml:space="preserve"><value>No se ha podido actualizar el bloqueo de la app de forma segura. Reinicia la app.</value></data>
 </root>

@@ -595,6 +595,8 @@ Veuillez redémarrer l’app.</value></data>
   <data name="AppLock_SettingsLoadError" xml:space="preserve"><value>Les réglages du verrouillage de l’app n’ont pas pu être lus.</value></data>
   <data name="AppLock_ChangeCancelled" xml:space="preserve"><value>Modification annulée. Les réglages sont inchangés.</value></data>
   <data name="AppLock_SettingsSaved" xml:space="preserve"><value>Réglages du verrouillage de l’app enregistrés.</value></data>
+  <data name="AppLock_SummaryOff" xml:space="preserve"><value>Désactivé</value></data>
+  <data name="AppLock_SummaryOn" xml:space="preserve"><value>Activé, {0}</value></data>
   <data name="AppLock_SaveError" xml:space="preserve"><value>Le réglage n’a pas pu être enregistré.</value></data>
   <data name="AppLock_UpdateError" xml:space="preserve"><value>Le verrouillage de l’app n’a pas pu être mis à jour en toute sécurité. Veuillez redémarrer l’app.</value></data>
 </root>

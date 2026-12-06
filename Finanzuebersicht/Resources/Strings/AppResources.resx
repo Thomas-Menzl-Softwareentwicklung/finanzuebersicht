@@ -596,6 +596,8 @@ Please restart the app.</value></data>
   <data name="AppLock_SettingsLoadError" xml:space="preserve"><value>App lock settings could not be read.</value></data>
   <data name="AppLock_ChangeCancelled" xml:space="preserve"><value>Change cancelled. The settings are unchanged.</value></data>
   <data name="AppLock_SettingsSaved" xml:space="preserve"><value>App lock settings saved.</value></data>
+  <data name="AppLock_SummaryOff" xml:space="preserve"><value>Off</value></data>
+  <data name="AppLock_SummaryOn" xml:space="preserve"><value>On, {0}</value></data>
   <data name="AppLock_SaveError" xml:space="preserve"><value>The setting could not be saved.</value></data>
   <data name="AppLock_UpdateError" xml:space="preserve"><value>App lock could not be updated safely. Please restart the app.</value></data>
 </root>
