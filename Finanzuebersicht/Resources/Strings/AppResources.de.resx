@@ -544,6 +544,28 @@ Bitte starte die App neu.</value></data>
   <data name="RecurrenceInterval_Monthly" xml:space="preserve"><value>Monatlich</value></data>
   <data name="RecurrenceInterval_Quarterly" xml:space="preserve"><value>Quartal</value></data>
   <data name="RecurrenceInterval_Yearly" xml:space="preserve"><value>Jährlich</value></data>
+  <data name="Lbl_PlanungFixkosten" xml:space="preserve"><value>Fixkosten</value></data>
+  <data name="Lbl_PlanungCashflow" xml:space="preserve"><value>Cashflow</value></data>
+  <data name="Lbl_FixkostenProMonat" xml:space="preserve"><value>Pro Monat</value></data>
+  <data name="Lbl_FixkostenProJahr" xml:space="preserve"><value>Pro Jahr</value></data>
+  <data name="Lbl_FixkostenAufteilung" xml:space="preserve"><value>Aufteilung nach Kategorie</value></data>
+  <data name="Lbl_FixkostenSonstige" xml:space="preserve"><value>Sonstiges</value></data>
+  <data name="Lbl_FixkostenAufMonatGerechnet" xml:space="preserve"><value>{0} {1} · auf den Monat gerechnet</value></data>
+  <data name="Lbl_FixkostenAlleTage" xml:space="preserve"><value>Alle {0} Tage</value></data>
+  <data name="Lbl_FixkostenAlleWochen" xml:space="preserve"><value>Alle {0} Wochen</value></data>
+  <data name="Lbl_FixkostenAlleMonate" xml:space="preserve"><value>Alle {0} Monate</value></data>
+  <data name="Lbl_FixkostenAlleQuartale" xml:space="preserve"><value>Alle {0} Quartale</value></data>
+  <data name="Lbl_FixkostenAlleJahre" xml:space="preserve"><value>Alle {0} Jahre</value></data>
+  <data name="Lbl_FixkostenVariabel" xml:space="preserve"><value>variabel, letzter Betrag</value></data>
+  <data name="Lbl_FixkostenNichtMitgerechnet" xml:space="preserve"><value>{0} pausiert oder beendet, nicht mitgerechnet</value></data>
+  <data name="Lbl_FixkostenFreeLimit" xml:space="preserve"><value>{0} von {1} in Free</value></data>
+  <data name="Empty_KeineFixkosten" xml:space="preserve"><value>Noch keine Fixkosten</value></data>
+  <data name="Empty_HintFixkosten" xml:space="preserve"><value>Lege wiederkehrende Ausgaben wie Miete oder Abos an, dann siehst du hier, was jeden Monat fest weggeht.</value></data>
+  <data name="Pro_FeatureFixkostenHinweise" xml:space="preserve"><value>Fixkosten-Hinweise</value></data>
+  <data name="Pro_FixkostenHinweiseTitel" xml:space="preserve"><value>Hinweise zu deinen Fixkosten</value></data>
+  <data name="Pro_FixkostenHinweiseSub" xml:space="preserve"><value>Mit Pro siehst du Preiserhöhungen und anstehende Jahreszahlungen und wirst vor Kündigungsfristen erinnert.</value></data>
+  <data name="Pro_FixkostenHinweisBeispiel1" xml:space="preserve"><value>Abo ist teurer geworden</value></data>
+  <data name="Pro_FixkostenHinweisBeispiel2" xml:space="preserve"><value>Jahreszahlung in 30 Tagen</value></data>
   <data name="AccountType_Girokonto" xml:space="preserve"><value>Girokonto</value></data>
   <data name="AccountType_Tagesgeld" xml:space="preserve"><value>Tagesgeld</value></data>
   <data name="AccountType_Kreditkarte" xml:space="preserve"><value>Kreditkarte</value></data>

@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- „Planung“ → Fixkosten: Summe pro Monat und Jahr, Aufteilung nach Kategorie, Liste.
+     Free: unscharfe Vorschau der Pro-Hinweise, öffnet die Pro-Übersicht nur auf Tipp. -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Finanzuebersicht.ViewModels"
+             xmlns:conv="clr-namespace:Finanzuebersicht.Converters"
+             xmlns:loc="clr-namespace:Finanzuebersicht.Extensions"
+             xmlns:controls="clr-namespace:Finanzuebersicht.Controls"
+             xmlns:helpers="clr-namespace:Finanzuebersicht.Helpers"
+             x:Class="Finanzuebersicht.Controls.FixedCostsView"
+             x:DataType="vm:FixedCostsViewModel">
+
+    <ContentView.Resources>
+        <conv:HexColorConverter x:Key="HexColor" />
+        <Style x:Key="FixkostenCard" TargetType="Border">
+            <Setter Property="Padding" Value="16" />
+            <Setter Property="StrokeThickness" Value="0" />
+            <Setter Property="StrokeShape" Value="RoundRectangle 14" />
+            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource CardBackground}, Dark={StaticResource CardBackgroundDark}}" />
+        </Style>
+        <Style x:Key="FixkostenCaption" TargetType="Label">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}" />
+        </Style>
+    </ContentView.Resources>
+
+    <RefreshView Command="{Binding LoadCommand}"
+                 IsRefreshing="{Binding IsLoading}">
+        <CollectionView ItemsSource="{Binding Items}"
+                        SelectionMode="None"
+                        Margin="16,0">
+            <CollectionView.Header>
+                <VerticalStackLayout Spacing="16" Padding="0,4,0,8">
+                    <!-- Summe und Aufteilung -->
+                    <Border Style="{StaticResource FixkostenCard}" IsVisible="{Binding HasItems}">
+                        <VerticalStackLayout Spacing="12">
+                            <Grid ColumnDefinitions="*, Auto">
+                                <VerticalStackLayout Grid.Column="0" Spacing="2">
+                                    <Label Text="{loc:Translate Lbl_FixkostenProMonat}" Style="{StaticResource FixkostenCaption}" />
+                                    <Label Text="{Binding MonthlyTotalText}" FontSize="30" FontAttributes="Bold" />
+                                </VerticalStackLayout>
+                                <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="End">
+                                    <Label Text="{loc:Translate Lbl_FixkostenProJahr}" Style="{StaticResource FixkostenCaption}"
+                                           HorizontalTextAlignment="End" />
+                                    <Label Text="{Binding YearlyTotalText}" FontSize="18" FontAttributes="Bold"
+                                           HorizontalTextAlignment="End" />
+                                </VerticalStackLayout>
+                            </Grid>
+                            <controls:ShareBar Segments="{Binding Segments}" />
+                            <FlexLayout Wrap="Wrap" Direction="Row" AlignItems="Center"
+                                        BindableLayout.ItemsSource="{Binding Segments}"
+                                        SemanticProperties.Description="{loc:Translate Lbl_FixkostenAufteilung}">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:FixedCostSegment">
+                                        <HorizontalStackLayout Spacing="5" Margin="0,2,14,2">
+                                            <BoxView WidthRequest="8" HeightRequest="8" CornerRadius="2"
+                                                     VerticalOptions="Center"
+                                                     Color="{Binding Color, Converter={StaticResource HexColor}}" />
+                                            <Label Text="{Binding LegendText}" FontSize="12"
+                                                   TextColor="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}" />
+                                        </HorizontalStackLayout>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </FlexLayout>
+                            <Label Text="{Binding NotCountedText}" IsVisible="{Binding HasNotCounted}"
+                                   FontSize="12"
+                                   TextColor="{AppThemeBinding Light={StaticResource TextTertiary}, Dark={StaticResource Gray600}}" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Platz für die Pro-Fixkosten-Hinweise (1.29): in Free unscharfe Vorschau -->
+                    <Border Style="{StaticResource FixkostenCard}" IsVisible="{Binding IsProHintsLocked}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding ShowProOverviewCommand}" />
+                        </Border.GestureRecognizers>
+                        <VerticalStackLayout Spacing="12">
+                            <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="8">
+                                <Label Grid.Column="0" Text="🔒" FontSize="15" VerticalOptions="Center"
+                                       AutomationProperties.IsInAccessibleTree="False" />
+                                <Label Grid.Column="1" Text="{loc:Translate Pro_FixkostenHinweiseTitel}"
+                                       FontSize="15" FontAttributes="Bold" VerticalOptions="Center" />
+                                <Border Grid.Column="2" Padding="6,2" StrokeThickness="0" StrokeShape="RoundRectangle 5"
+                                        VerticalOptions="Center"
+                                        BackgroundColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}">
+                                    <Label Text="PRO" FontSize="10" FontAttributes="Bold" TextColor="White" />
+                                </Border>
+                            </Grid>
+                            <Grid AutomationProperties.IsInAccessibleTree="False">
+                                <VerticalStackLayout Spacing="8">
+                                    <Border Padding="12,10" StrokeThickness="0" StrokeShape="RoundRectangle 10"
+                                            BackgroundColor="{AppThemeBinding Light={StaticResource ReminderBannerBackground}, Dark={StaticResource ReminderBannerBackgroundDark}}">
+                                        <VerticalStackLayout Spacing="2">
+                                            <Label Text="{loc:Translate Pro_FixkostenHinweisBeispiel1}" FontSize="14" FontAttributes="Bold" />
+                                            <Label Text="13,99 → 15,99 · +24,00" FontSize="13" />
+                                        </VerticalStackLayout>
+                                    </Border>
+                                    <Border Padding="12,10" StrokeThickness="0" StrokeShape="RoundRectangle 10"
+                                            BackgroundColor="{AppThemeBinding Light={StaticResource GroupedBackground}, Dark={StaticResource GroupedBackgroundDark}}">
+                                        <VerticalStackLayout Spacing="2">
+                                            <Label Text="{loc:Translate Pro_FixkostenHinweisBeispiel2}" FontSize="14" FontAttributes="Bold" />
+                                            <Label Text="288,00 · 02.01." FontSize="13" />
+                                        </VerticalStackLayout>
+                                    </Border>
+                                </VerticalStackLayout>
+                                <controls:BlurOverlay />
+                            </Grid>
+                            <Label Text="{loc:Translate Pro_FixkostenHinweiseSub}" FontSize="13"
+                                   TextColor="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}" />
+                            <Button Text="{loc:Translate Pro_SeeWhatsIncluded}"
+                                    Command="{Binding ShowProOverviewCommand}"
+                                    FontSize="15" FontAttributes="Bold"
+                                    CornerRadius="10" Padding="12"
+                                    BackgroundColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}"
+                                    TextColor="White" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Grid ColumnDefinitions="*, Auto" Padding="4,0" IsVisible="{Binding HasItems}">
+                        <Label Grid.Column="0" Text="{loc:Translate Nav_Dauerauftraege}" Style="{StaticResource FixkostenCaption}" />
+                        <Label Grid.Column="1" Text="{Binding FreeLimitText}" IsVisible="{Binding HasFreeLimit}"
+                               Style="{StaticResource FixkostenCaption}" />
+                    </Grid>
+                </VerticalStackLayout>
+            </CollectionView.Header>
+
+            <CollectionView.EmptyView>
+                <controls:EmptyStateView IconImage="recurring.png"
+                                         IconAccessibilityDescription="{loc:Translate Lbl_PlanungFixkosten}"
+                                         Message="{loc:Translate Empty_KeineFixkosten}"
+                                         Hint="{loc:Translate Empty_HintFixkosten}" />
+            </CollectionView.EmptyView>
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="vm:FixedCostRow">
+                    <Grid ColumnDefinitions="32, *, Auto" ColumnSpacing="12" Padding="14,11"
+                          BackgroundColor="{AppThemeBinding Light={StaticResource CardBackground}, Dark={StaticResource CardBackgroundDark}}">
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer
+                                NumberOfTapsRequired="{x:Static helpers:DesktopChrome.DetailOpenTapCount}"
+                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:FixedCostsViewModel}}, Path=OpenItemCommand}"
+                                CommandParameter="{Binding .}" />
+                        </Grid.GestureRecognizers>
+                        <helpers:DesktopChrome.EnableRowHover>True</helpers:DesktopChrome.EnableRowHover>
+                        <Border Grid.Column="0" WidthRequest="32" HeightRequest="32" StrokeThickness="0"
+                                StrokeShape="RoundRectangle 8" VerticalOptions="Center"
+                                BackgroundColor="{Binding Color, Converter={StaticResource HexColor}, ConverterParameter=0.15}">
+                            <Label Text="{Binding Initial}" FontSize="13" FontAttributes="Bold"
+                                   HorizontalOptions="Center" VerticalOptions="Center"
+                                   TextColor="{Binding Color, Converter={StaticResource HexColor}}"
+                                   AutomationProperties.IsInAccessibleTree="False" />
+                        </Border>
+                        <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                            <Label Text="{Binding Title}" FontSize="15" LineBreakMode="TailTruncation" />
+                            <Label Text="{Binding Subtitle}" FontSize="12"
+                                   TextColor="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}" />
+                        </VerticalStackLayout>
+                        <Label Grid.Column="2" Text="{Binding MonthlyAmountText}" FontSize="15" FontAttributes="Bold"
+                               VerticalOptions="Center" />
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Vertical" ItemSpacing="1" />
+            </CollectionView.ItemsLayout>
+        </CollectionView>
+    </RefreshView>
+</ContentView>
