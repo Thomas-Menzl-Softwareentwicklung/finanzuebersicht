@@ -1,4 +1,4 @@
-using Microsoft.Maui.Layouts;
+using MauiApplication = Microsoft.Maui.Controls.Application;
 
 namespace Finanzuebersicht.Controls;
 
@@ -6,49 +6,42 @@ namespace Finanzuebersicht.Controls;
 /// Horizontal progress bar with a vertical marker line: the fill shows the spent share,
 /// the marker where spending may stand today (budget pace).
 /// </summary>
-public class PaceBar : ContentView
+public class PaceBar : GraphicsView
 {
-    private const double TrackHeight = 8;
-    private const double MarkerWidth = 2;
-    private const double MarkerOverhang = 3;
+    private const float TrackHeight = 8f;
+    private const float MarkerWidth = 2f;
+    private const float MarkerOverhang = 3f;
 
     public static readonly BindableProperty ProgressProperty = BindableProperty.Create(
-        nameof(Progress), typeof(double), typeof(PaceBar), 0d, propertyChanged: OnLayoutChanged);
+        nameof(Progress), typeof(double), typeof(PaceBar), 0d, propertyChanged: OnVisualChanged);
 
     public static readonly BindableProperty MarkerProperty = BindableProperty.Create(
-        nameof(Marker), typeof(double), typeof(PaceBar), 0d, propertyChanged: OnLayoutChanged);
+        nameof(Marker), typeof(double), typeof(PaceBar), 0d, propertyChanged: OnVisualChanged);
 
     public static readonly BindableProperty FillColorProperty = BindableProperty.Create(
-        nameof(FillColor), typeof(Color), typeof(PaceBar), Colors.Green,
-        propertyChanged: (b, _, n) => ((PaceBar)b)._fill.Color = (Color)n);
-
-    public static readonly BindableProperty TrackColorProperty = BindableProperty.Create(
-        nameof(TrackColor), typeof(Color), typeof(PaceBar), Colors.LightGray,
-        propertyChanged: (b, _, n) => ((PaceBar)b)._track.Color = (Color)n);
-
-    public static readonly BindableProperty MarkerColorProperty = BindableProperty.Create(
-        nameof(MarkerColor), typeof(Color), typeof(PaceBar), Colors.Black,
-        propertyChanged: (b, _, n) => ((PaceBar)b)._marker.Color = (Color)n);
-
-    private readonly BoxView _track = new() { CornerRadius = TrackHeight / 2 };
-    private readonly BoxView _fill = new() { CornerRadius = TrackHeight / 2 };
-    private readonly BoxView _marker = new() { CornerRadius = 1 };
-    private readonly AbsoluteLayout _layout = new();
+        nameof(FillColor), typeof(Color), typeof(PaceBar), Colors.Green, propertyChanged: OnVisualChanged);
 
     public PaceBar()
     {
         HeightRequest = TrackHeight + 2 * MarkerOverhang;
+        BackgroundColor = Colors.Transparent;
         AutomationProperties.SetIsInAccessibleTree(this, false);
-        _track.Color = TrackColor;
-        _fill.Color = FillColor;
-        _marker.Color = MarkerColor;
-        _layout.Children.Add(_track);
-        _layout.Children.Add(_fill);
-        _layout.Children.Add(_marker);
-        Content = _layout;
-        _layout.SizeChanged += (_, _) => UpdateLayoutBounds();
-        UpdateLayoutBounds();
+        Drawable = new PaceBarDrawable(this);
     }
+
+    protected override void OnHandlerChanged()
+    {
+        base.OnHandlerChanged();
+        if (MauiApplication.Current is not { } app)
+            return;
+
+        // Subscribe only while on screen so the app-wide event does not keep the control alive.
+        app.RequestedThemeChanged -= OnThemeChanged;
+        if (Handler is not null)
+            app.RequestedThemeChanged += OnThemeChanged;
+    }
+
+    private void OnThemeChanged(object? sender, AppThemeChangedEventArgs e) => Invalidate();
 
     /// <summary>Filled share, 0..1.</summary>
     public double Progress
@@ -70,39 +63,42 @@ public class PaceBar : ContentView
         set => SetValue(FillColorProperty, value);
     }
 
-    public Color TrackColor
+    private static void OnVisualChanged(BindableObject bindable, object oldValue, object newValue)
+        => ((PaceBar)bindable).Invalidate();
+
+    private static Color ThemeColor(string lightKey, string darkKey, Color lightFallback, Color darkFallback)
     {
-        get => (Color)GetValue(TrackColorProperty);
-        set => SetValue(TrackColorProperty, value);
+        var dark = MauiApplication.Current?.RequestedTheme == AppTheme.Dark;
+        var key = dark ? darkKey : lightKey;
+        return MauiApplication.Current?.Resources.TryGetValue(key, out var value) == true && value is Color color
+            ? color
+            : dark ? darkFallback : lightFallback;
     }
 
-    public Color MarkerColor
+    private sealed class PaceBarDrawable(PaceBar owner) : IDrawable
     {
-        get => (Color)GetValue(MarkerColorProperty);
-        set => SetValue(MarkerColorProperty, value);
-    }
+        public void Draw(ICanvas canvas, RectF dirtyRect)
+        {
+            var width = dirtyRect.Width;
+            if (width <= 0)
+                return;
 
-    private static void OnLayoutChanged(BindableObject bindable, object oldValue, object newValue)
-        => ((PaceBar)bindable).UpdateLayoutBounds();
+            var progress = (float)Math.Clamp(owner.Progress, 0, 1);
+            var marker = (float)Math.Clamp(owner.Marker, 0, 1);
+            var radius = TrackHeight / 2;
 
-    private void UpdateLayoutBounds()
-    {
-        var width = Math.Max(0, _layout.Width);
-        var progress = Math.Clamp(Progress, 0, 1);
-        var marker = Math.Clamp(Marker, 0, 1);
+            canvas.FillColor = ThemeColor("Gray200", "Gray900", Color.FromArgb("#E5E5EA"), Color.FromArgb("#3A3A3C"));
+            canvas.FillRoundedRectangle(0, MarkerOverhang, width, TrackHeight, radius);
 
-        _layout.SetLayoutFlags(_track, AbsoluteLayoutFlags.WidthProportional);
-        _layout.SetLayoutBounds(_track, new Rect(0, MarkerOverhang, 1, TrackHeight));
+            if (progress > 0)
+            {
+                canvas.FillColor = owner.FillColor;
+                canvas.FillRoundedRectangle(0, MarkerOverhang, Math.Max(TrackHeight, width * progress), TrackHeight, radius);
+            }
 
-        _layout.SetLayoutFlags(_fill, AbsoluteLayoutFlags.None);
-        _layout.SetLayoutBounds(_fill, new Rect(0, MarkerOverhang, width * progress, TrackHeight));
-        _fill.IsVisible = progress > 0;
-
-        _layout.SetLayoutFlags(_marker, AbsoluteLayoutFlags.None);
-        _layout.SetLayoutBounds(_marker, new Rect(
-            Math.Clamp(width * marker - MarkerWidth / 2, 0, Math.Max(0, width - MarkerWidth)),
-            0,
-            MarkerWidth,
-            TrackHeight + 2 * MarkerOverhang));
+            canvas.FillColor = ThemeColor("TextPrimary", "TextPrimaryDark", Colors.Black, Colors.White);
+            var x = Math.Clamp(width * marker - MarkerWidth / 2, 0, Math.Max(0, width - MarkerWidth));
+            canvas.FillRoundedRectangle(x, 0, MarkerWidth, TrackHeight + 2 * MarkerOverhang, 1);
+        }
     }
 }

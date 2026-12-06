@@ -58,9 +58,7 @@
 
                 <controls:PaceBar Progress="{Binding SpentProgress}"
                                   Marker="{Binding ExpectedProgress}"
-                                  FillColor="{AppThemeBinding Light={StaticResource Einnahme}, Dark={StaticResource EinnahmeDark}}"
-                                  TrackColor="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray900}}"
-                                  MarkerColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource TextPrimaryDark}}">
+                                  FillColor="{AppThemeBinding Light={StaticResource Einnahme}, Dark={StaticResource EinnahmeDark}}">
                     <controls:PaceBar.Triggers>
                         <DataTrigger TargetType="controls:PaceBar" Binding="{Binding IsPaceWarning}" Value="True">
                             <Setter Property="FillColor" Value="{AppThemeBinding Light={StaticResource Warning}, Dark={StaticResource WarningDark}}" />
