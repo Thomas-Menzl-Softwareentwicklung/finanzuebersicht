@@ -15,9 +15,9 @@ public partial class DashboardPage : ContentPage
     private readonly IOnboardingCoordinator _onboardingCoordinator;
     private readonly INavigationService _navigationService;
     private readonly IAppEvents _appEvents;
-    private readonly DonutChartDrawable _monthDonut = new();
+    private readonly DonutChartDrawable _monthDonut = new() { ShowLegend = false };
     private readonly BarChartDrawable _yearBar = new();
-    private readonly DonutChartDrawable _yearDonut = new();
+    private readonly DonutChartDrawable _yearDonut = new() { ShowLegend = false };
     private bool _onboardingChecked;
 
     public DashboardPage(
@@ -46,6 +46,7 @@ public partial class DashboardPage : ContentPage
         _yearBar.ForecastMonth = _vm.ForecastBarMonth;
         _yearBar.ForecastValue = _vm.ForecastBarValue;
         _yearDonut.Items = _vm.JahrKategorien;
+        UpdateDonutCenterTexts();
 
         _vm.PropertyChanged += OnViewModelPropertyChanged;
     }
@@ -83,10 +84,13 @@ public partial class DashboardPage : ContentPage
             MonthDonutChart.Invalidate();
             YearDonutChart.Invalidate();
             YearBarChart.Invalidate();
+            TrendView.Invalidate();
         });
 
         _appEvents.DataChanged += OnAppDataChanged;
         _appEvents.LanguageChanged += OnLanguageChanged;
+        if (Microsoft.Maui.Controls.Application.Current is { } app)
+            app.RequestedThemeChanged += OnRequestedThemeChanged;
     }
 
     protected override void OnDisappearing()
@@ -94,10 +98,33 @@ public partial class DashboardPage : ContentPage
         base.OnDisappearing();
         _appEvents.DataChanged -= OnAppDataChanged;
         _appEvents.LanguageChanged -= OnLanguageChanged;
+        if (Microsoft.Maui.Controls.Application.Current is { } app)
+            app.RequestedThemeChanged -= OnRequestedThemeChanged;
+    }
+
+    /// <summary>Diagramme zeichnen bei einem Wechsel hell/dunkel nicht von selbst neu.</summary>
+    private void OnRequestedThemeChanged(object? sender, AppThemeChangedEventArgs e)
+        => MainThread.BeginInvokeOnMainThread(() =>
+        {
+            MonthDonutChart.Invalidate();
+            YearDonutChart.Invalidate();
+            YearBarChart.Invalidate();
+        });
+
+    /// <summary>Gesamtbetrag in der Donut-Mitte, wie im Entwurf („2.214 € ausgegeben“).</summary>
+    private void UpdateDonutCenterTexts()
+    {
+        var spent = LocalizationResourceManager.Current[ResourceKeys.Lbl_Ausgegeben];
+        var culture = Finanzuebersicht.Core.Services.CurrencyCulture.Instance;
+        _monthDonut.CenterText = _vm.GesamtAusgaben.ToString("C0", culture);
+        _monthDonut.CenterSubText = spent;
+        _yearDonut.CenterText = _vm.JahrGesamtAusgaben.ToString("C0", culture);
+        _yearDonut.CenterSubText = spent;
     }
 
     private void OnLanguageChanged()
     {
+        UpdateDonutCenterTexts();
         _vm.LoadDashboardCommand.Execute(null);
         if (BindingContext is ILocalizableViewModel locVm)
             locVm.RefreshLocalizedStrings();
@@ -114,7 +141,17 @@ public partial class DashboardPage : ContentPage
     {
         switch (e.PropertyName)
         {
+            case nameof(DashboardViewModel.GesamtAusgaben):
+            case nameof(DashboardViewModel.JahrGesamtAusgaben):
+                UpdateDonutCenterTexts();
+                MainThread.BeginInvokeOnMainThread(() =>
+                {
+                    MonthDonutChart.Invalidate();
+                    YearDonutChart.Invalidate();
+                });
+                break;
             case nameof(DashboardViewModel.KategorieAusgaben):
+                UpdateDonutCenterTexts();
                 _monthDonut.Items = _vm.KategorieAusgaben;
                 MainThread.BeginInvokeOnMainThread(() => MonthDonutChart.Invalidate());
                 break;
@@ -124,6 +161,7 @@ public partial class DashboardPage : ContentPage
                 MainThread.BeginInvokeOnMainThread(() => YearBarChart.Invalidate());
                 break;
             case nameof(DashboardViewModel.JahrKategorien):
+                UpdateDonutCenterTexts();
                 _yearDonut.Items = _vm.JahrKategorien;
                 MainThread.BeginInvokeOnMainThread(() => YearDonutChart.Invalidate());
                 break;

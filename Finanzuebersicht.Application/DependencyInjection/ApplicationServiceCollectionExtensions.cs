@@ -35,6 +35,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddTransient<ReconcileAccountBalanceUseCase>();
 
         services.AddTransient<LoadDashboardMonthUseCase>();
+        services.AddTransient<LoadMonthTrendUseCase>();
         services.AddTransient<LoadDashboardYearUseCase>();
         services.AddTransient<LoadForecastUseCase>();
         services.AddTransient<LoadCashflowOutlookUseCase>();

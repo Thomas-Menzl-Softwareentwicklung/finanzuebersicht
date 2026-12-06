@@ -68,6 +68,17 @@
   <data name="Lbl_AusgabenNachKategorie" xml:space="preserve"><value>Expenses by Category</value></data>
   <data name="Lbl_EinnahmenNachKategorie" xml:space="preserve"><value>Income by Category</value></data>
   <data name="Lbl_Jahresausgaben" xml:space="preserve"><value>Annual Expenses</value></data>
+  <data name="Lbl_TrendLetzteMonate" xml:space="preserve"><value>Last 6 months</value></data>
+  <data name="Lbl_Gespart" xml:space="preserve"><value>Saved</value></data>
+  <data name="Lbl_DurchschnittAusgaben" xml:space="preserve"><value>Avg. expenses</value></data>
+  <data name="Lbl_BesterMonat" xml:space="preserve"><value>Best month</value></data>
+  <data name="Lbl_Ausgegeben" xml:space="preserve"><value>spent</value></data>
+  <data name="Fmt_DashboardSparquote" xml:space="preserve"><value>{0}% saving rate</value></data>
+  <data name="Fmt_DashboardMonate" xml:space="preserve"><value>{0} months</value></data>
+  <data name="Lbl_DashboardEinMonat" xml:space="preserve"><value>1 month</value></data>
+  <data name="Fmt_DashboardBesterMonatGespart" xml:space="preserve"><value>{0} saved</value></data>
+  <data name="Fmt_A11yTrendMonat" xml:space="preserve"><value>{0}: income {1}, expenses {2}</value></data>
+  <data name="A11y_TrendChart" xml:space="preserve"><value>Income and expenses of the last 6 months</value></data>
   <data name="Lbl_AusgabenProMonat" xml:space="preserve"><value>Expenses per Month</value></data>
   <data name="Lbl_Darstellung" xml:space="preserve"><value>Appearance</value></data>
   <data name="Lbl_Speicherort" xml:space="preserve"><value>Data Storage</value></data>

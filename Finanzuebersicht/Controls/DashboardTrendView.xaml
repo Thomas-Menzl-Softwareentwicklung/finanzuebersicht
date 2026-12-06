@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Dashboard (Free): Einnahmen/Ausgaben der letzten 6 Monate plus Kennzahlen Gespart, Ø Ausgaben, bester Monat.
+     BindingContext ist DashboardViewModel.Trend (DashboardTrendViewModel). -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Finanzuebersicht.ViewModels"
+             xmlns:conv="clr-namespace:Finanzuebersicht.Converters"
+             xmlns:loc="clr-namespace:Finanzuebersicht.Extensions"
+             x:Class="Finanzuebersicht.Controls.DashboardTrendView"
+             x:DataType="vm:DashboardTrendViewModel"
+             IsVisible="{Binding IsVisible}">
+
+    <ContentView.Resources>
+        <conv:DecimalCurrencyConverter x:Key="Currency" />
+        <conv:BilanzColorConverter x:Key="BilanzColor" />
+        <conv:StringToBoolConverter x:Key="StringToBool" />
+        <Style x:Key="TrendCard" TargetType="Border">
+            <Setter Property="StrokeShape" Value="RoundRectangle 16" />
+            <Setter Property="Stroke" Value="Transparent" />
+            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource CardBackground}, Dark={StaticResource CardBackgroundDark}}" />
+        </Style>
+        <Style x:Key="TrendCaption" TargetType="Label">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="LineBreakMode" Value="TailTruncation" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}" />
+        </Style>
+        <Style x:Key="TrendValue" TargetType="Label">
+            <Setter Property="FontSize" Value="17" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="LineBreakMode" Value="TailTruncation" />
+        </Style>
+    </ContentView.Resources>
+
+    <VerticalStackLayout Spacing="12">
+        <Border Style="{StaticResource TrendCard}" Padding="16">
+            <VerticalStackLayout Spacing="10">
+                <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8">
+                    <Label Text="{loc:Translate Lbl_TrendLetzteMonate}" FontSize="15" FontAttributes="Bold"
+                           VerticalTextAlignment="Center" SemanticProperties.HeadingLevel="Level2" />
+                    <HorizontalStackLayout Grid.Column="1" Spacing="10" VerticalOptions="Center"
+                                           AutomationProperties.IsInAccessibleTree="False">
+                        <HorizontalStackLayout Spacing="4">
+                            <Border WidthRequest="8" HeightRequest="8" StrokeShape="RoundRectangle 2" Stroke="Transparent" VerticalOptions="Center"
+                                    BackgroundColor="{AppThemeBinding Light={StaticResource Einnahme}, Dark={StaticResource EinnahmeDark}}" />
+                            <Label Text="{loc:Translate Lbl_Einnahmen}" Style="{StaticResource TrendCaption}" FontSize="12" />
+                        </HorizontalStackLayout>
+                        <HorizontalStackLayout Spacing="4">
+                            <Border WidthRequest="8" HeightRequest="8" StrokeShape="RoundRectangle 2" Stroke="Transparent" VerticalOptions="Center"
+                                    BackgroundColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}" />
+                            <Label Text="{loc:Translate Lbl_Ausgaben}" Style="{StaticResource TrendCaption}" FontSize="12" />
+                        </HorizontalStackLayout>
+                    </HorizontalStackLayout>
+                </Grid>
+                <GraphicsView x:Name="TrendChart" HeightRequest="150"
+                              SemanticProperties.Description="{Binding AccessibilitySummary}" />
+            </VerticalStackLayout>
+        </Border>
+
+        <Grid ColumnDefinitions="*, *, *" ColumnSpacing="10">
+            <Border Style="{StaticResource TrendCard}" Padding="12">
+                <VerticalStackLayout Spacing="2">
+                    <Label Text="{loc:Translate Lbl_Gespart}" Style="{StaticResource TrendCaption}" />
+                    <Label Text="{Binding Gespart, Converter={StaticResource Currency}}" Style="{StaticResource TrendValue}"
+                           TextColor="{Binding Gespart, Converter={StaticResource BilanzColor}}" />
+                    <Label Text="{Binding SparQuoteText}" Style="{StaticResource TrendCaption}"
+                           IsVisible="{Binding SparQuoteText, Converter={StaticResource StringToBool}}" />
+                </VerticalStackLayout>
+            </Border>
+            <Border Grid.Column="1" Style="{StaticResource TrendCard}" Padding="12">
+                <VerticalStackLayout Spacing="2">
+                    <Label Text="{loc:Translate Lbl_DurchschnittAusgaben}" Style="{StaticResource TrendCaption}" />
+                    <Label Text="{Binding DurchschnittAusgaben, Converter={StaticResource Currency}}" Style="{StaticResource TrendValue}" />
+                    <Label Text="{Binding DurchschnittDetail}" Style="{StaticResource TrendCaption}" />
+                </VerticalStackLayout>
+            </Border>
+            <Border Grid.Column="2" Style="{StaticResource TrendCard}" Padding="12">
+                <VerticalStackLayout Spacing="2">
+                    <Label Text="{loc:Translate Lbl_BesterMonat}" Style="{StaticResource TrendCaption}" />
+                    <Label Text="{Binding BesterMonatText}" Style="{StaticResource TrendValue}" />
+                    <Label Text="{Binding BesterMonatDetail}" Style="{StaticResource TrendCaption}"
+                           IsVisible="{Binding BesterMonatDetail, Converter={StaticResource StringToBool}}" />
+                </VerticalStackLayout>
+            </Border>
+        </Grid>
+    </VerticalStackLayout>
+</ContentView>

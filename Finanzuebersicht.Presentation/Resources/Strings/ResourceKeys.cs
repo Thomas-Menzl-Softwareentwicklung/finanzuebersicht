@@ -50,6 +50,17 @@ public static class ResourceKeys
     public const string Lbl_AusgabenNachKategorie = nameof(Lbl_AusgabenNachKategorie);
     public const string Lbl_EinnahmenNachKategorie = nameof(Lbl_EinnahmenNachKategorie);
     public const string Lbl_Jahresausgaben = nameof(Lbl_Jahresausgaben);
+    public const string Lbl_TrendLetzteMonate = nameof(Lbl_TrendLetzteMonate);
+    public const string Lbl_Gespart = nameof(Lbl_Gespart);
+    public const string Lbl_DurchschnittAusgaben = nameof(Lbl_DurchschnittAusgaben);
+    public const string Lbl_BesterMonat = nameof(Lbl_BesterMonat);
+    public const string Lbl_Ausgegeben = nameof(Lbl_Ausgegeben);
+    public const string Fmt_DashboardSparquote = nameof(Fmt_DashboardSparquote);
+    public const string Fmt_DashboardMonate = nameof(Fmt_DashboardMonate);
+    public const string Lbl_DashboardEinMonat = nameof(Lbl_DashboardEinMonat);
+    public const string Fmt_DashboardBesterMonatGespart = nameof(Fmt_DashboardBesterMonatGespart);
+    public const string Fmt_A11yTrendMonat = nameof(Fmt_A11yTrendMonat);
+    public const string A11y_TrendChart = nameof(A11y_TrendChart);
     public const string Lbl_AusgabenProMonat = nameof(Lbl_AusgabenProMonat);
     public const string Lbl_Darstellung = nameof(Lbl_Darstellung);
     public const string Lbl_Speicherort = nameof(Lbl_Speicherort);

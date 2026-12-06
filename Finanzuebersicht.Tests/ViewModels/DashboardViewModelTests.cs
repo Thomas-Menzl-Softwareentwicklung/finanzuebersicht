@@ -259,6 +259,28 @@ public class DashboardViewModelTests
         Assert.Equal(new DateTime(2026, 7, 1), viewModel.AktuellerMonat);
     }
 
+    [Fact]
+    public async Task LoadDashboard_InMonthView_LoadsSixMonthTrend()
+    {
+        var accountRepository = Substitute.For<IAccountRepository>();
+        accountRepository.GetAccountsAsync().Returns(Task.FromResult(new List<Account>()));
+        var transactionRepository = Substitute.For<ITransactionRepository>();
+        transactionRepository.GetTransactionsAsync(Arg.Any<DateTime>(), Arg.Any<DateTime>())
+            .Returns(Task.FromResult(new List<Transaction>
+            {
+                new() { Typ = TransactionType.Ausgabe, Betrag = 40m, KategorieId = "cat-1", Datum = new DateTime(2026, 3, 3) }
+            }));
+
+        var viewModel = CreateSut(accountRepository, transactionRepository);
+
+        await viewModel.LoadDashboardCommand.ExecuteAsync(null);
+
+        Assert.NotNull(viewModel.Trend);
+        Assert.True(viewModel.Trend!.IsVisible);
+        Assert.Equal(6, viewModel.Trend.Bars.Count);
+        Assert.Equal(3, viewModel.Trend.Bars[^1].Month);
+    }
+
     private static DashboardViewModel CreateSut()
     {
         var accountRepository = Substitute.For<IAccountRepository>();
@@ -358,6 +380,7 @@ public class DashboardViewModelTests
                 Substitute.For<IAppEvents>()),
             Substitute.For<IQuickExpenseCaptureSheetService>(),
             clock,
-            accountFilter: accountFilter);
+            accountFilter: accountFilter,
+            trend: new DashboardTrendViewModel(new LoadMonthTrendUseCase(transactionRepository), localizationService));
     }
 }
