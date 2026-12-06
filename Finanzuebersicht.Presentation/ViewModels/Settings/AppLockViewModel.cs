@@ -133,6 +133,7 @@ public partial class AppLockViewModel : ObservableObject, ILocalizableViewModel
         {
             IsBusy = false;
             _loaded = true;
+            ApplyPendingChange();
         }
     }
 
@@ -170,7 +171,15 @@ public partial class AppLockViewModel : ObservableObject, ILocalizableViewModel
         finally
         {
             IsBusy = false;
+            ApplyPendingChange();
         }
+    }
+
+    /// <summary>A change made while Load or Apply ran was skipped; apply it now so the store matches the screen.</summary>
+    private void ApplyPendingChange()
+    {
+        if (IsEnabled != _currentOptions.Enabled || SelectedDelaySeconds != _currentOptions.DelaySeconds)
+            ApplyIfUserChange();
     }
 
     private static AppLockOptions Normalize(AppLockOptions value)

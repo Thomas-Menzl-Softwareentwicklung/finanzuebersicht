@@ -116,6 +116,24 @@ public class AppLockViewModelTests
     }
 
     [Fact]
+    public async Task ChangeWhileAuthenticationPending_IsSavedAfterwards()
+    {
+        var store = new TestStore(AppLockOptions.Default);
+        var authentication = new TestAuthentication(AuthenticationResult.Succeeded, true);
+        var viewModel = Create(store, authentication);
+        await viewModel.LoadCommand.ExecuteAsync(null);
+        authentication.Pending = new TaskCompletionSource<AuthenticationResult>();
+
+        viewModel.IsEnabled = true;
+        viewModel.SelectedDelayOption = viewModel.DelayOptions.Single(o => o.Seconds == 60);
+        authentication.Pending.SetResult(AuthenticationResult.Succeeded);
+        await WaitForApplyAsync(viewModel);
+
+        Assert.Equal(new AppLockOptions(true, 60), await store.LoadAsync());
+        Assert.Equal(60, viewModel.SelectedDelaySeconds);
+    }
+
+    [Fact]
     public async Task SummaryText_ReflectsState()
     {
         var store = new TestStore(AppLockOptions.Default);
@@ -132,7 +150,8 @@ public class AppLockViewModelTests
 
     private static async Task WaitForApplyAsync(AppLockViewModel viewModel)
     {
-        if (viewModel.ApplyCommand.ExecutionTask is { } task)
+        // A finished apply may start a follow-up apply for changes made while it ran.
+        while (viewModel.ApplyCommand.ExecutionTask is { IsCompleted: false } task)
             await task;
     }
 
@@ -164,11 +183,12 @@ public class AppLockViewModelTests
     {
         public AuthenticationResult Result { get; set; } = result;
         public int Calls { get; private set; }
+        public TaskCompletionSource<AuthenticationResult>? Pending { get; set; }
         public Task<bool> IsAvailableAsync(CancellationToken cancellationToken = default) => Task.FromResult(available);
         public Task<AuthenticationResult> AuthenticateAsync(string reason, CancellationToken cancellationToken = default)
         {
             Calls++;
-            return Task.FromResult(Result);
+            return Pending?.Task ?? Task.FromResult(Result);
         }
     }
 }
