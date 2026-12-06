@@ -95,9 +95,12 @@ public partial class OnboardingViewModel(
     {
         if (IsLastStep)
         {
+            // "Einrichtung wiederholen" opens the same wizard: only a first-time completion shows the sheet.
+            var isFirstCompletion = settingsService?.Get(SettingsKeys.OnboardingCompleted, "false") != "true";
             _onboardingCoordinator.MarkCompleted();
             await _navigationService.GoBackAsync();
-            await ShowProOverviewOnceAsync();
+            if (isFirstCompletion)
+                await ShowProOverviewOnceAsync();
             return;
         }
 

@@ -40,6 +40,17 @@ public class OnboardingViewModelTests
     }
 
     [Fact]
+    public async Task Next_OnLastStep_WhenRepeatingCompletedSetup_DoesNotShow()
+    {
+        _store[SettingsKeys.OnboardingCompleted] = "true";
+
+        await FinishAsync(CreateSut());
+
+        await _pro.DidNotReceiveWithAnyArgs().ShowAsync(default!);
+        Assert.False(_store.ContainsKey(SettingsKeys.ProOverviewShownAfterOnboarding));
+    }
+
+    [Fact]
     public async Task Skip_DoesNotShowProOverview()
     {
         var sut = CreateSut();

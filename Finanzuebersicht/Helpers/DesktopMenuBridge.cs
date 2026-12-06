@@ -21,7 +21,10 @@ public static class DesktopMenuBridge
 
     public static Action? FocusSearchHandler { get; set; }
 
-    public static Func<Task>? DismissModalAsync { get; set; }
+    /// <summary>Escape handlers of stacked sheets (create form under the Pro overview, #1.28).</summary>
+    public static Finanzuebersicht.Presentation.Services.ModalDismissStack DismissHandlers { get; } = new();
+
+    public static Func<Task>? DismissModalAsync => DismissHandlers.Current;
 
     public static Func<string, Task>? GoToRouteAsync { get; set; }
 

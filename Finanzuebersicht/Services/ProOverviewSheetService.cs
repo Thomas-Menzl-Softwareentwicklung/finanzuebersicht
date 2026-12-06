@@ -20,39 +20,46 @@ public sealed class ProOverviewSheetService(IServiceProvider services) : IProOve
         if (navigation is null || Interlocked.Exchange(ref _isShowing, 1) == 1)
             return;
 
-        var page = services.GetRequiredService<ProOverviewPage>();
-        var viewModel = page.ViewModel;
-        viewModel.Configure(request);
-        var closed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-
-        async Task DismissAsync()
-        {
-            if (navigation.ModalStack.Count > 0 && navigation.ModalStack[^1] == page)
-                await navigation.PopModalAsync(animated: true);
-        }
-
-        async void OnCloseRequested(object? sender, EventArgs e) => await DismissAsync();
-
-        viewModel.CloseRequested += OnCloseRequested;
-        page.Disappearing += (_, _) => closed.TrySetResult();
-
-#if IOS || MACCATALYST
-        CreateFormSheetPresentation.PreferPageSheet(page);
-        CreateFormSheetPresentation.AttachFittingDetents(page, page.MeasureRoot);
-#endif
-        if (DesktopChrome.IsDesktop)
-            DesktopMenuBridge.DismissModalAsync = DismissAsync;
-
+        ProOverviewViewModel? viewModel = null;
+        EventHandler? onCloseRequested = null;
+        IDisposable? dismissRegistration = null;
         try
         {
+            var page = services.GetRequiredService<ProOverviewPage>();
+            viewModel = page.ViewModel;
+            viewModel.Configure(request);
+            var closed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
+            async Task DismissAsync()
+            {
+                if (navigation.ModalStack.Count > 0 && navigation.ModalStack[^1] == page)
+                    await navigation.PopModalAsync(animated: true);
+            }
+
+            onCloseRequested = async (_, _) => await DismissAsync();
+            viewModel.CloseRequested += onCloseRequested;
+            page.Disappearing += (_, _) =>
+            {
+                // Still in ModalStack = covered by another modal, not closed (pop removes it first).
+                if (!navigation.ModalStack.Contains(page))
+                    closed.TrySetResult();
+            };
+
+#if IOS || MACCATALYST
+            CreateFormSheetPresentation.PreferPageSheet(page);
+            CreateFormSheetPresentation.AttachFittingDetents(page, page.MeasureRoot);
+#endif
+            if (DesktopChrome.IsDesktop)
+                dismissRegistration = DesktopMenuBridge.DismissHandlers.Push(DismissAsync);
+
             await MainThread.InvokeOnMainThreadAsync(() => navigation.PushModalAsync(page, animated: true));
             await closed.Task;
         }
         finally
         {
-            viewModel.CloseRequested -= OnCloseRequested;
-            if (DesktopChrome.IsDesktop)
-                DesktopMenuBridge.DismissModalAsync = null;
+            if (viewModel is not null && onCloseRequested is not null)
+                viewModel.CloseRequested -= onCloseRequested;
+            dismissRegistration?.Dispose();
             Volatile.Write(ref _isShowing, 0);
         }
     }

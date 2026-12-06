@@ -147,18 +147,26 @@ public sealed class CreateFormModalService : ICreateFormModalService
         CreateFormSheetPresentation.AttachFittingDetents(page, sheetBody);
 #endif
 
-        page.Disappearing += (_, _) => Complete(false);
+        page.Disappearing += (_, _) =>
+        {
+            // MAUI also sends Disappearing when another modal (the Pro overview) covers this one;
+            // the form is still open then. A real pop removes the page from ModalStack first.
+            if (navigation.ModalStack.Contains(page))
+                return;
+            Complete(false);
+        };
 
+        IDisposable? dismissRegistration = null;
         if (DesktopChrome.IsDesktop)
         {
-            DesktopMenuBridge.DismissModalAsync = async () =>
+            dismissRegistration = DesktopMenuBridge.DismissHandlers.Push(async () =>
             {
                 if (Volatile.Read(ref settled) != 0)
                     return;
                 Complete(false);
-                if (navigation.ModalStack.Count > 0)
+                if (navigation.ModalStack.Count > 0 && navigation.ModalStack[^1] == page)
                     await navigation.PopModalAsync();
-            };
+            });
         }
 
         try
@@ -169,6 +177,7 @@ public sealed class CreateFormModalService : ICreateFormModalService
         catch (Exception ex)
         {
             Complete(false);
+            dismissRegistration?.Dispose();
             if (Shell.Current is not null)
             {
                 await Shell.Current.DisplayAlertAsync(
@@ -186,7 +195,7 @@ public sealed class CreateFormModalService : ICreateFormModalService
         }
         finally
         {
-            DesktopMenuBridge.DismissModalAsync = null;
+            dismissRegistration?.Dispose();
         }
     }
 }
