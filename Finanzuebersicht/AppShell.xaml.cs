@@ -201,10 +201,9 @@ public partial class AppShell : Shell
 	{
 		if (App.Current is App app && !app.AppLockCanAccessContent)
 			return;
-		var location = Shell.Current.CurrentState.Location.ToString();
-		if (location.EndsWith(Routes.Settings))
-			return;
-		await Shell.Current.GoToAsync(Routes.Settings);
+		var route = SettingsNavigation.RouteToOpenSettings(Shell.Current.CurrentState.Location.ToString());
+		if (route is not null)
+			await Shell.Current.GoToAsync(route);
 	}
 
 	static async Task GoToTabAsync(string route)
