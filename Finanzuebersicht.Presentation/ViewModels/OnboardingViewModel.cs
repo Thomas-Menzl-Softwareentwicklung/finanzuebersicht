@@ -1,6 +1,8 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Finanzuebersicht.Application.UseCases.Accounts;
+using Finanzuebersicht.Core.Licensing;
+using Finanzuebersicht.Core.Services;
 using Finanzuebersicht.Models;
 using Finanzuebersicht.Navigation;
 using Finanzuebersicht.Presentation.Services;
@@ -13,7 +15,10 @@ public partial class OnboardingViewModel(
     INavigationService navigationService,
     ILocalizationService localizationService,
     IDisplayCurrencyService displayCurrency,
-    LoadAccountsUseCase loadAccountsUseCase) : ObservableObject
+    LoadAccountsUseCase loadAccountsUseCase,
+    ILicenseService? licenseService = null,
+    ISettingsService? settingsService = null,
+    IProOverviewService? proOverview = null) : ObservableObject
 {
     private readonly IOnboardingCoordinator _onboardingCoordinator = onboardingCoordinator;
     private readonly INavigationService _navigationService = navigationService;
@@ -86,11 +91,13 @@ public partial class OnboardingViewModel(
     }
 
     [RelayCommand]
-    private void Next()
+    private async Task Next()
     {
         if (IsLastStep)
         {
-            Complete();
+            _onboardingCoordinator.MarkCompleted();
+            await _navigationService.GoBackAsync();
+            await ShowProOverviewOnceAsync();
             return;
         }
 
@@ -144,5 +151,19 @@ public partial class OnboardingViewModel(
     {
         _onboardingCoordinator.MarkCompleted();
         _ = _navigationService.GoBackAsync();
+    }
+
+    /// <summary>Last-step "Next" only (not Skip): Store builds without Pro see the overview once.</summary>
+    private Task ShowProOverviewOnceAsync()
+    {
+        if (proOverview is null || licenseService is null || settingsService is null)
+            return Task.CompletedTask;
+        if (licenseService.Channel != DistributionChannel.Store || licenseService.HasPro)
+            return Task.CompletedTask;
+        if (settingsService.Get(SettingsKeys.ProOverviewShownAfterOnboarding, "false") == "true")
+            return Task.CompletedTask;
+
+        settingsService.Set(SettingsKeys.ProOverviewShownAfterOnboarding, "true");
+        return proOverview.ShowAsync(new ProOverviewRequest(ProOverviewSource.Onboarding));
     }
 }

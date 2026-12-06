@@ -49,6 +49,14 @@
                                 Padding="12,8"
                                 BackgroundColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}"
                                 TextColor="White" />
+                        <Button Text="{loc:Translate Pro_SeeWhatsIncluded}"
+                                Command="{Binding ShowProOverviewCommand}"
+                                IsVisible="{Binding ShowProOverviewLink}"
+                                HorizontalOptions="Start"
+                                Padding="0"
+                                FontSize="14"
+                                BackgroundColor="Transparent"
+                                TextColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}" />
                 </VerticalStackLayout>
             </Border>
 
