@@ -392,9 +392,11 @@ public partial class DashboardViewModel : MonthNavigationViewModel, ILocalizable
         IQuickExpenseCaptureSheetService quickExpenseCaptureSheetService,
         IClock? clock = null,
         ILogger<DashboardViewModel>? logger = null,
-        AccountFilterState? accountFilter = null) : base(clock)
+        AccountFilterState? accountFilter = null,
+        DashboardTrendViewModel? trend = null) : base(clock)
     {
         _accountFilter = accountFilter;
+        Trend = trend;
         _clock = clock ?? SystemClock.Instance;
         _aktuellesJahr = _clock.Today.Year;
         _minJahr = _clock.Today.Year - 10;
@@ -529,6 +531,9 @@ public partial class DashboardViewModel : MonthNavigationViewModel, ILocalizable
 
     private readonly AccountFilterState? _accountFilter;
 
+    /// <summary>Verlauf der letzten sechs Monate mit Kennzahlen (Paket 3, eigene ContentView).</summary>
+    public DashboardTrendViewModel? Trend { get; }
+
     /// <summary>
     /// Tap on an account in the overview: opens the transactions of that account (chip ✕ clears it),
     /// like a click on an account in the Mac sidebar. The dashboard keeps its own filter in the picker.
@@ -605,6 +610,9 @@ public partial class DashboardViewModel : MonthNavigationViewModel, ILocalizable
         {
             HasForecast = false;
         }
+
+        if (Trend != null)
+            await Trend.LoadAsync(AktuellerMonat, SelectedAccountId, IstPrognose);
 
         UpdateChartAccessibilitySummaries();
         OnPropertyChanged(nameof(ShowMonthKpis));
@@ -816,6 +824,7 @@ public partial class DashboardViewModel : MonthNavigationViewModel, ILocalizable
         OnPropertyChanged(nameof(DueRecurringText));
         UpdateInsightSummaries();
         UpdateChartAccessibilitySummaries();
+        Trend?.Refresh();
     }
 
     public void RefreshCurrencyDisplay()
@@ -857,6 +866,7 @@ public partial class DashboardViewModel : MonthNavigationViewModel, ILocalizable
 
         UpdateInsightSummaries();
         UpdateChartAccessibilitySummaries();
+        Trend?.Refresh();
     }
 
     private void UpdateCashflowSummaryText()

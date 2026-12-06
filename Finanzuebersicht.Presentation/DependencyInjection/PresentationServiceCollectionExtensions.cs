@@ -25,6 +25,7 @@ public static class PresentationServiceCollectionExtensions
         services.AddTransient<DashboardDueRecurringCoordinator>();
         services.AddTransient<DashboardExpandSettingsHelper>();
         services.AddTransient<DashboardViewModel>();
+        services.AddTransient<DashboardTrendViewModel>();
         services.AddTransient<CategoriesListCoordinator>();
         services.AddTransient<AccountsListCoordinator>();
         services.AddTransient<CategoriesViewModel>();

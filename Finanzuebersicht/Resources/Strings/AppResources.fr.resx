@@ -68,6 +68,17 @@
   <data name="Lbl_AusgabenNachKategorie" xml:space="preserve"><value>Dépenses par catégorie</value></data>
   <data name="Lbl_EinnahmenNachKategorie" xml:space="preserve"><value>Revenus par catégorie</value></data>
   <data name="Lbl_Jahresausgaben" xml:space="preserve"><value>Dépenses annuelles</value></data>
+  <data name="Lbl_TrendLetzteMonate" xml:space="preserve"><value>6 derniers mois</value></data>
+  <data name="Lbl_Gespart" xml:space="preserve"><value>Épargné</value></data>
+  <data name="Lbl_DurchschnittAusgaben" xml:space="preserve"><value>Dépenses moy.</value></data>
+  <data name="Lbl_BesterMonat" xml:space="preserve"><value>Meilleur mois</value></data>
+  <data name="Lbl_Ausgegeben" xml:space="preserve"><value>dépensé</value></data>
+  <data name="Fmt_DashboardSparquote" xml:space="preserve"><value>{0} % d’épargne</value></data>
+  <data name="Fmt_DashboardMonate" xml:space="preserve"><value>{0} mois</value></data>
+  <data name="Lbl_DashboardEinMonat" xml:space="preserve"><value>1 mois</value></data>
+  <data name="Fmt_DashboardBesterMonatGespart" xml:space="preserve"><value>{0} épargnés</value></data>
+  <data name="Fmt_A11yTrendMonat" xml:space="preserve"><value>{0} : revenus {1}, dépenses {2}</value></data>
+  <data name="A11y_TrendChart" xml:space="preserve"><value>Revenus et dépenses des 6 derniers mois</value></data>
   <data name="Lbl_AusgabenProMonat" xml:space="preserve"><value>Dépenses par mois</value></data>
   <data name="Lbl_Darstellung" xml:space="preserve"><value>Apparence</value></data>
   <data name="Lbl_Speicherort" xml:space="preserve"><value>Stockage des données</value></data>
