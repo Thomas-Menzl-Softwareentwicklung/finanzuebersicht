@@ -54,6 +54,25 @@ public partial class CashflowViewModel(
 
     public bool HasDays => Days.Count > 0;
 
+    /// <summary>
+    /// Free tier: the view shows an inline Pro card instead of the outlook. Loading runs automatically
+    /// (Mac "Planung" pane, currency refresh), so it never opens the Pro sheet by itself.
+    /// </summary>
+    [ObservableProperty]
+    private bool isProLocked;
+
+    public string ProLockedTitle => _loc.GetString(
+        ResourceKeys.Pro_ReasonFeature,
+        _loc.GetString(ResourceKeys.Pro_FeatureCashflow));
+
+    [RelayCommand]
+    private Task ShowProOverview() =>
+        ProGate.ShowAsync(
+            proOverview,
+            _dialogService,
+            _loc,
+            ProOverviewRequest.ForFeature(Finanzuebersicht.Core.Licensing.AppFeature.Cashflow, _loc));
+
     partial void OnSelectedKontoFilterItemChanged(KategorieFilterItem? value)
     {
         SelectedAccountId = value?.Id;
@@ -74,14 +93,15 @@ public partial class CashflowViewModel(
             ProjectedIncome = data.ProjectedIncome;
             ProjectedExpenses = data.ProjectedExpenses;
             HasData = data.Days.Count > 0;
+            IsProLocked = false;
         }
-        catch (Finanzuebersicht.Core.Licensing.FeatureGateException ex)
+        catch (Finanzuebersicht.Core.Licensing.FeatureGateException)
         {
             Days = [];
             ProjectedIncome = 0;
             ProjectedExpenses = 0;
             HasData = false;
-            await ProGate.ShowAsync(proOverview, _dialogService, _loc, ProOverviewRequest.FromGate(ex, _loc));
+            IsProLocked = true;
         }
         catch (Exception ex)
         {

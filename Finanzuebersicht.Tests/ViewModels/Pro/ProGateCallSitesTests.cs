@@ -22,24 +22,55 @@ public class ProGateCallSitesTests
     private readonly ILicenseService _license = CreateGatedLicense();
 
     [Fact]
-    public async Task Cashflow_WhenGated_OpensProOverview()
+    public async Task Cashflow_WhenGated_ShowsInlineLockWithoutSheet()
+    {
+        // Loading happens automatically (Mac "Planung" pane, currency refresh): never pop a sheet.
+        var sut = CreateGatedCashflow();
+
+        await sut.LoadCashflowCommand.ExecuteAsync(null);
+
+        Assert.True(sut.IsProLocked);
+        Assert.Equal($"{ResourceKeys.Pro_ReasonFeature} {ResourceKeys.Pro_FeatureCashflow}", sut.ProLockedTitle);
+        await _pro.DidNotReceiveWithAnyArgs().ShowAsync(default!);
+        await AssertNoAlertAsync();
+    }
+
+    [Fact]
+    public async Task Cashflow_ShowProOverviewCommand_OpensSheetWithReason()
+    {
+        var sut = CreateGatedCashflow();
+        await sut.LoadCashflowCommand.ExecuteAsync(null);
+
+        await sut.ShowProOverviewCommand.ExecuteAsync(null);
+
+        await _pro.Received(1).ShowAsync(Arg.Is<ProOverviewRequest>(r => r.Reason == $"{ResourceKeys.Pro_ReasonFeature} {ResourceKeys.Pro_FeatureCashflow}"));
+    }
+
+    [Fact]
+    public async Task Cashflow_WithPro_IsNotLocked()
+    {
+        var pro = Substitute.For<ILicenseService>();
+        pro.HasFeature(Arg.Any<AppFeature>()).Returns(true);
+        var sut = CreateGatedCashflow(pro);
+
+        await sut.LoadCashflowCommand.ExecuteAsync(null);
+
+        Assert.False(sut.IsProLocked);
+    }
+
+    private CashflowViewModel CreateGatedCashflow(ILicenseService? license = null)
     {
         var accounts = Substitute.For<IAccountRepository>();
         accounts.GetAccountsAsync().Returns(new List<Account>());
-        var sut = new CashflowViewModel(
+        return new CashflowViewModel(
             new LoadCashflowOutlookUseCase(
                 Substitute.For<ITransactionRepository>(),
                 Substitute.For<IRecurringTransactionRepository>(),
-                licenseService: _license),
+                licenseService: license ?? _license),
             new LoadActiveAccountsUseCase(accounts),
             _loc,
             _dialog,
             proOverview: _pro);
-
-        await sut.LoadCashflowCommand.ExecuteAsync(null);
-
-        await _pro.Received(1).ShowAsync(Arg.Is<ProOverviewRequest>(r => r.Reason == $"{ResourceKeys.Pro_ReasonFeature} {ResourceKeys.Pro_FeatureCashflow}"));
-        await AssertNoAlertAsync();
     }
 
     [Fact]
