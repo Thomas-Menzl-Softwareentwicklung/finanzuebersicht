@@ -116,7 +116,13 @@ public sealed partial class SidebarViewModel : ObservableObject
     {
         if (item is null)
             return Task.CompletedTask;
-        // Pushed routes (Settings) must not stack twice; tab routes ("//…") are idempotent.
+        // Settings: like the toolbar gear, pop back from a subpage instead of doing nothing.
+        if (item.Route == Routes.Settings)
+        {
+            var route = SettingsNavigation.RouteToOpenSettings(_currentLocation);
+            return route is null ? Task.CompletedTask : _navigationService.GoToAsync(route);
+        }
+        // Pushed routes must not stack twice; tab routes ("//…") are idempotent.
         if (!item.Route.StartsWith("//", StringComparison.Ordinal) && item.IsSelected)
             return Task.CompletedTask;
         return _navigationService.GoToAsync(item.Route);

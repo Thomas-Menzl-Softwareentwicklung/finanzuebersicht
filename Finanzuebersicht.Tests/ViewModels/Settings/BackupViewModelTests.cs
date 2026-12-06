@@ -93,6 +93,19 @@ public class BackupViewModelTests
             ResourceKeys.Btn_OK);
     }
 
+    [Fact]
+    public void RefreshLastBackupInfo_PicksUpBackupMadeElsewhere()
+    {
+        using var settingsScope = new SettingsScope(nameof(BackupViewModelTests));
+        var sut = CreateSut(settingsScope.Settings, Substitute.For<IBackupService>(), CreateDialogService());
+        Assert.Equal(ResourceKeys.Stn_NoBackupYet, sut.LastBackupInfo);
+
+        settingsScope.Settings.Set(SettingsKeys.LastBackupTime, DateTime.UtcNow.ToString("O"));
+        sut.RefreshLastBackupInfo();
+
+        Assert.Equal(ResourceKeys.Stn_LastBackupSeconds, sut.LastBackupInfo);
+    }
+
     private static BackupViewModel CreateSut(
         ISettingsService settings,
         IBackupService backupService,

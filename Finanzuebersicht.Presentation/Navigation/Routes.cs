@@ -20,6 +20,11 @@ public static class Routes
     public static readonly string TransferDetail = "TransferDetailPage";
     public static readonly string RecurringInstanceShift = "RecurringInstanceShiftPage";
     public static readonly string Settings = "SettingsPage";
+    public static readonly string SettingsAppLock = "SettingsAppLockPage";
+    public static readonly string SettingsData = "SettingsDataPage";
+    public static readonly string SettingsPurchases = "SettingsPurchasesPage";
+    public static readonly string SettingsWidgets = "SettingsWidgetsPage";
+    public static readonly string SettingsAbout = "SettingsAboutPage";
     public static readonly string BackupList = "BackupListPage";
     public static readonly string ImportPreview = "ImportPreviewPage";
     public static readonly string ImportMapping = "ImportMappingPage";

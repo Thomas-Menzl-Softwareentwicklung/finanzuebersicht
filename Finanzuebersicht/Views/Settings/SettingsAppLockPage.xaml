@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Finanzuebersicht.ViewModels"
+             xmlns:loc="clr-namespace:Finanzuebersicht.Extensions"
+             xmlns:controls="clr-namespace:Finanzuebersicht.Controls"
+             xmlns:conv="clr-namespace:Finanzuebersicht.Converters"
+             xmlns:helpers="clr-namespace:Finanzuebersicht.Helpers"
+             xmlns:icons="clr-namespace:Finanzuebersicht.Resources"
+             x:Class="Finanzuebersicht.Views.SettingsAppLockPage"
+             x:DataType="vm:AppLockViewModel"
+             Title="{loc:Translate AppLock_Title}"
+             BackgroundColor="{AppThemeBinding Light={StaticResource PageBackground}, Dark={StaticResource PageBackgroundDark}}">
+
+    <ContentPage.Resources>
+        <conv:InvertBoolConverter x:Key="InvertBool" />
+    </ContentPage.Resources>
+
+    <controls:DesktopContentHost>
+        <ScrollView Padding="16">
+            <VerticalStackLayout Spacing="24" Padding="0,0,0,24">
+
+            <Border StrokeShape="RoundRectangle 12"
+                    Stroke="{AppThemeBinding Light={StaticResource Separator}, Dark={StaticResource SeparatorDark}}"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource CardBackground}, Dark={StaticResource CardBackgroundDark}}"
+                    Padding="16">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="{loc:Translate AppLock_Description}" FontSize="13"
+                           TextColor="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <Label Text="{loc:Translate AppLock_Enable}" VerticalTextAlignment="Center" />
+                        <Switch Grid.Column="1" IsToggled="{Binding IsEnabled}"
+                                IsEnabled="{Binding IsAvailable}" />
+                    </Grid>
+                    <controls:SelectionField ItemsSource="{Binding DelayOptions}"
+                                             SelectedItem="{Binding SelectedDelayOption}"
+                                             DisplayMemberPath="Name"
+                                             FieldLabel="{loc:Translate AppLock_Delay}" />
+                    <Label Text="{Binding StatusText}" FontSize="12"
+                           TextColor="{AppThemeBinding Light={StaticResource TextTertiary}, Dark={StaticResource Gray400}}" />
+                </VerticalStackLayout>
+            </Border>
+
+            </VerticalStackLayout>
+        </ScrollView>
+    </controls:DesktopContentHost>
+</ContentPage>

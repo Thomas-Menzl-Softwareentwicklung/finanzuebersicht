@@ -596,6 +596,25 @@ Bitte starte die App neu.</value></data>
   <data name="AppLock_SettingsLoadError" xml:space="preserve"><value>Die App-Sperreinstellungen konnten nicht gelesen werden.</value></data>
   <data name="AppLock_ChangeCancelled" xml:space="preserve"><value>Änderung abgebrochen. Die Einstellungen bleiben unverändert.</value></data>
   <data name="AppLock_SettingsSaved" xml:space="preserve"><value>App-Sperreinstellungen gespeichert.</value></data>
+  <data name="AppLock_SummaryOff" xml:space="preserve"><value>Aus</value></data>
+  <data name="AppLock_SummaryOn" xml:space="preserve"><value>Ein, {0}</value></data>
+  <data name="Stn_DebugOnly" xml:space="preserve"><value>Nur in Debug-Builds</value></data>
+  <data name="Stn_DataAndBackup" xml:space="preserve"><value>Daten und Backup</value></data>
+  <data name="Stn_Widgets" xml:space="preserve"><value>Widgets</value></data>
+  <data name="Stn_AboutApp" xml:space="preserve"><value>Über die App</value></data>
+  <data name="Stn_ProAndPurchases" xml:space="preserve"><value>Pro und Käufe</value></data>
+  <data name="Sync_RowOn" xml:space="preserve"><value>An</value></data>
+  <data name="Sync_RowOff" xml:space="preserve"><value>Aus</value></data>
+  <data name="Sync_RowNoSubscription" xml:space="preserve"><value>Kein Abo</value></data>
+  <data name="Stn_ProAndPurchasesHint" xml:space="preserve"><value>Pro, iCloud-Sync, Käufe wiederherstellen</value></data>
+  <data name="Stn_GroupGeneral" xml:space="preserve"><value>ALLGEMEIN</value></data>
+  <data name="Stn_GroupFeatures" xml:space="preserve"><value>FUNKTIONEN</value></data>
+  <data name="Stn_GroupSecurityData" xml:space="preserve"><value>SICHERHEIT UND DATEN</value></data>
+  <data name="Stn_GroupHelpInfo" xml:space="preserve"><value>HILFE UND INFO</value></data>
+  <data name="Stn_SuggestLanguage" xml:space="preserve"><value>Sprache vorschlagen</value></data>
+  <data name="Stn_ICloudSync" xml:space="preserve"><value>iCloud-Sync</value></data>
+  <data name="Stn_ProSection" xml:space="preserve"><value>Finanzübersicht Pro · Einmalkauf</value></data>
+  <data name="Stn_SyncSection" xml:space="preserve"><value>iCloud-Sync · Jahresabo</value></data>
   <data name="AppLock_SaveError" xml:space="preserve"><value>Die Einstellung konnte nicht gespeichert werden.</value></data>
   <data name="AppLock_UpdateError" xml:space="preserve"><value>Die App-Sperre konnte nicht sicher aktualisiert werden. Bitte starte die App neu.</value></data>
 </root>

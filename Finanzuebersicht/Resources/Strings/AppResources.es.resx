@@ -595,6 +595,25 @@ Reinicia la app.</value></data>
   <data name="AppLock_SettingsLoadError" xml:space="preserve"><value>No se han podido leer los ajustes del bloqueo de la app.</value></data>
   <data name="AppLock_ChangeCancelled" xml:space="preserve"><value>Cambio cancelado. Los ajustes no se han modificado.</value></data>
   <data name="AppLock_SettingsSaved" xml:space="preserve"><value>Ajustes del bloqueo de la app guardados.</value></data>
+  <data name="AppLock_SummaryOff" xml:space="preserve"><value>Desactivado</value></data>
+  <data name="AppLock_SummaryOn" xml:space="preserve"><value>Activado, {0}</value></data>
+  <data name="Stn_DebugOnly" xml:space="preserve"><value>Solo en compilaciones de depuración</value></data>
+  <data name="Stn_DataAndBackup" xml:space="preserve"><value>Datos y copia de seguridad</value></data>
+  <data name="Stn_Widgets" xml:space="preserve"><value>Widgets</value></data>
+  <data name="Stn_AboutApp" xml:space="preserve"><value>Acerca de la app</value></data>
+  <data name="Stn_ProAndPurchases" xml:space="preserve"><value>Pro y compras</value></data>
+  <data name="Sync_RowOn" xml:space="preserve"><value>Activada</value></data>
+  <data name="Sync_RowOff" xml:space="preserve"><value>Desactivada</value></data>
+  <data name="Sync_RowNoSubscription" xml:space="preserve"><value>Sin suscripción</value></data>
+  <data name="Stn_ProAndPurchasesHint" xml:space="preserve"><value>Pro, sincronización con iCloud, restaurar compras</value></data>
+  <data name="Stn_GroupGeneral" xml:space="preserve"><value>GENERAL</value></data>
+  <data name="Stn_GroupFeatures" xml:space="preserve"><value>FUNCIONES</value></data>
+  <data name="Stn_GroupSecurityData" xml:space="preserve"><value>SEGURIDAD Y DATOS</value></data>
+  <data name="Stn_GroupHelpInfo" xml:space="preserve"><value>AYUDA E INFORMACIÓN</value></data>
+  <data name="Stn_SuggestLanguage" xml:space="preserve"><value>Sugerir un idioma</value></data>
+  <data name="Stn_ICloudSync" xml:space="preserve"><value>Sincronización con iCloud</value></data>
+  <data name="Stn_ProSection" xml:space="preserve"><value>Finanzübersicht Pro · compra única</value></data>
+  <data name="Stn_SyncSection" xml:space="preserve"><value>Sincronización con iCloud · suscripción anual</value></data>
   <data name="AppLock_SaveError" xml:space="preserve"><value>No se ha podido guardar el ajuste.</value></data>
   <data name="AppLock_UpdateError" xml:space="preserve"><value>No se ha podido actualizar el bloqueo de la app de forma segura. Reinicia la app.</value></data>
 </root>

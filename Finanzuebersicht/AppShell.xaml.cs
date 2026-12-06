@@ -27,6 +27,11 @@ public partial class AppShell : Shell
 		Routing.RegisterRoute(Routes.AccountDetail, typeof(AccountDetailPage));
 		Routing.RegisterRoute(Routes.RecurringInstanceShift, typeof(RecurringInstanceShiftPage));
 		Routing.RegisterRoute(Routes.Settings, typeof(SettingsPage));
+		Routing.RegisterRoute(Routes.SettingsAppLock, typeof(SettingsAppLockPage));
+		Routing.RegisterRoute(Routes.SettingsData, typeof(SettingsDataPage));
+		Routing.RegisterRoute(Routes.SettingsPurchases, typeof(SettingsPurchasesPage));
+		Routing.RegisterRoute(Routes.SettingsWidgets, typeof(SettingsWidgetsPage));
+		Routing.RegisterRoute(Routes.SettingsAbout, typeof(SettingsAboutPage));
 		Routing.RegisterRoute(Routes.BackupList, typeof(BackupListPage));
 		Routing.RegisterRoute(Routes.ImportPreview, typeof(ImportPreviewPage));
 		Routing.RegisterRoute(Routes.ImportMapping, typeof(ImportMappingPage));
@@ -196,10 +201,9 @@ public partial class AppShell : Shell
 	{
 		if (App.Current is App app && !app.AppLockCanAccessContent)
 			return;
-		var location = Shell.Current.CurrentState.Location.ToString();
-		if (location.EndsWith(Routes.Settings))
-			return;
-		await Shell.Current.GoToAsync(Routes.Settings);
+		var route = SettingsNavigation.RouteToOpenSettings(Shell.Current.CurrentState.Location.ToString());
+		if (route is not null)
+			await Shell.Current.GoToAsync(route);
 	}
 
 	static async Task GoToTabAsync(string route)
