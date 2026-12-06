@@ -89,6 +89,8 @@ public partial class DashboardPage : ContentPage
 
         _appEvents.DataChanged += OnAppDataChanged;
         _appEvents.LanguageChanged += OnLanguageChanged;
+        if (Microsoft.Maui.Controls.Application.Current is { } app)
+            app.RequestedThemeChanged += OnRequestedThemeChanged;
     }
 
     protected override void OnDisappearing()
@@ -96,7 +98,18 @@ public partial class DashboardPage : ContentPage
         base.OnDisappearing();
         _appEvents.DataChanged -= OnAppDataChanged;
         _appEvents.LanguageChanged -= OnLanguageChanged;
+        if (Microsoft.Maui.Controls.Application.Current is { } app)
+            app.RequestedThemeChanged -= OnRequestedThemeChanged;
     }
+
+    /// <summary>Diagramme zeichnen bei einem Wechsel hell/dunkel nicht von selbst neu.</summary>
+    private void OnRequestedThemeChanged(object? sender, AppThemeChangedEventArgs e)
+        => MainThread.BeginInvokeOnMainThread(() =>
+        {
+            MonthDonutChart.Invalidate();
+            YearDonutChart.Invalidate();
+            YearBarChart.Invalidate();
+        });
 
     /// <summary>Gesamtbetrag in der Donut-Mitte, wie im Entwurf („2.214 € ausgegeben“).</summary>
     private void UpdateDonutCenterTexts()

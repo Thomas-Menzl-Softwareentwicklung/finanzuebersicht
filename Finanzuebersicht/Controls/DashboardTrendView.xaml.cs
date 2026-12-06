@@ -13,7 +13,20 @@ public partial class DashboardTrendView : ContentView
     {
         InitializeComponent();
         TrendChart.Drawable = _chart;
+        // GraphicsView zeichnet bei einem Wechsel hell/dunkel nicht von selbst neu.
+        Loaded += (_, _) =>
+        {
+            if (Microsoft.Maui.Controls.Application.Current is { } app)
+                app.RequestedThemeChanged += OnRequestedThemeChanged;
+        };
+        Unloaded += (_, _) =>
+        {
+            if (Microsoft.Maui.Controls.Application.Current is { } app)
+                app.RequestedThemeChanged -= OnRequestedThemeChanged;
+        };
     }
+
+    private void OnRequestedThemeChanged(object? sender, AppThemeChangedEventArgs e) => Invalidate();
 
     protected override void OnBindingContextChanged()
     {
