@@ -47,6 +47,8 @@ public static class PresentationServiceCollectionExtensions
         services.AddTransient<StorageViewModel>();
         services.AddTransient<BackupViewModel>();
         services.AddTransient<LicenseViewModel>();
+        services.AddTransient<LicenseBillingCoordinator>();
+        services.AddTransient<ProOverviewViewModel>();
         services.AddTransient<QuickExpenseWidgetPresetsViewModel>();
         services.AddTransient<AppLockViewModel>();
         services.AddTransient<SettingsDataViewModel>();

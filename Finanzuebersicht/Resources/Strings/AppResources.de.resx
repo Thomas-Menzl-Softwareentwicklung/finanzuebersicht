@@ -615,6 +615,27 @@ Bitte starte die App neu.</value></data>
   <data name="Stn_ICloudSync" xml:space="preserve"><value>iCloud-Sync</value></data>
   <data name="Stn_ProSection" xml:space="preserve"><value>Finanzübersicht Pro · Einmalkauf</value></data>
   <data name="Stn_SyncSection" xml:space="preserve"><value>iCloud-Sync · Jahresabo</value></data>
+  <data name="Pro_Title" xml:space="preserve"><value>Finanzübersicht Pro</value></data>
+  <data name="Pro_Tagline" xml:space="preserve"><value>Einmal kaufen, für immer behalten. Kein Abo.</value></data>
+  <data name="Pro_FeatureCashflow" xml:space="preserve"><value>30-Tage-Cashflow-Vorschau</value></data>
+  <data name="Pro_FeatureCashflowSub" xml:space="preserve"><value>Sieh, wie sich dein Kontostand entwickelt</value></data>
+  <data name="Pro_FeatureCsvImport" xml:space="preserve"><value>CSV-Import vom Kontoauszug</value></data>
+  <data name="Pro_FeatureCsvImportSub" xml:space="preserve"><value>Mit Kategorievorschlägen und Duplikaterkennung</value></data>
+  <data name="Pro_FeatureQuickCapture" xml:space="preserve"><value>Schnellerfassung per Widget</value></data>
+  <data name="Pro_FeatureQuickCaptureSub" xml:space="preserve"><value>Ausgabe mit einem Tipp erfassen, auf iPhone und iPad</value></data>
+  <data name="Pro_FeatureNoLimits" xml:space="preserve"><value>Ohne Limits</value></data>
+  <data name="Pro_FeatureNoLimitsSub" xml:space="preserve"><value>Free: {0} Konten, {1} Daueraufträge, {2} Sparziel, {3} Vorlagen</value></data>
+  <data name="Pro_BuyWithPrice" xml:space="preserve"><value>Einmalig freischalten · {0}</value></data>
+  <data name="Pro_SyncNote" xml:space="preserve"><value>iCloud-Sync ist ein eigenes Abo</value></data>
+  <data name="Pro_HasPro" xml:space="preserve"><value>Du hast Pro. Danke!</value></data>
+  <data name="Pro_ReasonFeature" xml:space="preserve"><value>{0} gehört zu Pro.</value></data>
+  <data name="Pro_ReasonLimitAccounts" xml:space="preserve"><value>Du nutzt {0} von {1} Konten in Free.</value></data>
+  <data name="Pro_ReasonLimitRecurringTransactions" xml:space="preserve"><value>Du nutzt {0} von {1} Daueraufträgen in Free.</value></data>
+  <data name="Pro_ReasonLimitSparZiele" xml:space="preserve"><value>Du nutzt {0} von {1} Sparzielen in Free.</value></data>
+  <data name="Pro_ReasonLimitTemplates" xml:space="preserve"><value>Du nutzt {0} von {1} Vorlagen in Free.</value></data>
+  <data name="Pro_Continue" xml:space="preserve"><value>Weiter</value></data>
+  <data name="Pro_SeeWhatsIncluded" xml:space="preserve"><value>Was ist in Pro enthalten?</value></data>
+  <data name="Pro_Close" xml:space="preserve"><value>Schließen</value></data>
   <data name="AppLock_SaveError" xml:space="preserve"><value>Die Einstellung konnte nicht gespeichert werden.</value></data>
   <data name="AppLock_UpdateError" xml:space="preserve"><value>Die App-Sperre konnte nicht sicher aktualisiert werden. Bitte starte die App neu.</value></data>
 </root>

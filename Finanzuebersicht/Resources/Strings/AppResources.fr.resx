@@ -614,6 +614,27 @@ Veuillez redémarrer l’app.</value></data>
   <data name="Stn_ICloudSync" xml:space="preserve"><value>Synchronisation iCloud</value></data>
   <data name="Stn_ProSection" xml:space="preserve"><value>Finanzübersicht Pro · achat unique</value></data>
   <data name="Stn_SyncSection" xml:space="preserve"><value>Synchronisation iCloud · abonnement annuel</value></data>
+  <data name="Pro_Title" xml:space="preserve"><value>Finanzübersicht Pro</value></data>
+  <data name="Pro_Tagline" xml:space="preserve"><value>Achetez une fois, gardez-le pour toujours. Sans abonnement.</value></data>
+  <data name="Pro_FeatureCashflow" xml:space="preserve"><value>Prévision de trésorerie sur 30 jours</value></data>
+  <data name="Pro_FeatureCashflowSub" xml:space="preserve"><value>Voyez comment votre solde va évoluer</value></data>
+  <data name="Pro_FeatureCsvImport" xml:space="preserve"><value>Import CSV du relevé bancaire</value></data>
+  <data name="Pro_FeatureCsvImportSub" xml:space="preserve"><value>Avec suggestions de catégories et détection des doublons</value></data>
+  <data name="Pro_FeatureQuickCapture" xml:space="preserve"><value>Widget de saisie rapide</value></data>
+  <data name="Pro_FeatureQuickCaptureSub" xml:space="preserve"><value>Saisissez une dépense d'un geste, sur iPhone et iPad</value></data>
+  <data name="Pro_FeatureNoLimits" xml:space="preserve"><value>Sans limites</value></data>
+  <data name="Pro_FeatureNoLimitsSub" xml:space="preserve"><value>Free : {0} comptes, {1} opérations récurrentes, {2} objectif d'épargne, {3} modèles</value></data>
+  <data name="Pro_BuyWithPrice" xml:space="preserve"><value>Débloquer une fois · {0}</value></data>
+  <data name="Pro_SyncNote" xml:space="preserve"><value>La synchronisation iCloud est un abonnement séparé</value></data>
+  <data name="Pro_HasPro" xml:space="preserve"><value>Vous avez Pro. Merci !</value></data>
+  <data name="Pro_ReasonFeature" xml:space="preserve"><value>{0} fait partie de Pro.</value></data>
+  <data name="Pro_ReasonLimitAccounts" xml:space="preserve"><value>Vous utilisez {0} comptes sur {1} en Free.</value></data>
+  <data name="Pro_ReasonLimitRecurringTransactions" xml:space="preserve"><value>Vous utilisez {0} opérations récurrentes sur {1} en Free.</value></data>
+  <data name="Pro_ReasonLimitSparZiele" xml:space="preserve"><value>Vous utilisez {0} objectifs d'épargne sur {1} en Free.</value></data>
+  <data name="Pro_ReasonLimitTemplates" xml:space="preserve"><value>Vous utilisez {0} modèles sur {1} en Free.</value></data>
+  <data name="Pro_Continue" xml:space="preserve"><value>Continuer</value></data>
+  <data name="Pro_SeeWhatsIncluded" xml:space="preserve"><value>Que comprend Pro ?</value></data>
+  <data name="Pro_Close" xml:space="preserve"><value>Fermer</value></data>
   <data name="AppLock_SaveError" xml:space="preserve"><value>Le réglage n’a pas pu être enregistré.</value></data>
   <data name="AppLock_UpdateError" xml:space="preserve"><value>Le verrouillage de l’app n’a pas pu être mis à jour en toute sécurité. Veuillez redémarrer l’app.</value></data>
 </root>
