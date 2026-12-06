@@ -16,7 +16,8 @@ public partial class CashflowViewModel(
     LoadActiveAccountsUseCase loadActiveAccountsUseCase,
     ILocalizationService localizationService,
     IDialogService dialogService,
-    ILogger<CashflowViewModel>? logger = null) : ObservableObject, IAutoLoadViewModel, ICurrencyRefreshViewModel
+    ILogger<CashflowViewModel>? logger = null,
+    IProOverviewService? proOverview = null) : ObservableObject, IAutoLoadViewModel, ICurrencyRefreshViewModel
 {
     private readonly LoadCashflowOutlookUseCase _loadCashflowOutlookUseCase = loadCashflowOutlookUseCase;
     private readonly LoadActiveAccountsUseCase _loadActiveAccountsUseCase = loadActiveAccountsUseCase;
@@ -74,16 +75,13 @@ public partial class CashflowViewModel(
             ProjectedExpenses = data.ProjectedExpenses;
             HasData = data.Days.Count > 0;
         }
-        catch (Finanzuebersicht.Core.Licensing.FeatureGateException)
+        catch (Finanzuebersicht.Core.Licensing.FeatureGateException ex)
         {
             Days = [];
             ProjectedIncome = 0;
             ProjectedExpenses = 0;
             HasData = false;
-            await _dialogService.ShowAlertAsync(
-                _loc.GetString(ResourceKeys.Err_Titel),
-                _loc.GetString(ResourceKeys.Err_ProErforderlich),
-                _loc.GetString(ResourceKeys.Btn_OK));
+            await ProGate.ShowAsync(proOverview, _dialogService, _loc, ProOverviewRequest.FromGate(ex, _loc));
         }
         catch (Exception ex)
         {

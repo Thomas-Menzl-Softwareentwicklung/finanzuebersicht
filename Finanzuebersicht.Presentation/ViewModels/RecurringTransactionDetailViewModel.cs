@@ -1,3 +1,4 @@
+using Finanzuebersicht.Core.Licensing;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -26,7 +27,8 @@ public partial class RecurringTransactionDetailViewModel(
     IFeedbackService feedbackService,
     IAppEvents appEvents,
     ILogger<RecurringTransactionDetailViewModel>? logger = null,
-    Finanzuebersicht.Core.Services.IClock? clock = null) : ObservableObject, IAutoLoadViewModel, IApplyQueryAttributes, ILocalizableViewModel
+    Finanzuebersicht.Core.Services.IClock? clock = null,
+    IProOverviewService? proOverview = null) : ObservableObject, IAutoLoadViewModel, IApplyQueryAttributes, ILocalizableViewModel
 {
     private readonly SaveRecurringTransactionDetailUseCase _saveRecurringTransactionDetailUseCase = saveRecurringTransactionDetailUseCase;
     private readonly LoadRecurringTransactionDetailDataUseCase _loadRecurringTransactionDetailDataUseCase = loadRecurringTransactionDetailDataUseCase;
@@ -280,6 +282,11 @@ public partial class RecurringTransactionDetailViewModel(
             _appEvents.NotifyDataChanged();
             await _feedbackService.ShowSnackbarAsync(_loc.GetString(ResourceKeys.Msg_Gespeichert));
             return true;
+        }
+        catch (FeatureGateException ex)
+        {
+            await ProGate.ShowAsync(proOverview, _dialogService, _loc, ProOverviewRequest.FromGate(ex, _loc));
+            return false;
         }
         catch (Exception ex)
         {

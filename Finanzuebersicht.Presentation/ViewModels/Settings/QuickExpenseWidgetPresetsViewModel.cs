@@ -33,6 +33,7 @@ public partial class QuickExpenseWidgetPresetsViewModel : ObservableObject
     private readonly LoadQuickExpenseWidgetPresetsUseCase _loadUseCase;
     private readonly SaveQuickExpenseWidgetPresetsUseCase _saveUseCase;
     private readonly ILocalizationService _loc;
+    private readonly IProOverviewService? _proOverview;
     private readonly IDialogService _dialogService;
     private readonly IFeedbackService _feedbackService;
     private readonly IWidgetTimelineReloader _widgetReloader;
@@ -61,8 +62,10 @@ public partial class QuickExpenseWidgetPresetsViewModel : ObservableObject
         IFeedbackService feedbackService,
         IWidgetTimelineReloader? widgetTimelineReloader = null,
         ILicenseService? licenseService = null,
-        ILogger<QuickExpenseWidgetPresetsViewModel>? logger = null)
+        ILogger<QuickExpenseWidgetPresetsViewModel>? logger = null,
+        IProOverviewService? proOverview = null)
     {
+        _proOverview = proOverview;
         _loadUseCase = loadUseCase;
         _saveUseCase = saveUseCase;
         _loc = localizationService;
@@ -129,10 +132,7 @@ public partial class QuickExpenseWidgetPresetsViewModel : ObservableObject
     {
         if (!HasProAccess)
         {
-            await _dialogService.ShowAlertAsync(
-                _loc.GetString(ResourceKeys.Err_Titel),
-                _loc.GetString(ResourceKeys.Err_ProErforderlich),
-                _loc.GetString(ResourceKeys.Btn_OK));
+            await ShowProGateAsync();
             return;
         }
 
@@ -175,10 +175,7 @@ public partial class QuickExpenseWidgetPresetsViewModel : ObservableObject
         catch (FeatureGateException)
         {
             HasProAccess = false;
-            await _dialogService.ShowAlertAsync(
-                _loc.GetString(ResourceKeys.Err_Titel),
-                _loc.GetString(ResourceKeys.Err_ProErforderlich),
-                _loc.GetString(ResourceKeys.Btn_OK));
+            await ShowProGateAsync();
         }
         catch (Exception ex)
         {
@@ -193,4 +190,11 @@ public partial class QuickExpenseWidgetPresetsViewModel : ObservableObject
             IsBusy = false;
         }
     }
+
+    [RelayCommand]
+    private Task ShowProOverview() =>
+        ProGate.ShowAsync(_proOverview, _dialogService, _loc, new ProOverviewRequest(ProOverviewSource.Settings));
+
+    private Task ShowProGateAsync() =>
+        ProGate.ShowAsync(_proOverview, _dialogService, _loc, ProOverviewRequest.ForFeature(AppFeature.QuickExpenseCapture, _loc));
 }

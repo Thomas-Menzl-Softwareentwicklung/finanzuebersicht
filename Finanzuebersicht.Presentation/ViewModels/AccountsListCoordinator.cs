@@ -31,7 +31,8 @@ public sealed class AccountsListCoordinator(
     IFeedbackService feedbackService,
     IAppEvents appEvents,
     ILicenseService? licenseService = null,
-    ILogger<AccountsListCoordinator>? logger = null)
+    ILogger<AccountsListCoordinator>? logger = null,
+    IProOverviewService? proOverview = null)
 {
     private readonly LoadAccountsUseCase _loadAccountsUseCase = loadAccountsUseCase;
     private readonly GetAccountBalancesUseCase _getAccountBalancesUseCase = getAccountBalancesUseCase;
@@ -162,10 +163,11 @@ public sealed class AccountsListCoordinator(
         var check = _licenseService.CheckCreateLimit(LimitedResource.Accounts, currentAccountCount);
         if (!check.Allowed)
         {
-            await _dialogService.ShowAlertAsync(
-                _loc.GetString(ResourceKeys.Err_Titel),
-                _loc.GetString(ResourceKeys.Err_LimitErreicht, check.CurrentCount, check.Limit!.Value),
-                _loc.GetString(ResourceKeys.Btn_OK));
+            await ProGate.ShowAsync(
+                proOverview,
+                _dialogService,
+                _loc,
+                ProOverviewRequest.ForLimit(LimitedResource.Accounts, check.CurrentCount, check.Limit!.Value, _loc));
             return false;
         }
 
