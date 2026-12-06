@@ -128,6 +128,16 @@ public partial class LicenseViewModel : ObservableObject
 
     public bool ShowLegalLinks => _licenseService.Channel == DistributionChannel.Store;
 
+    /// <summary>Row "iCloud-Sync" on the settings overview: Store builds with a sync engine only.</summary>
+    public bool ShowSyncRow =>
+        _licenseService.Channel == DistributionChannel.Store && _licenseService.IsCloudSyncImplemented;
+
+    /// <summary>Short status for the overview row: On / Off / No subscription.</summary>
+    public string SyncRowValue => _loc.GetString(
+        !_licenseService.CanUseCloudSync ? ResourceKeys.Sync_RowNoSubscription
+        : CloudSyncEnabled ? ResourceKeys.Sync_RowOn
+        : ResourceKeys.Sync_RowOff);
+
     public async Task InitializeAsync()
     {
         await _licenseService.RefreshAsync();
@@ -138,6 +148,7 @@ public partial class LicenseViewModel : ObservableObject
 
     partial void OnCloudSyncEnabledChanged(bool value)
     {
+        OnPropertyChanged(nameof(SyncRowValue));
         if (_suppressCloudSyncToggle)
             return;
 
@@ -348,6 +359,8 @@ public partial class LicenseViewModel : ObservableObject
         OnPropertyChanged(nameof(ShowSyncPurchaseLaterHint));
         OnPropertyChanged(nameof(CanBuySync));
         OnPropertyChanged(nameof(ShowLegalLinks));
+        OnPropertyChanged(nameof(ShowSyncRow));
+        OnPropertyChanged(nameof(SyncRowValue));
     }
 
     private string ResolvePrivacyPolicyUrl()

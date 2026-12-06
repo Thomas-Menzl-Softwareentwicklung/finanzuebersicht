@@ -66,6 +66,33 @@ public class LicenseViewModelTests
         Assert.Equal(ResourceKeys.Lic_SyncAvailable, sut.SyncLabel);
     }
 
+    [Theory]
+    [InlineData(true, true, ResourceKeys.Sync_RowOn)]
+    [InlineData(true, false, ResourceKeys.Sync_RowOff)]
+    [InlineData(false, false, ResourceKeys.Sync_RowNoSubscription)]
+    public async Task SyncRowValue_SummarizesEntitlementAndToggle(bool canUseCloudSync, bool syncEnabled, string expected)
+    {
+        var license = CreateLicenseService(canUseCloudSync, isImplemented: true);
+        var metadataStore = Substitute.For<ISyncMetadataStore>();
+        metadataStore.GetAsync().Returns(new SyncMetadata { SyncEnabled = syncEnabled });
+        var sut = CreateSut(license, metadataStore: metadataStore);
+
+        await sut.InitializeAsync();
+
+        Assert.Equal(expected, sut.SyncRowValue);
+    }
+
+    [Fact]
+    public void ShowSyncRow_OnlyForStoreBuildsWithSync()
+    {
+        Assert.True(CreateSut(CreateLicenseService(canUseCloudSync: false, isImplemented: true)).ShowSyncRow);
+        Assert.False(CreateSut(CreateLicenseService(canUseCloudSync: false, isImplemented: false)).ShowSyncRow);
+
+        var directLicense = CreateLicenseService(canUseCloudSync: true, isImplemented: true);
+        directLicense.Channel.Returns(DistributionChannel.Direct);
+        Assert.False(CreateSut(directLicense).ShowSyncRow);
+    }
+
     [Fact]
     public void ShowLegalLinks_TrueForStore_FalseForDirect()
     {

@@ -2,10 +2,6 @@ using Finanzuebersicht.Helpers;
 using Finanzuebersicht.Presentation.Services;
 using Finanzuebersicht.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
-#if IOS
-using ObjCRuntime;
-using UIKit;
-#endif
 
 namespace Finanzuebersicht.Views;
 
@@ -30,7 +26,9 @@ public partial class SettingsPage : ContentPage
         DesktopChrome.PublishPageActions(this);
         if (BindingContext is SettingsViewModel vm)
         {
+            // Subpages own separate view model instances: re-read their summaries on return.
             vm.AppLock.RefreshLocalizedStrings();
+            vm.Backup.RefreshLastBackupInfo();
             await vm.AppLock.LoadCommand.ExecuteAsync(null);
             await vm.License.InitializeAsync();
             await vm.WidgetPresets.LoadAsync();
@@ -46,28 +44,10 @@ public partial class SettingsPage : ContentPage
 
     private void OnLanguageChanged()
     {
-        if (BindingContext is SettingsViewModel vm)
-            vm.AppLock.RefreshLocalizedStrings();
-    }
-
-    /// <summary>
-    /// Resign first responder so Entry TwoWay bindings flush before Save snapshots slot values.
-    /// </summary>
-    private async void OnWidgetPresetsSaveClicked(object? sender, EventArgs e)
-    {
         if (BindingContext is not SettingsViewModel vm)
             return;
-
-#if IOS
-        UIApplication.SharedApplication.SendAction(
-            new Selector("resignFirstResponder"),
-            null,
-            null,
-            null);
-        await Task.Delay(50);
-#endif
-
-        if (vm.WidgetPresets.SaveCommand.CanExecute(null))
-            await vm.WidgetPresets.SaveCommand.ExecuteAsync(null);
+        vm.Appearance.RefreshLabels();
+        vm.AppLock.RefreshLocalizedStrings();
+        vm.Backup.RefreshLastBackupInfo();
     }
 }

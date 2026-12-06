@@ -13,6 +13,7 @@ public class SettingsPageResourceTests
         "Finanzuebersicht/Views/Settings/SettingsPurchasesPage.xaml",
         "Finanzuebersicht/Views/Settings/SettingsWidgetsPage.xaml",
         "Finanzuebersicht/Views/Settings/SettingsAboutPage.xaml",
+        "Finanzuebersicht/Controls/SettingsRow.xaml",
     };
 
     [Theory]
