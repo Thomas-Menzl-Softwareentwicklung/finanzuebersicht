@@ -180,7 +180,7 @@ public partial class MonthReviewViewModel(
     private MonthReviewGoalItem ToItem(MonthReviewGoal goal) => new(
         goal.Titel,
         goal.Icon,
-        goal.BeitragImMonat > 0 ? "+" + goal.BeitragImMonat.ToString("C", Money) : 0m.ToString("C", Money),
+        goal.BeitragImMonat > 0 ? "+" + goal.BeitragImMonat.ToString("C", Money) : string.Empty,
         goal.Erreicht
             ? localization.GetString(ResourceKeys.Review_GoalReached)
             : localization.GetString(ResourceKeys.Review_Fmt_GoalProgress,
@@ -218,4 +218,8 @@ public sealed record MonthReviewGoalItem(
     string Icon,
     string ContributionText,
     string ProgressText,
-    double Progress);
+    double Progress)
+{
+    /// <summary>False when nothing was saved towards the goal in this month: the amount is hidden instead of showing 0.</summary>
+    public bool HasContribution => !string.IsNullOrEmpty(ContributionText);
+}

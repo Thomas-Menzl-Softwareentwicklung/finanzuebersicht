@@ -86,8 +86,9 @@
                                     <Label Text="PRO" FontSize="10" FontAttributes="Bold" TextColor="White" />
                                 </Border>
                             </Grid>
-                            <Grid AutomationProperties.IsInAccessibleTree="False">
-                                <VerticalStackLayout Spacing="8">
+                            <Grid AutomationProperties.IsInAccessibleTree="False" InputTransparent="True">
+                                <!-- Example hints, faded: readable enough to show what Pro adds, clearly not real data. -->
+                                <VerticalStackLayout Spacing="8" Opacity="0.45">
                                     <Border Padding="12,10" StrokeThickness="0" StrokeShape="RoundRectangle 10"
                                             BackgroundColor="{AppThemeBinding Light={StaticResource ReminderBannerBackground}, Dark={StaticResource ReminderBannerBackgroundDark}}">
                                         <VerticalStackLayout Spacing="2">
@@ -103,7 +104,6 @@
                                         </VerticalStackLayout>
                                     </Border>
                                 </VerticalStackLayout>
-                                <controls:BlurOverlay />
                             </Grid>
                             <Label Text="{loc:Translate Pro_FixkostenHinweiseSub}" FontSize="13"
                                    TextColor="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}" />
