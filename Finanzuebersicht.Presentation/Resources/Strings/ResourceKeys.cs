@@ -477,6 +477,8 @@ public static class ResourceKeys
     public const string Lbl_FixkostenFreeLimit = nameof(Lbl_FixkostenFreeLimit);
     public const string Empty_KeineFixkosten = nameof(Empty_KeineFixkosten);
     public const string Empty_HintFixkosten = nameof(Empty_HintFixkosten);
+    public const string Pro_FixkostenKarteTitel = nameof(Pro_FixkostenKarteTitel);
+    public const string Pro_FixkostenKarteSub = nameof(Pro_FixkostenKarteSub);
     public const string Pro_FeatureFixkostenHinweise = nameof(Pro_FeatureFixkostenHinweise);
     public const string Pro_FixkostenHinweiseTitel = nameof(Pro_FixkostenHinweiseTitel);
     public const string Pro_FixkostenHinweiseSub = nameof(Pro_FixkostenHinweiseSub);

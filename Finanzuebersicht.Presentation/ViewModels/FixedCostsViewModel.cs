@@ -27,7 +27,7 @@ public sealed record FixedCostRow(
 
 /// <summary>
 /// „Planung“ → Fixkosten: totals per month and year, split by category and list, all from the existing
-/// standing orders (Free). In Free a blurred card stands in for the Pro fixed cost hints of 1.29.
+/// standing orders (Free). In Free a card points to what Pro adds here; the fixed cost hints join it in 1.29.
 /// </summary>
 public partial class FixedCostsViewModel(
     LoadFixedCostsUseCase loadFixedCostsUseCase,
@@ -74,7 +74,7 @@ public partial class FixedCostsViewModel(
     [NotifyPropertyChangedFor(nameof(HasFreeLimit))]
     private string? freeLimitText;
 
-    /// <summary>Free tier: blurred preview of the Pro hints; a tap opens the Pro overview.</summary>
+    /// <summary>Free tier: card for Pro; a tap opens the Pro overview.</summary>
     [ObservableProperty]
     private bool isProHintsLocked;
 
@@ -117,9 +117,7 @@ public partial class FixedCostsViewModel(
             proOverview,
             dialogService,
             _loc,
-            new ProOverviewRequest(
-                ProOverviewSource.Gate,
-                _loc.GetString(ResourceKeys.Pro_ReasonFeature, _loc.GetString(ResourceKeys.Pro_FeatureFixkostenHinweise))));
+            new ProOverviewRequest(ProOverviewSource.Gate));
 
     [RelayCommand]
     private Task OpenItem(FixedCostRow? row)

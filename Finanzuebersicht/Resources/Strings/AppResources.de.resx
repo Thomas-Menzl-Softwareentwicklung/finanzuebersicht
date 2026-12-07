@@ -561,6 +561,8 @@ Bitte starte die App neu.</value></data>
   <data name="Lbl_FixkostenFreeLimit" xml:space="preserve"><value>{0} von {1} in Free</value></data>
   <data name="Empty_KeineFixkosten" xml:space="preserve"><value>Noch keine Fixkosten</value></data>
   <data name="Empty_HintFixkosten" xml:space="preserve"><value>Lege wiederkehrende Ausgaben wie Miete oder Abos an, dann siehst du hier, was jeden Monat fest weggeht.</value></data>
+  <data name="Pro_FixkostenKarteTitel" xml:space="preserve"><value>Mehr für deine Fixkosten</value></data>
+  <data name="Pro_FixkostenKarteSub" xml:space="preserve"><value>Mit Pro legst du beliebig viele Daueraufträge an und siehst deinen Cashflow für die nächsten 30 Tage.</value></data>
   <data name="Pro_FeatureFixkostenHinweise" xml:space="preserve"><value>Fixkosten-Hinweise</value></data>
   <data name="Pro_FixkostenHinweiseTitel" xml:space="preserve"><value>Hinweise zu deinen Fixkosten</value></data>
   <data name="Pro_FixkostenHinweiseSub" xml:space="preserve"><value>Mit Pro siehst du Preiserhöhungen und anstehende Jahreszahlungen und wirst vor Kündigungsfristen erinnert.</value></data>
