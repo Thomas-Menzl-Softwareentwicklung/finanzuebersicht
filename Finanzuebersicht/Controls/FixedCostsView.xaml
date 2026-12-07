@@ -69,7 +69,7 @@
                         </VerticalStackLayout>
                     </Border>
 
-                    <!-- Platz für die Pro-Fixkosten-Hinweise (1.29): in Free unscharfe Vorschau -->
+                    <!-- Pro-Karte in Free; die Fixkosten-Hinweise (Pro_FixkostenHinweis*) kommen mit 1.29 dazu -->
                     <Border Style="{StaticResource FixkostenCard}" IsVisible="{Binding IsProHintsLocked}">
                         <Border.GestureRecognizers>
                             <TapGestureRecognizer Command="{Binding ShowProOverviewCommand}" />
@@ -78,7 +78,7 @@
                             <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="8">
                                 <Label Grid.Column="0" Text="🔒" FontSize="15" VerticalOptions="Center"
                                        AutomationProperties.IsInAccessibleTree="False" />
-                                <Label Grid.Column="1" Text="{loc:Translate Pro_FixkostenHinweiseTitel}"
+                                <Label Grid.Column="1" Text="{loc:Translate Pro_FixkostenKarteTitel}"
                                        FontSize="15" FontAttributes="Bold" VerticalOptions="Center" />
                                 <Border Grid.Column="2" Padding="6,2" StrokeThickness="0" StrokeShape="RoundRectangle 5"
                                         VerticalOptions="Center"
@@ -86,26 +86,7 @@
                                     <Label Text="PRO" FontSize="10" FontAttributes="Bold" TextColor="White" />
                                 </Border>
                             </Grid>
-                            <Grid AutomationProperties.IsInAccessibleTree="False" InputTransparent="True">
-                                <!-- Example hints, faded: readable enough to show what Pro adds, clearly not real data. -->
-                                <VerticalStackLayout Spacing="8" Opacity="0.45">
-                                    <Border Padding="12,10" StrokeThickness="0" StrokeShape="RoundRectangle 10"
-                                            BackgroundColor="{AppThemeBinding Light={StaticResource ReminderBannerBackground}, Dark={StaticResource ReminderBannerBackgroundDark}}">
-                                        <VerticalStackLayout Spacing="2">
-                                            <Label Text="{loc:Translate Pro_FixkostenHinweisBeispiel1}" FontSize="14" FontAttributes="Bold" />
-                                            <Label Text="13,99 → 15,99 · +24,00" FontSize="13" />
-                                        </VerticalStackLayout>
-                                    </Border>
-                                    <Border Padding="12,10" StrokeThickness="0" StrokeShape="RoundRectangle 10"
-                                            BackgroundColor="{AppThemeBinding Light={StaticResource GroupedBackground}, Dark={StaticResource GroupedBackgroundDark}}">
-                                        <VerticalStackLayout Spacing="2">
-                                            <Label Text="{loc:Translate Pro_FixkostenHinweisBeispiel2}" FontSize="14" FontAttributes="Bold" />
-                                            <Label Text="288,00 · 02.01." FontSize="13" />
-                                        </VerticalStackLayout>
-                                    </Border>
-                                </VerticalStackLayout>
-                            </Grid>
-                            <Label Text="{loc:Translate Pro_FixkostenHinweiseSub}" FontSize="13"
+                            <Label Text="{loc:Translate Pro_FixkostenKarteSub}" FontSize="13"
                                    TextColor="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}" />
                             <Button Text="{loc:Translate Pro_SeeWhatsIncluded}"
                                     Command="{Binding ShowProOverviewCommand}"

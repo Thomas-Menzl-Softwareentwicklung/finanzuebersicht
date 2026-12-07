@@ -561,6 +561,8 @@ Please restart the app.</value></data>
   <data name="Lbl_FixkostenFreeLimit" xml:space="preserve"><value>{0} of {1} in Free</value></data>
   <data name="Empty_KeineFixkosten" xml:space="preserve"><value>No fixed costs yet</value></data>
   <data name="Empty_HintFixkosten" xml:space="preserve"><value>Add recurring expenses such as rent or subscriptions to see what goes out every month.</value></data>
+  <data name="Pro_FixkostenKarteTitel" xml:space="preserve"><value>More for your fixed costs</value></data>
+  <data name="Pro_FixkostenKarteSub" xml:space="preserve"><value>With Pro you can add as many recurring transactions as you like and see your cash flow for the next 30 days.</value></data>
   <data name="Pro_FeatureFixkostenHinweise" xml:space="preserve"><value>Fixed cost hints</value></data>
   <data name="Pro_FixkostenHinweiseTitel" xml:space="preserve"><value>Hints on your fixed costs</value></data>
   <data name="Pro_FixkostenHinweiseSub" xml:space="preserve"><value>With Pro you see price increases and upcoming annual payments, and get a reminder before notice periods end.</value></data>

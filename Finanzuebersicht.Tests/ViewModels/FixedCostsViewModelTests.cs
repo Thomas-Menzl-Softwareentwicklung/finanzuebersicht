@@ -220,7 +220,7 @@ public class FixedCostsViewModelTests
     }
 
     [Fact]
-    public async Task Free_ShowsLockedHintPreview_AndOpensProOverviewOnlyOnTap()
+    public async Task Free_ShowsProCard_AndOpensProOverviewOnlyOnTap()
     {
         var h = Create([Expense("Miete", 850m, "wohnen")], Categories, hasPro: false);
 
@@ -233,11 +233,11 @@ public class FixedCostsViewModelTests
 
         await h.ProOverview.Received(1).ShowAsync(Arg.Is<ProOverviewRequest>(r =>
             r.Source == ProOverviewSource.Gate &&
-            r.Reason == $"{ResourceKeys.Pro_ReasonFeature}({ResourceKeys.Pro_FeatureFixkostenHinweise})"));
+            r.Reason == null));
     }
 
     [Fact]
-    public async Task Pro_HidesLockedHintPreview()
+    public async Task Pro_HidesProCard()
     {
         var h = Create([Expense("Miete", 850m, "wohnen")], Categories, hasPro: true);
 
