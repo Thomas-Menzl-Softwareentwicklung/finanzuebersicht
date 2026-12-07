@@ -10,7 +10,7 @@ LOCAL STORAGE, NO SIGN-UP
 Your financial data is stored on your device. No additional app account is required. Use the backup feature to save your data and restore it when needed. If you like, lock the app with Face ID, Touch ID, or your device passcode.
 
 START FOR FREE
-Record unlimited transactions and use up to 3 accounts, 8 recurring transactions, 1 savings goal, and 3 transaction templates.
+Record unlimited transactions and use up to 3 accounts, 8 recurring transactions, 1 savings goal, and 3 transaction templates. Charts, Available to spend, the monthly review, and the fixed costs overview are included at no cost: see what is left of your budgets, how the last 6 months went, and what your fixed costs add up to per month and year.
 
 UNLOCK PRO WITH A ONE-TIME PURCHASE
 Pro gives you unlimited accounts, recurring transactions, savings goals, and templates. Import CSV files with column mapping, a preview, automatic category suggestions, and duplicate detection. Plan ahead with the 30-day cash-flow forecast and capture expenses using the iPhone Home Screen widget.

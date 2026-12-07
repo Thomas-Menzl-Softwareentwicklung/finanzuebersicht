@@ -2,6 +2,27 @@
 
 ## [Unreleased]
 
+## [1.28] - Unreleased
+
+### Hinzugefügt
+
+- Dashboard: „Frei verfügbar“ mit Tempo-Strich, berechnet aus Budgets und Daueraufträgen (#451)
+- Dashboard: Kategorie-Donut auch auf dem iPhone, Einnahmen und Ausgaben der letzten 6 Monate, Kennzahlen Gespart, Ø Ausgaben und bester Monat (#452)
+- Monatsrückblick mit Sparquote, Budgets, Sparzielen und Kategorien im Vergleich zum Vormonat, als Bild teilbar; Mitteilung am 1. des Monats auf Wunsch (#449)
+- Planung: Umschalter Daueraufträge, Fixkosten und Cashflow; Fixkosten pro Monat und Jahr mit Aufteilung nach Kategorie (#450)
+- Pro-Übersicht mit allen Pro-Funktionen und Preis aus dem App Store, ersetzt die Meldungen „erfordert Pro“ (#447)
+
+### Geändert
+
+- Einstellungen als Übersicht mit Unterseiten (#446)
+- Cashflow zeigt im Free-Tarif eine Pro-Karte (#447)
+
+### Behoben
+
+- iOS-Debug-Builds auf dem Gerät stürzen beim Start der iCloud-Synchronisierung nicht mehr ab (#448)
+
+## [1.27] - 2026-12-03
+
 ### Hinzugefügt
 
 - Mac: feste Seitenleiste statt Tab-Leiste (#354): Dashboard, Transaktionen, Daueraufträge, Sparziele; darunter Konten mit Saldo und Gesamtsaldo; unten Verwaltung und Einstellungen. ⌘1–⌘5 und „Gehe zu“ bleiben

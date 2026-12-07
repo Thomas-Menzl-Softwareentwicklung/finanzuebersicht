@@ -1,9 +1,10 @@
-What's new in version 1.27:
+What's new in version 1.28:
 
-• New Mac design: a sidebar with areas and account balances, transactions as a sortable table with an inspector, search across all months, and filters for one or more accounts.
-• New Planning area with recurring transactions and cashflow, on Mac, iPhone, and iPad.
-• iPad: sidebar, table with inspector, and a two-column Planning view.
-• Transactions: day headers with weekday and daily total, plus a comparison of spending with the previous month.
-• Dashboard: tap an account to open its transactions; the account overview now sits right below the total balance.
-• The app asks before unsaved changes are lost.
-• The app is now also available in Spanish and French.
+• Available to spend: the dashboard shows how much of your budgets is left, broken down per day, with a marker that tells you whether you are on track.
+• More charts: spending by category now on iPhone too, plus income and expenses for the last 6 months with key figures.
+• Monthly review: savings rate, budgets, savings goals, and categories compared with the previous month. Share it as an image, and turn on a notification at the start of the month if you like.
+• Fixed costs in Planning: totals per month and year, split by category.
+• Clearer settings with separate pages.
+• A new overview of what's included in Pro.
+
+Charts, Available to spend, the monthly review, and the fixed costs overview are free.
