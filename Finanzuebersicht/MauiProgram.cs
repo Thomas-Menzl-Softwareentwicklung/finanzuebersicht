@@ -46,7 +46,6 @@ public static class MauiProgram
 		// renderers aborted when switching to Verwaltung. Use stock Shell handlers only.
 		builder.ConfigureMauiHandlers(handlers =>
 		{
-			handlers.AddHandler<Finanzuebersicht.Controls.BlurOverlay, Finanzuebersicht.Handlers.BlurOverlayHandler>();
 			// Mac Catalyst uses the iOS picker: scrolling fires SelectedItem/Date immediately and
 			// can freeze the UI when pickers live inside a ScrollView. Only commit on Done.
 			Microsoft.Maui.Handlers.PickerHandler.Mapper.AppendToMapping("WhenFinishedSelection", (handler, view) =>

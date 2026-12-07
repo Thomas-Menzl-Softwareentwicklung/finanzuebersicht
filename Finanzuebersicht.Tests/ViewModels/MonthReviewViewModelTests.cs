@@ -119,7 +119,21 @@ public class MonthReviewViewModelTests
         Assert.Equal("+" + 250m.ToString("C", CurrencyCulture.Instance), goal.ContributionText);
         Assert.Equal($"{ResourceKeys.Review_Fmt_GoalProgress}|68", goal.ProgressText);
         Assert.Equal(0.68, goal.Progress, 6);
+        Assert.True(goal.HasContribution);
         Assert.True(sut.HasGoals);
+    }
+
+    [Fact]
+    public async Task Load_GoalWithoutContributionInMonth_ShowsNoAmount()
+    {
+        _store.SetSparZiele([new SparZiel { Id = "urlaub", Titel = "Urlaub", ZielBetrag = 1000m, AktuellerBetrag = 430m }]);
+
+        var sut = await OpenAsync(new DateTime(2026, 11, 1));
+
+        var goal = Assert.Single(sut.Sparziele);
+        Assert.False(goal.HasContribution);
+        Assert.Equal(string.Empty, goal.ContributionText);
+        Assert.Equal($"{ResourceKeys.Review_Fmt_GoalProgress}|43", goal.ProgressText);
     }
 
     [Fact]

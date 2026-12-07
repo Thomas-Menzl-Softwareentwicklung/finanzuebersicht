@@ -127,7 +127,7 @@
                                                     <Label Grid.Column="1" Text="{Binding Titel}" FontSize="15"
                                                            LineBreakMode="TailTruncation"
                                                            TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource TextPrimaryDark}}" />
-                                                    <Label Grid.Column="2" Text="{Binding ContributionText}" FontSize="15" FontAttributes="Bold"
+                                                    <Label Grid.Column="2" Text="{Binding ContributionText}" IsVisible="{Binding HasContribution}" FontSize="15" FontAttributes="Bold"
                                                            TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource TextPrimaryDark}}" />
                                                 </Grid>
                                                 <ProgressBar Progress="{Binding Progress}"
