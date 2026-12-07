@@ -1,9 +1,10 @@
-Nouveautés de la version 1.27 :
+Nouveautés de la version 1.28 :
 
-• Nouveau design sur Mac : barre latérale avec sections et soldes des comptes, opérations dans un tableau triable avec inspecteur, recherche sur tous les mois et filtres pour un ou plusieurs comptes.
-• Nouvelle section Planification avec opérations récurrentes et trésorerie, sur Mac, iPhone et iPad.
-• iPad : barre latérale, tableau avec inspecteur et Planification sur deux colonnes.
-• Opérations : en-tête de jour avec jour de la semaine et total du jour, et comparaison des dépenses avec le mois précédent.
-• Synthèse : touchez un compte pour afficher ses opérations ; la vue des comptes se trouve juste sous le solde total.
-• L’app vous demande confirmation avant de perdre des modifications non enregistrées.
-• L’app est désormais disponible en espagnol et en français.
+• Disponible : la synthèse indique ce qu’il reste de vos budgets, calculé par jour, avec un repère qui montre si vous êtes dans les temps.
+• Plus de graphiques : dépenses par catégorie désormais aussi sur iPhone, ainsi que revenus et dépenses des 6 derniers mois avec des chiffres clés.
+• Bilan mensuel : taux d’épargne, budgets, objectifs d’épargne et catégories comparés au mois précédent. Partagez-le en image et activez, si vous le souhaitez, une notification en début de mois.
+• Charges fixes dans Planification : total par mois et par an, réparti par catégorie.
+• Réglages plus clairs, avec des pages dédiées.
+• Nouvelle vue de tout ce que comprend Pro.
+
+Les graphiques, Disponible, le bilan mensuel et la vue des charges fixes sont gratuits.

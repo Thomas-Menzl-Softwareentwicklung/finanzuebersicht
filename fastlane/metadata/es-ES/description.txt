@@ -10,7 +10,7 @@ ALMACENAMIENTO LOCAL, SIN REGISTRO
 Tus datos financieros se guardan en tu dispositivo. No necesitas crear ninguna cuenta adicional. Usa la copia de seguridad para guardar tus datos y restaurarlos cuando lo necesites. Si quieres, bloquea la app con Face ID, Touch ID o el código del dispositivo.
 
 EMPIEZA GRATIS
-Registra movimientos ilimitados y usa hasta 3 cuentas, 8 movimientos periódicos, 1 objetivo de ahorro y 3 plantillas de movimiento.
+Registra movimientos ilimitados y usa hasta 3 cuentas, 8 movimientos periódicos, 1 objetivo de ahorro y 3 plantillas de movimiento. Los gráficos, Disponible para gastar, el resumen mensual y la vista de gastos fijos están incluidos sin coste: descubre cuánto queda de tus presupuestos, cómo han ido los últimos 6 meses y cuánto suman tus gastos fijos al mes y al año.
 
 DESBLOQUEA PRO CON UN PAGO ÚNICO
 Pro te ofrece cuentas, movimientos periódicos, objetivos de ahorro y plantillas ilimitados. Importa archivos CSV con asignación de columnas, vista previa, sugerencias automáticas de categoría y detección de duplicados. Planifica con la previsión de flujo de caja a 30 días y registra gastos con el widget de la pantalla de inicio del iPhone.

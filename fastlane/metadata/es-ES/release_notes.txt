@@ -1,9 +1,10 @@
-Novedades de la versión 1.27:
+Novedades de la versión 1.28:
 
-• Nuevo diseño en el Mac: barra lateral con secciones y saldos de las cuentas, movimientos en una tabla ordenable con inspector, búsqueda en todos los meses y filtros para una o varias cuentas.
-• Nueva sección Planificación con movimientos periódicos y flujo de caja, en Mac, iPhone y iPad.
-• iPad: barra lateral, tabla con inspector y Planificación en dos columnas.
-• Movimientos: encabezado diario con día de la semana y total del día, y comparación de los gastos con el mes anterior.
-• Resumen: toca una cuenta para ver sus movimientos; el resumen de cuentas aparece justo debajo del saldo total.
-• La app te pregunta antes de que se pierdan cambios sin guardar.
-• La app ya está disponible en español y francés.
+• Disponible para gastar: el resumen muestra cuánto queda de tus presupuestos, calculado por día y con una marca que indica si vas según lo previsto.
+• Más gráficos: gastos por categoría ahora también en el iPhone, además de ingresos y gastos de los últimos 6 meses con cifras clave.
+• Resumen mensual: tasa de ahorro, presupuestos, objetivos de ahorro y categorías en comparación con el mes anterior. Compártelo como imagen y, si quieres, activa un aviso a principios de mes.
+• Gastos fijos en Planificación: total al mes y al año, repartido por categoría.
+• Ajustes más claros, con páginas propias.
+• Nueva vista con todo lo que incluye Pro.
+
+Los gráficos, Disponible para gastar, el resumen mensual y la vista de gastos fijos son gratuitos.

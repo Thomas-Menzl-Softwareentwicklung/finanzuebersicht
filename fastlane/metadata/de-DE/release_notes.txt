@@ -1,9 +1,10 @@
-Neu in Version 1.27:
+Neu in Version 1.28:
 
-• Neues Design auf dem Mac: Seitenleiste mit Bereichen und Kontoständen, Buchungen als sortierbare Tabelle mit Inspector, Suche über alle Monate und Filter für ein oder mehrere Konten.
-• Neuer Bereich „Planung“ mit Daueraufträgen und Cashflow, auf Mac, iPhone und iPad.
-• iPad: Seitenleiste, Tabelle mit Inspector und zweispaltige Planung.
-• Transaktionen: Tageskopf mit Wochentag und Tagessumme sowie Vergleich der Ausgaben mit dem Vormonat.
-• Dashboard: Tipp auf ein Konto öffnet dessen Buchungen, die Kontenübersicht steht direkt unter dem Gesamtsaldo.
-• Rückfrage, bevor ungespeicherte Änderungen verloren gehen.
-• Die App gibt es jetzt auch auf Spanisch und Französisch.
+• „Frei verfügbar“: Das Dashboard zeigt, wie viel von deinen Budgets noch übrig ist, pro Tag gerechnet und mit Markierung, ob du im Plan liegst.
+• Mehr Grafiken: Ausgaben nach Kategorie jetzt auch auf dem iPhone, dazu Einnahmen und Ausgaben der letzten 6 Monate mit Kennzahlen.
+• Monatsrückblick: Sparquote, Budgets, Sparziele und Kategorien im Vergleich zum Vormonat, auch als Bild zum Teilen. Auf Wunsch erinnert dich eine Mitteilung am Monatsanfang.
+• Fixkosten in der Planung: Summe pro Monat und Jahr, aufgeteilt nach Kategorie.
+• Übersichtlichere Einstellungen mit eigenen Unterseiten.
+• Neue Übersicht, was in Pro enthalten ist.
+
+Grafiken, „Frei verfügbar“, Monatsrückblick und Fixkosten-Übersicht sind kostenlos.
