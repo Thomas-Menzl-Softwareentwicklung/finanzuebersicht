@@ -165,6 +165,13 @@
                                              Command="{Binding Appearance.RequestAdditionalLanguageCommand}"
                                              ShowChevron="False" />
                         <BoxView HeightRequest="1" Margin="16,0,0,0" Color="{AppThemeBinding Light={StaticResource Separator}, Dark={StaticResource SeparatorDark}}" />
+                        <!-- App Store builds only. -->
+                        <VerticalStackLayout Spacing="0" IsVisible="{Binding CanRateApp}">
+                        <controls:SettingsRow Title="{loc:Translate Stn_RateApp}"
+                                             Command="{Binding RateAppCommand}"
+                                             ShowChevron="False" />
+                        <BoxView HeightRequest="1" Margin="16,0,0,0" Color="{AppThemeBinding Light={StaticResource Separator}, Dark={StaticResource SeparatorDark}}" />
+                        </VerticalStackLayout>
                         <controls:SettingsRow Title="{loc:Translate Stn_AboutApp}"
                                              Value="{Binding About.AppVersion}"
                                              Command="{Binding OpenAboutCommand}" />

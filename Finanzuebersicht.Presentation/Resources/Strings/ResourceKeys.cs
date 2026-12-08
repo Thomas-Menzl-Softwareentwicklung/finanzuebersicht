@@ -258,6 +258,7 @@ public static class ResourceKeys
     public const string Stn_GroupSecurityData = nameof(Stn_GroupSecurityData);
     public const string Stn_GroupHelpInfo = nameof(Stn_GroupHelpInfo);
     public const string Stn_SuggestLanguage = nameof(Stn_SuggestLanguage);
+    public const string Stn_RateApp = nameof(Stn_RateApp);
     public const string Stn_ICloudSync = nameof(Stn_ICloudSync);
     public const string Stn_ProSection = nameof(Stn_ProSection);
     public const string Stn_SyncSection = nameof(Stn_SyncSection);

@@ -693,6 +693,7 @@ Please restart the app.</value></data>
   <data name="Stn_GroupSecurityData" xml:space="preserve"><value>SECURITY AND DATA</value></data>
   <data name="Stn_GroupHelpInfo" xml:space="preserve"><value>HELP AND INFO</value></data>
   <data name="Stn_SuggestLanguage" xml:space="preserve"><value>Suggest a language</value></data>
+  <data name="Stn_RateApp" xml:space="preserve"><value>Rate the app</value></data>
   <data name="Stn_ICloudSync" xml:space="preserve"><value>iCloud Sync</value></data>
   <data name="Stn_ProSection" xml:space="preserve"><value>Finanzübersicht Pro · one-time purchase</value></data>
   <data name="Stn_SyncSection" xml:space="preserve"><value>iCloud Sync · yearly subscription</value></data>

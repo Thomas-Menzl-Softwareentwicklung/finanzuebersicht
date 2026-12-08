@@ -144,6 +144,11 @@ public static class MauiProgram
 #else
 		builder.Services.AddSingleton<Finanzuebersicht.Presentation.Services.Notifications.ILocalNotificationService, Finanzuebersicht.Presentation.Services.Notifications.UnavailableLocalNotificationService>();
 #endif
+#if (IOS || MACCATALYST) && APP_DISTRIBUTION_STORE
+		builder.Services.AddSingleton<Finanzuebersicht.Presentation.Services.AppReview.IAppReviewService, Finanzuebersicht.Services.AppReview.AppleAppReviewService>();
+#else
+		builder.Services.AddSingleton<Finanzuebersicht.Presentation.Services.AppReview.IAppReviewService, Finanzuebersicht.Presentation.Services.AppReview.UnavailableAppReviewService>();
+#endif
 		builder.Services.AddSingleton<IMainThreadDispatcher, MauiMainThreadDispatcher>();
 		builder.Services.AddSingleton<Finanzuebersicht.Presentation.Services.IFilePicker, MauiFilePicker>();
 		builder.Services.AddSingleton<IAppEvents, AppEvents>();

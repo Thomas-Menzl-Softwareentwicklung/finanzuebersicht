@@ -693,6 +693,7 @@ Bitte starte die App neu.</value></data>
   <data name="Stn_GroupSecurityData" xml:space="preserve"><value>SICHERHEIT UND DATEN</value></data>
   <data name="Stn_GroupHelpInfo" xml:space="preserve"><value>HILFE UND INFO</value></data>
   <data name="Stn_SuggestLanguage" xml:space="preserve"><value>Sprache vorschlagen</value></data>
+  <data name="Stn_RateApp" xml:space="preserve"><value>App bewerten</value></data>
   <data name="Stn_ICloudSync" xml:space="preserve"><value>iCloud-Sync</value></data>
   <data name="Stn_ProSection" xml:space="preserve"><value>Finanzübersicht Pro · Einmalkauf</value></data>
   <data name="Stn_SyncSection" xml:space="preserve"><value>iCloud-Sync · Jahresabo</value></data>

@@ -66,7 +66,9 @@ public static class PresentationServiceCollectionExtensions
                 sp.GetRequiredService<QuickExpenseWidgetPresetsViewModel>(),
                 sp.GetRequiredService<AppLockViewModel>(),
                 sp.GetRequiredService<INavigationService>(),
-                sp.GetRequiredService<NotificationSettingsViewModel>()));
+                sp.GetRequiredService<NotificationSettingsViewModel>(),
+                sp.GetRequiredService<Finanzuebersicht.Presentation.Services.AppReview.AppReviewCoordinator>(),
+                sp.GetService<Microsoft.Extensions.Logging.ILogger<SettingsViewModel>>()));
         services.AddTransient<SparZieleViewModel>();
         services.AddTransient<SparZielDetailViewModel>();
         services.AddTransient<BackupListViewModel>();
@@ -84,6 +86,7 @@ public static class PresentationServiceCollectionExtensions
         services.AddSingleton<Finanzuebersicht.Presentation.Services.Notifications.RecurringNotificationScheduler>();
         services.AddSingleton<Finanzuebersicht.Presentation.Services.Notifications.IRecurringNotificationRescheduler>(
             sp => sp.GetRequiredService<Finanzuebersicht.Presentation.Services.Notifications.RecurringNotificationScheduler>());
+        services.AddSingleton<Finanzuebersicht.Presentation.Services.AppReview.AppReviewCoordinator>();
 
         return services;
     }
