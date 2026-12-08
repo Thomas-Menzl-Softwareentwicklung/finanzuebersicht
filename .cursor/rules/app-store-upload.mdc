@@ -13,3 +13,9 @@ Vor jedem Store-IPA-Build und Transporter-Upload:
 4. Vor Übergabe an Transporter: App + `.appex` haben dieselbe `CFBundleShortVersionString` / `CFBundleVersion`, Distribution-Signatur, kein `Platforms/`-Duplikat im Bundle.
 
 Nie „fertig für Transporter“ melden, solange uncommittete Upload-Änderungen existieren oder die Build-Nummer schon hochgeladen wurde.
+
+## Signieren auf dem iMac
+
+- ASC-Store-Builds und Uploads mit Zugriff auf den Login-Schlüsselbund ausführen. Die normale Codex-Workspace-Sandbox kann Apple-Signieridentitäten verbergen.
+- Eine leere `security find-identity -v -p codesigning`-Ausgabe aus der Sandbox ist kein Beleg dafür, dass Zertifikate auf dem Mac fehlen. Dieselbe Abfrage außerhalb der Sandbox (oder im Cursor-Terminal) wiederholen.
+- Bei fehlender Identität zuerst den Ausführungskontext prüfen. Zertifikate oder Provisioning-Profile nicht neu erstellen oder importieren, bevor dieser Vergleich gemacht wurde.
