@@ -24,6 +24,9 @@ clear_previous_screenshots(true)
 
 override_status_bar(true)
 
+# The iPad status bar shows the date in the simulator language, not the app language.
+localize_simulator(true)
+
 launch_arguments(["--screenshot-demo"])
 
 # One destination at a time — dual-destination xcodebuild hung on this machine (Xcode beta / iOS 27).
