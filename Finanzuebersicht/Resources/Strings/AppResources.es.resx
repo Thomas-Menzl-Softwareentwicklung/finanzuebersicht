@@ -690,10 +690,10 @@ Reinicia la app.</value></data>
   <data name="Review_Fmt_BudgetsOver" xml:space="preserve"><value>Superados: {0}</value></data>
   <data name="Review_BudgetsAllKept" xml:space="preserve"><value>Todos cumplidos</value></data>
   <data name="Review_NoBudgets" xml:space="preserve"><value>Crea presupuestos en Categorías</value></data>
-  <data name="Review_GoalsTitle" xml:space="preserve"><value>Metas de ahorro</value></data>
+  <data name="Review_GoalsTitle" xml:space="preserve"><value>Objetivos de ahorro</value></data>
   <data name="Review_Fmt_GoalProgress" xml:space="preserve"><value>ahora {0} %</value></data>
   <data name="Review_GoalReached" xml:space="preserve"><value>Alcanzada</value></data>
-  <data name="Review_NoGoals" xml:space="preserve"><value>Aún no hay metas de ahorro</value></data>
+  <data name="Review_NoGoals" xml:space="preserve"><value>Aún no hay objetivos de ahorro</value></data>
   <data name="Review_CategoriesTitle" xml:space="preserve"><value>Adónde fue tu dinero</value></data>
   <data name="Review_CategoryNew" xml:space="preserve"><value>nuevo</value></data>
   <data name="Review_Empty" xml:space="preserve"><value>Aún no hay movimientos en este mes.</value></data>
@@ -704,7 +704,7 @@ Reinicia la app.</value></data>
   <data name="Review_ShareError" xml:space="preserve"><value>No se pudo crear la imagen.</value></data>
   <data name="Review_Fmt_DashboardLink" xml:space="preserve"><value>Ver resumen de {0}</value></data>
   <data name="Review_Fmt_HintTitle" xml:space="preserve"><value>Tu resumen de {0} está listo</value></data>
-  <data name="Review_HintBody" xml:space="preserve"><value>Ahorro, presupuestos y metas de un vistazo.</value></data>
+  <data name="Review_HintBody" xml:space="preserve"><value>Ahorro, presupuestos y objetivos de un vistazo.</value></data>
   <data name="Review_HintDismiss" xml:space="preserve"><value>Ocultar aviso</value></data>
   <data name="Onboarding_TitleReviewNotification" xml:space="preserve"><value>Resumen mensual</value></data>
   <data name="Onboarding_DescReviewNotification" xml:space="preserve"><value>El día 1 de cada mes, una notificación puede recordarte tu resumen. Está desactivada hasta que la actives.</value></data>

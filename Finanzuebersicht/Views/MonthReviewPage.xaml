@@ -8,6 +8,7 @@
                        xmlns:conv="clr-namespace:Finanzuebersicht.Converters"
                        x:Class="Finanzuebersicht.Views.MonthReviewPage"
                        x:DataType="vm:MonthReviewViewModel"
+                       AutomationId="page.month-review"
                        Title="{loc:Translate Review_PageTitle}"
                        BackgroundColor="{AppThemeBinding Light={StaticResource PageBackground}, Dark={StaticResource PageBackgroundDark}}">
 

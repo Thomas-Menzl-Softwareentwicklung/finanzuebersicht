@@ -6,6 +6,9 @@ namespace Finanzuebersicht.Core.Services.ScreenshotDemo;
 
 public static class ScreenshotDemoFixture
 {
+    private const int HistoryMonths = 6;
+    private const decimal Salary = 2850m;
+
     public sealed class Snapshot
     {
         public required IReadOnlyList<Account> Accounts { get; init; }
@@ -30,12 +33,20 @@ public static class ScreenshotDemoFixture
         public required string Miete { get; init; }
         public required string Apotheke { get; init; }
         public required string CafeAmMarkt { get; init; }
-        public required string DeutscheBahn { get; init; }
         public required string Urlaub { get; init; }
         public required string EmergencyFund { get; init; }
         public required string Laptop { get; init; }
         public required string Electricity { get; init; }
         public required string Internet { get; init; }
+        public required string Supermarket { get; init; }
+        public required string Discounter { get; init; }
+        public required string Fuel { get; init; }
+        public required string Train { get; init; }
+        public required string Cinema { get; init; }
+        public required string Clothing { get; init; }
+        public required string SavingsTransfer { get; init; }
+        public required string TransitPass { get; init; }
+        public required string Gym { get; init; }
     }
 
     private static class Ids
@@ -52,7 +63,14 @@ public static class ScreenshotDemoFixture
         public const string CatSonstiges = "screenshot-cat-sonstiges";
 
         public const string RecurringMiete = "screenshot-rec-miete";
+        public const string RecurringSalary = "screenshot-rec-salary";
+        public const string RecurringElectricity = "screenshot-rec-electricity";
+        public const string RecurringInternet = "screenshot-rec-internet";
+        public const string RecurringStreaming = "screenshot-rec-streaming";
+        public const string RecurringTransit = "screenshot-rec-transit";
+        public const string RecurringGym = "screenshot-rec-gym";
         public const string SparZielUrlaub = "screenshot-spar-urlaub";
+        public const string SparZielEmergency = "screenshot-spar-emergency";
         public const string BudgetLebensmittel = "screenshot-budget-lebensmittel";
     }
 
@@ -61,12 +79,12 @@ public static class ScreenshotDemoFixture
         var labels = ResolveLabels(culture);
         var today = clock.Today;
         var categories = CreateCategories(labels);
-        var accounts = CreateAccounts(today, labels);
         var categoryIds = categories.ToDictionary(c => c.SystemKey!, c => c.Id);
-        var transactions = CreateTransactions(today, categoryIds, Ids.GiroAccount, labels);
+        var transactions = CreateTransactions(today, categoryIds, labels);
+        var accounts = CreateAccounts(today, transactions, labels);
         var recurring = CreateRecurring(categoryIds, Ids.GiroAccount, today, labels);
-        var budgets = CreateBudgets(categoryIds, today);
-        var sparZiele = CreateSparZiele(today, labels);
+        var budgets = CreateBudgets(categoryIds);
+        var sparZiele = CreateSparZiele(today, transactions, labels);
 
         return new Snapshot
         {
@@ -79,15 +97,10 @@ public static class ScreenshotDemoFixture
         };
     }
 
-    private static Labels ResolveLabels(CultureInfo? culture)
-    {
-        var isEnglish = string.Equals(
-            (culture ?? CultureInfo.CurrentUICulture).TwoLetterISOLanguageName,
-            "en",
-            StringComparison.OrdinalIgnoreCase);
-
-        return isEnglish
-            ? new Labels
+    private static Labels ResolveLabels(CultureInfo? culture) =>
+        (culture ?? CultureInfo.CurrentUICulture).TwoLetterISOLanguageName switch
+        {
+            "en" => new Labels
             {
                 GiroAccount = "Checking Account",
                 SavingsAccount = "Savings Account",
@@ -101,14 +114,80 @@ public static class ScreenshotDemoFixture
                 Miete = "Rent",
                 Apotheke = "Pharmacy",
                 CafeAmMarkt = "Café at Market",
-                DeutscheBahn = "Deutsche Bahn",
                 Urlaub = "Vacation 2027",
                 EmergencyFund = "Emergency fund",
                 Laptop = "New laptop",
                 Electricity = "Electricity",
-                Internet = "Internet"
-            }
-            : new Labels
+                Internet = "Internet",
+                Supermarket = "REWE",
+                Discounter = "EDEKA",
+                Fuel = "Shell",
+                Train = "Deutsche Bahn",
+                Cinema = "Cinema",
+                Clothing = "Clothing",
+                SavingsTransfer = "Savings",
+                TransitPass = "Monthly pass",
+                Gym = "Gym"
+            },
+            "es" => new Labels
+            {
+                GiroAccount = "Cuenta corriente",
+                SavingsAccount = "Cuenta de ahorro",
+                Lebensmittel = "Alimentación",
+                Transport = "Transporte",
+                Wohnen = "Vivienda",
+                Unterhaltung = "Ocio",
+                Gesundheit = "Salud",
+                Gehalt = "Nómina",
+                Sonstiges = "Otros",
+                Miete = "Alquiler",
+                Apotheke = "Farmacia",
+                CafeAmMarkt = "Cafetería",
+                Urlaub = "Vacaciones 2027",
+                EmergencyFund = "Fondo de emergencia",
+                Laptop = "Portátil nuevo",
+                Electricity = "Electricidad",
+                Internet = "Internet",
+                Supermarket = "Supermercado",
+                Discounter = "Frutería",
+                Fuel = "Gasolinera",
+                Train = "Tren",
+                Cinema = "Cine",
+                Clothing = "Ropa",
+                SavingsTransfer = "Ahorro",
+                TransitPass = "Abono transporte",
+                Gym = "Gimnasio"
+            },
+            "fr" => new Labels
+            {
+                GiroAccount = "Compte courant",
+                SavingsAccount = "Compte épargne",
+                Lebensmittel = "Alimentation",
+                Transport = "Transports",
+                Wohnen = "Logement",
+                Unterhaltung = "Loisirs",
+                Gesundheit = "Santé",
+                Gehalt = "Salaire",
+                Sonstiges = "Divers",
+                Miete = "Loyer",
+                Apotheke = "Pharmacie",
+                CafeAmMarkt = "Café du marché",
+                Urlaub = "Vacances 2027",
+                EmergencyFund = "Épargne de précaution",
+                Laptop = "Nouvel ordinateur",
+                Electricity = "Électricité",
+                Internet = "Internet",
+                Supermarket = "Supermarché",
+                Discounter = "Primeur",
+                Fuel = "Station-service",
+                Train = "Train",
+                Cinema = "Cinéma",
+                Clothing = "Vêtements",
+                SavingsTransfer = "Épargne",
+                TransitPass = "Abonnement transports",
+                Gym = "Salle de sport"
+            },
+            _ => new Labels
             {
                 GiroAccount = "Girokonto",
                 SavingsAccount = "Sparkonto",
@@ -122,14 +201,22 @@ public static class ScreenshotDemoFixture
                 Miete = "Miete",
                 Apotheke = "Apotheke",
                 CafeAmMarkt = "Café am Markt",
-                DeutscheBahn = "Deutsche Bahn",
                 Urlaub = "Urlaub 2027",
                 EmergencyFund = "Notgroschen",
                 Laptop = "Neuer Laptop",
                 Electricity = "Strom",
-                Internet = "Internet"
-            };
-    }
+                Internet = "Internet",
+                Supermarket = "REWE",
+                Discounter = "EDEKA",
+                Fuel = "Shell",
+                Train = "Deutsche Bahn",
+                Cinema = "Kino",
+                Clothing = "Kleidung",
+                SavingsTransfer = "Sparen",
+                TransitPass = "Monatskarte",
+                Gym = "Fitnessstudio"
+            }
+        };
 
     private static List<Category> CreateCategories(Labels labels) =>
     [
@@ -198,9 +285,13 @@ public static class ScreenshotDemoFixture
         }
     ];
 
-    private static List<Account> CreateAccounts(DateTime today, Labels labels)
+    /// <summary>Opening balances are derived, so today's balances stay the same on every capture day.</summary>
+    private static List<Account> CreateAccounts(DateTime today, List<Transaction> transactions, Labels labels)
     {
-        var openingDate = new DateTime(today.Year, today.Month, 1);
+        var openingDate = new DateTime(today.Year, today.Month, 1).AddMonths(1 - HistoryMonths);
+        decimal Booked(string accountId) => transactions
+            .Where(t => t.AccountId == accountId)
+            .Sum(t => t.Typ == TransactionType.Einnahme ? Math.Abs(t.Betrag) : -Math.Abs(t.Betrag));
 
         return
         [
@@ -210,7 +301,7 @@ public static class ScreenshotDemoFixture
                 Name = labels.GiroAccount,
                 Type = AccountType.Girokonto,
                 SystemKey = SystemAccountKeys.Default,
-                OpeningBalance = 2847.50m,
+                OpeningBalance = 4318.60m - Booked(Ids.GiroAccount),
                 OpeningBalanceDate = openingDate
             },
             new Account
@@ -218,36 +309,83 @@ public static class ScreenshotDemoFixture
                 Id = Ids.SavingsAccount,
                 Name = labels.SavingsAccount,
                 Type = AccountType.Tagesgeld,
-                OpeningBalance = 12_500m,
+                OpeningBalance = 12_500m - Booked(Ids.SavingsAccount),
                 OpeningBalanceDate = openingDate
             }
         ];
     }
 
+    /// <summary>Six months for the trend chart; the current month only holds what is booked by today.</summary>
     private static List<Transaction> CreateTransactions(
         DateTime today,
         IReadOnlyDictionary<string, string> categoryIds,
-        string giroAccountId,
         Labels labels)
     {
         var currentMonth = new DateTime(today.Year, today.Month, 1);
-        var previousMonth = currentMonth.AddMonths(-1);
+        var transactions = new List<Transaction>();
 
-        return
-        [
-            Tx("screenshot-tx-gehalt-cur", 4200m, labels.Gehalt, currentMonth, categoryIds[SystemCategoryKeys.Gehalt], TransactionType.Einnahme, giroAccountId),
-            Tx("screenshot-tx-miete-cur", -950m, labels.Miete, currentMonth.AddDays(2), categoryIds[SystemCategoryKeys.Wohnen], TransactionType.Ausgabe, giroAccountId),
-            Tx("screenshot-tx-rewe", -67.40m, "REWE", currentMonth.AddDays(4), categoryIds[SystemCategoryKeys.Lebensmittel], TransactionType.Ausgabe, giroAccountId),
-            Tx("screenshot-tx-shell", -45.20m, "Shell", currentMonth.AddDays(7), categoryIds[SystemCategoryKeys.Transport], TransactionType.Ausgabe, giroAccountId),
-            Tx("screenshot-tx-netflix", -12.99m, "Netflix", currentMonth.AddDays(9), categoryIds[SystemCategoryKeys.Unterhaltung], TransactionType.Ausgabe, giroAccountId),
-            Tx("screenshot-tx-apotheke", -23.50m, labels.Apotheke, currentMonth.AddDays(10), categoryIds[SystemCategoryKeys.Gesundheit], TransactionType.Ausgabe, giroAccountId),
-            Tx("screenshot-tx-cafe", -8.90m, labels.CafeAmMarkt, today, categoryIds[SystemCategoryKeys.Sonstiges], TransactionType.Ausgabe, giroAccountId),
+        // One amount per month, oldest first; the last one is the current month. 0 = no booking.
+        void Add(string key, string title, string category, int day, decimal[] amounts, string? recurringId = null)
+        {
+            for (var index = 0; index < HistoryMonths; index++)
+            {
+                var back = HistoryMonths - 1 - index;
+                var date = currentMonth.AddMonths(-back).AddDays(day - 1);
+                if (amounts[index] == 0m || date > today)
+                    continue;
+                var type = amounts[index] > 0 ? TransactionType.Einnahme : TransactionType.Ausgabe;
+                var transaction = Tx($"screenshot-tx-{key}-{back}", amounts[index], title, date, categoryIds[category], type, Ids.GiroAccount);
+                transaction.DauerauftragId = recurringId;
+                transactions.Add(transaction);
+            }
+        }
 
-            Tx("screenshot-tx-gehalt-prev", 4200m, labels.Gehalt, previousMonth, categoryIds[SystemCategoryKeys.Gehalt], TransactionType.Einnahme, giroAccountId),
-            Tx("screenshot-tx-miete-prev", -950m, labels.Miete, previousMonth.AddDays(2), categoryIds[SystemCategoryKeys.Wohnen], TransactionType.Ausgabe, giroAccountId),
-            Tx("screenshot-tx-edeka", -82.30m, "EDEKA", previousMonth.AddDays(5), categoryIds[SystemCategoryKeys.Lebensmittel], TransactionType.Ausgabe, giroAccountId),
-            Tx("screenshot-tx-db", -89.00m, labels.DeutscheBahn, previousMonth.AddDays(12), categoryIds[SystemCategoryKeys.Transport], TransactionType.Ausgabe, giroAccountId)
-        ];
+        void AddSaving(string key, string goalId, decimal amount)
+        {
+            for (var back = HistoryMonths - 1; back >= 0; back--)
+            {
+                var date = currentMonth.AddMonths(-back).AddDays(3);
+                if (date > today)
+                    continue;
+                foreach (var type in new[] { TransactionType.Ausgabe, TransactionType.Einnahme })
+                {
+                    var incoming = type == TransactionType.Einnahme;
+                    var leg = Tx($"screenshot-tx-{key}-{back}-{(incoming ? "in" : "out")}", amount, labels.SavingsTransfer, date,
+                        string.Empty, type, incoming ? Ids.SavingsAccount : Ids.GiroAccount);
+                    leg.IsTransfer = true;
+                    leg.TransferGroupId = $"screenshot-transfer-{key}-{back}";
+                    leg.SparZielId = incoming ? goalId : null;
+                    transactions.Add(leg);
+                }
+            }
+        }
+
+        static decimal[] Monthly(decimal amount) => Enumerable.Repeat(amount, HistoryMonths).ToArray();
+
+        Add("salary", labels.Gehalt, SystemCategoryKeys.Gehalt, 3, Monthly(Salary), Ids.RecurringSalary);
+        Add("rent", labels.Miete, SystemCategoryKeys.Wohnen, 3, Monthly(-950m), Ids.RecurringMiete);
+        Add("electricity", labels.Electricity, SystemCategoryKeys.Wohnen, 3, Monthly(-78.50m), Ids.RecurringElectricity);
+        Add("internet", labels.Internet, SystemCategoryKeys.Wohnen, 3, Monthly(-39.90m), Ids.RecurringInternet);
+        Add("streaming", "Netflix", SystemCategoryKeys.Unterhaltung, 3, Monthly(-12.99m), Ids.RecurringStreaming);
+        Add("transit", labels.TransitPass, SystemCategoryKeys.Transport, 3, Monthly(-63m), Ids.RecurringTransit);
+        Add("gym", labels.Gym, SystemCategoryKeys.Gesundheit, 3, Monthly(-29.90m), Ids.RecurringGym);
+
+        Add("market-1", labels.Supermarket, SystemCategoryKeys.Lebensmittel, 5, [-84.10m, -91.35m, -78.60m, -96.20m, -88.45m, -67.40m]);
+        Add("fuel", labels.Fuel, SystemCategoryKeys.Transport, 6, [-58.30m, -61.90m, -54.75m, -63.40m, -49.80m, -45.20m]);
+        Add("market-2", labels.Discounter, SystemCategoryKeys.Lebensmittel, 7, [-42.80m, -51.15m, -47.30m, -55.90m, -46.70m, -31.85m]);
+        Add("cinema", labels.Cinema, SystemCategoryKeys.Unterhaltung, 11, [-24.00m, -38.50m, 0m, -26.00m, -41.50m, -24.00m]);
+        Add("pharmacy", labels.Apotheke, SystemCategoryKeys.Gesundheit, 12, [-18.20m, 0m, -31.40m, -14.90m, -23.50m, -12.80m]);
+        Add("market-3", labels.Supermarket, SystemCategoryKeys.Lebensmittel, 15, [-93.40m, -88.70m, -102.15m, -97.60m, -82.30m, -86.90m]);
+        Add("train", labels.Train, SystemCategoryKeys.Transport, 18, [-39.90m, -89.00m, -29.90m, -59.90m, -39.90m, -49.90m]);
+        Add("clothing", labels.Clothing, SystemCategoryKeys.Sonstiges, 20, [-129.00m, -45.90m, -84.50m, -64.90m, -79.90m, -59.90m]);
+        Add("market-4", labels.Supermarket, SystemCategoryKeys.Lebensmittel, 25, [-108.60m, -97.20m, -91.80m, -112.40m, -94.60m, -98.30m]);
+
+        AddSaving("holiday", Ids.SparZielUrlaub, 250m);
+        AddSaving("emergency", Ids.SparZielEmergency, 300m);
+
+        transactions.Add(Tx("screenshot-tx-cafe", -8.90m, labels.CafeAmMarkt, today,
+            categoryIds[SystemCategoryKeys.Sonstiges], TransactionType.Ausgabe, Ids.GiroAccount));
+        return transactions;
     }
 
     private static Transaction Tx(
@@ -297,38 +435,24 @@ public static class ScreenshotDemoFixture
         return
         [
             Recurring(Ids.RecurringMiete, labels.Miete, -950m, SystemCategoryKeys.Wohnen),
-            Recurring("screenshot-rec-salary", labels.Gehalt, 4200m, SystemCategoryKeys.Gehalt),
-            Recurring("screenshot-rec-electricity", labels.Electricity, -78.50m, SystemCategoryKeys.Wohnen, variable: true),
-            Recurring("screenshot-rec-internet", labels.Internet, -39.90m, SystemCategoryKeys.Wohnen),
-            Recurring("screenshot-rec-streaming", "Netflix", -12.99m, SystemCategoryKeys.Unterhaltung)
+            Recurring(Ids.RecurringSalary, labels.Gehalt, Salary, SystemCategoryKeys.Gehalt),
+            Recurring(Ids.RecurringElectricity, labels.Electricity, -78.50m, SystemCategoryKeys.Wohnen, variable: true),
+            Recurring(Ids.RecurringInternet, labels.Internet, -39.90m, SystemCategoryKeys.Wohnen),
+            Recurring(Ids.RecurringStreaming, "Netflix", -12.99m, SystemCategoryKeys.Unterhaltung),
+            Recurring(Ids.RecurringTransit, labels.TransitPass, -63m, SystemCategoryKeys.Transport),
+            Recurring(Ids.RecurringGym, labels.Gym, -29.90m, SystemCategoryKeys.Gesundheit)
         ];
     }
 
-    private static List<CategoryBudget> CreateBudgets(
-        IReadOnlyDictionary<string, string> categoryIds,
-        DateTime today) =>
+    // Default budgets (no month): the review of the previous month needs them too.
+    private static List<CategoryBudget> CreateBudgets(IReadOnlyDictionary<string, string> categoryIds) =>
     [
-        new CategoryBudget
-        {
-            Id = Ids.BudgetLebensmittel,
-            KategorieId = categoryIds[SystemCategoryKeys.Lebensmittel],
-            Betrag = 400m,
-            Monat = today.Month,
-            Jahr = today.Year
-        },
-        new CategoryBudget
-        {
-            Id = "screenshot-budget-transport", KategorieId = categoryIds[SystemCategoryKeys.Transport],
-            Betrag = 150m, Monat = today.Month, Jahr = today.Year
-        },
-        new CategoryBudget
-        {
-            Id = "screenshot-budget-entertainment", KategorieId = categoryIds[SystemCategoryKeys.Unterhaltung],
-            Betrag = 100m, Monat = today.Month, Jahr = today.Year
-        }
+        new() { Id = Ids.BudgetLebensmittel, KategorieId = categoryIds[SystemCategoryKeys.Lebensmittel], Betrag = 400m },
+        new() { Id = "screenshot-budget-transport", KategorieId = categoryIds[SystemCategoryKeys.Transport], Betrag = 200m },
+        new() { Id = "screenshot-budget-entertainment", KategorieId = categoryIds[SystemCategoryKeys.Unterhaltung], Betrag = 100m }
     ];
 
-    private static List<SparZiel> CreateSparZiele(DateTime today, Labels labels) =>
+    private static List<SparZiel> CreateSparZiele(DateTime today, List<Transaction> transactions, Labels labels) =>
     [
         new SparZiel
         {
@@ -336,14 +460,14 @@ public static class ScreenshotDemoFixture
             Titel = labels.Urlaub,
             Icon = "🏖️",
             ZielBetrag = 5000m,
-            AktuellerBetrag = 2800m,
+            AktuellerBetrag = 2800m - Linked(transactions, Ids.SparZielUrlaub),
             Faelligkeitsdatum = new DateTime(today.Year + 1, 6, 1),
             MonatlicheSparrate = 250m
         },
         new SparZiel
         {
-            Id = "screenshot-spar-emergency", Titel = labels.EmergencyFund, Icon = "🛟",
-            ZielBetrag = 10000m, AktuellerBetrag = 6500m,
+            Id = Ids.SparZielEmergency, Titel = labels.EmergencyFund, Icon = "🛟",
+            ZielBetrag = 10000m, AktuellerBetrag = 6500m - Linked(transactions, Ids.SparZielEmergency),
             MonatlicheSparrate = 300m, Faelligkeitsdatum = today.AddYears(1)
         },
         new SparZiel
@@ -353,4 +477,7 @@ public static class ScreenshotDemoFixture
             MonatlicheSparrate = 150m, Faelligkeitsdatum = today.AddMonths(9)
         }
     ];
+
+    private static decimal Linked(List<Transaction> transactions, string goalId) =>
+        transactions.Where(t => t.SparZielId == goalId).Sum(t => t.Betrag);
 }

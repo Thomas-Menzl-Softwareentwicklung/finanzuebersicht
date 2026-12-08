@@ -75,6 +75,8 @@ public class PrepareCsvImportUseCaseTests
     [Theory]
     [InlineData("de-DE")]
     [InlineData("en-US")]
+    [InlineData("es-ES")]
+    [InlineData("fr-FR")]
     public async Task Prepare_ScreenshotCsv_UsesRealProfileAndProducesPreview(string language)
     {
         var useCase = BuildPrepare(new InMemoryCsvImportProfileStore(), EmptyRepo());

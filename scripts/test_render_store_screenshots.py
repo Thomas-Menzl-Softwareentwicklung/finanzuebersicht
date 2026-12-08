@@ -14,26 +14,39 @@ class StoreScreenshotTests(unittest.TestCase):
         for locale in renderer.LOCALES:
             folder = root / locale
             folder.mkdir(parents=True)
-            for name in ["01-dashboard", "08-accounts", "09-import", "02-transactions", "04-recurring", "06-savings", "03-quick-expense"]:
+            for name in ["01-dashboard", "10-month-review", "11-fixed-costs", "08-accounts", "09-import", "02-transactions", "06-savings"]:
                 Image.new("RGB", (1280, 800), "#447766").save(folder / (name + ".png"))
 
-    def test_renders_both_languages_and_keeps_raw_dimensions_and_content(self):
+    def test_renders_all_languages_and_keeps_raw_dimensions_and_content(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             self.captures(root / "raw")
             count = renderer.render(root / "raw", root / "store")
-            self.assertEqual(count, 14)
+            self.assertEqual(count, 28)
             for locale in renderer.LOCALES:
                 files = sorted((root / "store" / locale).glob("*.png"))
                 self.assertEqual(len(files), 7)
-                self.assertIn("accounts", files[1].name)
-                self.assertIn("import", files[2].name)
+                self.assertIn("month-review", files[1].name)
+                self.assertIn("fixed-costs", files[2].name)
                 self.assertFalse(any("settings" in f.name for f in files))
                 with Image.open(files[0]) as image:
                     self.assertEqual(image.size, (1280, 800))
                     self.assertEqual(image.getpixel((640, 500)), (68, 119, 102))
             with Image.open(root / "raw/de-DE/01-dashboard.png") as raw:
                 self.assertEqual(raw.getpixel((0, 0)), (68, 119, 102))
+
+    def test_cashflow_is_labelled_as_pro_only_where_it_is_visible(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            for prefix in ("iPhone 17-", "iPad Pro 13-inch (M5)-", ""):
+                for locale in renderer.LOCALES:
+                    (root / locale).mkdir(exist_ok=True)
+                    for source in ["01-dashboard", "10-month-review", "11-fixed-costs", "08-accounts", "09-import", "02-transactions", "06-savings"]:
+                        Image.new("RGB", (64, 40)).save(root / locale / f"{prefix}{source}.png")
+            storyboard = renderer.json.loads((renderer.ROOT / "fastlane/screenshot-storyboard.json").read_text())
+            for _, file, _, caption in renderer.prepare_jobs(root, storyboard):
+                if "fixed-costs" in file.name:
+                    self.assertEqual("feature" in caption, not file.name.startswith("iPhone"), file.name)
 
     def test_transparent_window_corners_use_composition_background(self):
         with tempfile.TemporaryDirectory() as temp:

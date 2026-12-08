@@ -9,7 +9,9 @@ devices([
 
 languages([
   "de-DE",
-  "en-US"
+  "en-US",
+  "es-ES",
+  "fr-FR"
 ])
 
 scheme("FinanzuebersichtUITests")
@@ -21,6 +23,9 @@ output_directory("./fastlane/screenshots")
 clear_previous_screenshots(true)
 
 override_status_bar(true)
+
+# The iPad status bar shows the date in the simulator language, not the app language.
+localize_simulator(true)
 
 launch_arguments(["--screenshot-demo"])
 

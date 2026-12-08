@@ -673,12 +673,12 @@ Veuillez redémarrer l’app.</value></data>
   <data name="AppLock_SaveError" xml:space="preserve"><value>Le réglage n’a pas pu être enregistré.</value></data>
   <data name="AppLock_UpdateError" xml:space="preserve"><value>Le verrouillage de l’app n’a pas pu être mis à jour en toute sécurité. Veuillez redémarrer l’app.</value></data>
   <!-- 1.28 Monatsrückblick und Mitteilungen -->
-  <data name="Notif_MonthReview_Title" xml:space="preserve"><value>Ton bilan mensuel est prêt</value></data>
-  <data name="Notif_MonthReview_Body" xml:space="preserve"><value>Découvre comment s'est passé ton mois dernier.</value></data>
-  <data name="Notif_PermissionDenied" xml:space="preserve"><value>Les notifications sont désactivées pour Finanzübersicht. Tu peux les autoriser dans les réglages du système.</value></data>
+  <data name="Notif_MonthReview_Title" xml:space="preserve"><value>Votre bilan mensuel est prêt</value></data>
+  <data name="Notif_MonthReview_Body" xml:space="preserve"><value>Découvrez comment s'est passé votre mois dernier.</value></data>
+  <data name="Notif_PermissionDenied" xml:space="preserve"><value>Les notifications sont désactivées pour Finanzübersicht. Vous pouvez les autoriser dans les réglages du système.</value></data>
   <data name="Notif_Btn_OpenSystemSettings" xml:space="preserve"><value>Ouvrir les réglages du système</value></data>
   <data name="Review_PageTitle" xml:space="preserve"><value>Bilan mensuel</value></data>
-  <data name="Review_Eyebrow" xml:space="preserve"><value>Ton bilan</value></data>
+  <data name="Review_Eyebrow" xml:space="preserve"><value>Votre bilan</value></data>
   <data name="Review_Saved" xml:space="preserve"><value>Épargné</value></data>
   <data name="Review_Overspent" xml:space="preserve"><value>Dépensé plus que gagné</value></data>
   <data name="Review_Fmt_SavingsRate" xml:space="preserve"><value>{0} % d'épargne</value></data>
@@ -689,12 +689,12 @@ Veuillez redémarrer l’app.</value></data>
   <data name="Review_Fmt_BudgetsKept" xml:space="preserve"><value>{0} sur {1}</value></data>
   <data name="Review_Fmt_BudgetsOver" xml:space="preserve"><value>Dépassés : {0}</value></data>
   <data name="Review_BudgetsAllKept" xml:space="preserve"><value>Tous respectés</value></data>
-  <data name="Review_NoBudgets" xml:space="preserve"><value>Définis des budgets dans Catégories</value></data>
+  <data name="Review_NoBudgets" xml:space="preserve"><value>Définissez des budgets dans Catégories</value></data>
   <data name="Review_GoalsTitle" xml:space="preserve"><value>Objectifs d'épargne</value></data>
   <data name="Review_Fmt_GoalProgress" xml:space="preserve"><value>maintenant {0} %</value></data>
   <data name="Review_GoalReached" xml:space="preserve"><value>Atteint</value></data>
   <data name="Review_NoGoals" xml:space="preserve"><value>Pas encore d'objectif d'épargne</value></data>
-  <data name="Review_CategoriesTitle" xml:space="preserve"><value>Où est passé ton argent</value></data>
+  <data name="Review_CategoriesTitle" xml:space="preserve"><value>Où est passé votre argent</value></data>
   <data name="Review_CategoryNew" xml:space="preserve"><value>nouveau</value></data>
   <data name="Review_Empty" xml:space="preserve"><value>Aucune opération pour ce mois pour l'instant.</value></data>
   <data name="Review_InProgress" xml:space="preserve"><value>Le mois n'est pas terminé, chiffres à ce jour.</value></data>
@@ -703,13 +703,13 @@ Veuillez redémarrer l’app.</value></data>
   <data name="Review_Fmt_ShareTitle" xml:space="preserve"><value>Mon bilan mensuel {0}</value></data>
   <data name="Review_ShareError" xml:space="preserve"><value>L'image n'a pas pu être créée.</value></data>
   <data name="Review_Fmt_DashboardLink" xml:space="preserve"><value>Voir le bilan de {0}</value></data>
-  <data name="Review_Fmt_HintTitle" xml:space="preserve"><value>Ton bilan de {0} est prêt</value></data>
+  <data name="Review_Fmt_HintTitle" xml:space="preserve"><value>Votre bilan de {0} est prêt</value></data>
   <data name="Review_HintBody" xml:space="preserve"><value>Épargne, budgets et objectifs en un coup d'œil.</value></data>
   <data name="Review_HintDismiss" xml:space="preserve"><value>Masquer l'indication</value></data>
   <data name="Onboarding_TitleReviewNotification" xml:space="preserve"><value>Bilan mensuel</value></data>
-  <data name="Onboarding_DescReviewNotification" xml:space="preserve"><value>Le 1er de chaque mois, une notification peut te rappeler ton bilan. Elle reste désactivée tant que tu ne l'actives pas.</value></data>
+  <data name="Onboarding_DescReviewNotification" xml:space="preserve"><value>Le 1er de chaque mois, une notification peut vous rappeler votre bilan. Elle reste désactivée tant que vous ne l'activez pas.</value></data>
   <data name="Onboarding_Btn_EnableReviewNotification" xml:space="preserve"><value>Activer la notification</value></data>
-  <data name="Onboarding_ReviewNotificationOn" xml:space="preserve"><value>Activée. Tu peux la désactiver dans les Réglages.</value></data>
+  <data name="Onboarding_ReviewNotificationOn" xml:space="preserve"><value>Activée. Vous pouvez la désactiver dans les Réglages.</value></data>
   <data name="Stn_Notifications" xml:space="preserve"><value>Notifications</value></data>
   <data name="Stn_NotifMonthReviewHint" xml:space="preserve"><value>Le 1er de chaque mois</value></data>
   <data name="Stn_NotificationsFooter" xml:space="preserve"><value>Les notifications sont planifiées sur cet appareil. Rien n'est envoyé à un serveur.</value></data>

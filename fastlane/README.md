@@ -37,7 +37,7 @@ Render localized Mac store screenshots from existing raw captures
 [bundle exec] fastlane ios screenshots
 ```
 
-Capture raw App Store screenshots (3 devices × 2 locales) and render captions
+Capture raw App Store screenshots (3 devices × 4 locales) and render captions
 
 ### ios screenshots_mac
 
@@ -45,7 +45,7 @@ Capture raw App Store screenshots (3 devices × 2 locales) and render captions
 [bundle exec] fastlane ios screenshots_mac
 ```
 
-Capture Mac Catalyst screenshots (de-DE + en-US, 16:10) into fastlane/screenshots-mac/
+Capture Mac Catalyst screenshots (4 locales, 16:10) into fastlane/screenshots-mac/
 
 ### ios upload_listing
 
