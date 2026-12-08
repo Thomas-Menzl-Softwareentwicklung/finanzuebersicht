@@ -13,6 +13,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 # SCREENSHOT_MAC_APP: capture another Debug build (not the Store channel, it has no demo scenes).
 APP="${SCREENSHOT_MAC_APP:-${HOME}/Applications/Finanzübersicht.app}"
+# SCREENSHOT_MAC_ONLY: recapture single shots, e.g. "de-DE/dashboard fr-FR/month-review".
 OUT="${ROOT}/fastlane/screenshots-mac"
 BUILD=0
 
@@ -85,7 +86,37 @@ activate_app() {
   return 1
 }
 
+# The app can lose focus between activation and capture, so check the image itself:
+# only an active window has a red close button.
+shows_active_window() {
+  SHOT="$1" /usr/bin/swift -e '
+import Cocoa
+guard let data = try? Data(contentsOf: URL(fileURLWithPath: ProcessInfo.processInfo.environment["SHOT"]!)),
+      let image = NSBitmapImageRep(data: data) else { exit(2) }
+for y in stride(from: 0, to: 80, by: 2) {
+  for x in stride(from: 0, to: 100, by: 2) {
+    guard let c = image.colorAt(x: x, y: y)?.usingColorSpace(.sRGB) else { continue }
+    if c.redComponent > 0.8 && c.greenComponent < 0.5 && c.blueComponent < 0.5 { exit(0) }
+  }
+}
+exit(1)
+'
+}
+
 capture_shot() {
+  local attempt
+  for attempt in 1 2 3 4 5; do
+    capture_window "$1"
+    if shows_active_window "$1"; then
+      return 0
+    fi
+    echo "  Window was inactive, retrying ($attempt)" >&2
+  done
+  echo "Only inactive windows captured for $1" >&2
+  return 1
+}
+
+capture_window() {
   local dest="$1"
   activate_app
   sleep 1
@@ -142,10 +173,15 @@ capture_locale() {
     "fixed-costs:11-fixed-costs"; do
     scene="${pair%%:*}"
     name="${pair#*:}"
+    if [[ -n "${SCREENSHOT_MAC_ONLY:-}" && " ${SCREENSHOT_MAC_ONLY} " != *" ${lang}/${scene} "* ]]; then
+      continue
+    fi
     launch_demo "$lang" "$scene"
     capture_shot "${staging}/${name}.png"
   done
-  cp "${staging}/"*.png "$dir/"
+  if compgen -G "${staging}/*.png" >/dev/null; then
+    cp "${staging}/"*.png "$dir/"
+  fi
   rm -r "$staging"
   quit_app
 }
