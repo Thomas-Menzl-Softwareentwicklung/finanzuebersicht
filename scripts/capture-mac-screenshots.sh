@@ -119,7 +119,8 @@ capture_shot() {
 capture_window() {
   local dest="$1"
   activate_app
-  sleep 1
+  # The toolbar fades in after the window buttons turn active.
+  sleep 2.5
   local wid
   wid="$(window_id)" || {
     echo "Could not resolve CGWindowID for Finanzübersicht" >&2
