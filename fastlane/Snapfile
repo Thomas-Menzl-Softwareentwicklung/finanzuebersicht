@@ -9,7 +9,9 @@ devices([
 
 languages([
   "de-DE",
-  "en-US"
+  "en-US",
+  "es-ES",
+  "fr-FR"
 ])
 
 scheme("FinanzuebersichtUITests")

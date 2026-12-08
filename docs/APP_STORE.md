@@ -151,7 +151,7 @@ Siehe `MONETIZATION.md`. Kurz: Direct = immer Pro, kein Sync. Store = Free-Limit
 
 ## Screenshot-Automatisierung
 
-Lokal App-Store-Screenshots (iPhone + iPad, `de-DE` + `en-US`) und ausgewählte DE-Mac-Captures fürs README erzeugen. Rohdaten unter `fastlane/screenshots/` und `fastlane/screenshots-mac/` sind **gitignored**; kuratierte README-PNGs liegen in `docs/screenshots/`.
+Lokal App-Store-Screenshots (iPhone + iPad, `de-DE`, `en-US`, `es-ES`, `fr-FR`) und ausgewählte DE-Mac-Captures fürs README erzeugen. Rohdaten unter `fastlane/screenshots/` und `fastlane/screenshots-mac/` sind **gitignored**; kuratierte README-PNGs liegen in `docs/screenshots/`.
 
 ### Voraussetzungen
 
@@ -170,7 +170,7 @@ xcrun simctl install booted \
   Finanzuebersicht/bin/Debug/net10.0-ios/iossimulator-arm64/Finanzübersicht.app
 ```
 
-2. **Screenshots aufnehmen** (fastlane snapshot, 9 Rohaufnahmen × 3 Geräte × 2 Sprachen; daraus 7 Store-Motive pro Gerät/Sprache — iPhone 17 Pro Max für ASC **6,9″** / skaliert **6,5″**, iPhone 17 für 6,3″, iPad Pro 13″):
+2. **Screenshots aufnehmen** (fastlane snapshot, 11 Rohaufnahmen × 3 Geräte × 4 Sprachen; daraus 7 Store-Motive pro Gerät/Sprache — iPhone 17 Pro Max für ASC **6,9″** / skaliert **6,5″**, iPhone 17 für 6,3″, iPad Pro 13″):
 
 ```bash
 bundle exec fastlane screenshots
@@ -196,7 +196,7 @@ Demo-Daten: Launch-Argument `--screenshot-demo` (nur Debug; isolierter Demo-Pfad
 
 ### Store-Bilder mit Nutzenüberschriften (ab 1.25)
 
-`fastlane screenshots` baut die aktuelle Debug-App automatisch, installiert sie auf den drei konfigurierten Simulatoren, erstellt neun Rohaufnahmen pro Sprache/Gerät und rendert sieben Store-Bilder. Die Simulatorarchitektur wird passend zum Ruby-Host gewählt (`iossimulator-x64` auf Intel, `iossimulator-arm64` auf Apple Silicon). Bei Rosetta oder abweichenden Setups kann `SCREENSHOT_SIMULATOR_RID` explizit gesetzt werden. Die Simulator-Bridges und das Widget werden für Intel und Apple Silicon gebaut; Geräte-/Store-Artefakte bleiben ARM64. Alle Store-Motive zeigen die App selbst.
+`fastlane screenshots` baut die aktuelle Debug-App automatisch, installiert sie auf den drei konfigurierten Simulatoren, erstellt elf Rohaufnahmen pro Sprache/Gerät und rendert sieben Store-Bilder. Die Simulatorarchitektur wird passend zum Ruby-Host gewählt (`iossimulator-x64` auf Intel, `iossimulator-arm64` auf Apple Silicon). Bei Rosetta oder abweichenden Setups kann `SCREENSHOT_SIMULATOR_RID` explizit gesetzt werden. Die Simulator-Bridges und das Widget werden für Intel und Apple Silicon gebaut; Geräte-/Store-Artefakte bleiben ARM64. Alle Store-Motive zeigen die App selbst.
 
 Voraussetzung für den Bild-Renderer:
 
@@ -218,7 +218,7 @@ bundle exec fastlane render_store_screenshots_mac
 
 Rohdaten bleiben in `fastlane/screenshots/` bzw. `fastlane/screenshots-mac/`. Die Upload-Lanes rendern vor dem Upload erneut und verwenden ausschließlich `fastlane/screenshots-store/` bzw. `fastlane/screenshots-mac-store/`. Text-only-Lanes verändern keine Bilder. Alle vier Verzeichnisse sind gitignored. README-Skripte greifen weiterhin auf Rohdaten zu.
 
-Store-Reihenfolge: Dashboard, Konten, CSV-Vorschau (Pro), Transaktionen, wiederkehrende Zahlungen, Sparziele (mehrere mit Pro), ausgefüllte Schnellerfassung. Die Rohaufnahmen von Kategorien/Einstellungen bleiben für README und interne Prüfung erhalten, gelangen aber nicht in das Store-Set.
+Store-Reihenfolge: Dashboard, Monatsrückblick, Fixkosten, Konten, CSV-Vorschau (Pro), Transaktionen, Sparziele (mehrere mit Pro). Jedes Motiv, das eine Pro-Funktion zeigt, trägt einen Hinweis: `feature` gilt überall, `featureWide` nur für iPad und Mac (dort steht die Cashflow-Vorschau neben den Fixkosten). Die Rohaufnahmen von Schnellerfassung/Daueraufträgen/Kategorien/Einstellungen bleiben für README und interne Prüfung erhalten, gelangen aber nicht in das Store-Set.
 
 Die CSV-Vorschau verwendet im isolierten **Debug-/Nicht-Store-Demomodus** einen fiktiven CSV-Stream und durchläuft die echte Import-Pipeline. Es wird nichts importiert. Die Daten des normalen App-Profils bleiben unberührt. Mac-Aufnahmen warten auf eine Bereitschaftsmarkierung nach Seitennavigation/Datenladen und wählen das größte normale App-Fenster, keine Tooltips.
 

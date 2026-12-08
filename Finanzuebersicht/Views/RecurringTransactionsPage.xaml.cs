@@ -103,6 +103,9 @@ public partial class RecurringTransactionsPage : BaseContentPage
             Preferences.Default.Set(SegmentPreferenceKey, segment.ToString());
     }
 
+    internal void ShowForScreenshot(bool fixedCosts) =>
+        ShowSegment(fixedCosts ? PlanungSegmentKind.Fixkosten : PlanungSegmentKind.Dauerauftraege, persist: false);
+
     void CollapseRightColumn()
     {
         PlanungGrid.ColumnDefinitions[1].Width = 0;

@@ -11,7 +11,8 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-APP="${HOME}/Applications/Finanzübersicht.app"
+# SCREENSHOT_MAC_APP: capture another Debug build (not the Store channel, it has no demo scenes).
+APP="${SCREENSHOT_MAC_APP:-${HOME}/Applications/Finanzübersicht.app}"
 OUT="${ROOT}/fastlane/screenshots-mac"
 BUILD=0
 
@@ -35,9 +36,10 @@ if [[ ! -d "$APP" ]]; then
   exit 1
 fi
 
+# Only the demo instance: an installed App Store copy has the same name and bundle id.
 quit_app() {
-  osascript -e 'tell application "Finanzübersicht" to quit' 2>/dev/null || true
-  sleep 1
+  pkill -f "Contents/MacOS/Finanzuebersicht --screenshot-demo" 2>/dev/null || true
+  sleep 1.5
 }
 
 # CGWindowID of the front Finanzübersicht window (for screencapture -l).
@@ -68,21 +70,25 @@ exit(2)
 '
 }
 
+# An inactive window has grey buttons and a faded toolbar, so never capture one.
 activate_app() {
-  osascript <<'EOF'
-tell application "Finanzübersicht" to activate
-tell application "System Events"
-  tell process "Finanzübersicht"
-    set frontmost to true
-  end tell
-end tell
-EOF
+  local pid i
+  pid="$(pgrep -f "Contents/MacOS/Finanzuebersicht --screenshot-demo" | head -1)"
+  for i in $(seq 1 20); do
+    if [[ "$(lsappinfo info -only pid "$(lsappinfo front)")" == *"=${pid}" ]]; then
+      return 0
+    fi
+    osascript -e "tell application \"System Events\" to set frontmost of (first process whose unix id is ${pid}) to true" >/dev/null 2>&1 || open "$APP"
+    sleep 0.5
+  done
+  echo "Could not bring the demo app to the front" >&2
+  return 1
 }
 
 capture_shot() {
   local dest="$1"
   activate_app
-  sleep 0.4
+  sleep 1
   local wid
   wid="$(window_id)" || {
     echo "Could not resolve CGWindowID for Finanzübersicht" >&2
@@ -131,7 +137,9 @@ capture_locale() {
     "savings:06-savings" \
     "settings:07-settings" \
     "accounts:08-accounts" \
-    "import:09-import"; do
+    "import:09-import" \
+    "month-review:10-month-review" \
+    "fixed-costs:11-fixed-costs"; do
     scene="${pair%%:*}"
     name="${pair#*:}"
     launch_demo "$lang" "$scene"
@@ -145,7 +153,9 @@ capture_locale() {
 mkdir -p "$OUT"
 capture_locale "de-DE"
 capture_locale "en-US"
+capture_locale "es-ES"
+capture_locale "fr-FR"
 
-echo "Done. Raw PNGs under ${OUT}/{de-DE,en-US}/"
+echo "Done. Raw PNGs under ${OUT}/{de-DE,en-US,es-ES,fr-FR}/"
 echo "Render store images: bundle exec fastlane render_store_screenshots_mac"
 echo "README: ./scripts/copy-readme-screenshots-mac.sh"

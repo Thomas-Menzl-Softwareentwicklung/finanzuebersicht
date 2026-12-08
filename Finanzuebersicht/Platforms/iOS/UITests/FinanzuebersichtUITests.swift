@@ -54,7 +54,8 @@ final class FinanzuebersichtUITests: XCTestCase {
         // Transaction titles like REWE live on the Transactions tab.
         let dashboardMarkers = [
             "Lebensmittel", "Wohnen", "Transport", "Girokonto", "Gehalt",
-            "Groceries", "Housing", "Transport", "Checking", "Salary"
+            "Groceries", "Housing", "Transport", "Checking", "Salary",
+            "Alimentación", "Vivienda", "Alimentation", "Logement"
         ]
         if waitForAnyMarker(dashboardMarkers, in: app, timeout: 20) {
             return
@@ -92,8 +93,8 @@ final class FinanzuebersichtUITests: XCTestCase {
     private func waitForSavingsCardLayout(in app: XCUIApplication) {
         // Require the full accessible card, not just a page title or a single label.
         let predicate = NSPredicate(format:
-            "(label CONTAINS %@ OR label CONTAINS %@) AND label CONTAINS %@",
-            "Urlaub 2027", "Vacation 2027", "56")
+            "(label CONTAINS %@ OR label CONTAINS %@ OR label CONTAINS %@ OR label CONTAINS %@) AND label CONTAINS %@",
+            "Urlaub 2027", "Vacation 2027", "Vacaciones 2027", "Vacances 2027", "56")
         let card = app.descendants(matching: .any).matching(predicate).firstMatch
         XCTAssertTrue(card.waitForExistence(timeout: elementTimeout))
         let laidOut = NSPredicate { _, _ in card.exists && card.frame.height >= 100 }
@@ -290,11 +291,11 @@ final class FinanzuebersichtUITests: XCTestCase {
         snapshot("01-dashboard")
 
         open("transactions", waitingFor: "page.transactions")
-        XCTAssertTrue(waitForAnyMarker(["REWE", "Gehalt", "Miete", "Salary", "Rent"], in: app, timeout: 15))
+        XCTAssertTrue(waitForAnyMarker(["REWE", "Gehalt", "Miete", "Salary", "Rent", "Supermercado", "Supermarché"], in: app, timeout: 15))
         snapshot("02-transactions")
 
         open("quick-expense", waitingFor: "page.quick-expense")
-        XCTAssertTrue(waitForAnyMarker(["Kaffee und Kuchen", "Coffee and cake"], in: app, timeout: 15))
+        XCTAssertTrue(waitForAnyMarker(["Kaffee und Kuchen", "Coffee and cake", "Café y tarta", "Café et gâteau"], in: app, timeout: 15))
         snapshot("03-quick-expense")
 
         open("recurring", waitingFor: "page.recurring")
@@ -317,11 +318,21 @@ final class FinanzuebersichtUITests: XCTestCase {
         snapshot("07-settings")
 
         open("accounts", waitingFor: "page.management")
-        XCTAssertTrue(waitForAnyMarker(["Girokonto", "Checking Account"], in: app, timeout: 10))
+        XCTAssertTrue(waitForAnyMarker(["Girokonto", "Checking Account", "Cuenta corriente", "Compte courant"], in: app, timeout: 10))
         snapshot("08-accounts")
 
         open("import", waitingFor: "page.import-preview")
         XCTAssertTrue(waitForAnyMarker(["REWE", "Netflix"], in: app, timeout: 15))
         snapshot("09-import")
+
+        open("month-review", waitingFor: "page.month-review")
+        XCTAssertTrue(waitForAnyMarker(["Wohnen", "Housing", "Vivienda", "Logement"], in: app, timeout: 15))
+        snapshot("10-month-review")
+
+        open("fixed-costs", waitingFor: "page.recurring")
+        XCTAssertTrue(waitForAnyMarker(["Fixkosten, ", "Fixed costs, ", "Gastos fijos, ", "Charges fixes, "], in: app, timeout: 15),
+                      "The fixed costs segment must be selected")
+        XCTAssertTrue(waitForAnyMarker(["Miete", "Rent", "Alquiler", "Loyer"], in: app, timeout: 15))
+        snapshot("11-fixed-costs")
     }
 }

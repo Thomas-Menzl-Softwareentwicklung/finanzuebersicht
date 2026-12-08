@@ -21,6 +21,8 @@ public class ScreenshotDemoLaunchOptionsTests
     [InlineData(true, "accounts", "accounts")]
     [InlineData(true, "import", "import")]
     [InlineData(true, "quick-expense", "quick-expense")]
+    [InlineData(true, "month-review", "month-review")]
+    [InlineData(true, "fixed-costs", "fixed-costs")]
     [InlineData(true, "unknown", null)]
     [InlineData(false, "import", null)]
     public void Scene_IsWhitelistedAndRequiresDemoSession(bool demo, string scene, string? expected)
@@ -132,6 +134,16 @@ public class ScreenshotDemoLaunchOptionsTests
         {
             ScreenshotDemoLaunchOptions.CommandLineArgsOverride = null;
         }
+    }
+
+    [Theory]
+    [InlineData("(es-ES)", "es-ES")]
+    [InlineData("(fr-FR)", "fr-FR")]
+    public void TryGetRequestedCulture_SupportsSpanishAndFrench(string argument, string expected)
+    {
+        ScreenshotDemoLaunchOptions.CommandLineArgsOverride = () => ["Finanzuebersicht", "-AppleLanguages", argument];
+        try { Assert.Equal(expected, ScreenshotDemoLaunchOptions.TryGetRequestedCulture()?.Name); }
+        finally { ScreenshotDemoLaunchOptions.CommandLineArgsOverride = null; }
     }
 
     [Fact]

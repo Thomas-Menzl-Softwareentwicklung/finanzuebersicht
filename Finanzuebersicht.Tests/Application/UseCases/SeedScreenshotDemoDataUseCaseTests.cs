@@ -1,4 +1,5 @@
 using System.Globalization;
+using Finanzuebersicht.Application.UseCases.Dashboard;
 using Finanzuebersicht.Application.UseCases.ScreenshotDemo;
 using Finanzuebersicht.Constants;
 using Finanzuebersicht.Core.Services;
@@ -70,7 +71,7 @@ public class SeedScreenshotDemoDataUseCaseTests
         Assert.Contains(categoryList, c => c.SystemKey == SystemCategoryKeys.Lebensmittel);
 
         var transactionList = capturedTransactions!.ToList();
-        Assert.InRange(transactionList.Count, 8, 12);
+        Assert.True(transactionList.Count >= 40);
         Assert.Contains(transactionList, t => t.Typ == TransactionType.Einnahme);
         Assert.Contains(transactionList, t => t.Typ == TransactionType.Ausgabe);
         Assert.Contains(transactionList, t => t.Datum.Month == FixedToday.Month && t.Datum.Year == FixedToday.Year);
@@ -110,6 +111,8 @@ public class SeedScreenshotDemoDataUseCaseTests
     [Theory]
     [InlineData("de-DE")]
     [InlineData("en-US")]
+    [InlineData("es-ES")]
+    [InlineData("fr-FR")]
     public void Fixture_ShowsSeveralRealisticPlanningExamples(string culture)
     {
         var snapshot = ScreenshotDemoFixture.Create(new FixedClock(FixedToday), new CultureInfo(culture));
@@ -125,6 +128,57 @@ public class SeedScreenshotDemoDataUseCaseTests
             Assert.Contains(snapshot.Categories, c => c.Id == r.KategorieId);
         });
         Assert.All(snapshot.SparZiele, goal => Assert.InRange(goal.AktuellerBetrag, 1m, goal.ZielBetrag));
+    }
+
+    [Theory]
+    [InlineData("es-ES", "Cuenta corriente", "Nómina", "Vacaciones 2027")]
+    [InlineData("fr-FR", "Compte courant", "Salaire", "Vacances 2027")]
+    public void Fixture_Create_UsesSpanishAndFrenchNames(string culture, string account, string salary, string goal)
+    {
+        var snapshot = ScreenshotDemoFixture.Create(new FixedClock(FixedToday), new CultureInfo(culture));
+
+        Assert.Contains(snapshot.Accounts, a => a.Name == account);
+        Assert.Contains(snapshot.Transactions, t => t.Titel == salary);
+        Assert.Contains(snapshot.SparZiele, s => s.Titel == goal);
+        Assert.DoesNotContain(snapshot.Transactions, t => t.Titel is "REWE" or "EDEKA" or "Deutsche Bahn");
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(8)]
+    [InlineData(31)]
+    public async Task Fixture_FillsSixMonthsReviewAndBudgets_OnAnyDay(int day)
+    {
+        var today = new DateTime(2026, 12, day);
+        var snapshot = ScreenshotDemoFixture.Create(new FixedClock(today));
+        var store = new InMemoryFinanceStore();
+        store.SetCategories(snapshot.Categories);
+        store.SetTransactions(snapshot.Transactions);
+        store.SetBudgets(snapshot.Budgets);
+        store.SetSparZiele(snapshot.SparZiele);
+
+        Assert.All(snapshot.Transactions, t => Assert.True(t.Datum <= today));
+        for (var back = 0; back < 6; back++)
+        {
+            var month = today.AddMonths(-back);
+            Assert.Contains(snapshot.Transactions, t => t.Datum.Year == month.Year && t.Datum.Month == month.Month);
+        }
+
+        var review = await new LoadMonthReviewUseCase(
+            new LoadDashboardMonthUseCase(store, store, store, store), store, store)
+            .ExecuteAsync(new DateTime(2026, 11, 1), today);
+        Assert.InRange(review.Sparquote!.Value, 20m, 45m);
+        Assert.Equal(3, review.BudgetsGesamt);
+        Assert.Contains(review.Sparziele, g => g.BeitragImMonat > 0);
+        Assert.Contains(review.Kategorien, k => k.AenderungProzent > 0);
+        Assert.Contains(review.Kategorien, k => k.AenderungProzent < 0);
+
+        // The UI test and the store image rely on 56 % for the holiday goal.
+        var goal = snapshot.SparZiele[0];
+        var linked = snapshot.Transactions
+            .Where(t => t.SparZielId == goal.Id && t.Typ == TransactionType.Einnahme).Sum(t => t.Betrag);
+        Assert.Equal(2800m, goal.AktuellerBetrag + linked);
     }
 
     [Fact]
