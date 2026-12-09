@@ -245,6 +245,58 @@ platform :ios do
     upload_listing_text_mac
   end
 
+  desc "Final read-only check before submitting for review: ASC builds, texts and screenshots vs develop (iOS + Mac)"
+  desc "Options: ipa:<path> mac_pkg:<path> version:<1.28.10> sheets:<dir>. Nothing in ASC is changed."
+  lane :release_check do |options|
+    require_asc_api_key!
+    require "spaceship"
+    require "json"
+    sh("git", "-C", REPO_ROOT, "fetch", "--quiet", "origin")
+    Spaceship::ConnectAPI.token = Spaceship::ConnectAPI::Token.from_json_file(ASC_API_KEY_PATH)
+    app = Spaceship::ConnectAPI::App.find(ASC_APP_IDENTIFIER)
+    info = app.fetch_edit_app_info || app.fetch_live_app_info
+    dump = {
+      "app_info" => info.get_app_info_localizations.map do |l|
+        { "locale" => l.locale, "name" => l.name, "subtitle" => l.subtitle, "privacy_url" => l.privacy_policy_url }
+      end,
+      "platforms" => {}
+    }
+    %w[IOS MAC_OS].each do |platform|
+      builds = Spaceship::ConnectAPI::Build.all(app_id: app.id, sort: "-uploadedDate", limit: 3, platform: platform).first(3)
+      version = app.get_edit_app_store_version(platform: platform, includes: "build")
+      UI.user_error!("No editable #{platform} version in App Store Connect") unless version
+      dump["platforms"][platform] = {
+        "builds" => builds.map { |b| { "v" => b.version, "uploaded" => b.uploaded_date, "state" => b.processing_state, "expired" => b.expired } },
+        "version" => { "string" => version.version_string, "state" => version.app_store_state,
+                       "release" => version.release_type, "assigned" => version.build&.version },
+        "locs" => version.get_app_store_version_localizations.to_h do |l|
+          [l.locale, {
+            "description" => l.description, "keywords" => l.keywords, "promotional_text" => l.promotional_text,
+            "release_notes" => l.whats_new, "marketing_url" => l.marketing_url, "support_url" => l.support_url,
+            "shots" => l.get_app_screenshot_sets.to_h do |set|
+              [set.screenshot_display_type, (set.app_screenshots || []).map do |s|
+                { "file" => s.file_name, "md5" => s.source_file_checksum, "w" => s.image_asset&.dig("width"),
+                  "h" => s.image_asset&.dig("height"), "state" => (s.asset_delivery_state || {})["state"] }
+              end]
+            end
+          }]
+        end
+      }
+    end
+    out_dir = File.join(REPO_ROOT, "fastlane/release-check")
+    FileUtils.mkdir_p(out_dir)
+    json_path = File.join(out_dir, "asc.json")
+    File.write(json_path, JSON.pretty_generate(dump))
+
+    args = [ENV.fetch("SCREENSHOT_PYTHON", "python3"), File.join(REPO_ROOT, "scripts/release-check.py"), "--asc", json_path]
+    ipa = options[:ipa] || (File.exist?(STORE_IPA_PATH) ? STORE_IPA_PATH : nil)
+    args += ["--ipa", File.expand_path(ipa)] if ipa
+    args += ["--mac-pkg", File.expand_path(options[:mac_pkg])] if options[:mac_pkg]
+    args += ["--version", options[:version].to_s] if options[:version]
+    args += ["--sheets", File.expand_path(options[:sheets] || File.join(out_dir, "sheets"))]
+    sh(*args)
+  end
+
   desc "Upload the Store IPA to App Store Connect / TestFlight (API key, no Transporter.app, no review)"
   lane :upload_ipa do
     require_asc_api_key!

@@ -136,6 +136,24 @@ Review-Notes liegen unter `fastlane/metadata/review_information/notes.txt` und g
 
 Erstversion: `deliver` crasht sonst beim Laden eines noch nicht existierenden Review-Details (`No data`, [fastlane#20538](https://github.com/fastlane/fastlane/issues/20538)). Die Listing-Lanes überspringen den Attachment-Schritt, solange keine `app_review_attachment_file` gesetzt ist.
 
+## 4a. Finaler Check vor dem Einreichen (Pflicht)
+
+Vor dem Zuordnen des Builds und dem Einreichen zur Prüfung, für iOS und Mac. Liest nur, ändert nichts in ASC:
+
+```bash
+SCREENSHOT_PYTHON=<python mit Pillow> bundle exec fastlane release_check mac_pkg:<pfad>/Finanzuebersicht.pkg
+# optional: ipa:<pfad> (Standard: Store-IPA aus bin/Release), version:1.28.10, sheets:<ordner>
+```
+
+Die Lane holt `origin`, liest Builds, Texte und Screenshots aus App Store Connect und ruft `scripts/release-check.py` auf. Geprüft wird:
+
+- Die App-DLLs in IPA und Mac-Paket tragen den Versionsstempel `<version>+<sha von origin/develop>`; der neueste ASC-Build je Plattform ist genau diese Version, `VALID`, nicht abgelaufen.
+- Alle Texte je Sprache und Plattform (Beschreibung, Werbetext, Keywords, Neuerungen, Links, Untertitel, Datenschutz-Link) sind identisch mit `fastlane/metadata`; Längengrenzen, EULA-Link, Gratis-Grenzen aus `FreeTierLimits.cs`.
+- Jeder Screenshot in ASC ist per MD5 eine Datei aus `fastlane/screenshots-store` bzw. `screenshots-mac-store`, in Dateireihenfolge, 7 pro Satz, Status `COMPLETE`.
+- Alle Links antworten mit 200, und Datenschutz-/Support-Seiten sind in der Sprache des Eintrags.
+
+Danach von Hand: die Kontaktbögen in `fastlane/release-check/sheets/` ansehen (Sprache in Überschrift und Oberfläche, iPad-Datum, aktive Mac-Fenster) und die Texte einmal lesen.
+
 ## 5. Technik-Hinweise StoreKit
 
 - Implementierung: StoreKit **1** (wie Microsoft MAUI BillingService-Sample; StoreKit 2 wartet auf bessere .NET-Swift-Interop).
