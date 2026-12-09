@@ -17,7 +17,7 @@ def main() -> int:
     name = ROOT / "name.txt"
     if name.exists():
         errors.append(f"do not ship {name} (would overwrite ASC display name)")
-    for locale in ("de-DE", "en-US"):
+    for locale in ("de-DE", "en-US", "es-ES", "fr-FR"):
         folder = ROOT / locale
         if not folder.is_dir():
             errors.append(f"missing {folder}")

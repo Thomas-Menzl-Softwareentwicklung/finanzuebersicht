@@ -95,6 +95,16 @@ Upload iOS listing+screenshots then Mac listing texts
 
 Upload iOS+Mac listing texts only (no screenshots)
 
+### ios release_check
+
+```sh
+[bundle exec] fastlane ios release_check
+```
+
+Final read-only check before submitting for review: ASC builds, texts and screenshots vs develop (iOS + Mac)
+
+Options: ipa:<path> mac_pkg:<path> version:<1.28.10> sheets:<dir>. Nothing in ASC is changed.
+
 ### ios upload_ipa
 
 ```sh
