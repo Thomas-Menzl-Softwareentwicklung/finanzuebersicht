@@ -127,13 +127,31 @@ def check_builds(platform: str, builds: list, expected_version: str) -> list[str
     return findings
 
 
-def check_stamps(stamps: dict, expected_version: str, sha: str) -> list[str]:
+def check_stamps(stamps: dict, expected_version: str) -> tuple[list[str], str | None]:
+    """All binaries must carry one stamp <version>+<sha>; returns findings and that sha."""
     findings = []
+    shas = []
     for name, found in sorted(stamps.items()):
-        want = f"{expected_version}+{sha}"
-        if found != {want}:
-            findings.append(f"{name}: version stamp {sorted(found) or 'missing'}, expected {want}")
-    return findings
+        ok = [s for s in found if s.startswith(f"{expected_version}+")]
+        if len(found) != 1 or not ok:
+            findings.append(f"{name}: version stamp {sorted(found) or 'missing'}, expected {expected_version}+<sha>")
+        shas += [s.split("+", 1)[1] for s in ok]
+    sha = shas[0] if shas else None
+    for name, found in sorted(stamps.items()):
+        if sha and found and found != {f"{expected_version}+{sha}"} and not any(name in f for f in findings):
+            findings.append(f"{name}: version stamp {sorted(found)}, other binaries {expected_version}+{sha}")
+    return findings, sha
+
+
+NON_APP_PREFIXES = ("docs/", "fastlane/", "scripts/", ".github/", ".claude/")
+
+
+def app_changes(changed: list[str]) -> list[str]:
+    """Files that end up in the app binary (everything except docs, tooling, store listing and tests)."""
+    return [
+        f for f in changed
+        if not f.startswith(NON_APP_PREFIXES) and not f.endswith(".md") and "/" in f and "Tests" not in f.split("/")[0]
+    ]
 
 
 STAMP = re.compile(rb"\d+\.\d+\.\d+\+[0-9a-f]{10}(?![0-9a-f])")
@@ -245,7 +263,7 @@ def main() -> int:
     args = parser.parse_args()
 
     asc = json.loads(args.asc.read_text(encoding="utf-8"))
-    sha = git("rev-parse", "--short=10", args.branch)
+    develop = git("rev-parse", "--short=10", args.branch)
     findings = []
     if git("rev-parse", "HEAD") != git("rev-parse", args.branch):
         findings.append(f"working tree HEAD is not {args.branch}; local metadata may not be the release state")
@@ -262,7 +280,19 @@ def main() -> int:
             print("pass --version or --ipa/--mac-pkg so the expected build version is known", file=sys.stderr)
             return 2
         version = versions.pop()
-    findings += check_stamps(stamps, version, sha)
+    stamp_findings, build_sha = check_stamps(stamps, version)
+    findings += stamp_findings
+    build_note = "unknown (pass --ipa/--mac-pkg)"
+    if build_sha is None:
+        findings.append("build commit unknown: pass the uploaded --ipa and --mac-pkg")
+    elif build_sha == develop:
+        build_note = f"{build_sha} = {args.branch}"
+    else:
+        changed = git("diff", "--name-only", build_sha, args.branch).splitlines()
+        app = app_changes(changed)
+        build_note = f"{build_sha}; {args.branch} is {develop} with {len(changed)} changed files since, {len(app)} in the app"
+        if app:
+            findings.append(f"app code changed since build commit {build_sha}: " + ", ".join(app[:10]))
 
     findings += compare_app_info(asc["app_info"], METADATA)
     limits_cs = LIMITS_CS.read_text(encoding="utf-8")
@@ -278,7 +308,7 @@ def main() -> int:
         if not args.no_network and platform == "IOS":
             findings += check_urls(asc["app_info"], locs)
 
-    print(f"develop {sha}, expected build {version}")
+    print(f"build {version} from {build_note}")
     for platform, data in asc["platforms"].items():
         v = data["version"]
         print(f"{platform}: version {v['string']} {v['state']} release={v['release']} assigned={v['assigned']} newest build={data['builds'][0]['v'] if data['builds'] else None}")

@@ -130,14 +130,23 @@ class BuildTests(unittest.TestCase):
         findings = rc.check_builds("IOS", [{"v": "1.28.10", "state": "PROCESSING", "expired": False}], "1.28.10")
         self.assertTrue(any("PROCESSING" in f for f in findings))
 
-    def test_stamps_must_carry_develop_sha(self):
-        findings = rc.check_stamps({"ios": {"1.28.10+5db09029fa"}, "mac": {"1.28.10+1111111111"}}, "1.28.10", "5db09029fa")
+    def test_stamps_must_all_carry_the_same_version_and_sha(self):
+        findings, sha = rc.check_stamps({"ios": {"1.28.10+5db09029fa"}, "mac": {"1.28.10+1111111111"}}, "1.28.10")
         self.assertEqual(len(findings), 1)
         self.assertIn("mac", findings[0])
+        self.assertEqual(sha, "5db09029fa")
 
     def test_missing_stamp_is_reported(self):
-        findings = rc.check_stamps({"ios": set()}, "1.28.10", "5db09029fa")
+        findings, sha = rc.check_stamps({"ios": set()}, "1.28.10")
         self.assertIn("ios", findings[0])
+        self.assertIsNone(sha)
+
+    def test_only_app_files_count_as_changes_since_the_build(self):
+        changed = ["docs/APP_STORE.md", "fastlane/Fastfile", "fastlane/metadata/en-US/support_url.txt",
+                   "scripts/release-check.py", ".gitignore", "README.md",
+                   "Finanzuebersicht.Core/Licensing/FreeTierLimits.cs", "Finanzuebersicht/Pages/Dashboard.xaml"]
+        self.assertEqual(rc.app_changes(changed),
+                         ["Finanzuebersicht.Core/Licensing/FreeTierLimits.cs", "Finanzuebersicht/Pages/Dashboard.xaml"])
 
     def test_ipa_stamps_come_only_from_app_assemblies(self):
         with tempfile.TemporaryDirectory() as temp:
