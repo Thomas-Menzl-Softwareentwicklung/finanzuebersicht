@@ -42,6 +42,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddTransient<LoadCashflowOutlookUseCase>();
         services.AddTransient<GetDefaultBudgetTotalUseCase>();
         services.AddTransient<LoadFreeToSpendUseCase>();
+        services.AddTransient<Finanzuebersicht.Application.UseCases.Widgets.BuildWidgetSnapshotUseCase>();
 
         services.AddTransient<DeleteRecurringTransactionUseCase>();
         services.AddTransient<LoadRecurringTransactionDetailDataUseCase>();
