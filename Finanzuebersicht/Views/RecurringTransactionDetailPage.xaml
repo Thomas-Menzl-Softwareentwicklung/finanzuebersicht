@@ -17,6 +17,40 @@
 
                 <controls:RecurringTransactionFormView BindingContext="{Binding .}" />
 
+                <!-- 1.29 Pro: Preisverlauf, neueste zuerst; Einträge lassen sich löschen (gespeichert mit „Speichern“) -->
+                <VerticalStackLayout Spacing="6" IsVisible="{Binding ShowPriceHistory}">
+                    <Label Text="{loc:Translate Lbl_Preisverlauf}" FontSize="13" FontAttributes="Bold"
+                           TextTransform="Uppercase"
+                           TextColor="{AppThemeBinding Light={StaticResource TextTertiary}, Dark={StaticResource Gray600}}" />
+                    <Border Padding="12,4" StrokeThickness="0" StrokeShape="RoundRectangle 12"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource CardBackground}, Dark={StaticResource CardBackgroundDark}}">
+                        <VerticalStackLayout>
+                            <Label Text="{loc:Translate Lbl_PreisverlaufLeer}" IsVisible="{Binding IsPriceHistoryEmpty}"
+                                   FontSize="14" Padding="0,10"
+                                   TextColor="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}" />
+                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding PriceHistoryRows}">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:PriceHistoryRow">
+                                        <Grid ColumnDefinitions="*, Auto, Auto" ColumnSpacing="12" Padding="0,8">
+                                            <Label Text="{Binding DateText}" FontSize="14" VerticalTextAlignment="Center"
+                                                   TextColor="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}" />
+                                            <Label Grid.Column="1" Text="{Binding AmountText}" FontSize="15" FontAttributes="Bold"
+                                                   VerticalTextAlignment="Center" />
+                                            <Button Grid.Column="2" Text="{loc:Translate Btn_Loeschen}" FontSize="13" Padding="10,4"
+                                                    HeightRequest="32" CornerRadius="8"
+                                                    BackgroundColor="{StaticResource Ausgabe}" TextColor="White"
+                                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:RecurringTransactionDetailViewModel}}, Path=RemovePriceEntryCommand}"
+                                                    CommandParameter="{Binding .}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+                    </Border>
+                    <Label Text="{loc:Translate Lbl_PreisverlaufHinweis}" FontSize="12"
+                           TextColor="{AppThemeBinding Light={StaticResource TextTertiary}, Dark={StaticResource Gray600}}" />
+                </VerticalStackLayout>
+
                 <VerticalStackLayout Spacing="4" IsVisible="{Binding IsEditing}">
                     <Label Text="{loc:Translate Lbl_Ausnahmen}" FontSize="13" TextColor="{AppThemeBinding Light={StaticResource TextTertiary}, Dark={StaticResource Gray600}}" />
                     <CollectionView ItemsSource="{Binding Exceptions}" SelectionMode="None" HeightRequest="180" VerticalOptions="Start" Margin="0,6,0,0">

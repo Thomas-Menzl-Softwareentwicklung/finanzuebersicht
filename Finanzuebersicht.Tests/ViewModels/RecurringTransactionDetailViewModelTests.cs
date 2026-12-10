@@ -240,6 +240,96 @@ public class RecurringTransactionDetailViewModelTests
         Assert.False(h.Sut.Contract.IsLocked);
     }
 
+    // ── Preisverlauf (1.29 Paket 3) ──
+
+    private static RecurringTransaction NetflixWithHistory() => new()
+    {
+        Id = "rec-n",
+        Titel = "Netflix",
+        Betrag = 17.99m,
+        KategorieId = "cat-1",
+        AccountId = "acc-1",
+        Startdatum = new DateTime(2025, 1, 1),
+        PriceHistory =
+        [
+            new PriceChange { ValidFrom = new DateTime(2025, 1, 1), Amount = 13.99m },
+            new PriceChange { ValidFrom = new DateTime(2026, 11, 1), Amount = 17.99m },
+            new PriceChange { ValidFrom = new DateTime(2026, 3, 1), Amount = 15.99m }
+        ]
+    };
+
+    private static string D(int y, int m, int d) => new DateTime(y, m, d).ToString("d", System.Globalization.CultureInfo.CurrentCulture);
+
+    [Fact]
+    public void Load_PriceHistory_RowsNewestFirst_SeitAndBis()
+    {
+        var h = CreateContractSut(hasPro: true);
+
+        h.Sut.RecurringTransaction = NetflixWithHistory();
+
+        Assert.True(h.Sut.ShowPriceHistory);
+        Assert.True(h.Sut.HasPriceHistory);
+        Assert.Equal(
+            [$"Lbl_PreisverlaufSeit {D(2026, 11, 1)}", $"Lbl_PreisverlaufBis {D(2026, 10, 31)}", $"Lbl_PreisverlaufBis {D(2026, 2, 28)}"],
+            h.Sut.PriceHistoryRows.Select(r => r.DateText));
+        Assert.Equal(17.99m, h.Sut.PriceHistoryRows[0].Entry.Amount);
+    }
+
+    [Fact]
+    public async Task RemovePriceEntry_ThenSave_PassesReducedHistory()
+    {
+        var h = CreateContractSut(hasPro: true);
+        h.Sut.RecurringTransaction = NetflixWithHistory();
+        await h.Sut.LoadKategorienCommand.ExecuteAsync(null);
+
+        h.Sut.RemovePriceEntryCommand.Execute(h.Sut.PriceHistoryRows[1]);
+
+        Assert.Equal(2, h.Sut.PriceHistoryRows.Count);
+        Assert.True(await h.Sut.TrySaveAsync());
+        await h.Repo.Received(1).SaveRecurringTransactionAsync(NonNullArg.Is<RecurringTransaction>(r =>
+            r.PriceHistory.Count == 2 && r.PriceHistory.All(p => p.Amount != 15.99m)));
+    }
+
+    [Fact]
+    public async Task Free_ShowPriceHistoryFalse_SaveKeepsHistory()
+    {
+        var h = CreateContractSut(hasPro: false);
+        h.Sut.RecurringTransaction = NetflixWithHistory();
+        await h.Sut.LoadKategorienCommand.ExecuteAsync(null);
+
+        Assert.False(h.Sut.ShowPriceHistory);
+        Assert.True(await h.Sut.TrySaveAsync());
+        await h.Repo.Received(1).SaveRecurringTransactionAsync(NonNullArg.Is<RecurringTransaction>(r => r.PriceHistory.Count == 3));
+    }
+
+    [Fact]
+    public async Task Create_ShowPriceHistoryFalse()
+    {
+        var h = CreateContractSut(hasPro: true);
+
+        await h.Sut.ResetForCreateAsync();
+
+        Assert.False(h.Sut.ShowPriceHistory);
+        Assert.Empty(h.Sut.PriceHistoryRows);
+    }
+
+    [Fact]
+    public async Task ShowContractsPro_AfterPurchase_ShowsPriceHistory()
+    {
+        var h = CreateContractSut(hasPro: false);
+        h.Sut.RecurringTransaction = NetflixWithHistory();
+        h.Pro.ShowAsync(Arg.Any<ProOverviewRequest>()).Returns(_ =>
+        {
+            h.License.HasPro.Returns(true);
+            h.License.HasFeature(Arg.Any<Finanzuebersicht.Core.Licensing.AppFeature>()).Returns(true);
+            return Task.CompletedTask;
+        });
+
+        await h.Sut.ShowContractsProCommand.ExecuteAsync(null);
+
+        Assert.True(h.Sut.ShowPriceHistory);
+    }
+
     private sealed class FixedClock(DateTime today) : IClock
     {
         public DateTime Now => today;
