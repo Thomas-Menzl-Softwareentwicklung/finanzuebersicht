@@ -51,7 +51,9 @@ public static class PriceChangeDetector
         var checkedUntil = lastDate is { } d && (watermark is null || d > watermark) ? d : watermark;
 
         var newEntries = new List<PriceChange>();
-        decimal? price = history.Count > 0 ? Normalize(history[^1].Amount) : null;
+        decimal? price = history.Count > 0
+            ? Normalize(history[^1].Amount)
+            : watermark is { } w ? LastPairAmount(linked.Where(b => b.Datum.Date <= w).ToList()) : null;
         for (var i = 0; i + 1 < considered.Count; i++)
         {
             var amount = Normalize(considered[i].Betrag);
@@ -75,6 +77,18 @@ public static class PriceChangeDetector
 
         var hasChanges = newEntries.Count > 0 || checkedUntil != recurring.PriceCheckedUntil?.Date;
         return new PriceDetectionResult(newEntries, checkedUntil, hasChanges);
+    }
+
+    /// <summary>Amount of the last two consecutive equal bookings, or null.</summary>
+    private static decimal? LastPairAmount(List<Transaction> ordered)
+    {
+        for (var i = ordered.Count - 1; i > 0; i--)
+        {
+            var amount = Normalize(ordered[i].Betrag);
+            if (amount == Normalize(ordered[i - 1].Betrag))
+                return amount;
+        }
+        return null;
     }
 
     private static decimal Normalize(decimal amount) => Math.Round(Math.Abs(amount), 2, MidpointRounding.AwayFromZero);

@@ -11,7 +11,8 @@ public class BookDueRecurringInstanceUseCase(
     IRecurringTransactionRepository recurringTransactionRepository,
     ITransactionRepository transactionRepository,
     IAccountRepository accountRepository,
-    ICloudSyncOrchestrator? cloudSyncOrchestrator = null)
+    ICloudSyncOrchestrator? cloudSyncOrchestrator = null,
+    DetectPriceChangesUseCase? detectPriceChanges = null)
 {
     private readonly ICloudSyncOrchestrator? _cloudSyncOrchestrator = cloudSyncOrchestrator;
 
@@ -80,6 +81,9 @@ public class BookDueRecurringInstanceUseCase(
             SyncEntityType.RecurringTransaction,
             recurring.Id,
             cancellationToken);
+
+        if (detectPriceChanges != null)
+            await detectPriceChanges.ExecuteForAsync(recurring.Id, cancellationToken: cancellationToken);
 
         return UseCaseResult.Ok();
     }

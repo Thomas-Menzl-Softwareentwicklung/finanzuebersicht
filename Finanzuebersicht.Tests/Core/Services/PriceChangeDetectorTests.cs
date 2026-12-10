@@ -107,6 +107,19 @@ public class PriceChangeDetectorTests
     }
 
     [Fact]
+    public void Detect_EmptyHistory_WatermarkSet_TakesStartingPriceFromBeforeWatermark()
+    {
+        var recurring = Recurring();
+        recurring.PriceCheckedUntil = D(2026, 10, 31);
+        var bookings = Monthly(D(2026, 7), 13.99m, 13.99m, 13.99m, 13.99m, 15.99m, 15.99m);
+
+        var result = PriceChangeDetector.Detect(recurring, bookings, Today);
+
+        Assert.Equal([13.99m, 15.99m], result.NewEntries.Select(e => e.Amount));
+        Assert.Equal(D(2026, 11), result.NewEntries[^1].ValidFrom);
+    }
+
+    [Fact]
     public void Detect_PairAcrossWatermark_Detected()
     {
         var recurring = Recurring(new PriceChange { ValidFrom = D(2025, 1), Amount = 13.99m });

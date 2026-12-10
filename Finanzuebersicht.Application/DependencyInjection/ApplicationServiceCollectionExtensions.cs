@@ -53,6 +53,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddTransient<ShiftRecurringInstanceUseCase>();
         services.AddTransient<GetDueRecurringWithHintsUseCase>();
         services.AddTransient<BookDueRecurringInstanceUseCase>();
+        services.AddTransient<DetectPriceChangesUseCase>();
         services.AddTransient<SkipDueRecurringInstanceUseCase>();
 
         services.AddTransient<LoadTransactionDetailDataUseCase>();
