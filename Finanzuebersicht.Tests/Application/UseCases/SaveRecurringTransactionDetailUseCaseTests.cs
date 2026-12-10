@@ -1,3 +1,4 @@
+using Finanzuebersicht.Core.Licensing;
 using Finanzuebersicht.Core.Services;
 using Finanzuebersicht.Tests.TestHelpers;
 using Finanzuebersicht.Application.UseCases.RecurringTransactions;
@@ -213,5 +214,118 @@ public class SaveRecurringTransactionDetailUseCaseTests
             ReferenceEquals(r.Contract, contract)
             && r.PriceHistory.Count == 1
             && r.PriceHistory[0].Amount == 39.90m));
+    }
+
+    private static ContractTerms SampleContract(int notice = 3) => new()
+    {
+        MinimumTermEnd = new DateTime(2027, 3, 31),
+        NoticePeriod = notice,
+        NoticePeriodUnit = NoticePeriodUnit.Months,
+        RenewalMonths = 12,
+        CancellationReminderDays = 14
+    };
+
+    private static (SaveRecurringTransactionDetailUseCase Sut, IRecurringTransactionRepository Repo) CreateContractSut(bool hasPro)
+    {
+        var repo = Substitute.For<IRecurringTransactionRepository>();
+        repo.GetRecurringTransactionsAsync().Returns(new List<RecurringTransaction>());
+        var accounts = Substitute.For<IAccountRepository>();
+        accounts.GetAccountsAsync().Returns(new List<Account> { new() { Id = "acc-1" } });
+        var license = Substitute.For<ILicenseService>();
+        license.HasFeature(Arg.Any<AppFeature>()).Returns(hasPro);
+        if (!hasPro)
+        {
+            license.When(l => l.EnsureFeature(Arg.Any<AppFeature>()))
+                .Do(call => throw new FeatureGateException(call.ArgAt<AppFeature>(0), "gated"));
+        }
+        return (new SaveRecurringTransactionDetailUseCase(repo, Substitute.For<IRecurringGenerationService>(), accounts, license), repo);
+    }
+
+    private static RecurringTransaction Existing(ContractTerms? contract) => new()
+    {
+        Id = "r-1",
+        Titel = "Fitnessstudio",
+        Betrag = 39.90m,
+        KategorieId = "cat-1",
+        Contract = contract,
+        PriceHistory = [new PriceChange { ValidFrom = new DateTime(2026, 1, 1), Amount = 39.90m }]
+    };
+
+    private static Task<Finanzuebersicht.Application.Results.UseCaseResult> Save(
+        SaveRecurringTransactionDetailUseCase sut, RecurringTransaction? existing, ContractTerms? contract, bool provided = true)
+        => sut.ExecuteAsync(existing, 39.90m, "Fitnessstudio", "cat-1", "acc-1", TransactionType.Ausgabe,
+            new DateTime(2026, 1, 1), null, true, contract: contract, contractProvided: provided);
+
+    [Fact]
+    public async Task Execute_WithPro_SetsContract()
+    {
+        var (sut, repo) = CreateContractSut(hasPro: true);
+
+        var result = await Save(sut, null, SampleContract());
+
+        Assert.True(result.IsSuccess);
+        await repo.Received(1).SaveRecurringTransactionAsync(NonNullArg.Is<RecurringTransaction>(r =>
+            r.Contract != null && r.Contract.MinimumTermEnd == new DateTime(2027, 3, 31)
+            && r.Contract.NoticePeriod == 3 && r.Contract.RenewalMonths == 12 && r.Contract.CancellationReminderDays == 14));
+    }
+
+    [Fact]
+    public async Task Execute_WithPro_ContractNull_ClearsContractKeepsPriceHistory()
+    {
+        var (sut, repo) = CreateContractSut(hasPro: true);
+        var existing = Existing(SampleContract());
+
+        await Save(sut, existing, null);
+
+        await repo.Received(1).SaveRecurringTransactionAsync(NonNullArg.Is<RecurringTransaction>(r =>
+            r.Contract == null && r.PriceHistory.Count == 1));
+    }
+
+    [Fact]
+    public async Task Execute_WithoutPro_NewContract_ThrowsFeatureGate()
+    {
+        var (sut, repo) = CreateContractSut(hasPro: false);
+        var existing = Existing(null);
+
+        var ex = await Assert.ThrowsAsync<FeatureGateException>(() => Save(sut, existing, SampleContract()));
+
+        Assert.Equal(AppFeature.Contracts, ex.Feature);
+        await repo.DidNotReceive().SaveRecurringTransactionAsync(Arg.Any<RecurringTransaction>());
+        Assert.Null(existing.Contract);
+        Assert.Equal(39.90m, existing.Betrag);
+    }
+
+    [Fact]
+    public async Task Execute_WithoutPro_ChangedContract_ThrowsFeatureGate()
+    {
+        var (sut, _) = CreateContractSut(hasPro: false);
+
+        await Assert.ThrowsAsync<FeatureGateException>(() => Save(sut, Existing(SampleContract()), SampleContract(notice: 1)));
+    }
+
+    [Fact]
+    public async Task Execute_WithoutPro_UnchangedContract_Passes()
+    {
+        var (sut, repo) = CreateContractSut(hasPro: false);
+        var existing = Existing(SampleContract());
+
+        var result = await Save(sut, existing, SampleContract());
+
+        Assert.True(result.IsSuccess);
+        await repo.Received(1).SaveRecurringTransactionAsync(NonNullArg.Is<RecurringTransaction>(r =>
+            r.Contract != null && r.Contract.NoticePeriod == 3));
+    }
+
+    [Fact]
+    public async Task Execute_ContractNotProvided_LeavesContractUntouched()
+    {
+        var (sut, repo) = CreateContractSut(hasPro: false);
+        var contract = SampleContract();
+        var existing = Existing(contract);
+
+        await Save(sut, existing, null, provided: false);
+
+        await repo.Received(1).SaveRecurringTransactionAsync(NonNullArg.Is<RecurringTransaction>(r =>
+            ReferenceEquals(r.Contract, contract)));
     }
 }

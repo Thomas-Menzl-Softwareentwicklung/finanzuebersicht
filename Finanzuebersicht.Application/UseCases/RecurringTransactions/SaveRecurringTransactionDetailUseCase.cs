@@ -34,8 +34,15 @@ public class SaveRecurringTransactionDetailUseCase(
         int reminderDaysBefore = 0,
         List<RecurringException>? exceptions = null,
         bool isVariableAmount = false,
+        ContractTerms? contract = null,
+        bool contractProvided = false,
         CancellationToken cancellationToken = default)
     {
+        // Contracts are Pro. Unchanged data (e.g. after a refund or synced from another device) always passes,
+        // so saving without Pro never drops or blocks existing contract details.
+        if (contractProvided && contract != null && !SameTerms(contract, existing?.Contract))
+            _licenseService.EnsureFeature(AppFeature.Contracts);
+
         if (existing == null)
         {
             var recurringItems = await _recurringTransactionRepository.GetRecurringTransactionsAsync() ?? [];
@@ -67,6 +74,8 @@ public class SaveRecurringTransactionDetailUseCase(
         recurring.IsVariableAmount = isVariableAmount;
         if (exceptions != null)
             recurring.Exceptions = exceptions;
+        if (contractProvided)
+            recurring.Contract = contract is null ? null : Copy(contract);
         CloudSyncNotify.StampUpdatedAt(recurring);
 
         await _recurringTransactionRepository.SaveRecurringTransactionAsync(recurring);
@@ -79,4 +88,21 @@ public class SaveRecurringTransactionDetailUseCase(
 
         return UseCaseResult.Ok();
     }
+
+    private static bool SameTerms(ContractTerms a, ContractTerms? b) =>
+        b != null
+        && a.MinimumTermEnd.Date == b.MinimumTermEnd.Date
+        && a.NoticePeriod == b.NoticePeriod
+        && a.NoticePeriodUnit == b.NoticePeriodUnit
+        && a.RenewalMonths == b.RenewalMonths
+        && a.CancellationReminderDays == b.CancellationReminderDays;
+
+    private static ContractTerms Copy(ContractTerms c) => new()
+    {
+        MinimumTermEnd = c.MinimumTermEnd,
+        NoticePeriod = c.NoticePeriod,
+        NoticePeriodUnit = c.NoticePeriodUnit,
+        RenewalMonths = c.RenewalMonths,
+        CancellationReminderDays = c.CancellationReminderDays
+    };
 }
