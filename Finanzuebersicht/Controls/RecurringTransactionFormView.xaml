@@ -108,5 +108,78 @@
             </VerticalStackLayout>
         </Grid>
 
+        <!-- „Vertrag (optional)“ (Pro, seit 1.29): Free sieht den Pro-Hinweis, vorhandene Angaben nur lesend. -->
+        <VerticalStackLayout Spacing="12" Margin="0,12,0,0">
+            <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8">
+                <Label Grid.Column="0" Text="{loc:Translate Lbl_VertragAbschnitt}" TextTransform="Uppercase"
+                       FontSize="13" TextColor="{AppThemeBinding Light={StaticResource TextTertiary}, Dark={StaticResource Gray600}}" VerticalOptions="Center" />
+                <Border Grid.Column="1" Padding="6,2" StrokeThickness="0" StrokeShape="RoundRectangle 5"
+                        VerticalOptions="Center"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}">
+                    <Label Text="PRO" FontSize="10" FontAttributes="Bold" TextColor="White" />
+                </Border>
+            </Grid>
+
+            <Grid ColumnDefinitions="Auto, *" ColumnSpacing="8" IsVisible="{Binding Contract.IsLocked}">
+                <Grid.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding ShowContractsProCommand}" />
+                </Grid.GestureRecognizers>
+                <Label Grid.Column="0" Text="🔒" FontSize="15" VerticalOptions="Center"
+                       AutomationProperties.IsInAccessibleTree="False" />
+                <Label Grid.Column="1" Text="{loc:Translate Pro_VertragFreeHinweis}" FontSize="15"
+                       TextColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}" />
+            </Grid>
+
+            <Grid ColumnDefinitions="*, Auto" Padding="0" IsVisible="{Binding Contract.IsEditable}">
+                <Label Text="{loc:Translate Lbl_VertragHatMindestlaufzeit}" FontSize="16"
+                       VerticalTextAlignment="Center" />
+                <Switch Grid.Column="1" IsToggled="{Binding Contract.HasContract}" />
+            </Grid>
+
+            <VerticalStackLayout Spacing="12" IsVisible="{Binding Contract.HasContract}"
+                                 IsEnabled="{Binding Contract.IsEditable}">
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="{loc:Translate Lbl_VertragLaufzeitBis}" FontSize="13" TextColor="{AppThemeBinding Light={StaticResource TextTertiary}, Dark={StaticResource Gray600}}" />
+                    <DatePicker Date="{Binding Contract.MinimumTermEnd, Mode=TwoWay}" FontSize="16"
+                                Format="dd. MMMM yyyy"
+                                controls:DatePickerProperties.ImmediateUpdate="True" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="{loc:Translate Lbl_VertragKuendigungsfrist}" FontSize="13" TextColor="{AppThemeBinding Light={StaticResource TextTertiary}, Dark={StaticResource Gray600}}" />
+                    <Grid ColumnDefinitions="80, *" ColumnSpacing="8">
+                        <Entry Grid.Column="0" Text="{Binding Contract.NoticePeriodText}" Keyboard="Numeric" />
+                        <controls:SelectionField Grid.Column="1"
+                                                 ItemsSource="{Binding Contract.NoticeUnits}"
+                                                 SelectedItem="{Binding Contract.SelectedNoticeUnit, Mode=TwoWay}"
+                                                 DisplayMemberPath="DisplayName"
+                                                 FieldLabel="{loc:Translate Lbl_VertragKuendigungsfrist}" />
+                    </Grid>
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="{loc:Translate Lbl_VertragVerlaengerung}" FontSize="13" TextColor="{AppThemeBinding Light={StaticResource TextTertiary}, Dark={StaticResource Gray600}}" />
+                    <controls:SelectionField ItemsSource="{Binding Contract.RenewalOptions}"
+                                             SelectedItem="{Binding Contract.SelectedRenewal, Mode=TwoWay}"
+                                             DisplayMemberPath="DisplayName"
+                                             FieldLabel="{loc:Translate Lbl_VertragVerlaengerung}" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="{loc:Translate Lbl_VertragErinnern}" FontSize="13" TextColor="{AppThemeBinding Light={StaticResource TextTertiary}, Dark={StaticResource Gray600}}" />
+                    <controls:SelectionField ItemsSource="{Binding Contract.ReminderOptions}"
+                                             SelectedItem="{Binding Contract.SelectedReminder, Mode=TwoWay}"
+                                             DisplayMemberPath="DisplayName"
+                                             FieldLabel="{loc:Translate Lbl_VertragErinnern}" />
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+
+            <VerticalStackLayout Spacing="4" IsVisible="{Binding Contract.HasContract}">
+                <Label Text="{Binding Contract.DeadlineText}" FontSize="15" FontAttributes="Bold" />
+                <Label Text="{loc:Translate Lbl_VertragHinweis}" FontSize="13"
+                       TextColor="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}" />
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+
     </VerticalStackLayout>
 </ContentView>

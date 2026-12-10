@@ -23,7 +23,12 @@ public sealed record FixedCostRow(
     string Subtitle,
     string MonthlyAmountText,
     string Initial,
-    string Color);
+    string Color,
+    string? ContractText = null,
+    bool IsContractDueSoon = false)
+{
+    public bool HasContractText => !string.IsNullOrEmpty(ContractText);
+}
 
 /// <summary>
 /// „Planung“ → Fixkosten: totals per month and year, split by category and list, all from the existing
@@ -37,12 +42,18 @@ public partial class FixedCostsViewModel(
     ILicenseService? licenseService = null,
     IProOverviewService? proOverview = null,
     IDisplayCurrencyService? displayCurrency = null,
-    ILogger<FixedCostsViewModel>? logger = null) : ObservableObject, IAutoLoadViewModel, ICurrencyRefreshViewModel
+    ILogger<FixedCostsViewModel>? logger = null,
+    Finanzuebersicht.Core.Services.IClock? clock = null) : ObservableObject, IAutoLoadViewModel, ICurrencyRefreshViewModel
 {
     /// <summary>Bar and legend show this many categories; with more, the rest becomes „Sonstiges“.</summary>
     internal const int MaxSegments = 4;
 
     private const string OtherColor = "#8E8E93";
+
+    /// <summary>A last cancellation day at most this many days away is highlighted.</summary>
+    internal const int ContractDueSoonDays = 30;
+
+    private readonly Finanzuebersicht.Core.Services.IClock _clock = clock ?? Finanzuebersicht.Core.Services.SystemClock.Instance;
 
     private readonly ILocalizationService _loc = localizationService;
     private readonly ILicenseService _license = licenseService ?? UnrestrictedLicenseService.Instance;
@@ -187,13 +198,31 @@ public partial class FixedCostsViewModel(
 
         var title = recurring.Titel;
         var initial = string.IsNullOrWhiteSpace(title) ? "·" : title.Trim()[..1].ToUpper(CultureInfo.CurrentCulture);
+        var (contractText, dueSoon) = BuildContractInfo(recurring.Contract);
         return new FixedCostRow(
             recurring,
             title,
             subtitle,
             item.MonthlyAmount.ToString("C", culture),
             initial,
-            item.CategoryColor ?? OtherColor);
+            item.CategoryColor ?? OtherColor,
+            contractText,
+            dueSoon);
+    }
+
+    /// <summary>„kündbar bis …“ / „jederzeit kündbar“; shown whenever contract details exist, also in Free.</summary>
+    private (string? Text, bool DueSoon) BuildContractInfo(ContractTerms? contract)
+    {
+        if (contract is null)
+            return (null, false);
+
+        var today = _clock.Today.Date;
+        var deadline = Finanzuebersicht.Core.Services.ContractDeadlineCalculator.Calculate(contract, today);
+        if (deadline.LastCancellationDay is not { } last)
+            return (_loc.GetString(ResourceKeys.Lbl_FixkostenJederzeitKuendbar), false);
+
+        var text = _loc.GetString(ResourceKeys.Lbl_FixkostenKuendbarBis, last.ToString("d", CultureInfo.CurrentCulture));
+        return (text, (last - today).TotalDays <= ContractDueSoonDays);
     }
 
     private static string EveryNKey(RecurrenceInterval interval) => interval switch

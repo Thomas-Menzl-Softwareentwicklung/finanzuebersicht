@@ -1,3 +1,5 @@
+using Finanzuebersicht.Tests.TestHelpers;
+using Finanzuebersicht.Resources.Strings;
 using Finanzuebersicht.Application.UseCases.RecurringTransactions;
 using Finanzuebersicht.Core.Services;
 using Finanzuebersicht.Models;
@@ -78,6 +80,164 @@ public class RecurringTransactionDetailViewModelTests
             Substitute.For<IFeedbackService>(),
             Substitute.For<IAppEvents>(),
             clock: new FixedClock(new DateTime(2026, 7, 3)));
+    }
+
+    private sealed record ContractHarness(
+        RecurringTransactionDetailViewModel Sut,
+        IRecurringTransactionRepository Repo,
+        IDialogService Dialogs,
+        Finanzuebersicht.Presentation.Services.IProOverviewService Pro,
+        Finanzuebersicht.Core.Licensing.ILicenseService License);
+
+    private static ContractHarness CreateContractSut(bool hasPro)
+    {
+        var categoryRepository = Substitute.For<ICategoryRepository>();
+        categoryRepository.GetCategoriesAsync().Returns(Task.FromResult(new List<Category> { new() { Id = "cat-1", Name = "Sport" } }));
+        var accountRepository = Substitute.For<IAccountRepository>();
+        accountRepository.GetAccountsAsync().Returns(Task.FromResult(new List<Account> { new() { Id = "acc-1", Name = "Giro" } }));
+        var repo = Substitute.For<IRecurringTransactionRepository>();
+        repo.GetRecurringTransactionsAsync().Returns(new List<RecurringTransaction>());
+        var license = Substitute.For<Finanzuebersicht.Core.Licensing.ILicenseService>();
+        license.HasFeature(Arg.Any<Finanzuebersicht.Core.Licensing.AppFeature>()).Returns(hasPro);
+        license.HasPro.Returns(hasPro);
+        if (!hasPro)
+        {
+            license.When(l => l.EnsureFeature(Arg.Any<Finanzuebersicht.Core.Licensing.AppFeature>()))
+                .Do(call => throw new Finanzuebersicht.Core.Licensing.FeatureGateException(call.ArgAt<Finanzuebersicht.Core.Licensing.AppFeature>(0), "gated"));
+        }
+        var loc = Substitute.For<ILocalizationService>();
+        loc.GetString(Arg.Any<string>()).Returns(call => call.ArgAt<string>(0));
+        loc.GetString(Arg.Any<string>(), Arg.Any<object[]>()).Returns(call =>
+            call.ArgAt<string>(0) + " " + string.Join(" ", call.ArgAt<object[]>(1)));
+        var dialogs = Substitute.For<IDialogService>();
+        var pro = Substitute.For<Finanzuebersicht.Presentation.Services.IProOverviewService>();
+        var sut = new RecurringTransactionDetailViewModel(
+            new SaveRecurringTransactionDetailUseCase(repo, Substitute.For<IRecurringGenerationService>(), accountRepository, license),
+            new LoadRecurringTransactionDetailDataUseCase(categoryRepository, accountRepository),
+            new AddRecurringExceptionUseCase(repo),
+            new RemoveRecurringExceptionUseCase(repo),
+            new TransactionValidationService(),
+            Substitute.For<INavigationService>(),
+            dialogs,
+            loc,
+            Substitute.For<IFeedbackService>(),
+            Substitute.For<IAppEvents>(),
+            clock: new FixedClock(new DateTime(2026, 12, 10)),
+            proOverview: pro,
+            licenseService: license);
+        return new ContractHarness(sut, repo, dialogs, pro, license);
+    }
+
+    private static RecurringTransaction FitnessWithContract() => new()
+    {
+        Id = "rec-1",
+        Titel = "Fitnessstudio",
+        Betrag = 39.90m,
+        KategorieId = "cat-1",
+        AccountId = "acc-1",
+        Startdatum = new DateTime(2026, 1, 1),
+        Contract = new ContractTerms
+        {
+            MinimumTermEnd = new DateTime(2027, 3, 31),
+            NoticePeriod = 3,
+            NoticePeriodUnit = NoticePeriodUnit.Months,
+            RenewalMonths = 12,
+            CancellationReminderDays = 14
+        }
+    };
+
+    [Fact]
+    public async Task Save_PassesContractFromEditor()
+    {
+        var h = CreateContractSut(hasPro: true);
+        await h.Sut.ResetForCreateAsync();
+        h.Sut.BetragText = 39.90m.ToString("F2", System.Globalization.CultureInfo.CurrentCulture);
+        h.Sut.Titel = "Fitnessstudio";
+        h.Sut.SelectedKategorie = new Category { Id = "cat-1", Name = "Sport" };
+        h.Sut.Contract.HasContract = true;
+        h.Sut.Contract.MinimumTermEnd = new DateTime(2027, 3, 31);
+
+        Assert.True(await h.Sut.TrySaveAsync());
+
+        await h.Repo.Received(1).SaveRecurringTransactionAsync(NonNullArg.Is<RecurringTransaction>(r =>
+            r.Contract != null && r.Contract.MinimumTermEnd == new DateTime(2027, 3, 31) && r.Contract.NoticePeriod == 3));
+    }
+
+    [Fact]
+    public async Task Save_NoticePeriodZero_ShowsErrorAndDoesNotSave()
+    {
+        var h = CreateContractSut(hasPro: true);
+        h.Sut.RecurringTransaction = FitnessWithContract();
+        await h.Sut.LoadKategorienCommand.ExecuteAsync(null);
+        h.Sut.Contract.NoticePeriodText = "0";
+
+        Assert.False(await h.Sut.TrySaveAsync());
+
+        await h.Dialogs.Received(1).ShowAlertAsync(Arg.Any<string>(), ResourceKeys.Err_VertragFrist, Arg.Any<string>());
+        await h.Repo.DidNotReceive().SaveRecurringTransactionAsync(Arg.Any<RecurringTransaction>());
+    }
+
+    [Fact]
+    public async Task Save_WithoutPro_ExistingContract_KeepsIt()
+    {
+        var h = CreateContractSut(hasPro: false);
+        var existing = FitnessWithContract();
+        var contract = existing.Contract;
+        h.Sut.RecurringTransaction = existing;
+        await h.Sut.LoadKategorienCommand.ExecuteAsync(null);
+        h.Sut.Titel = "Gym";
+
+        Assert.True(await h.Sut.TrySaveAsync());
+
+        Assert.True(h.Sut.Contract.ShowReadOnly);
+        await h.Repo.Received(1).SaveRecurringTransactionAsync(NonNullArg.Is<RecurringTransaction>(r =>
+            r.Titel == "Gym" && ReferenceEquals(r.Contract, contract)));
+    }
+
+    [Fact]
+    public async Task ShowContractsPro_OpensOverviewWithContractsReason()
+    {
+        var h = CreateContractSut(hasPro: false);
+
+        await h.Sut.ShowContractsProCommand.ExecuteAsync(null);
+
+        await h.Pro.Received(1).ShowAsync(Arg.Is<ProOverviewRequest>(r =>
+            r.Reason == $"{ResourceKeys.Pro_ReasonFeature} {ResourceKeys.Pro_FeatureContracts}"));
+    }
+
+    [Fact]
+    public async Task Save_WithoutPro_StoredContractEndsBeforeNewStart_StillSavesAndKeepsContract()
+    {
+        var h = CreateContractSut(hasPro: false);
+        var existing = FitnessWithContract();
+        var contract = existing.Contract;
+        h.Sut.RecurringTransaction = existing;
+        await h.Sut.LoadKategorienCommand.ExecuteAsync(null);
+        h.Sut.Startdatum = new DateTime(2027, 5, 1);
+
+        Assert.True(await h.Sut.TrySaveAsync());
+
+        await h.Dialogs.DidNotReceive().ShowAlertAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>());
+        await h.Repo.Received(1).SaveRecurringTransactionAsync(NonNullArg.Is<RecurringTransaction>(r =>
+            ReferenceEquals(r.Contract, contract)));
+    }
+
+    [Fact]
+    public async Task ShowContractsPro_AfterPurchase_UnlocksEditor()
+    {
+        var h = CreateContractSut(hasPro: false);
+        await h.Sut.ResetForCreateAsync();
+        Assert.True(h.Sut.Contract.IsLocked);
+        h.Pro.ShowAsync(Arg.Any<ProOverviewRequest>()).Returns(_ =>
+        {
+            h.License.HasFeature(Arg.Any<Finanzuebersicht.Core.Licensing.AppFeature>()).Returns(true);
+            return Task.CompletedTask;
+        });
+
+        await h.Sut.ShowContractsProCommand.ExecuteAsync(null);
+
+        Assert.True(h.Sut.Contract.IsEditable);
+        Assert.False(h.Sut.Contract.IsLocked);
     }
 
     private sealed class FixedClock(DateTime today) : IClock

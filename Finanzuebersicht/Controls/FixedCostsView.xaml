@@ -135,6 +135,17 @@
                             <Label Text="{Binding Title}" FontSize="15" LineBreakMode="TailTruncation" />
                             <Label Text="{Binding Subtitle}" FontSize="12"
                                    TextColor="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}" />
+                            <!-- 1.29: last cancellation day; highlighted when at most 30 days away -->
+                            <Label Text="{Binding ContractText}" FontSize="12"
+                                   IsVisible="{Binding HasContractText}"
+                                   TextColor="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}">
+                                <Label.Triggers>
+                                    <DataTrigger TargetType="Label" Binding="{Binding IsContractDueSoon}" Value="True">
+                                        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Warning}, Dark={StaticResource WarningDark}}" />
+                                        <Setter Property="FontAttributes" Value="Bold" />
+                                    </DataTrigger>
+                                </Label.Triggers>
+                            </Label>
                         </VerticalStackLayout>
                         <Label Grid.Column="2" Text="{Binding MonthlyAmountText}" FontSize="15" FontAttributes="Bold"
                                VerticalOptions="Center" />

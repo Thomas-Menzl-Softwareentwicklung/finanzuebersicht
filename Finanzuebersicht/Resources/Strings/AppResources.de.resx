@@ -323,6 +323,32 @@ Bitte starte die App neu.</value></data>
   <data name="Lbl_Intervall" xml:space="preserve"><value>Intervall</value></data>
   <data name="Lbl_IntervallFaktor" xml:space="preserve"><value>Intervall-Faktor</value></data>
   <data name="Lbl_ErinnerungTage" xml:space="preserve"><value>Erinnerung (Tage vorher)</value></data>
+  <data name="Lbl_VertragAbschnitt" xml:space="preserve"><value>Vertrag (optional)</value></data>
+  <data name="Lbl_VertragHatMindestlaufzeit" xml:space="preserve"><value>Hat eine Mindestlaufzeit</value></data>
+  <data name="Lbl_VertragLaufzeitBis" xml:space="preserve"><value>Laufzeit bis</value></data>
+  <data name="Lbl_VertragKuendigungsfrist" xml:space="preserve"><value>Kündigungsfrist</value></data>
+  <data name="Lbl_VertragVerlaengerung" xml:space="preserve"><value>Verlängert sich um</value></data>
+  <data name="Lbl_VertragErinnern" xml:space="preserve"><value>Erinnern</value></data>
+  <data name="Lbl_VertragEinheitTage" xml:space="preserve"><value>Tage</value></data>
+  <data name="Lbl_VertragEinheitWochen" xml:space="preserve"><value>Wochen</value></data>
+  <data name="Lbl_VertragEinheitMonate" xml:space="preserve"><value>Monate</value></data>
+  <data name="Lbl_VertragMonatlichKuendbar" xml:space="preserve"><value>monatlich kündbar</value></data>
+  <data name="Lbl_VertragNMonate" xml:space="preserve"><value>{0} Monate</value></data>
+  <data name="Lbl_VertragKeineErinnerung" xml:space="preserve"><value>keine</value></data>
+  <data name="Lbl_VertragNTageVorher" xml:space="preserve"><value>{0} Tage vorher</value></data>
+  <data name="Lbl_VertragLetzterTag" xml:space="preserve"><value>Letzter Kündigungstag: {0}.</value></data>
+  <data name="Lbl_VertragErinnerungAm" xml:space="preserve"><value>Erinnerung am {0}.</value></data>
+  <data name="Lbl_VertragJederzeit" xml:space="preserve"><value>Nach der Mindestlaufzeit jederzeit kündbar, Frist {0}.</value></data>
+  <data name="Lbl_VertragFristTag" xml:space="preserve"><value>{0} Tag</value></data>
+  <data name="Lbl_VertragFristTage" xml:space="preserve"><value>{0} Tage</value></data>
+  <data name="Lbl_VertragFristWoche" xml:space="preserve"><value>{0} Woche</value></data>
+  <data name="Lbl_VertragFristWochen" xml:space="preserve"><value>{0} Wochen</value></data>
+  <data name="Lbl_VertragFristMonat" xml:space="preserve"><value>{0} Monat</value></data>
+  <data name="Lbl_VertragFristMonate" xml:space="preserve"><value>{0} Monate</value></data>
+  <data name="Lbl_VertragHinweis" xml:space="preserve"><value>Die Angaben findest du in deinem Vertrag.</value></data>
+  <data name="Pro_VertragFreeHinweis" xml:space="preserve"><value>Kündigungsfristen im Blick: Pro zeigt dir den letzten Kündigungstag.</value></data>
+  <data name="Err_VertragFrist" xml:space="preserve"><value>Bitte gib eine Kündigungsfrist zwischen 1 und 99 ein.</value></data>
+  <data name="Err_VertragLaufzeitVorStart" xml:space="preserve"><value>Das Laufzeitende darf nicht vor dem Startdatum liegen.</value></data>
   <data name="Lbl_Ausnahmen" xml:space="preserve"><value>Ausnahmen</value></data>
   <data name="Btn_SkipNextInstance" xml:space="preserve"><value>Nächste Instanz überspringen</value></data>
   <data name="Btn_ShiftInstance" xml:space="preserve"><value>Instanz verschieben</value></data>
@@ -558,12 +584,14 @@ Bitte starte die App neu.</value></data>
   <data name="Lbl_FixkostenAlleQuartale" xml:space="preserve"><value>Alle {0} Quartale</value></data>
   <data name="Lbl_FixkostenAlleJahre" xml:space="preserve"><value>Alle {0} Jahre</value></data>
   <data name="Lbl_FixkostenVariabel" xml:space="preserve"><value>variabel, letzter Betrag</value></data>
+  <data name="Lbl_FixkostenKuendbarBis" xml:space="preserve"><value>kündbar bis {0}</value></data>
+  <data name="Lbl_FixkostenJederzeitKuendbar" xml:space="preserve"><value>jederzeit kündbar</value></data>
   <data name="Lbl_FixkostenNichtMitgerechnet" xml:space="preserve"><value>{0} pausiert oder beendet, nicht mitgerechnet</value></data>
   <data name="Lbl_FixkostenFreeLimit" xml:space="preserve"><value>{0} von {1} in Free</value></data>
   <data name="Empty_KeineFixkosten" xml:space="preserve"><value>Noch keine Fixkosten</value></data>
   <data name="Empty_HintFixkosten" xml:space="preserve"><value>Lege wiederkehrende Ausgaben wie Miete oder Abos an, dann siehst du hier, was jeden Monat fest weggeht.</value></data>
   <data name="Pro_FixkostenKarteTitel" xml:space="preserve"><value>Mehr für deine Fixkosten</value></data>
-  <data name="Pro_FixkostenKarteSub" xml:space="preserve"><value>Mit Pro legst du beliebig viele Daueraufträge an und siehst deinen Cashflow für die nächsten 30 Tage.</value></data>
+  <data name="Pro_FixkostenKarteSub" xml:space="preserve"><value>Mit Pro legst du beliebig viele Daueraufträge an und siehst deinen Cashflow für die nächsten 30 Tage. Dazu Kündigungsfristen mit letztem Kündigungstag.</value></data>
   <data name="Pro_FeatureFixkostenHinweise" xml:space="preserve"><value>Fixkosten-Hinweise</value></data>
   <data name="Pro_FixkostenHinweiseTitel" xml:space="preserve"><value>Hinweise zu deinen Fixkosten</value></data>
   <data name="Pro_FixkostenHinweiseSub" xml:space="preserve"><value>Mit Pro siehst du Preiserhöhungen und anstehende Jahreszahlungen und wirst vor Kündigungsfristen erinnert.</value></data>
@@ -659,6 +687,8 @@ Bitte starte die App neu.</value></data>
   <data name="Pro_FeatureCsvImportSub" xml:space="preserve"><value>Mit Kategorievorschlägen und Duplikaterkennung</value></data>
   <data name="Pro_FeatureQuickCapture" xml:space="preserve"><value>Schnellerfassung per Widget</value></data>
   <data name="Pro_FeatureQuickCaptureSub" xml:space="preserve"><value>Ausgabe mit einem Tipp erfassen, auf iPhone und iPad</value></data>
+  <data name="Pro_FeatureContracts" xml:space="preserve"><value>Verträge und Kündigungsfristen</value></data>
+  <data name="Pro_FeatureContractsSub" xml:space="preserve"><value>Letzter Kündigungstag und Erinnerung für jeden Vertrag</value></data>
   <data name="Pro_FeatureNoLimits" xml:space="preserve"><value>Ohne Limits</value></data>
   <data name="Pro_FeatureNoLimitsSub" xml:space="preserve"><value>Free: {0} Konten, {1} Daueraufträge, {2} Sparziel, {3} Vorlagen</value></data>
   <data name="Pro_BuyWithPrice" xml:space="preserve"><value>Einmalig freischalten · {0}</value></data>

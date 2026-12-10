@@ -69,7 +69,8 @@ public class FixedCostsViewModelTests
             navigation,
             license,
             proOverview,
-            currencyService);
+            currencyService,
+            clock: new FixedClock(Today));
         return new Harness { Sut = sut, License = license, ProOverview = proOverview, Navigation = navigation };
     }
 
@@ -280,5 +281,70 @@ public class FixedCostsViewModelTests
         await h.Navigation.Received(1).GoToAsync(
             Routes.RecurringTransactionDetail,
             Arg.Is<IDictionary<string, object>>(p => ReferenceEquals(p[NavigationQueryKeys.RecurringTransaction], miete)));
+    }
+
+    private static RecurringTransaction WithContract(DateTime termEnd, int notice, NoticePeriodUnit unit, int renewal = 12)
+    {
+        var r = Expense("Fitnessstudio", 39.90m, "abos");
+        r.Contract = new ContractTerms
+        {
+            MinimumTermEnd = termEnd,
+            NoticePeriod = notice,
+            NoticePeriodUnit = unit,
+            RenewalMonths = renewal,
+            CancellationReminderDays = 14
+        };
+        return r;
+    }
+
+    [Fact]
+    public async Task Row_WithContract_ShowsKuendbarBis()
+    {
+        var h = Create([WithContract(new DateTime(2027, 3, 31), 3, NoticePeriodUnit.Months)], Categories);
+
+        await h.Sut.LoadCommand.ExecuteAsync(null);
+
+        var row = Assert.Single(h.Sut.Items);
+        Assert.Equal(
+            $"{ResourceKeys.Lbl_FixkostenKuendbarBis}({new DateTime(2026, 12, 31).ToString("d", CultureInfo.CurrentCulture)})",
+            row.ContractText);
+        Assert.True(row.HasContractText);
+    }
+
+    [Theory]
+    [InlineData(30, true)]
+    [InlineData(31, false)]
+    public async Task Row_WithContractWithin30Days_IsDueSoon(int daysUntilLastDay, bool expected)
+    {
+        var h = Create([WithContract(Today.AddDays(daysUntilLastDay + 14), 14, NoticePeriodUnit.Days)], Categories);
+
+        await h.Sut.LoadCommand.ExecuteAsync(null);
+
+        Assert.Equal(expected, Assert.Single(h.Sut.Items).IsContractDueSoon);
+    }
+
+    [Fact]
+    public async Task Row_MonthlyCancellableAfterTerm_ShowsJederzeit()
+    {
+        var h = Create([WithContract(new DateTime(2026, 1, 31), 1, NoticePeriodUnit.Months, renewal: 0)], Categories);
+
+        await h.Sut.LoadCommand.ExecuteAsync(null);
+
+        var row = Assert.Single(h.Sut.Items);
+        Assert.Equal(ResourceKeys.Lbl_FixkostenJederzeitKuendbar, row.ContractText);
+        Assert.False(row.IsContractDueSoon);
+    }
+
+    [Fact]
+    public async Task Row_WithoutContract_NoText()
+    {
+        var h = Create([Expense("Miete", 850m, "wohnen")], Categories);
+
+        await h.Sut.LoadCommand.ExecuteAsync(null);
+
+        var row = Assert.Single(h.Sut.Items);
+        Assert.Null(row.ContractText);
+        Assert.False(row.HasContractText);
+        Assert.False(row.IsContractDueSoon);
     }
 }

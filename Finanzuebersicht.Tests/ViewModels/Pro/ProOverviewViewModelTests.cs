@@ -8,14 +8,16 @@ namespace Finanzuebersicht.Tests.ViewModels.Pro;
 public class ProOverviewViewModelTests
 {
     [Fact]
-    public void Features_ListOnly128ProFunctions()
+    public void Features_ListProFunctions()
     {
         var sut = CreateSut(out _, out _);
 
         Assert.Equal(
-            new[] { ResourceKeys.Pro_FeatureCashflow, ResourceKeys.Pro_FeatureCsvImport, ResourceKeys.Pro_FeatureQuickCapture, ResourceKeys.Pro_FeatureNoLimits },
+            new[] { ResourceKeys.Pro_FeatureCashflow, ResourceKeys.Pro_FeatureCsvImport, ResourceKeys.Pro_FeatureQuickCapture, ResourceKeys.Pro_FeatureContracts, ResourceKeys.Pro_FeatureNoLimits },
             sut.Features.Select(f => f.Title));
-        Assert.Equal($"{ResourceKeys.Pro_FeatureNoLimitsSub} 3 8 1 3", sut.Features[3].Subtitle);
+        Assert.Equal(ResourceKeys.Pro_FeatureContractsSub, sut.Features[3].Subtitle);
+        Assert.Equal("pro_contracts.png", sut.Features[3].IconSource);
+        Assert.Equal($"{ResourceKeys.Pro_FeatureNoLimitsSub} 3 8 1 3", sut.Features[4].Subtitle);
     }
 
     [Fact]
@@ -164,6 +166,7 @@ public class ProOverviewViewModelTests
     [InlineData(AppFeature.Cashflow, ResourceKeys.Pro_FeatureCashflow)]
     [InlineData(AppFeature.CsvImport, ResourceKeys.Pro_FeatureCsvImport)]
     [InlineData(AppFeature.QuickExpenseCapture, ResourceKeys.Pro_FeatureQuickCapture)]
+    [InlineData(AppFeature.Contracts, ResourceKeys.Pro_FeatureContracts)]
     public void FromGate_Feature_NamesTheFeature(AppFeature feature, string titleKey)
     {
         var request = ProOverviewRequest.FromGate(new FeatureGateException(feature, "gated"), CreateLocalization());

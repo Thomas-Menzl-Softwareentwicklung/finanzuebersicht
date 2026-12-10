@@ -323,6 +323,32 @@ Please restart the app.</value></data>
   <data name="Lbl_Intervall" xml:space="preserve"><value>Interval</value></data>
   <data name="Lbl_IntervallFaktor" xml:space="preserve"><value>Interval factor</value></data>
   <data name="Lbl_ErinnerungTage" xml:space="preserve"><value>Reminder (days before)</value></data>
+  <data name="Lbl_VertragAbschnitt" xml:space="preserve"><value>Contract (optional)</value></data>
+  <data name="Lbl_VertragHatMindestlaufzeit" xml:space="preserve"><value>Has a minimum term</value></data>
+  <data name="Lbl_VertragLaufzeitBis" xml:space="preserve"><value>Term ends</value></data>
+  <data name="Lbl_VertragKuendigungsfrist" xml:space="preserve"><value>Notice period</value></data>
+  <data name="Lbl_VertragVerlaengerung" xml:space="preserve"><value>Renews for</value></data>
+  <data name="Lbl_VertragErinnern" xml:space="preserve"><value>Remind me</value></data>
+  <data name="Lbl_VertragEinheitTage" xml:space="preserve"><value>Days</value></data>
+  <data name="Lbl_VertragEinheitWochen" xml:space="preserve"><value>Weeks</value></data>
+  <data name="Lbl_VertragEinheitMonate" xml:space="preserve"><value>Months</value></data>
+  <data name="Lbl_VertragMonatlichKuendbar" xml:space="preserve"><value>cancellable monthly</value></data>
+  <data name="Lbl_VertragNMonate" xml:space="preserve"><value>{0} months</value></data>
+  <data name="Lbl_VertragKeineErinnerung" xml:space="preserve"><value>none</value></data>
+  <data name="Lbl_VertragNTageVorher" xml:space="preserve"><value>{0} days before</value></data>
+  <data name="Lbl_VertragLetzterTag" xml:space="preserve"><value>Last day to cancel: {0}.</value></data>
+  <data name="Lbl_VertragErinnerungAm" xml:space="preserve"><value>Reminder on {0}.</value></data>
+  <data name="Lbl_VertragJederzeit" xml:space="preserve"><value>After the minimum term you can cancel any time with {0} notice.</value></data>
+  <data name="Lbl_VertragFristTag" xml:space="preserve"><value>{0} day</value></data>
+  <data name="Lbl_VertragFristTage" xml:space="preserve"><value>{0} days</value></data>
+  <data name="Lbl_VertragFristWoche" xml:space="preserve"><value>{0} week</value></data>
+  <data name="Lbl_VertragFristWochen" xml:space="preserve"><value>{0} weeks</value></data>
+  <data name="Lbl_VertragFristMonat" xml:space="preserve"><value>{0} month</value></data>
+  <data name="Lbl_VertragFristMonate" xml:space="preserve"><value>{0} months</value></data>
+  <data name="Lbl_VertragHinweis" xml:space="preserve"><value>You’ll find these details in your contract.</value></data>
+  <data name="Pro_VertragFreeHinweis" xml:space="preserve"><value>Keep notice periods in view: Pro shows you the last day to cancel.</value></data>
+  <data name="Err_VertragFrist" xml:space="preserve"><value>Please enter a notice period between 1 and 99.</value></data>
+  <data name="Err_VertragLaufzeitVorStart" xml:space="preserve"><value>The term end can’t be before the start date.</value></data>
   <data name="Lbl_Ausnahmen" xml:space="preserve"><value>Exceptions</value></data>
   <data name="Btn_SkipNextInstance" xml:space="preserve"><value>Skip next instance</value></data>
   <data name="Btn_ShiftInstance" xml:space="preserve"><value>Shift instance</value></data>
@@ -558,12 +584,14 @@ Please restart the app.</value></data>
   <data name="Lbl_FixkostenAlleQuartale" xml:space="preserve"><value>Every {0} quarters</value></data>
   <data name="Lbl_FixkostenAlleJahre" xml:space="preserve"><value>Every {0} years</value></data>
   <data name="Lbl_FixkostenVariabel" xml:space="preserve"><value>variable, last amount</value></data>
+  <data name="Lbl_FixkostenKuendbarBis" xml:space="preserve"><value>cancel by {0}</value></data>
+  <data name="Lbl_FixkostenJederzeitKuendbar" xml:space="preserve"><value>cancel any time</value></data>
   <data name="Lbl_FixkostenNichtMitgerechnet" xml:space="preserve"><value>{0} paused or ended not included</value></data>
   <data name="Lbl_FixkostenFreeLimit" xml:space="preserve"><value>{0} of {1} in Free</value></data>
   <data name="Empty_KeineFixkosten" xml:space="preserve"><value>No fixed costs yet</value></data>
   <data name="Empty_HintFixkosten" xml:space="preserve"><value>Add recurring expenses such as rent or subscriptions to see what goes out every month.</value></data>
   <data name="Pro_FixkostenKarteTitel" xml:space="preserve"><value>More for your fixed costs</value></data>
-  <data name="Pro_FixkostenKarteSub" xml:space="preserve"><value>With Pro you can add as many recurring transactions as you like and see your cash flow for the next 30 days.</value></data>
+  <data name="Pro_FixkostenKarteSub" xml:space="preserve"><value>With Pro you can add as many recurring transactions as you like and see your cash flow for the next 30 days. Plus notice periods with the last day to cancel.</value></data>
   <data name="Pro_FeatureFixkostenHinweise" xml:space="preserve"><value>Fixed cost hints</value></data>
   <data name="Pro_FixkostenHinweiseTitel" xml:space="preserve"><value>Hints on your fixed costs</value></data>
   <data name="Pro_FixkostenHinweiseSub" xml:space="preserve"><value>With Pro you see price increases and upcoming annual payments, and get a reminder before notice periods end.</value></data>
@@ -659,6 +687,8 @@ Please restart the app.</value></data>
   <data name="Pro_FeatureCsvImportSub" xml:space="preserve"><value>With category suggestions and duplicate detection</value></data>
   <data name="Pro_FeatureQuickCapture" xml:space="preserve"><value>Quick entry widget</value></data>
   <data name="Pro_FeatureQuickCaptureSub" xml:space="preserve"><value>Log an expense with one tap, on iPhone and iPad</value></data>
+  <data name="Pro_FeatureContracts" xml:space="preserve"><value>Contracts and notice periods</value></data>
+  <data name="Pro_FeatureContractsSub" xml:space="preserve"><value>Last day to cancel and a reminder for every contract</value></data>
   <data name="Pro_FeatureNoLimits" xml:space="preserve"><value>No limits</value></data>
   <data name="Pro_FeatureNoLimitsSub" xml:space="preserve"><value>Free: {0} accounts, {1} recurring transactions, {2} savings goal, {3} templates</value></data>
   <data name="Pro_BuyWithPrice" xml:space="preserve"><value>Unlock once · {0}</value></data>

@@ -322,6 +322,32 @@ Veuillez redémarrer l’app.</value></data>
   <data name="Lbl_Intervall" xml:space="preserve"><value>Intervalle</value></data>
   <data name="Lbl_IntervallFaktor" xml:space="preserve"><value>Facteur d’intervalle</value></data>
   <data name="Lbl_ErinnerungTage" xml:space="preserve"><value>Rappel (jours avant)</value></data>
+  <data name="Lbl_VertragAbschnitt" xml:space="preserve"><value>Contrat (facultatif)</value></data>
+  <data name="Lbl_VertragHatMindestlaufzeit" xml:space="preserve"><value>A une durée minimale</value></data>
+  <data name="Lbl_VertragLaufzeitBis" xml:space="preserve"><value>Durée jusqu’au</value></data>
+  <data name="Lbl_VertragKuendigungsfrist" xml:space="preserve"><value>Délai de préavis</value></data>
+  <data name="Lbl_VertragVerlaengerung" xml:space="preserve"><value>Se renouvelle pour</value></data>
+  <data name="Lbl_VertragErinnern" xml:space="preserve"><value>Rappel</value></data>
+  <data name="Lbl_VertragEinheitTage" xml:space="preserve"><value>Jours</value></data>
+  <data name="Lbl_VertragEinheitWochen" xml:space="preserve"><value>Semaines</value></data>
+  <data name="Lbl_VertragEinheitMonate" xml:space="preserve"><value>Mois</value></data>
+  <data name="Lbl_VertragMonatlichKuendbar" xml:space="preserve"><value>résiliable chaque mois</value></data>
+  <data name="Lbl_VertragNMonate" xml:space="preserve"><value>{0} mois</value></data>
+  <data name="Lbl_VertragKeineErinnerung" xml:space="preserve"><value>aucun</value></data>
+  <data name="Lbl_VertragNTageVorher" xml:space="preserve"><value>{0} jours avant</value></data>
+  <data name="Lbl_VertragLetzterTag" xml:space="preserve"><value>Dernier jour pour résilier : {0}.</value></data>
+  <data name="Lbl_VertragErinnerungAm" xml:space="preserve"><value>Rappel le {0}.</value></data>
+  <data name="Lbl_VertragJederzeit" xml:space="preserve"><value>Après la durée minimale, résiliable à tout moment avec un préavis de {0}.</value></data>
+  <data name="Lbl_VertragFristTag" xml:space="preserve"><value>{0} jour</value></data>
+  <data name="Lbl_VertragFristTage" xml:space="preserve"><value>{0} jours</value></data>
+  <data name="Lbl_VertragFristWoche" xml:space="preserve"><value>{0} semaine</value></data>
+  <data name="Lbl_VertragFristWochen" xml:space="preserve"><value>{0} semaines</value></data>
+  <data name="Lbl_VertragFristMonat" xml:space="preserve"><value>{0} mois</value></data>
+  <data name="Lbl_VertragFristMonate" xml:space="preserve"><value>{0} mois</value></data>
+  <data name="Lbl_VertragHinweis" xml:space="preserve"><value>Vous trouverez ces informations dans votre contrat.</value></data>
+  <data name="Pro_VertragFreeHinweis" xml:space="preserve"><value>Gardez un œil sur les préavis : Pro vous indique le dernier jour pour résilier.</value></data>
+  <data name="Err_VertragFrist" xml:space="preserve"><value>Veuillez saisir un délai de préavis entre 1 et 99.</value></data>
+  <data name="Err_VertragLaufzeitVorStart" xml:space="preserve"><value>La fin de la durée ne peut pas précéder la date de début.</value></data>
   <data name="Lbl_Ausnahmen" xml:space="preserve"><value>Exceptions</value></data>
   <data name="Btn_SkipNextInstance" xml:space="preserve"><value>Ignorer la prochaine échéance</value></data>
   <data name="Btn_ShiftInstance" xml:space="preserve"><value>Reporter l’échéance</value></data>
@@ -557,12 +583,14 @@ Veuillez redémarrer l’app.</value></data>
   <data name="Lbl_FixkostenAlleQuartale" xml:space="preserve"><value>Tous les {0} trimestres</value></data>
   <data name="Lbl_FixkostenAlleJahre" xml:space="preserve"><value>Tous les {0} ans</value></data>
   <data name="Lbl_FixkostenVariabel" xml:space="preserve"><value>variable, dernier montant</value></data>
+  <data name="Lbl_FixkostenKuendbarBis" xml:space="preserve"><value>résiliable jusqu’au {0}</value></data>
+  <data name="Lbl_FixkostenJederzeitKuendbar" xml:space="preserve"><value>résiliable à tout moment</value></data>
   <data name="Lbl_FixkostenNichtMitgerechnet" xml:space="preserve"><value>{0} en pause ou terminés, non comptés</value></data>
   <data name="Lbl_FixkostenFreeLimit" xml:space="preserve"><value>{0} sur {1} en Free</value></data>
   <data name="Empty_KeineFixkosten" xml:space="preserve"><value>Pas encore de charges fixes</value></data>
   <data name="Empty_HintFixkosten" xml:space="preserve"><value>Ajoutez des dépenses récurrentes comme le loyer ou les abonnements pour voir ce qui part chaque mois.</value></data>
   <data name="Pro_FixkostenKarteTitel" xml:space="preserve"><value>Plus pour vos charges fixes</value></data>
-  <data name="Pro_FixkostenKarteSub" xml:space="preserve"><value>Avec Pro, vous créez autant d’opérations récurrentes que vous le souhaitez et voyez votre trésorerie des 30 prochains jours.</value></data>
+  <data name="Pro_FixkostenKarteSub" xml:space="preserve"><value>Avec Pro, vous créez autant d’opérations récurrentes que vous le souhaitez et voyez votre trésorerie des 30 prochains jours. En plus, les délais de résiliation avec le dernier jour pour résilier.</value></data>
   <data name="Pro_FeatureFixkostenHinweise" xml:space="preserve"><value>Alertes sur les charges fixes</value></data>
   <data name="Pro_FixkostenHinweiseTitel" xml:space="preserve"><value>Alertes sur vos charges fixes</value></data>
   <data name="Pro_FixkostenHinweiseSub" xml:space="preserve"><value>Avec Pro, vous voyez les hausses de prix et les paiements annuels à venir, et vous êtes prévenu avant la fin des délais de résiliation.</value></data>
@@ -658,6 +686,8 @@ Veuillez redémarrer l’app.</value></data>
   <data name="Pro_FeatureCsvImportSub" xml:space="preserve"><value>Avec suggestions de catégories et détection des doublons</value></data>
   <data name="Pro_FeatureQuickCapture" xml:space="preserve"><value>Widget de saisie rapide</value></data>
   <data name="Pro_FeatureQuickCaptureSub" xml:space="preserve"><value>Saisissez une dépense d'un geste, sur iPhone et iPad</value></data>
+  <data name="Pro_FeatureContracts" xml:space="preserve"><value>Contrats et délais de résiliation</value></data>
+  <data name="Pro_FeatureContractsSub" xml:space="preserve"><value>Dernier jour de résiliation et rappel pour chaque contrat</value></data>
   <data name="Pro_FeatureNoLimits" xml:space="preserve"><value>Sans limites</value></data>
   <data name="Pro_FeatureNoLimitsSub" xml:space="preserve"><value>Free : {0} comptes, {1} opérations récurrentes, {2} objectif d'épargne, {3} modèles</value></data>
   <data name="Pro_BuyWithPrice" xml:space="preserve"><value>Débloquer une fois · {0}</value></data>

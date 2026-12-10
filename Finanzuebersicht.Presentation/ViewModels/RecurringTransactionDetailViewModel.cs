@@ -28,7 +28,8 @@ public partial class RecurringTransactionDetailViewModel(
     IAppEvents appEvents,
     ILogger<RecurringTransactionDetailViewModel>? logger = null,
     Finanzuebersicht.Core.Services.IClock? clock = null,
-    IProOverviewService? proOverview = null) : ObservableObject, IAutoLoadViewModel, IApplyQueryAttributes, ILocalizableViewModel
+    IProOverviewService? proOverview = null,
+    ILicenseService? licenseService = null) : ObservableObject, IAutoLoadViewModel, IApplyQueryAttributes, ILocalizableViewModel
 {
     private readonly SaveRecurringTransactionDetailUseCase _saveRecurringTransactionDetailUseCase = saveRecurringTransactionDetailUseCase;
     private readonly LoadRecurringTransactionDetailDataUseCase _loadRecurringTransactionDetailDataUseCase = loadRecurringTransactionDetailDataUseCase;
@@ -43,6 +44,14 @@ public partial class RecurringTransactionDetailViewModel(
     private readonly IAppEvents _appEvents = appEvents;
     private readonly ILogger<RecurringTransactionDetailViewModel>? _logger = logger;
     private readonly Finanzuebersicht.Core.Services.IClock _clock = clock ?? Finanzuebersicht.Core.Services.SystemClock.Instance;
+    private readonly ILicenseService _license = licenseService ?? UnrestrictedLicenseService.Instance;
+
+    /// <summary>„Vertrag (optional)“-Abschnitt (Pro, seit 1.29).</summary>
+    public ContractEditorViewModel Contract { get; } = new(
+        localizationService,
+        clock ?? Finanzuebersicht.Core.Services.SystemClock.Instance);
+
+    private bool CanEditContracts => _license.HasFeature(AppFeature.Contracts);
 
     public System.Windows.Input.ICommand AutoLoadCommand => LoadKategorienCommand;
 
@@ -116,6 +125,8 @@ public partial class RecurringTransactionDetailViewModel(
     [ObservableProperty]
     private bool isVariableAmount;
 
+    partial void OnStartdatumChanged(DateTime value) => Contract.Startdatum = value.Date;
+
     partial void OnIntervalChanged(RecurrenceInterval value)
     {
         SelectedIntervalOption = VerfuegbareIntervalle.FirstOrDefault(option => option.Value == value);
@@ -155,6 +166,7 @@ public partial class RecurringTransactionDetailViewModel(
                 ReminderDaysBefore = value.ReminderDaysBefore;
                 ReminderDaysBeforeText = value.ReminderDaysBefore.ToString();
                 Exceptions = new ObservableCollection<RecurringException>(value.Exceptions ?? new List<RecurringException>());
+                Contract.Load(value.Contract, value.Startdatum, CanEditContracts);
                 OnPropertyChanged(nameof(IsEditing));
             }
         }
@@ -186,6 +198,14 @@ public partial class RecurringTransactionDetailViewModel(
     }
 
     [RelayCommand]
+    private async Task ShowContractsPro()
+    {
+        await ProGate.ShowAsync(proOverview, _dialogService, _loc, ProOverviewRequest.ForFeature(AppFeature.Contracts, _loc));
+        // Bought Pro from here? Unlock the section without reopening the form.
+        Contract.IsEditable = CanEditContracts;
+    }
+
+    [RelayCommand]
     private async Task Save()
     {
         if (await TrySaveAsync())
@@ -209,6 +229,7 @@ public partial class RecurringTransactionDetailViewModel(
         ReminderDaysBefore = 0;
         ReminderDaysBeforeText = "0";
         Exceptions = [];
+        Contract.ResetForCreate(_clock.Today, CanEditContracts);
         SelectedKategorie = null;
         SelectedAccount = null;
         SelectedIntervalOption = VerfuegbareIntervalle.FirstOrDefault(option => option.Value == Interval);
@@ -237,6 +258,15 @@ public partial class RecurringTransactionDetailViewModel(
             await _dialogService.ShowAlertAsync(
                 _loc.GetString(ResourceKeys.Err_Titel),
                 message,
+                _loc.GetString(ResourceKeys.Btn_OK));
+            return false;
+        }
+
+        if (!Contract.TryBuild(out var contractTerms, out var contractError))
+        {
+            await _dialogService.ShowAlertAsync(
+                _loc.GetString(ResourceKeys.Err_Titel),
+                _loc.GetString(contractError!),
                 _loc.GetString(ResourceKeys.Btn_OK));
             return false;
         }
@@ -272,7 +302,9 @@ public partial class RecurringTransactionDetailViewModel(
                 IntervalFactor,
                 ReminderDaysBefore,
                 Exceptions.ToList(),
-                IsVariableAmount);
+                IsVariableAmount,
+                contract: contractTerms,
+                contractProvided: Contract.IsEditable);
             if (!result.IsSuccess)
             {
                 await UseCaseErrorPresenter.ShowAsync(_dialogService, _loc, result.Error!);
