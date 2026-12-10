@@ -502,6 +502,8 @@ public static class ResourceKeys
     public const string Lbl_FixkostenAlleQuartale = nameof(Lbl_FixkostenAlleQuartale);
     public const string Lbl_FixkostenAlleJahre = nameof(Lbl_FixkostenAlleJahre);
     public const string Lbl_FixkostenVariabel = nameof(Lbl_FixkostenVariabel);
+    public const string Lbl_FixkostenKuendbarBis = nameof(Lbl_FixkostenKuendbarBis);
+    public const string Lbl_FixkostenJederzeitKuendbar = nameof(Lbl_FixkostenJederzeitKuendbar);
     public const string Lbl_FixkostenNichtMitgerechnet = nameof(Lbl_FixkostenNichtMitgerechnet);
     public const string Lbl_FixkostenFreeLimit = nameof(Lbl_FixkostenFreeLimit);
     public const string Empty_KeineFixkosten = nameof(Empty_KeineFixkosten);

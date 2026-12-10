@@ -584,6 +584,8 @@ Bitte starte die App neu.</value></data>
   <data name="Lbl_FixkostenAlleQuartale" xml:space="preserve"><value>Alle {0} Quartale</value></data>
   <data name="Lbl_FixkostenAlleJahre" xml:space="preserve"><value>Alle {0} Jahre</value></data>
   <data name="Lbl_FixkostenVariabel" xml:space="preserve"><value>variabel, letzter Betrag</value></data>
+  <data name="Lbl_FixkostenKuendbarBis" xml:space="preserve"><value>kündbar bis {0}</value></data>
+  <data name="Lbl_FixkostenJederzeitKuendbar" xml:space="preserve"><value>jederzeit kündbar</value></data>
   <data name="Lbl_FixkostenNichtMitgerechnet" xml:space="preserve"><value>{0} pausiert oder beendet, nicht mitgerechnet</value></data>
   <data name="Lbl_FixkostenFreeLimit" xml:space="preserve"><value>{0} von {1} in Free</value></data>
   <data name="Empty_KeineFixkosten" xml:space="preserve"><value>Noch keine Fixkosten</value></data>

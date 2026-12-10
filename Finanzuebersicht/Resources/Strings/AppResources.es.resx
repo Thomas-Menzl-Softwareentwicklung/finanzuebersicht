@@ -583,6 +583,8 @@ Reinicia la app.</value></data>
   <data name="Lbl_FixkostenAlleQuartale" xml:space="preserve"><value>Cada {0} trimestres</value></data>
   <data name="Lbl_FixkostenAlleJahre" xml:space="preserve"><value>Cada {0} años</value></data>
   <data name="Lbl_FixkostenVariabel" xml:space="preserve"><value>variable, último importe</value></data>
+  <data name="Lbl_FixkostenKuendbarBis" xml:space="preserve"><value>cancelable hasta el {0}</value></data>
+  <data name="Lbl_FixkostenJederzeitKuendbar" xml:space="preserve"><value>cancelable en cualquier momento</value></data>
   <data name="Lbl_FixkostenNichtMitgerechnet" xml:space="preserve"><value>{0} en pausa o finalizados, no incluidos</value></data>
   <data name="Lbl_FixkostenFreeLimit" xml:space="preserve"><value>{0} de {1} en Free</value></data>
   <data name="Empty_KeineFixkosten" xml:space="preserve"><value>Aún no hay gastos fijos</value></data>
