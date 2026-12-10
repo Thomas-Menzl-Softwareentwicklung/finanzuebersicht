@@ -212,8 +212,9 @@ public class SaveRecurringTransactionDetailUseCaseTests
 
         await recurringRepository.Received(1).SaveRecurringTransactionAsync(NonNullArg.Is<RecurringTransaction>(r =>
             ReferenceEquals(r.Contract, contract)
-            && r.PriceHistory.Count == 1
-            && r.PriceHistory[0].Amount == 39.90m));
+            && r.PriceHistory.Count == 2
+            && r.PriceHistory[0].Amount == 39.90m
+            && r.PriceHistory[1].Amount == 42m));
     }
 
     private static ContractTerms SampleContract(int notice = 3) => new()
@@ -327,5 +328,137 @@ public class SaveRecurringTransactionDetailUseCaseTests
 
         await repo.Received(1).SaveRecurringTransactionAsync(NonNullArg.Is<RecurringTransaction>(r =>
             ReferenceEquals(r.Contract, contract)));
+    }
+
+    // ── Preisverlauf (1.29 Paket 3) ──
+
+    private static readonly DateTime PriceToday = new(2026, 12, 10);
+
+    private static (SaveRecurringTransactionDetailUseCase Sut, IRecurringTransactionRepository Repo) CreatePriceSut(bool hasPro)
+    {
+        var repo = Substitute.For<IRecurringTransactionRepository>();
+        repo.GetRecurringTransactionsAsync().Returns(new List<RecurringTransaction>());
+        var accounts = Substitute.For<IAccountRepository>();
+        accounts.GetAccountsAsync().Returns(new List<Account> { new() { Id = "acc-1" } });
+        var license = Substitute.For<ILicenseService>();
+        license.HasPro.Returns(hasPro);
+        license.HasFeature(Arg.Any<AppFeature>()).Returns(hasPro);
+        return (new SaveRecurringTransactionDetailUseCase(
+            repo, Substitute.For<IRecurringGenerationService>(), accounts, license, clock: new FixedClock(PriceToday)), repo);
+    }
+
+    private static RecurringTransaction Netflix(bool variable = false, params PriceChange[] history) => new()
+    {
+        Id = "r-n",
+        Titel = "Netflix",
+        Betrag = 13.99m,
+        IsVariableAmount = variable,
+        KategorieId = "cat-1",
+        Startdatum = new DateTime(2025, 1, 1),
+        PriceHistory = [.. history]
+    };
+
+    private static Task<Finanzuebersicht.Application.Results.UseCaseResult> SavePrice(
+        SaveRecurringTransactionDetailUseCase sut, RecurringTransaction? existing, decimal betrag,
+        bool variable = false, List<PriceChange>? priceHistory = null)
+        => sut.ExecuteAsync(existing, betrag, "Netflix", "cat-1", "acc-1", TransactionType.Ausgabe,
+            new DateTime(2025, 1, 1), null, true, isVariableAmount: variable, priceHistory: priceHistory);
+
+    [Fact]
+    public async Task Execute_FixedAmountChanged_AddsBaselineAndEntry()
+    {
+        var (sut, _) = CreatePriceSut(hasPro: false);
+        var existing = Netflix();
+
+        await SavePrice(sut, existing, 15.99m);
+
+        Assert.Equal(
+            [(new DateTime(2025, 1, 1), 13.99m), (PriceToday, 15.99m)],
+            existing.PriceHistory.Select(p => (p.ValidFrom, p.Amount)));
+    }
+
+    [Fact]
+    public async Task Execute_FixedAmountChanged_HistoryExists_AddsOnlyEntry()
+    {
+        var (sut, _) = CreatePriceSut(hasPro: true);
+        var existing = Netflix(false, new PriceChange { ValidFrom = new DateTime(2025, 1, 1), Amount = 13.99m });
+
+        await SavePrice(sut, existing, 15.99m);
+
+        Assert.Equal([13.99m, 15.99m], existing.PriceHistory.Select(p => p.Amount));
+    }
+
+    [Fact]
+    public async Task Execute_AmountSameAsLastEntry_NoEntry()
+    {
+        var (sut, _) = CreatePriceSut(hasPro: true);
+        var existing = Netflix(false,
+            new PriceChange { ValidFrom = new DateTime(2025, 1, 1), Amount = 12.99m },
+            new PriceChange { ValidFrom = new DateTime(2026, 11, 1), Amount = 15.99m });
+
+        await SavePrice(sut, existing, 15.99m);
+
+        Assert.Equal(2, existing.PriceHistory.Count);
+    }
+
+    [Fact]
+    public async Task Execute_UnchangedAmount_NoEntry()
+    {
+        var (sut, _) = CreatePriceSut(hasPro: true);
+        var existing = Netflix();
+
+        await SavePrice(sut, existing, 13.99m);
+
+        Assert.Empty(existing.PriceHistory);
+    }
+
+    [Fact]
+    public async Task Execute_VariableAmountChanged_NoEntry()
+    {
+        var (sut, _) = CreatePriceSut(hasPro: true);
+        var existing = Netflix(variable: true);
+
+        await SavePrice(sut, existing, 80m, variable: true);
+
+        Assert.Empty(existing.PriceHistory);
+    }
+
+    [Fact]
+    public async Task Execute_Create_NoEntry()
+    {
+        var (sut, repo) = CreatePriceSut(hasPro: true);
+
+        await SavePrice(sut, null, 15.99m);
+
+        await repo.Received(1).SaveRecurringTransactionAsync(NonNullArg.Is<RecurringTransaction>(r => r.PriceHistory.Count == 0));
+    }
+
+    [Fact]
+    public async Task Execute_WithPro_ProvidedHistory_ReplacesHistory()
+    {
+        var (sut, _) = CreatePriceSut(hasPro: true);
+        var existing = Netflix(false,
+            new PriceChange { ValidFrom = new DateTime(2025, 1, 1), Amount = 12.99m },
+            new PriceChange { ValidFrom = new DateTime(2026, 11, 1), Amount = 13.99m });
+        var reduced = new List<PriceChange> { existing.PriceHistory[0] };
+
+        await SavePrice(sut, existing, 13.99m, priceHistory: reduced);
+
+        var only = Assert.Single(existing.PriceHistory);
+        Assert.Equal(12.99m, only.Amount);
+        Assert.NotSame(reduced, existing.PriceHistory);
+    }
+
+    [Fact]
+    public async Task Execute_WithoutPro_ProvidedHistoryIgnored_AmountChangeStillRecorded()
+    {
+        var (sut, _) = CreatePriceSut(hasPro: false);
+        var existing = Netflix(false,
+            new PriceChange { ValidFrom = new DateTime(2025, 1, 1), Amount = 12.99m },
+            new PriceChange { ValidFrom = new DateTime(2026, 11, 1), Amount = 13.99m });
+
+        await SavePrice(sut, existing, 15.99m, priceHistory: []);
+
+        Assert.Equal([12.99m, 13.99m, 15.99m], existing.PriceHistory.Select(p => p.Amount));
     }
 }
