@@ -18,7 +18,7 @@ public sealed class WidgetSnapshotRefresher(
     ILicenseService license,
     IDisplayCurrencyService currency,
     ILogger<WidgetSnapshotRefresher>? logger = null,
-    TimeSpan? debounce = null)
+    TimeSpan? debounce = null) : IWidgetSnapshotRefresher
 {
     private readonly TimeSpan _debounce = debounce ?? TimeSpan.FromSeconds(1.5);
     private readonly SemaphoreSlim _gate = new(1, 1);

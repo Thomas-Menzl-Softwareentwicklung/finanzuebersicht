@@ -9,7 +9,9 @@ public enum ProOverviewSource
 {
     Settings,
     Gate,
-    Onboarding
+    Onboarding,
+    /// <summary>Tap on a home- or lock-screen widget without Pro (<c>finanzuebersicht://pro</c>).</summary>
+    Widget
 }
 
 /// <summary>Opens the Pro overview; <see cref="Reason"/> is an optional line naming what triggered it.</summary>

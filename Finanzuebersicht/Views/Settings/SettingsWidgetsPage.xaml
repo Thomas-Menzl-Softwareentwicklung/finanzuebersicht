@@ -79,6 +79,27 @@
                 </VerticalStackLayout>
             </Border>
 
+            <!-- Home- und Sperrbildschirm-Widgets gibt es nur auf iPhone und iPad. -->
+            <Border IsVisible="{OnPlatform iOS=True, Default=False}"
+                    StrokeShape="RoundRectangle 12"
+                    Stroke="{AppThemeBinding Light={StaticResource Separator}, Dark={StaticResource SeparatorDark}}"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource CardBackground}, Dark={StaticResource CardBackgroundDark}}"
+                    Padding="16">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="{Binding PrivacyTitle}"
+                           FontSize="18"
+                           FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource TextPrimaryDark}}" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <Label Text="{Binding HideOnLockScreenLabel}" VerticalTextAlignment="Center" />
+                        <Switch Grid.Column="1" IsToggled="{Binding HideOnLockScreen}" />
+                    </Grid>
+                    <Label Text="{Binding HideOnLockScreenHint}"
+                           FontSize="12"
+                           TextColor="{AppThemeBinding Light={StaticResource TextTertiary}, Dark={StaticResource Gray400}}" />
+                </VerticalStackLayout>
+            </Border>
+
             </VerticalStackLayout>
         </ScrollView>
     </controls:DesktopContentHost>

@@ -422,6 +422,9 @@ public static class ResourceKeys
     public const string A11y_SchnellAusgabe = nameof(A11y_SchnellAusgabe);
     public const string Stn_WidgetShortcutsTitle = nameof(Stn_WidgetShortcutsTitle);
     public const string Stn_WidgetShortcutsHint = nameof(Stn_WidgetShortcutsHint);
+    public const string Stn_WidgetsPrivacyTitle = nameof(Stn_WidgetsPrivacyTitle);
+    public const string Stn_WidgetsHideOnLockScreen = nameof(Stn_WidgetsHideOnLockScreen);
+    public const string Stn_WidgetsHideOnLockScreenHint = nameof(Stn_WidgetsHideOnLockScreenHint);
     public const string Stn_WidgetShortcutSlot = nameof(Stn_WidgetShortcutSlot);
     public const string Stn_WidgetShortcutTitle = nameof(Stn_WidgetShortcutTitle);
     public const string Stn_WidgetShortcutAmount = nameof(Stn_WidgetShortcutAmount);
