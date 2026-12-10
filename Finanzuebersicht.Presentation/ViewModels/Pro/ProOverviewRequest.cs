@@ -35,6 +35,7 @@ public sealed record ProOverviewRequest(ProOverviewSource Source, string? Reason
         AppFeature.Cashflow => ResourceKeys.Pro_FeatureCashflow,
         AppFeature.CsvImport => ResourceKeys.Pro_FeatureCsvImport,
         AppFeature.QuickExpenseCapture => ResourceKeys.Pro_FeatureQuickCapture,
+        AppFeature.Contracts => ResourceKeys.Pro_FeatureContracts,
         _ => ResourceKeys.Pro_Title
     };
 

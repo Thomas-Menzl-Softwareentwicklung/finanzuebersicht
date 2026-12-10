@@ -269,6 +269,8 @@ public static class ResourceKeys
     public const string Pro_FeatureCsvImportSub = nameof(Pro_FeatureCsvImportSub);
     public const string Pro_FeatureQuickCapture = nameof(Pro_FeatureQuickCapture);
     public const string Pro_FeatureQuickCaptureSub = nameof(Pro_FeatureQuickCaptureSub);
+    public const string Pro_FeatureContracts = nameof(Pro_FeatureContracts);
+    public const string Pro_FeatureContractsSub = nameof(Pro_FeatureContractsSub);
     public const string Pro_FeatureNoLimits = nameof(Pro_FeatureNoLimits);
     public const string Pro_FeatureNoLimitsSub = nameof(Pro_FeatureNoLimitsSub);
     public const string Pro_BuyWithPrice = nameof(Pro_BuyWithPrice);

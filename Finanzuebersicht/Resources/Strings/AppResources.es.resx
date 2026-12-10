@@ -562,7 +562,7 @@ Reinicia la app.</value></data>
   <data name="Empty_KeineFixkosten" xml:space="preserve"><value>Aún no hay gastos fijos</value></data>
   <data name="Empty_HintFixkosten" xml:space="preserve"><value>Añade gastos periódicos como el alquiler o las suscripciones para ver lo que sale cada mes.</value></data>
   <data name="Pro_FixkostenKarteTitel" xml:space="preserve"><value>Más para tus gastos fijos</value></data>
-  <data name="Pro_FixkostenKarteSub" xml:space="preserve"><value>Con Pro puedes crear todas las transacciones periódicas que quieras y ver tu flujo de caja de los próximos 30 días.</value></data>
+  <data name="Pro_FixkostenKarteSub" xml:space="preserve"><value>Con Pro puedes crear todas las transacciones periódicas que quieras y ver tu flujo de caja de los próximos 30 días. Además, plazos de cancelación con el último día para cancelar.</value></data>
   <data name="Pro_FeatureFixkostenHinweise" xml:space="preserve"><value>Avisos de gastos fijos</value></data>
   <data name="Pro_FixkostenHinweiseTitel" xml:space="preserve"><value>Avisos sobre tus gastos fijos</value></data>
   <data name="Pro_FixkostenHinweiseSub" xml:space="preserve"><value>Con Pro ves las subidas de precio y los pagos anuales próximos, y recibes un aviso antes de que acaben los plazos de cancelación.</value></data>
@@ -658,6 +658,8 @@ Reinicia la app.</value></data>
   <data name="Pro_FeatureCsvImportSub" xml:space="preserve"><value>Con sugerencias de categoría y detección de duplicados</value></data>
   <data name="Pro_FeatureQuickCapture" xml:space="preserve"><value>Widget de registro rápido</value></data>
   <data name="Pro_FeatureQuickCaptureSub" xml:space="preserve"><value>Registra un gasto con un toque, en iPhone y iPad</value></data>
+  <data name="Pro_FeatureContracts" xml:space="preserve"><value>Contratos y plazos de cancelación</value></data>
+  <data name="Pro_FeatureContractsSub" xml:space="preserve"><value>Último día para cancelar y un recordatorio para cada contrato</value></data>
   <data name="Pro_FeatureNoLimits" xml:space="preserve"><value>Sin límites</value></data>
   <data name="Pro_FeatureNoLimitsSub" xml:space="preserve"><value>Free: {0} cuentas, {1} transacciones periódicas, {2} objetivo de ahorro, {3} plantillas</value></data>
   <data name="Pro_BuyWithPrice" xml:space="preserve"><value>Desbloquear una vez · {0}</value></data>

@@ -47,6 +47,7 @@ public class LicenseServiceTests
         Assert.True(sut.HasFeature(AppFeature.CsvImport));
         Assert.True(sut.HasFeature(AppFeature.Cashflow));
         Assert.True(sut.HasFeature(AppFeature.QuickExpenseCapture));
+        Assert.True(sut.HasFeature(AppFeature.Contracts));
         Assert.False(sut.HasFeature(AppFeature.CloudSync));
         Assert.True(sut.CheckCreateLimit(LimitedResource.Accounts, 99).Allowed);
     }
@@ -92,6 +93,7 @@ public class LicenseServiceTests
         Assert.False(sut.HasFeature(AppFeature.CsvImport));
         Assert.False(sut.HasFeature(AppFeature.Cashflow));
         Assert.False(sut.HasFeature(AppFeature.QuickExpenseCapture));
+        Assert.False(sut.HasFeature(AppFeature.Contracts));
 
         var ok = sut.CheckCreateLimit(LimitedResource.Accounts, FreeTierLimits.MaxAccounts - 1);
         Assert.True(ok.Allowed);
@@ -172,5 +174,11 @@ public class LicenseServiceTests
         Assert.False(sut.HasPro);
         Assert.False(sut.HasSyncSubscription);
         Assert.Equal("false", bag[LicenseEntitlementStore.PreferStubKey]);
+    }
+
+    [Fact]
+    public void Unrestricted_HasContracts()
+    {
+        Assert.True(UnrestrictedLicenseService.Instance.HasFeature(AppFeature.Contracts));
     }
 }

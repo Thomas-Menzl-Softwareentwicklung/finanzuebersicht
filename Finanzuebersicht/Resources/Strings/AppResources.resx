@@ -563,7 +563,7 @@ Please restart the app.</value></data>
   <data name="Empty_KeineFixkosten" xml:space="preserve"><value>No fixed costs yet</value></data>
   <data name="Empty_HintFixkosten" xml:space="preserve"><value>Add recurring expenses such as rent or subscriptions to see what goes out every month.</value></data>
   <data name="Pro_FixkostenKarteTitel" xml:space="preserve"><value>More for your fixed costs</value></data>
-  <data name="Pro_FixkostenKarteSub" xml:space="preserve"><value>With Pro you can add as many recurring transactions as you like and see your cash flow for the next 30 days.</value></data>
+  <data name="Pro_FixkostenKarteSub" xml:space="preserve"><value>With Pro you can add as many recurring transactions as you like and see your cash flow for the next 30 days. Plus notice periods with the last day to cancel.</value></data>
   <data name="Pro_FeatureFixkostenHinweise" xml:space="preserve"><value>Fixed cost hints</value></data>
   <data name="Pro_FixkostenHinweiseTitel" xml:space="preserve"><value>Hints on your fixed costs</value></data>
   <data name="Pro_FixkostenHinweiseSub" xml:space="preserve"><value>With Pro you see price increases and upcoming annual payments, and get a reminder before notice periods end.</value></data>
@@ -659,6 +659,8 @@ Please restart the app.</value></data>
   <data name="Pro_FeatureCsvImportSub" xml:space="preserve"><value>With category suggestions and duplicate detection</value></data>
   <data name="Pro_FeatureQuickCapture" xml:space="preserve"><value>Quick entry widget</value></data>
   <data name="Pro_FeatureQuickCaptureSub" xml:space="preserve"><value>Log an expense with one tap, on iPhone and iPad</value></data>
+  <data name="Pro_FeatureContracts" xml:space="preserve"><value>Contracts and notice periods</value></data>
+  <data name="Pro_FeatureContractsSub" xml:space="preserve"><value>Last day to cancel and a reminder for every contract</value></data>
   <data name="Pro_FeatureNoLimits" xml:space="preserve"><value>No limits</value></data>
   <data name="Pro_FeatureNoLimitsSub" xml:space="preserve"><value>Free: {0} accounts, {1} recurring transactions, {2} savings goal, {3} templates</value></data>
   <data name="Pro_BuyWithPrice" xml:space="preserve"><value>Unlock once · {0}</value></data>

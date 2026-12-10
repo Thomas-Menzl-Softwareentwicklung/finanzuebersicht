@@ -54,6 +54,7 @@ public sealed class LicenseService : ILicenseService
         AppFeature.Cashflow => HasPro,
         AppFeature.CloudSync => CanUseCloudSync,
         AppFeature.QuickExpenseCapture => HasPro, // iOS widget only; in-app Schnell is free
+        AppFeature.Contracts => HasPro,
         _ => false
     };
 

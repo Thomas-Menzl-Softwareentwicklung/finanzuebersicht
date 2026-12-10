@@ -562,7 +562,7 @@ Veuillez redémarrer l’app.</value></data>
   <data name="Empty_KeineFixkosten" xml:space="preserve"><value>Pas encore de charges fixes</value></data>
   <data name="Empty_HintFixkosten" xml:space="preserve"><value>Ajoutez des dépenses récurrentes comme le loyer ou les abonnements pour voir ce qui part chaque mois.</value></data>
   <data name="Pro_FixkostenKarteTitel" xml:space="preserve"><value>Plus pour vos charges fixes</value></data>
-  <data name="Pro_FixkostenKarteSub" xml:space="preserve"><value>Avec Pro, vous créez autant d’opérations récurrentes que vous le souhaitez et voyez votre trésorerie des 30 prochains jours.</value></data>
+  <data name="Pro_FixkostenKarteSub" xml:space="preserve"><value>Avec Pro, vous créez autant d’opérations récurrentes que vous le souhaitez et voyez votre trésorerie des 30 prochains jours. En plus, les délais de résiliation avec le dernier jour pour résilier.</value></data>
   <data name="Pro_FeatureFixkostenHinweise" xml:space="preserve"><value>Alertes sur les charges fixes</value></data>
   <data name="Pro_FixkostenHinweiseTitel" xml:space="preserve"><value>Alertes sur vos charges fixes</value></data>
   <data name="Pro_FixkostenHinweiseSub" xml:space="preserve"><value>Avec Pro, vous voyez les hausses de prix et les paiements annuels à venir, et vous êtes prévenu avant la fin des délais de résiliation.</value></data>
@@ -658,6 +658,8 @@ Veuillez redémarrer l’app.</value></data>
   <data name="Pro_FeatureCsvImportSub" xml:space="preserve"><value>Avec suggestions de catégories et détection des doublons</value></data>
   <data name="Pro_FeatureQuickCapture" xml:space="preserve"><value>Widget de saisie rapide</value></data>
   <data name="Pro_FeatureQuickCaptureSub" xml:space="preserve"><value>Saisissez une dépense d'un geste, sur iPhone et iPad</value></data>
+  <data name="Pro_FeatureContracts" xml:space="preserve"><value>Contrats et délais de résiliation</value></data>
+  <data name="Pro_FeatureContractsSub" xml:space="preserve"><value>Dernier jour de résiliation et rappel pour chaque contrat</value></data>
   <data name="Pro_FeatureNoLimits" xml:space="preserve"><value>Sans limites</value></data>
   <data name="Pro_FeatureNoLimitsSub" xml:space="preserve"><value>Free : {0} comptes, {1} opérations récurrentes, {2} objectif d'épargne, {3} modèles</value></data>
   <data name="Pro_BuyWithPrice" xml:space="preserve"><value>Débloquer une fois · {0}</value></data>

@@ -563,7 +563,7 @@ Bitte starte die App neu.</value></data>
   <data name="Empty_KeineFixkosten" xml:space="preserve"><value>Noch keine Fixkosten</value></data>
   <data name="Empty_HintFixkosten" xml:space="preserve"><value>Lege wiederkehrende Ausgaben wie Miete oder Abos an, dann siehst du hier, was jeden Monat fest weggeht.</value></data>
   <data name="Pro_FixkostenKarteTitel" xml:space="preserve"><value>Mehr für deine Fixkosten</value></data>
-  <data name="Pro_FixkostenKarteSub" xml:space="preserve"><value>Mit Pro legst du beliebig viele Daueraufträge an und siehst deinen Cashflow für die nächsten 30 Tage.</value></data>
+  <data name="Pro_FixkostenKarteSub" xml:space="preserve"><value>Mit Pro legst du beliebig viele Daueraufträge an und siehst deinen Cashflow für die nächsten 30 Tage. Dazu Kündigungsfristen mit letztem Kündigungstag.</value></data>
   <data name="Pro_FeatureFixkostenHinweise" xml:space="preserve"><value>Fixkosten-Hinweise</value></data>
   <data name="Pro_FixkostenHinweiseTitel" xml:space="preserve"><value>Hinweise zu deinen Fixkosten</value></data>
   <data name="Pro_FixkostenHinweiseSub" xml:space="preserve"><value>Mit Pro siehst du Preiserhöhungen und anstehende Jahreszahlungen und wirst vor Kündigungsfristen erinnert.</value></data>
@@ -659,6 +659,8 @@ Bitte starte die App neu.</value></data>
   <data name="Pro_FeatureCsvImportSub" xml:space="preserve"><value>Mit Kategorievorschlägen und Duplikaterkennung</value></data>
   <data name="Pro_FeatureQuickCapture" xml:space="preserve"><value>Schnellerfassung per Widget</value></data>
   <data name="Pro_FeatureQuickCaptureSub" xml:space="preserve"><value>Ausgabe mit einem Tipp erfassen, auf iPhone und iPad</value></data>
+  <data name="Pro_FeatureContracts" xml:space="preserve"><value>Verträge und Kündigungsfristen</value></data>
+  <data name="Pro_FeatureContractsSub" xml:space="preserve"><value>Letzter Kündigungstag und Erinnerung für jeden Vertrag</value></data>
   <data name="Pro_FeatureNoLimits" xml:space="preserve"><value>Ohne Limits</value></data>
   <data name="Pro_FeatureNoLimitsSub" xml:space="preserve"><value>Free: {0} Konten, {1} Daueraufträge, {2} Sparziel, {3} Vorlagen</value></data>
   <data name="Pro_BuyWithPrice" xml:space="preserve"><value>Einmalig freischalten · {0}</value></data>
