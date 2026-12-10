@@ -247,6 +247,24 @@ public class BuildWidgetSnapshotUseCaseTests
     }
 
     [Fact]
+    public async Task Execute_NullTextsFromStorage_BecomeEmptyStrings()
+    {
+        // Legacy/synced JSON can carry null despite non-nullable declarations; Swift would reject the whole snapshot.
+        _goals.Add(new SparZiel { Id = "g1", Titel = null!, Icon = null!, ZielBetrag = 100m });
+        var rent = Recurring("Miete", 850m, new DateTime(2026, 1, 23), new DateTime(2026, 11, 23));
+        rent.Titel = null!;
+        _recurring.Add(rent);
+        var (sut, _) = Create(new DateTime(2026, 12, 20));
+
+        var snapshot = await sut.ExecuteAsync(Options);
+
+        var goal = Assert.Single(snapshot.Goals);
+        Assert.Equal(string.Empty, goal.Title);
+        Assert.Equal(string.Empty, goal.Icon);
+        Assert.Equal(string.Empty, snapshot.Days[0].NextFixedCost!.Title);
+    }
+
+    [Fact]
     public async Task Execute_Options_AreCopied()
     {
         var (sut, _) = Create(new DateTime(2026, 12, 10));

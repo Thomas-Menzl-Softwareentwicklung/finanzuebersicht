@@ -22,7 +22,7 @@ struct SavingsGoalWidgetView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 if let goal {
                     ZStack {
-                        GoalRing(ratio: goal.ratio)
+                        GoalRing(ratio: goal.ratio, sensitive: entry.content.hidesFigures)
                         Text(FinanzFormat.percent(goal.ratio, locale: locale))
                             .font(.system(size: 17, weight: .bold, design: .rounded))
                             .minimumScaleFactor(0.6)

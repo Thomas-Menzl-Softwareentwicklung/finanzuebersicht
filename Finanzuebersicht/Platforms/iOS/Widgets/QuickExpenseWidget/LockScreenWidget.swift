@@ -16,6 +16,9 @@ struct LockScreenWidgetView: View {
     }
 
     private var hides: Bool { entry.content.hidesFigures }
+    @Environment(\.redactionReasons) private var redactionReasons
+    /// Gauge arcs are not redacted by `.privacySensitive()`; while locked they draw empty.
+    private var masked: Bool { hides && redactionReasons.contains(.privacy) }
 
     @ViewBuilder
     private var content: some View {
@@ -44,7 +47,7 @@ struct LockScreenWidgetView: View {
         let short = FinanzFormat.number(day.freeToSpend, locale: locale)
         switch family {
         case .accessoryCircular:
-            Gauge(value: clamp(day.spentRatio)) {
+            Gauge(value: masked ? 0 : clamp(day.spentRatio)) {
                 Text(L10n.string("free", locale: locale))
             } currentValueLabel: {
                 Text(day.hasBudget ? short : "–").privacySensitive(hides)
@@ -62,7 +65,7 @@ struct LockScreenWidgetView: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
                         .privacySensitive(hides)
-                    PaceBar(ratio: day.spentRatio, expected: day.expectedRatio, color: .primary, height: 5)
+                    PaceBar(ratio: day.spentRatio, expected: day.expectedRatio, color: .primary, height: 5, sensitive: hides)
                         .privacySensitive(hides)
                 } else {
                     Text(L10n.string("Set up budgets", locale: locale)).font(.caption)
@@ -80,7 +83,7 @@ struct LockScreenWidgetView: View {
             let percent = FinanzFormat.percent(goal.ratio, locale: locale)
             switch family {
             case .accessoryCircular:
-                Gauge(value: goal.ratio) {
+                Gauge(value: masked ? 0 : goal.ratio) {
                     Text(goal.icon)
                 } currentValueLabel: {
                     Text(percent).privacySensitive(hides)
@@ -96,7 +99,7 @@ struct LockScreenWidgetView: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
                         .privacySensitive(hides)
-                    PaceBar(ratio: goal.ratio, expected: nil, color: .primary, height: 5)
+                    PaceBar(ratio: goal.ratio, expected: nil, color: .primary, height: 5, sensitive: hides)
                         .privacySensitive(hides)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -114,7 +117,7 @@ struct LockScreenWidgetView: View {
             let percent = FinanzFormat.percent(category.spentRatio, locale: locale)
             switch family {
             case .accessoryCircular:
-                Gauge(value: clamp(category.spentRatio)) {
+                Gauge(value: masked ? 0 : clamp(category.spentRatio)) {
                     Text(String(category.name.prefix(3)))
                 } currentValueLabel: {
                     Text(percent).privacySensitive(hides)
@@ -126,7 +129,7 @@ struct LockScreenWidgetView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(category.name).font(.caption.weight(.semibold)).lineLimit(1)
                     Text(percent).font(.headline).privacySensitive(hides)
-                    PaceBar(ratio: category.spentRatio, expected: day.expectedRatio, color: .primary, height: 5)
+                    PaceBar(ratio: category.spentRatio, expected: day.expectedRatio, color: .primary, height: 5, sensitive: hides)
                         .privacySensitive(hides)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)

@@ -30,15 +30,17 @@ public sealed class WidgetSnapshotRefresher(
         if (!writer.IsSupported)
             return;
 
-        CancellationTokenSource cts;
+        CancellationToken token;
         lock (_pendingLock)
         {
             _pending?.Cancel();
             _pending?.Dispose();
-            _pending = cts = new CancellationTokenSource();
+            _pending = new CancellationTokenSource();
+            // Read inside the lock: another caller may dispose this source right after we leave it.
+            token = _pending.Token;
         }
 
-        _ = RunAfterDelayAsync(cts.Token);
+        _ = RunAfterDelayAsync(token);
     }
 
     public async Task RefreshNowAsync(CancellationToken cancellationToken = default)

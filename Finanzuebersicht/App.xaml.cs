@@ -343,7 +343,7 @@ public partial class App : global::Microsoft.Maui.Controls.Application
 
 		if (string.Equals(host, "pro", StringComparison.OrdinalIgnoreCase))
 		{
-			await HandleProLinkAsync();
+			await HandleProLinkAsync(uri);
 			return;
 		}
 
@@ -391,7 +391,7 @@ public partial class App : global::Microsoft.Maui.Controls.Application
 	}
 
 	/// <summary>Widget tap without Pro (<c>finanzuebersicht://pro</c>): open the Pro overview.</summary>
-	private async Task HandleProLinkAsync()
+	private async Task HandleProLinkAsync(Uri uri)
 	{
 		var proOverview = IPlatformApplication.Current?.Services.GetService<IProOverviewService>();
 		if (proOverview is null)
@@ -401,6 +401,14 @@ public partial class App : global::Microsoft.Maui.Controls.Application
 		{
 			for (var i = 0; i < 20 && Shell.Current is null; i++)
 				await Task.Delay(50);
+
+			if (Shell.Current is null)
+			{
+				_pendingAppLink = uri;
+				_logger?.LogWarning("Shell not ready for App-Link; queued {Uri}", uri);
+				return;
+			}
+
 			await proOverview.ShowAsync(new Finanzuebersicht.ViewModels.ProOverviewRequest(
 				Finanzuebersicht.ViewModels.ProOverviewSource.Widget));
 		});

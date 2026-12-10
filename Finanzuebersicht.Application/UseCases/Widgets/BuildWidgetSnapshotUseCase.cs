@@ -65,7 +65,7 @@ public class BuildWidgetSnapshotUseCase(
             HideOnLockScreen = options.HideOnLockScreen,
             Days = days,
             Goals = goalSummaries
-                .Select(g => new WidgetGoal(g.SparZiel.Id, g.SparZiel.Titel, g.SparZiel.Icon, g.SparZiel.ZielBetrag, g.GesamtFortschritt))
+                .Select(g => new WidgetGoal(g.SparZiel.Id, g.SparZiel.Titel ?? string.Empty, g.SparZiel.Icon ?? string.Empty, g.SparZiel.ZielBetrag, g.GesamtFortschritt))
                 .ToList(),
             Categories = todaysCategories
                 .Select(c => new WidgetCategoryOption(c.CategoryId, NameOf(names, c.CategoryId)))
@@ -114,7 +114,7 @@ public class BuildWidgetSnapshotUseCase(
                 continue;
 
             var candidate = new WidgetFixedCost(
-                item.Titel,
+                item.Titel ?? string.Empty,
                 next.Value,
                 Math.Abs(item.IsVariableAmount ? item.LastBookedAmount ?? item.Betrag : item.Betrag),
                 (next.Value - day).Days);

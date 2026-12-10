@@ -96,6 +96,30 @@ public class WidgetSnapshotRefresherTests
     }
 
     [Fact]
+    public async Task RequestRefresh_ConcurrentCalls_NeverThrow()
+    {
+        var sut = Create(debounce: TimeSpan.FromSeconds(5));
+        var start = new ManualResetEventSlim();
+        var errors = 0;
+
+        var threads = Enumerable.Range(0, 8).Select(_ => new Thread(() =>
+        {
+            start.Wait();
+            for (var i = 0; i < 5000; i++)
+            {
+                try { sut.RequestRefresh(); }
+                catch (ObjectDisposedException) { Interlocked.Increment(ref errors); }
+            }
+        })).ToList();
+        threads.ForEach(t => t.Start());
+        start.Set();
+        threads.ForEach(t => t.Join());
+
+        Assert.Equal(0, errors);
+        await Task.CompletedTask;
+    }
+
+    [Fact]
     public async Task RefreshNow_BuildThrows_LogsAndDoesNotThrow()
     {
         var failing = Substitute.For<IBudgetRepository>();

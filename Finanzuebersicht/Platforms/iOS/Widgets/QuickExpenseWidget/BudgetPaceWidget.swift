@@ -63,7 +63,7 @@ struct BudgetPaceWidgetView: View {
                 .font(.caption2)
                 .lineLimit(1)
                 .frame(width: 84, alignment: .leading)
-            PaceBar(ratio: ratio, expected: expected, color: pace.color, height: 7)
+            PaceBar(ratio: ratio, expected: expected, color: pace.color, height: 7, sensitive: entry.content.hidesFigures)
                 .privacySensitive(entry.content.hidesFigures)
             Text(FinanzFormat.percent(ratio, locale: locale))
                 .font(.caption2.weight(pace == .overPlan || pace == .overBudget ? .semibold : .regular))

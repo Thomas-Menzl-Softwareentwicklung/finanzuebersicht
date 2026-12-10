@@ -7,9 +7,17 @@ struct PaceBar: View {
     var expected: Double?
     var color: Color
     var height: CGFloat = 6
+    /// Set to the widget's "hide figures" flag: shapes are not redacted by `.privacySensitive()`,
+    /// so while the device is locked the bar draws empty and without the plan line.
+    var sensitive: Bool = false
+    @Environment(\.redactionReasons) private var redactionReasons
+
+    private var masked: Bool { sensitive && redactionReasons.contains(.privacy) }
 
     var body: some View {
-        GeometryReader { geo in
+        let ratio = masked ? 0 : self.ratio
+        let expected = masked ? nil : self.expected
+        return GeometryReader { geo in
             let width = geo.size.width
             ZStack(alignment: .leading) {
                 Capsule().fill(Color.secondary.opacity(0.25)).frame(height: height)
@@ -34,9 +42,13 @@ struct PaceBar: View {
 struct GoalRing: View {
     var ratio: Double
     var lineWidth: CGFloat = 9
+    /// See `PaceBar.sensitive`.
+    var sensitive: Bool = false
+    @Environment(\.redactionReasons) private var redactionReasons
 
     var body: some View {
-        ZStack {
+        let ratio = sensitive && redactionReasons.contains(.privacy) ? 0 : self.ratio
+        return ZStack {
             Circle().stroke(Color.secondary.opacity(0.25), lineWidth: lineWidth)
             Circle()
                 .trim(from: 0, to: min(max(ratio, 0), 1))

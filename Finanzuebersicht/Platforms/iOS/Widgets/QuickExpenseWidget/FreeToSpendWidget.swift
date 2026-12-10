@@ -37,7 +37,7 @@ struct FreeToSpendWidgetView: View {
                             .privacySensitive(entry.content.hidesFigures)
                     }
                     Spacer(minLength: 0)
-                    PaceBar(ratio: day.spentRatio, expected: day.expectedRatio, color: day.pace.color)
+                    PaceBar(ratio: day.spentRatio, expected: day.expectedRatio, color: day.pace.color, sensitive: entry.content.hidesFigures)
                         .privacySensitive(entry.content.hidesFigures)
                 } else {
                     Text(L10n.string("Set up budgets", locale: locale))
