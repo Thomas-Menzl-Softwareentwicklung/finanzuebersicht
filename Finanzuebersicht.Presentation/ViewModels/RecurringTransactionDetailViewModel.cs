@@ -198,6 +198,10 @@ public partial class RecurringTransactionDetailViewModel(
     }
 
     [RelayCommand]
+    private Task ShowContractsPro() =>
+        ProGate.ShowAsync(proOverview, _dialogService, _loc, ProOverviewRequest.ForFeature(AppFeature.Contracts, _loc));
+
+    [RelayCommand]
     private async Task Save()
     {
         if (await TrySaveAsync())

@@ -193,6 +193,17 @@ public class RecurringTransactionDetailViewModelTests
             r.Titel == "Gym" && ReferenceEquals(r.Contract, contract)));
     }
 
+    [Fact]
+    public async Task ShowContractsPro_OpensOverviewWithContractsReason()
+    {
+        var h = CreateContractSut(hasPro: false);
+
+        await h.Sut.ShowContractsProCommand.ExecuteAsync(null);
+
+        await h.Pro.Received(1).ShowAsync(Arg.Is<ProOverviewRequest>(r =>
+            r.Reason == $"{ResourceKeys.Pro_ReasonFeature} {ResourceKeys.Pro_FeatureContracts}"));
+    }
+
     private sealed class FixedClock(DateTime today) : IClock
     {
         public DateTime Now => today;
