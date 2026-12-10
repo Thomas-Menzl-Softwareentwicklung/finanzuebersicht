@@ -210,6 +210,33 @@ public class SyncPersistenceFieldsTests
         Assert.Empty(loaded.PriceHistory);
     }
 
+    [Fact]
+    public void PriceHistory_JsonNull_LoadsAsEmptyList()
+    {
+        var recurring = JsonSerializer.Deserialize<RecurringTransaction>("""{"id":"r-1","priceHistory":null}""", JsonOptions)!;
+
+        Assert.NotNull(recurring.PriceHistory);
+        Assert.Empty(recurring.PriceHistory);
+    }
+
+    [Fact]
+    public void PriceHistory_SetNull_IsEmptyList()
+    {
+        var recurring = new RecurringTransaction { PriceHistory = null! };
+
+        Assert.NotNull(recurring.PriceHistory);
+        Assert.Empty(recurring.PriceHistory);
+    }
+
+    [Fact]
+    public void PriceCheckedUntil_RoundTrips()
+    {
+        var json = JsonSerializer.Serialize(new RecurringTransaction { PriceCheckedUntil = new DateTime(2026, 11, 1) }, JsonOptions);
+
+        Assert.Contains("priceCheckedUntil", json);
+        Assert.Equal(new DateTime(2026, 11, 1), JsonSerializer.Deserialize<RecurringTransaction>(json, JsonOptions)!.PriceCheckedUntil);
+    }
+
     private static object? GetProp(object instance, string name)
         => instance.GetType().GetProperty(name)!.GetValue(instance);
 }

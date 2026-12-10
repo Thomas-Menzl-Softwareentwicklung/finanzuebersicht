@@ -36,6 +36,21 @@ public class RecurringTransaction
     /// <summary>Optionale Vertragsangaben (1.29). Null = kein Vertrag.</summary>
     public ContractTerms? Contract { get; set; }
 
-    /// <summary>Preisverlauf, aufsteigend nach <see cref="PriceChange.ValidFrom"/>. Leer auf Altdaten.</summary>
-    public List<PriceChange> PriceHistory { get; set; } = new();
+    private List<PriceChange> _priceHistory = new();
+
+    /// <summary>
+    /// Preisverlauf, aufsteigend nach <see cref="PriceChange.ValidFrom"/>. Leer auf Altdaten;
+    /// ein gespeichertes <c>null</c> (Sync, Backup, lokaler Speicher) wird zur leeren Liste.
+    /// </summary>
+    public List<PriceChange> PriceHistory
+    {
+        get => _priceHistory;
+        set => _priceHistory = value ?? new();
+    }
+
+    /// <summary>
+    /// Datum der letzten Buchung, die die Preiserkennung schon gesehen hat (1.29). Null = noch nie geprüft.
+    /// Verhindert, dass gelöschte Einträge im Preisverlauf neu erkannt werden.
+    /// </summary>
+    public DateTime? PriceCheckedUntil { get; set; }
 }
