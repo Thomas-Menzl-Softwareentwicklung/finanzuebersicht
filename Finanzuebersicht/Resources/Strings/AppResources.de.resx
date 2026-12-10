@@ -323,6 +323,32 @@ Bitte starte die App neu.</value></data>
   <data name="Lbl_Intervall" xml:space="preserve"><value>Intervall</value></data>
   <data name="Lbl_IntervallFaktor" xml:space="preserve"><value>Intervall-Faktor</value></data>
   <data name="Lbl_ErinnerungTage" xml:space="preserve"><value>Erinnerung (Tage vorher)</value></data>
+  <data name="Lbl_VertragAbschnitt" xml:space="preserve"><value>Vertrag (optional)</value></data>
+  <data name="Lbl_VertragHatMindestlaufzeit" xml:space="preserve"><value>Hat eine Mindestlaufzeit</value></data>
+  <data name="Lbl_VertragLaufzeitBis" xml:space="preserve"><value>Laufzeit bis</value></data>
+  <data name="Lbl_VertragKuendigungsfrist" xml:space="preserve"><value>Kündigungsfrist</value></data>
+  <data name="Lbl_VertragVerlaengerung" xml:space="preserve"><value>Verlängert sich um</value></data>
+  <data name="Lbl_VertragErinnern" xml:space="preserve"><value>Erinnern</value></data>
+  <data name="Lbl_VertragEinheitTage" xml:space="preserve"><value>Tage</value></data>
+  <data name="Lbl_VertragEinheitWochen" xml:space="preserve"><value>Wochen</value></data>
+  <data name="Lbl_VertragEinheitMonate" xml:space="preserve"><value>Monate</value></data>
+  <data name="Lbl_VertragMonatlichKuendbar" xml:space="preserve"><value>monatlich kündbar</value></data>
+  <data name="Lbl_VertragNMonate" xml:space="preserve"><value>{0} Monate</value></data>
+  <data name="Lbl_VertragKeineErinnerung" xml:space="preserve"><value>keine</value></data>
+  <data name="Lbl_VertragNTageVorher" xml:space="preserve"><value>{0} Tage vorher</value></data>
+  <data name="Lbl_VertragLetzterTag" xml:space="preserve"><value>Letzter Kündigungstag: {0}.</value></data>
+  <data name="Lbl_VertragErinnerungAm" xml:space="preserve"><value>Erinnerung am {0}.</value></data>
+  <data name="Lbl_VertragJederzeit" xml:space="preserve"><value>Nach der Mindestlaufzeit jederzeit kündbar, Frist {0}.</value></data>
+  <data name="Lbl_VertragFristTag" xml:space="preserve"><value>{0} Tag</value></data>
+  <data name="Lbl_VertragFristTage" xml:space="preserve"><value>{0} Tage</value></data>
+  <data name="Lbl_VertragFristWoche" xml:space="preserve"><value>{0} Woche</value></data>
+  <data name="Lbl_VertragFristWochen" xml:space="preserve"><value>{0} Wochen</value></data>
+  <data name="Lbl_VertragFristMonat" xml:space="preserve"><value>{0} Monat</value></data>
+  <data name="Lbl_VertragFristMonate" xml:space="preserve"><value>{0} Monate</value></data>
+  <data name="Lbl_VertragHinweis" xml:space="preserve"><value>Die Angaben findest du in deinem Vertrag.</value></data>
+  <data name="Pro_VertragFreeHinweis" xml:space="preserve"><value>Kündigungsfristen im Blick: Pro zeigt dir den letzten Kündigungstag.</value></data>
+  <data name="Err_VertragFrist" xml:space="preserve"><value>Bitte gib eine Kündigungsfrist zwischen 1 und 99 ein.</value></data>
+  <data name="Err_VertragLaufzeitVorStart" xml:space="preserve"><value>Das Laufzeitende darf nicht vor dem Startdatum liegen.</value></data>
   <data name="Lbl_Ausnahmen" xml:space="preserve"><value>Ausnahmen</value></data>
   <data name="Btn_SkipNextInstance" xml:space="preserve"><value>Nächste Instanz überspringen</value></data>
   <data name="Btn_ShiftInstance" xml:space="preserve"><value>Instanz verschieben</value></data>
