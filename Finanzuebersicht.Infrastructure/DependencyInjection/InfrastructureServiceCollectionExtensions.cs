@@ -39,6 +39,7 @@ public static class InfrastructureServiceCollectionExtensions
         // Backup
         services.AddSingleton<IDataMigrator, Finanzuebersicht.Core.Services.Migrations.V1ToV2Migrator>();
         services.AddSingleton<IDataMigrator, Finanzuebersicht.Core.Services.Migrations.V2ToV3Migrator>();
+        services.AddSingleton<IDataMigrator, Finanzuebersicht.Core.Services.Migrations.V3ToV4Migrator>();
         services.AddSingleton<DataMigrationService>(sp =>
             new DataMigrationService(sp.GetServices<IDataMigrator>()));
         services.AddSingleton<IBackupService, BackupService>();

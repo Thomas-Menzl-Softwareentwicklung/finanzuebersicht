@@ -200,6 +200,7 @@
   <data name="Sync_NeverSynced" xml:space="preserve"><value>Pas encore synchronisé</value></data>
   <data name="Sync_Error" xml:space="preserve"><value>Erreur de synchronisation : {0}</value></data>
   <data name="Sync_PausedRenew" xml:space="preserve"><value>La synchronisation iCloud est en pause. Renouvelez votre abonnement pour continuer.</value></data>
+  <data name="Sync_PausedUpdateRequired" xml:space="preserve"><value>La synchronisation iCloud est en pause, car un autre appareil utilise une version plus récente de Finanzübersicht. Mettez l’app à jour dans l’App Store pour reprendre la synchronisation.</value></data>
   <data name="Sync_BlockedBothHaveData" xml:space="preserve"><value>Impossible d’activer la synchronisation cloud, car cet appareil et iCloud contiennent tous deux des données. Créez une sauvegarde (Réglages → Sauvegarde) et utilisez un appareil vide ou des données iCloud vides avant de l’activer.</value></data>
   <data name="Sync_BlockedNoEntitlement" xml:space="preserve"><value>La synchronisation cloud nécessite un abonnement Sync actif.</value></data>
   <data name="Sync_BlockedUnsupported" xml:space="preserve"><value>La synchronisation cloud n’est pas prise en charge sur cet appareil ou cette version du système.</value></data>

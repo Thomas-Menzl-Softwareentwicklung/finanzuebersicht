@@ -131,6 +131,85 @@ public class SyncPersistenceFieldsTests
         Assert.Equal(GetProp(entity, "UpdatedAt"), GetProp(loaded!, "UpdatedAt"));
     }
 
+    [Fact]
+    public void Deserialize_LegacyRecurringJson_WithoutContractFields_UsesDefaults()
+    {
+        const string json = """
+            [
+              {
+                "id": "rt-1",
+                "titel": "Fitnessstudio",
+                "betrag": 39.9,
+                "reminderDaysBefore": 3
+              }
+            ]
+            """;
+
+        var items = JsonSerializer.Deserialize<List<RecurringTransaction>>(json, JsonOptions);
+
+        Assert.NotNull(items);
+        var recurring = Assert.Single(items!);
+        Assert.Null(recurring.Contract);
+        Assert.NotNull(recurring.PriceHistory);
+        Assert.Empty(recurring.PriceHistory);
+        Assert.Equal(3, recurring.ReminderDaysBefore);
+        Assert.Equal(39.9m, recurring.Betrag);
+    }
+
+    [Theory]
+    [InlineData(NoticePeriodUnit.Days, 14, 0)]
+    [InlineData(NoticePeriodUnit.Weeks, 4, 12)]
+    [InlineData(NoticePeriodUnit.Months, 3, 12)]
+    public void RoundTrip_RecurringWithContractAndPriceHistory_IsUnchanged(NoticePeriodUnit unit, int notice, int renewalMonths)
+    {
+        var recurring = new RecurringTransaction
+        {
+            Id = "rt-1",
+            Titel = "Fitnessstudio",
+            Betrag = 39.90m,
+            Contract = new ContractTerms
+            {
+                MinimumTermEnd = new DateTime(2027, 3, 31),
+                NoticePeriod = notice,
+                NoticePeriodUnit = unit,
+                RenewalMonths = renewalMonths,
+                CancellationReminderDays = 14
+            },
+            PriceHistory =
+            [
+                new PriceChange { ValidFrom = new DateTime(2025, 1, 1), Amount = 34.90m },
+                new PriceChange { ValidFrom = new DateTime(2026, 1, 1), Amount = 39.90m }
+            ]
+        };
+
+        var json = JsonSerializer.Serialize(recurring, JsonOptions);
+        var loaded = JsonSerializer.Deserialize<RecurringTransaction>(json, JsonOptions);
+
+        Assert.NotNull(loaded?.Contract);
+        Assert.Equal(new DateTime(2027, 3, 31), loaded!.Contract!.MinimumTermEnd);
+        Assert.Equal(notice, loaded.Contract.NoticePeriod);
+        Assert.Equal(unit, loaded.Contract.NoticePeriodUnit);
+        Assert.Equal(renewalMonths, loaded.Contract.RenewalMonths);
+        Assert.Equal(14, loaded.Contract.CancellationReminderDays);
+        Assert.Collection(loaded.PriceHistory,
+            p => { Assert.Equal(new DateTime(2025, 1, 1), p.ValidFrom); Assert.Equal(34.90m, p.Amount); },
+            p => { Assert.Equal(new DateTime(2026, 1, 1), p.ValidFrom); Assert.Equal(39.90m, p.Amount); });
+    }
+
+    [Fact]
+    public void RoundTrip_RecurringWithoutContract_KeepsNull()
+    {
+        var recurring = new RecurringTransaction { Id = "rt-2", Titel = "Miete", Betrag = 800m };
+
+        var json = JsonSerializer.Serialize(recurring, JsonOptions);
+        var loaded = JsonSerializer.Deserialize<RecurringTransaction>(json, JsonOptions);
+
+        Assert.Contains("\"contract\": null", json);
+        Assert.NotNull(loaded);
+        Assert.Null(loaded!.Contract);
+        Assert.Empty(loaded.PriceHistory);
+    }
+
     private static object? GetProp(object instance, string name)
         => instance.GetType().GetProperty(name)!.GetValue(instance);
 }

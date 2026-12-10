@@ -419,7 +419,7 @@ public class CloudSyncOrchestratorTests
     {
         var transport = new FakeCloudSyncTransport();
         var lastSync = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
-        var metadata = new SyncMetadata { SyncEnabled = true, LastSyncUtc = lastSync };
+        var metadata = new SyncMetadata { SyncEnabled = true, LastSyncUtc = lastSync, SchemaVersionSeen = CloudSyncSchema.CurrentVersion };
         var metadataStore = Substitute.For<ISyncMetadataStore>();
         metadataStore.GetAsync().Returns(metadata);
         var accountRepository = Substitute.For<IAccountRepository>();
@@ -441,7 +441,7 @@ public class CloudSyncOrchestratorTests
         var transport = new FakeCloudSyncTransport();
         var accountRepository = Substitute.For<IAccountRepository>();
         accountRepository.GetAccountsAsync().Returns([]);
-        var metadata = new SyncMetadata { SyncEnabled = true };
+        var metadata = new SyncMetadata { SyncEnabled = true, SchemaVersionSeen = CloudSyncSchema.CurrentVersion };
         var metadataStore = Substitute.For<ISyncMetadataStore>();
         metadataStore.GetAsync().Returns(metadata);
         var sut = CreateSut(transport, metadataStore, accountRepository);
@@ -452,7 +452,7 @@ public class CloudSyncOrchestratorTests
             {
                 EntityType = SyncEntityType.SyncMeta,
                 Id = CloudSyncSchema.RecordName,
-                PayloadJson = """{"schemaVersion":2}""",
+                PayloadJson = """{"schemaVersion":3}""",
                 IsTombstone = false
             },
             CreateAccountRecord("acc-1", "Remote", new DateTime(2026, 1, 2, 0, 0, 0, DateTimeKind.Utc))
@@ -460,7 +460,7 @@ public class CloudSyncOrchestratorTests
         await sut.WaitForLastApplyForTestsAsync();
 
         Assert.Equal(CloudSyncSchema.TooNewError, metadata.LastError);
-        Assert.Equal(2, metadata.SchemaVersionSeen);
+        Assert.Equal(3, metadata.SchemaVersionSeen);
         await accountRepository.DidNotReceive().SaveAccountAsync(Arg.Any<Account>());
 
         await sut.SyncNowAsync();
@@ -468,31 +468,202 @@ public class CloudSyncOrchestratorTests
     }
 
     [Fact]
-    public async Task ApplyRemote_WhenSyncMetaIsCurrentVersion_IsNoOpEntity()
+    public async Task ApplyRemote_WhenSyncMetaOlderThanCurrent_RewritesCurrentVersion()
     {
         var transport = new FakeCloudSyncTransport();
         var accountRepository = Substitute.For<IAccountRepository>();
         accountRepository.GetAccountsAsync().Returns([]);
-        var metadata = new SyncMetadata { SyncEnabled = true };
+        var metadata = new SyncMetadata { SyncEnabled = true, SchemaVersionSeen = CloudSyncSchema.CurrentVersion };
         var metadataStore = Substitute.For<ISyncMetadataStore>();
         metadataStore.GetAsync().Returns(metadata);
         var sut = CreateSut(transport, metadataStore, accountRepository);
 
         await sut.StartIfEnabledAsync();
+        transport.RaiseRecordsChanged([SyncMetaRecord(1)]);
+        await sut.WaitForLastApplyForTestsAsync();
+
+        var meta = Assert.Single(transport.EnqueuedUpserts, r => r.EntityType == SyncEntityType.SyncMeta);
+        Assert.Equal(2, SchemaVersionOf(meta));
+        Assert.Equal(2, metadata.SchemaVersionSeen);
+        Assert.Null(metadata.LastError);
+        await accountRepository.DidNotReceive().SaveAccountAsync(Arg.Any<Account>());
+    }
+
+    [Fact]
+    public async Task ApplyRemote_WhenSyncMetaIsCurrentVersion_DoesNotRewrite()
+    {
+        var transport = new FakeCloudSyncTransport();
+        var metadataStore = CreateEnabledMetadataStore();
+        var sut = CreateSut(transport, metadataStore);
+
+        await sut.StartIfEnabledAsync();
+        transport.RaiseRecordsChanged([SyncMetaRecord(2)]);
+        await sut.WaitForLastApplyForTestsAsync();
+
+        Assert.DoesNotContain(transport.EnqueuedUpserts, r => r.EntityType == SyncEntityType.SyncMeta);
+    }
+
+    [Fact]
+    public async Task StartIfEnabled_WhenSchemaSeenBelowCurrent_EnqueuesSyncMetaAndRaisesSeen()
+    {
+        var transport = new FakeCloudSyncTransport();
+        var metadata = new SyncMetadata { SyncEnabled = true, SchemaVersionSeen = 1 };
+        var metadataStore = Substitute.For<ISyncMetadataStore>();
+        metadataStore.GetAsync().Returns(metadata);
+        var sut = CreateSut(transport, metadataStore);
+
+        await sut.StartIfEnabledAsync();
+
+        var meta = Assert.Single(transport.EnqueuedUpserts, r => r.EntityType == SyncEntityType.SyncMeta);
+        Assert.Equal(CloudSyncSchema.RecordName, meta.Id);
+        Assert.Equal(2, SchemaVersionOf(meta));
+        Assert.Equal(2, metadata.SchemaVersionSeen);
+        await metadataStore.Received().SaveAsync(metadata);
+    }
+
+    [Fact]
+    public async Task StartIfEnabled_WhenSchemaSeenIsCurrent_DoesNotEnqueueSyncMeta()
+    {
+        var transport = new FakeCloudSyncTransport();
+        var metadataStore = CreateEnabledMetadataStore();
+        var sut = CreateSut(transport, metadataStore);
+
+        await sut.StartIfEnabledAsync();
+
+        Assert.DoesNotContain(transport.EnqueuedUpserts, r => r.EntityType == SyncEntityType.SyncMeta);
+    }
+
+    [Fact]
+    public async Task StartIfEnabled_AfterOlderAppPausedForThisSchema_RefetchesEverythingAndClearsError()
+    {
+        // 1.28 saw schema 2, paused and skipped that fetch batch; the device now runs 1.29.
+        var transport = new FakeCloudSyncTransport();
+        var metadata = new SyncMetadata
+        {
+            SyncEnabled = true,
+            SchemaVersionSeen = 2,
+            LastError = CloudSyncSchema.TooNewError
+        };
+        var metadataStore = Substitute.For<ISyncMetadataStore>();
+        metadataStore.GetAsync().Returns(metadata);
+        var sut = CreateSut(transport, metadataStore);
+
+        await sut.StartIfEnabledAsync();
+
+        Assert.True(transport.CallOrder.IndexOf("ResetEngineState") is >= 0 and var reset
+            && reset < transport.CallOrder.IndexOf("Start"));
+        Assert.Null(metadata.LastError);
+        Assert.Equal(CloudSyncSchema.CurrentVersion, metadata.AppSchemaVersion);
+    }
+
+    [Fact]
+    public async Task StartIfEnabled_AfterOlderAppPausedEvenWithoutStoredError_Refetches()
+    {
+        // 1.28 may have cleared LastError in the same SyncNow run; the version gap alone counts.
+        var transport = new FakeCloudSyncTransport();
+        var metadata = new SyncMetadata { SyncEnabled = true, SchemaVersionSeen = 2 };
+        var metadataStore = Substitute.For<ISyncMetadataStore>();
+        metadataStore.GetAsync().Returns(metadata);
+        var sut = CreateSut(transport, metadataStore);
+
+        await sut.StartIfEnabledAsync();
+
+        Assert.Contains("ResetEngineState", transport.CallOrder);
+    }
+
+    [Fact]
+    public async Task StartIfEnabled_WhenThisAppVersionAlreadyRan_DoesNotRefetch()
+    {
+        var transport = new FakeCloudSyncTransport();
+        var sut = CreateSut(transport, CreateEnabledMetadataStore());
+
+        await sut.StartIfEnabledAsync();
+        await sut.StartIfEnabledAsync();
+
+        Assert.DoesNotContain("ResetEngineState", transport.CallOrder);
+    }
+
+    [Fact]
+    public async Task StartIfEnabled_UpgradeFromUnpausedOlderApp_RaisesSchemaWithoutRefetch()
+    {
+        var transport = new FakeCloudSyncTransport();
+        var metadata = new SyncMetadata { SyncEnabled = true, SchemaVersionSeen = 1 };
+        var metadataStore = Substitute.For<ISyncMetadataStore>();
+        metadataStore.GetAsync().Returns(metadata);
+        var sut = CreateSut(transport, metadataStore);
+
+        await sut.StartIfEnabledAsync();
+
+        Assert.DoesNotContain("ResetEngineState", transport.CallOrder);
+        Assert.Equal(CloudSyncSchema.CurrentVersion, metadata.AppSchemaVersion);
+    }
+
+    [Fact]
+    public async Task SyncNow_WhenFetchPausesForNewerSchema_KeepsPauseAndError()
+    {
+        var transport = new FakeCloudSyncTransport();
+        var metadata = new SyncMetadata { SyncEnabled = true, SchemaVersionSeen = CloudSyncSchema.CurrentVersion, AppSchemaVersion = CloudSyncSchema.CurrentVersion };
+        var metadataStore = Substitute.For<ISyncMetadataStore>();
+        metadataStore.GetAsync().Returns(metadata);
+        var sut = CreateSut(transport, metadataStore);
+        await sut.StartIfEnabledAsync();
+        transport.RecordsDuringFetch = [SyncMetaRecord(CloudSyncSchema.CurrentVersion + 1)];
+
+        await sut.SyncNowAsync();
+
+        Assert.Equal(CloudSyncSchema.TooNewError, metadata.LastError);
+        Assert.Equal(CloudSyncSchema.CurrentVersion + 1, metadata.SchemaVersionSeen);
+        Assert.Null(metadata.LastSyncUtc);
+    }
+
+    [Fact]
+    public async Task ApplyRemote_RecurringWithContract_SavesContractAndPriceHistory()
+    {
+        var transport = new FakeCloudSyncTransport();
+        var recurringRepository = Substitute.For<IRecurringTransactionRepository>();
+        recurringRepository.GetRecurringTransactionsAsync().Returns([]);
+        var sut = CreateSut(transport, CreateEnabledMetadataStore(), recurringRepository: recurringRepository);
+        var updatedAt = new DateTime(2026, 12, 10, 0, 0, 0, DateTimeKind.Utc);
+        var remote = new RecurringTransaction
+        {
+            Id = "rt-1",
+            Titel = "Fitnessstudio",
+            Betrag = 39.90m,
+            UpdatedAt = updatedAt,
+            Contract = new ContractTerms
+            {
+                MinimumTermEnd = new DateTime(2027, 3, 31),
+                NoticePeriod = 4,
+                NoticePeriodUnit = NoticePeriodUnit.Weeks,
+                RenewalMonths = 0,
+                CancellationReminderDays = 7
+            },
+            PriceHistory = [new PriceChange { ValidFrom = new DateTime(2026, 1, 1), Amount = 39.90m }]
+        };
+
+        await sut.StartIfEnabledAsync();
         transport.RaiseRecordsChanged([
             new CloudSyncRecordDto
             {
-                EntityType = SyncEntityType.SyncMeta,
-                Id = CloudSyncSchema.RecordName,
-                PayloadJson = """{"schemaVersion":1}""",
+                EntityType = SyncEntityType.RecurringTransaction,
+                Id = "rt-1",
+                UpdatedAt = updatedAt,
+                PayloadJson = JsonSerializer.Serialize(remote, PayloadJsonOptions),
                 IsTombstone = false
             }
         ]);
         await sut.WaitForLastApplyForTestsAsync();
 
-        Assert.Equal(CloudSyncSchema.CurrentVersion, metadata.SchemaVersionSeen);
-        Assert.Null(metadata.LastError);
-        await accountRepository.DidNotReceive().SaveAccountAsync(Arg.Any<Account>());
+        await recurringRepository.Received(1).SaveRecurringTransactionAsync(Arg.Is<RecurringTransaction>(r =>
+            r.Id == "rt-1"
+            && r.Contract != null
+            && r.Contract.MinimumTermEnd == new DateTime(2027, 3, 31)
+            && r.Contract.NoticePeriod == 4
+            && r.Contract.NoticePeriodUnit == NoticePeriodUnit.Weeks
+            && r.Contract.RenewalMonths == 0
+            && r.Contract.CancellationReminderDays == 7
+            && r.PriceHistory.Count == 1
+            && r.PriceHistory[0].Amount == 39.90m));
     }
 
     [Fact]
@@ -544,10 +715,24 @@ public class CloudSyncOrchestratorTests
         };
     }
 
+    private static CloudSyncRecordDto SyncMetaRecord(int version) => new()
+    {
+        EntityType = SyncEntityType.SyncMeta,
+        Id = CloudSyncSchema.RecordName,
+        PayloadJson = $$"""{"schemaVersion":{{version}}}""",
+        IsTombstone = false
+    };
+
+    private static int SchemaVersionOf(CloudSyncRecordDto record)
+    {
+        using var doc = JsonDocument.Parse(record.PayloadJson!);
+        return doc.RootElement.GetProperty("schemaVersion").GetInt32();
+    }
+
     private static ISyncMetadataStore CreateEnabledMetadataStore()
     {
         var metadataStore = Substitute.For<ISyncMetadataStore>();
-        metadataStore.GetAsync().Returns(new SyncMetadata { SyncEnabled = true });
+        metadataStore.GetAsync().Returns(new SyncMetadata { SyncEnabled = true, SchemaVersionSeen = CloudSyncSchema.CurrentVersion, AppSchemaVersion = CloudSyncSchema.CurrentVersion });
         return metadataStore;
     }
 
@@ -678,6 +863,11 @@ public class CloudSyncOrchestratorTests
                 throw FetchChangesException;
             }
 
+            if (RecordsDuringFetch is not null)
+            {
+                RaiseRecordsChanged(RecordsDuringFetch);
+            }
+
             return Task.CompletedTask;
         }
 
@@ -688,7 +878,12 @@ public class CloudSyncOrchestratorTests
             return Task.CompletedTask;
         }
 
-        public Task ResetEngineStateAsync(CancellationToken ct = default) =>
-            Task.CompletedTask;
+        public IReadOnlyList<CloudSyncRecordDto>? RecordsDuringFetch { get; set; }
+
+        public Task ResetEngineStateAsync(CancellationToken ct = default)
+        {
+            CallOrder.Add("ResetEngineState");
+            return Task.CompletedTask;
+        }
     }
 }

@@ -144,6 +144,7 @@ public class EnableCloudSyncUseCaseTests
             Arg.Is<CloudSyncRecordDto>(r => r.EntityType != SyncEntityType.SyncMeta),
             Arg.Any<CancellationToken>());
         Assert.Equal(CloudSyncSchema.CurrentVersion, metadata.SchemaVersionSeen);
+        Assert.Equal(CloudSyncSchema.CurrentVersion, metadata.AppSchemaVersion);
     }
 
     private static ILicenseService CreateLicensedService()

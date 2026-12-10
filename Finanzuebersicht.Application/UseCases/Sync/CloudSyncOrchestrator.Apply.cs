@@ -74,6 +74,14 @@ public sealed partial class CloudSyncOrchestrator
         var metadata = await metadataStore.GetAsync();
         metadata.SchemaVersionSeen = Math.Max(metadata.SchemaVersionSeen, version);
         await metadataStore.SaveAsync(metadata);
+
+        if (version < CloudSyncSchema.CurrentVersion)
+        {
+            // An older app (re)wrote SyncMeta, e.g. when enabling sync. Put the current
+            // version back so that device pauses before it can drop newer fields.
+            await transport.EnqueueUpsertAsync(SyncMetaRecordFactory.Create());
+            await TrySendChangesAsync();
+        }
     }
 
     private static int? ParseSchemaVersion(CloudSyncRecordDto record)

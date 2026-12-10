@@ -1,6 +1,7 @@
 using Finanzuebersicht.Application.UseCases.Backup;
 using Finanzuebersicht.Application.UseCases.Sync;
 using Finanzuebersicht.Core.Licensing;
+using Finanzuebersicht.Core.Sync;
 using Finanzuebersicht.Presentation.Services;
 using Finanzuebersicht.Resources.Strings;
 
@@ -151,6 +152,11 @@ public sealed class LicenseCloudSyncCoordinator(
     {
         if (snapshot.SyncEnabled && !_licenseService.CanUseCloudSync)
             return _loc.GetString(ResourceKeys.Sync_PausedRenew);
+
+        // Paused because another device runs a newer schema. The stored text covers
+        // installs paused by 1.28, which did not know PausedForNewerSchema.
+        if (snapshot.PausedForNewerSchema || snapshot.LastError == CloudSyncSchema.TooNewError)
+            return _loc.GetString(ResourceKeys.Sync_PausedUpdateRequired);
 
         if (!string.IsNullOrWhiteSpace(snapshot.LastError))
             return _loc.GetString(ResourceKeys.Sync_Error, snapshot.LastError);
