@@ -17,11 +17,31 @@ public static class PriceChangeDetector
 {
     public const int LookbackMonths = 12;
 
+    /// <summary>
+    /// Lookback for one standing order: 12 months, or four bookings for long intervals so that a yearly or
+    /// half-yearly order still has an old and a new pair.
+    /// </summary>
+    public static int LookbackMonthsFor(RecurringTransaction recurring)
+    {
+        var factor = Math.Max(1, recurring.IntervalFactor);
+        var intervalMonths = recurring.Interval switch
+        {
+            RecurrenceInterval.Monthly => factor,
+            RecurrenceInterval.Quarterly => 3 * factor,
+            RecurrenceInterval.Yearly => 12 * factor,
+            _ => 0
+        };
+        return Math.Clamp(4 * intervalMonths, LookbackMonths, MaxLookbackMonths);
+    }
+
+    /// <summary>Upper bound for <see cref="LookbackMonthsFor"/>.</summary>
+    public const int MaxLookbackMonths = 60;
+
     public static PriceDetectionResult Detect(RecurringTransaction recurring, IEnumerable<Transaction> bookings, DateTime today)
     {
         ArgumentNullException.ThrowIfNull(recurring);
         today = today.Date;
-        var cutoff = today.AddMonths(-LookbackMonths);
+        var cutoff = today.AddMonths(-LookbackMonthsFor(recurring));
         var history = recurring.PriceHistory.OrderBy(p => p.ValidFrom).ToList();
         var watermark = recurring.PriceCheckedUntil?.Date;
 
@@ -51,9 +71,10 @@ public static class PriceChangeDetector
         var checkedUntil = lastDate is { } d && (watermark is null || d > watermark) ? d : watermark;
 
         var newEntries = new List<PriceChange>();
-        decimal? price = history.Count > 0
-            ? Normalize(history[^1].Amount)
-            : watermark is { } w ? LastPairAmount(linked.Where(b => b.Datum.Date <= w).ToList()) : null;
+        // With a watermark, the price the bookings already showed wins over the history: an entry the user
+        // deleted must not come back with the next booking at the same amount.
+        decimal? price = watermark is { } w ? LastPairAmount(linked.Where(b => b.Datum.Date <= w).ToList()) : null;
+        price ??= history.Count > 0 ? Normalize(history[^1].Amount) : null;
         for (var i = 0; i + 1 < considered.Count; i++)
         {
             var amount = Normalize(considered[i].Betrag);

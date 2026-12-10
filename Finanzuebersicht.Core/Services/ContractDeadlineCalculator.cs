@@ -36,6 +36,24 @@ public static class ContractDeadlineCalculator
     public static bool IsPlausible(ContractTerms terms) =>
         terms.MinimumTermEnd.Date >= MinPlausible && terms.MinimumTermEnd.Date <= MaxPlausible;
 
+    /// <summary>
+    /// Like <see cref="Calculate"/>, but null for data that cannot be meant (implausible end date, a notice
+    /// period that runs outside the calendar), so views never fail on contract data from sync or backups.
+    /// </summary>
+    public static ContractDeadline? TryCalculate(ContractTerms terms, DateTime today)
+    {
+        if (terms is null || !IsPlausible(terms))
+            return null;
+        try
+        {
+            return Calculate(terms, today);
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            return null;
+        }
+    }
+
     public static ContractDeadline Calculate(ContractTerms terms, DateTime today)
     {
         ArgumentNullException.ThrowIfNull(terms);

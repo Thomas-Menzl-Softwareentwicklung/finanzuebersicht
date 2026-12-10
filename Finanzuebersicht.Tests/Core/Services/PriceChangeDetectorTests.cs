@@ -205,4 +205,47 @@ public class PriceChangeDetectorTests
         Assert.Null(result.CheckedUntil);
         Assert.False(result.HasChanges);
     }
+
+    [Fact]
+    public void Detect_DeletedEntry_ThenMoreBookingsAtSameAmount_NoChange()
+    {
+        // 15.99 from Nov was detected (watermark Dec), then deleted; January brings another 15.99.
+        var recurring = Recurring(new PriceChange { ValidFrom = D(2025, 1), Amount = 13.99m });
+        recurring.PriceCheckedUntil = D(2026, 12);
+        var bookings = Monthly(D(2026, 2), [.. Repeat(13.99m, 9), 15.99m, 15.99m, 15.99m, 15.99m]);
+
+        var result = PriceChangeDetector.Detect(recurring, bookings, new DateTime(2027, 2, 10));
+
+        Assert.Empty(result.NewEntries);
+    }
+
+    [Fact]
+    public void Detect_Yearly_PairsSpanYears_Detected()
+    {
+        var recurring = Recurring();
+        recurring.Interval = RecurrenceInterval.Yearly;
+        recurring.Startdatum = new DateTime(2024, 1, 15);
+        var bookings = new[] { 78m, 78m, 85m, 85m }.Select((a, i) => new Transaction
+        {
+            Id = $"y{i}", DauerauftragId = "r-1", Datum = new DateTime(2024 + i, 1, 15), Betrag = a
+        });
+
+        var result = PriceChangeDetector.Detect(recurring, bookings, new DateTime(2027, 1, 20));
+
+        Assert.Equal(
+            [(new DateTime(2024, 1, 15), 78m), (new DateTime(2026, 1, 15), 85m)],
+            result.NewEntries.Select(e => (e.ValidFrom, e.Amount)));
+    }
+
+    [Fact]
+    public void LookbackMonths_GrowsWithInterval()
+    {
+        Assert.Equal(12, PriceChangeDetector.LookbackMonthsFor(Recurring()));
+        var yearly = Recurring();
+        yearly.Interval = RecurrenceInterval.Yearly;
+        Assert.Equal(48, PriceChangeDetector.LookbackMonthsFor(yearly));
+        var halfYear = Recurring();
+        halfYear.IntervalFactor = 6;
+        Assert.Equal(24, PriceChangeDetector.LookbackMonthsFor(halfYear));
+    }
 }

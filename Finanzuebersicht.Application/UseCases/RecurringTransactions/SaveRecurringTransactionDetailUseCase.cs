@@ -69,7 +69,9 @@ public class SaveRecurringTransactionDetailUseCase(
         // Editing the history (deleting entries) is Pro; Free keeps the stored history untouched.
         if (existing != null && priceHistory != null && _licenseService.HasPro)
             recurring.PriceHistory = priceHistory.Select(p => new PriceChange { ValidFrom = p.ValidFrom, Amount = p.Amount }).ToList();
-        if (existing != null && !isVariableAmount && !existing.IsVariableAmount && previousAmount != betrag)
+        // Before the first booking (start today or later) a new amount is a correction, not a price change.
+        if (existing != null && !isVariableAmount && !existing.IsVariableAmount && previousAmount != betrag
+            && previousStart.Date < _clock.Today.Date)
             RecordAmountChange(recurring, previousAmount, previousStart, betrag, _clock.Today);
         recurring.Betrag = betrag;
         recurring.Titel = titel;

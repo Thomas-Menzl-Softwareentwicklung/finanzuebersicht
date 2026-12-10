@@ -485,4 +485,17 @@ public class FixedCostsViewModelTests
         Assert.All(h.Sut.Items, r => Assert.False(r.HasContractText));
         Assert.False(h.Sut.HasHintCards);
     }
+
+    [Fact]
+    public async Task Load_OverflowingNotice_ListLoadsWithoutContractText()
+    {
+        var broken = Expense("Kaputt", 10m, "cat-1");
+        broken.Contract = new ContractTerms { MinimumTermEnd = new DateTime(2027, 3, 31), NoticePeriod = int.MaxValue, NoticePeriodUnit = NoticePeriodUnit.Months, RenewalMonths = 12 };
+        var h = Create([broken, Expense("Miete", 800m, "cat-1")], hasPro: true);
+
+        await h.Sut.LoadCommand.ExecuteAsync(null);
+
+        Assert.Equal(2, h.Sut.Items.Count);
+        Assert.All(h.Sut.Items, r => Assert.False(r.HasContractText));
+    }
 }

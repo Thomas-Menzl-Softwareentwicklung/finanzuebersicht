@@ -288,11 +288,11 @@ public partial class FixedCostsViewModel(
     /// <summary>„kündbar bis …“ / „jederzeit kündbar“; shown whenever contract details exist, also in Free.</summary>
     private (string? Text, bool DueSoon) BuildContractInfo(ContractTerms? contract)
     {
-        if (contract is null || !Finanzuebersicht.Core.Services.ContractDeadlineCalculator.IsPlausible(contract))
+        var today = _clock.Today.Date;
+        if (contract is null
+            || Finanzuebersicht.Core.Services.ContractDeadlineCalculator.TryCalculate(contract, today) is not { } deadline)
             return (null, false);
 
-        var today = _clock.Today.Date;
-        var deadline = Finanzuebersicht.Core.Services.ContractDeadlineCalculator.Calculate(contract, today);
         if (deadline.LastCancellationDay is not { } last)
             return (_loc.GetString(ResourceKeys.Lbl_FixkostenJederzeitKuendbar), false);
 

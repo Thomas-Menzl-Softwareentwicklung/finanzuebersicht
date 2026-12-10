@@ -65,9 +65,8 @@ public static class FixedCostHintCalculator
         {
             try
             {
-                if (r.Contract is { } contract && ContractDeadlineCalculator.IsPlausible(contract))
+                if (r.Contract is { } contract && ContractDeadlineCalculator.TryCalculate(contract, today) is { } deadline)
                 {
-                    var deadline = ContractDeadlineCalculator.Calculate(contract, today);
                     if (deadline.LastCancellationDay is { } last && Within(today, last, out var days))
                     {
                         var reminder = deadline.ReminderDate is { } rd && rd.Date >= today ? rd.Date : (DateTime?)null;

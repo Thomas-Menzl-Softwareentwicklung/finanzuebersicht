@@ -26,7 +26,7 @@ public class DetectPriceChangesUseCase(
         {
             var today = _clock.Today;
             var recurrings = await recurringTransactionRepository.GetRecurringTransactionsAsync();
-            var bookings = await LoadBookingsAsync(today);
+            var bookings = await LoadBookingsAsync(today, recurrings.Select(PriceChangeDetector.LookbackMonthsFor).DefaultIfEmpty(PriceChangeDetector.LookbackMonths).Max());
             var saved = 0;
             foreach (var recurring in recurrings)
             {
@@ -68,7 +68,7 @@ public class DetectPriceChangesUseCase(
                 rewound = true;
             }
 
-            var bookings = await LoadBookingsAsync(today);
+            var bookings = await LoadBookingsAsync(today, PriceChangeDetector.LookbackMonthsFor(recurring));
             if (!await TryApplyAsync(recurring, bookings, today, cancellationToken) && rewound)
                 await SaveAsync(recurring, cancellationToken);
         }
@@ -82,9 +82,9 @@ public class DetectPriceChangesUseCase(
         }
     }
 
-    private Task<List<Transaction>> LoadBookingsAsync(DateTime today) =>
+    private Task<List<Transaction>> LoadBookingsAsync(DateTime today, int lookbackMonths) =>
         transactionRepository.GetTransactionsAsync(
-            today.AddMonths(-PriceChangeDetector.LookbackMonths).AddDays(-1),
+            today.AddMonths(-lookbackMonths).AddDays(-1),
             today.AddDays(1).AddTicks(-1));
 
     private async Task<bool> TryApplyAsync(

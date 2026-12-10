@@ -192,6 +192,7 @@ public class SaveRecurringTransactionDetailUseCaseTests
             Titel = "Fitnessstudio",
             Betrag = 39.90m,
             KategorieId = "cat-1",
+            Startdatum = new DateTime(2026, 1, 1),
             Contract = contract,
             PriceHistory = [new PriceChange { ValidFrom = new DateTime(2026, 1, 1), Amount = 39.90m }]
         };
@@ -460,5 +461,20 @@ public class SaveRecurringTransactionDetailUseCaseTests
         await SavePrice(sut, existing, 15.99m, priceHistory: []);
 
         Assert.Equal([12.99m, 13.99m, 15.99m], existing.PriceHistory.Select(p => p.Amount));
+    }
+
+    [Theory]
+    [InlineData(2027, 1, 1)]
+    [InlineData(2026, 12, 10)]
+    public async Task Execute_NotStartedYet_AmountChange_NoEntry(int y, int m, int d)
+    {
+        var (sut, _) = CreatePriceSut(hasPro: true);
+        var existing = Netflix();
+        existing.Startdatum = new DateTime(y, m, d);
+
+        await sut.ExecuteAsync(existing, 15.99m, "Netflix", "cat-1", "acc-1", TransactionType.Ausgabe,
+            existing.Startdatum, null, true);
+
+        Assert.Empty(existing.PriceHistory);
     }
 }
