@@ -49,6 +49,16 @@ public sealed partial class CloudSyncOrchestrator(
         }
 
         await transport.StartAsync(ct);
+
+        if (metadata.SchemaVersionSeen < CloudSyncSchema.CurrentVersion)
+        {
+            // Installation from an older schema (e.g. sync enabled under 1.28): announce the
+            // current version once so older devices pause instead of overwriting new fields.
+            await transport.EnqueueUpsertAsync(SyncMetaRecordFactory.Create(), ct);
+            metadata.SchemaVersionSeen = CloudSyncSchema.CurrentVersion;
+            await metadataStore.SaveAsync(metadata);
+        }
+
         await EnqueueDirtyEntitiesAsync(metadata, ct);
     }
 

@@ -60,7 +60,7 @@ public sealed class EnableCloudSyncUseCase(
             await transport.ResetEngineStateAsync(ct);
 
         await transport.StartAsync(ct);
-        await transport.EnqueueUpsertAsync(CreateSyncMetaRecord(), ct);
+        await transport.EnqueueUpsertAsync(SyncMetaRecordFactory.Create(), ct);
 
         if (cloudEmpty && !localEmpty)
         {
@@ -231,17 +231,6 @@ public sealed class EnableCloudSyncUseCase(
         await csvImportProfileStore.UpsertAsync(profile);
     }
 
-    private static CloudSyncRecordDto CreateSyncMetaRecord() =>
-        new()
-        {
-            EntityType = SyncEntityType.SyncMeta,
-            Id = CloudSyncSchema.RecordName,
-            UpdatedAt = DateTime.UtcNow,
-            PayloadJson = JsonSerializer.Serialize(
-                new Dictionary<string, int> { ["schemaVersion"] = CloudSyncSchema.CurrentVersion },
-                PayloadJsonOptions),
-            IsTombstone = false
-        };
 
     private static CloudSyncRecordDto ToRecord<T>(SyncEntityType entityType, string id, T entity, DateTime? updatedAt)
     {
