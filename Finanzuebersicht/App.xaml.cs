@@ -29,6 +29,7 @@ public partial class App : global::Microsoft.Maui.Controls.Application
 	private readonly IAppLockLifecycleBridge _appLockLifecycleBridge;
 	private readonly Finanzuebersicht.Core.AppLock.IAppLockCoordinator _appLockCoordinator;
 	private readonly IQuickExpenseWidgetPresetStore? _quickExpenseWidgetPresetStore;
+	private readonly Finanzuebersicht.Presentation.Services.Widgets.IWidgetSnapshotRefresher? _widgetSnapshotRefresher;
 	private readonly SeedScreenshotDemoDataUseCase _seedScreenshotDemoDataUseCase;
 	private readonly StartCloudSyncUseCase _startCloudSyncUseCase;
 	private readonly DetectPriceChangesUseCase _detectPriceChangesUseCase;
@@ -68,9 +69,14 @@ public partial class App : global::Microsoft.Maui.Controls.Application
 		IAppLockLifecycleBridge appLockLifecycleBridge,
 		Finanzuebersicht.Core.AppLock.IAppLockCoordinator appLockCoordinator,
 		IQuickExpenseWidgetPresetStore? quickExpenseWidgetPresetStore = null,
+		Finanzuebersicht.Presentation.Services.Widgets.IWidgetSnapshotRefresher? widgetSnapshotRefresher = null,
 		ILogger<App>? logger = null)
 	{
 		_appEvents = appEvents;
+		_widgetSnapshotRefresher = ScreenshotDemoBootstrap.IsActive() ? null : widgetSnapshotRefresher;
+		_appEvents.DataChanged += RequestWidgetSnapshotRefresh;
+		_appEvents.LanguageChanged += RequestWidgetSnapshotRefresh;
+		_appEvents.CurrencyChanged += RequestWidgetSnapshotRefresh;
 		_appLockLifecycleBridge = appLockLifecycleBridge;
 		_appLockCoordinator = appLockCoordinator;
 		_appLockCoordinator.StateChanged += OnAppLockStateChanged;
@@ -190,6 +196,7 @@ public partial class App : global::Microsoft.Maui.Controls.Application
 				await ProcessQuickExpenseInboxAsync();
 				await RunCloudSyncIfEnabledAsync();
 				await DetectPriceChangesAsync();
+				await RefreshWidgetSnapshotAsync();
 			}
 			catch (Exception ex)
 			{
@@ -277,6 +284,7 @@ public partial class App : global::Microsoft.Maui.Controls.Application
 				await ProcessQuickExpenseInboxAsync();
 				await RunCloudSyncIfEnabledAsync();
 				await DetectPriceChangesAsync();
+				await RefreshWidgetSnapshotAsync();
 				await SyncLocalNotificationsAsync();
 			}
 		}
@@ -333,6 +341,12 @@ public partial class App : global::Microsoft.Maui.Controls.Application
 			return;
 		}
 
+		if (string.Equals(host, "pro", StringComparison.OrdinalIgnoreCase))
+		{
+			await HandleProLinkAsync(uri);
+			return;
+		}
+
 		if (!string.Equals(host, "quick-expense", StringComparison.OrdinalIgnoreCase))
 			return;
 
@@ -374,6 +388,39 @@ public partial class App : global::Microsoft.Maui.Controls.Application
 			await _navigationService.GoToAsync(Routes.TransactionsTab);
 			await _navigationService.GoToAsync(Routes.QuickExpenseCapture, parameters);
 		});
+	}
+
+	/// <summary>Widget tap without Pro (<c>finanzuebersicht://pro</c>): open the Pro overview.</summary>
+	private async Task HandleProLinkAsync(Uri uri)
+	{
+		var proOverview = IPlatformApplication.Current?.Services.GetService<IProOverviewService>();
+		if (proOverview is null)
+			return;
+
+		await MainThread.InvokeOnMainThreadAsync(async () =>
+		{
+			for (var i = 0; i < 20 && Shell.Current is null; i++)
+				await Task.Delay(50);
+
+			if (Shell.Current is null)
+			{
+				_pendingAppLink = uri;
+				_logger?.LogWarning("Shell not ready for App-Link; queued {Uri}", uri);
+				return;
+			}
+
+			await proOverview.ShowAsync(new Finanzuebersicht.ViewModels.ProOverviewRequest(
+				Finanzuebersicht.ViewModels.ProOverviewSource.Widget));
+		});
+	}
+
+	private void RequestWidgetSnapshotRefresh() => _widgetSnapshotRefresher?.RequestRefresh();
+
+	private async Task RefreshWidgetSnapshotAsync()
+	{
+		if (_widgetSnapshotRefresher is null)
+			return;
+		await _widgetSnapshotRefresher.RefreshNowAsync();
 	}
 
 	/// <summary>A tapped local notification, forwarded by the platform delegate as <c>finanzuebersicht://notification?…</c>.</summary>

@@ -2,6 +2,7 @@ using System.Globalization;
 using Finanzuebersicht.Application.UseCases.Transactions;
 using Finanzuebersicht.Core.Services;
 using Finanzuebersicht.Presentation.Services;
+using Finanzuebersicht.Presentation.Services.Widgets;
 using Finanzuebersicht.ViewModels;
 using NSubstitute;
 
@@ -9,6 +10,29 @@ namespace Finanzuebersicht.Tests.ViewModels.Settings;
 
 public class QuickExpenseWidgetPresetsViewModelTests
 {
+    [Fact]
+    public void HideOnLockScreen_ReadsStore()
+    {
+        var settings = new InMemoryWidgetSettingsStore { HideOnLockScreen = false };
+
+        var sut = CreateSut(Substitute.For<IQuickExpenseWidgetPresetStore>(), settings: settings);
+
+        Assert.False(sut.HideOnLockScreen);
+    }
+
+    [Fact]
+    public void HideOnLockScreen_Set_WritesStoreAndRequestsRefresh()
+    {
+        var settings = new InMemoryWidgetSettingsStore();
+        var refresher = Substitute.For<IWidgetSnapshotRefresher>();
+        var sut = CreateSut(Substitute.For<IQuickExpenseWidgetPresetStore>(), settings: settings, refresher: refresher);
+
+        sut.HideOnLockScreen = false;
+
+        Assert.False(settings.HideOnLockScreen);
+        refresher.Received(1).RequestRefresh();
+    }
+
     [Fact]
     public async Task LoadAsync_FillsSlotsFromStore_WithDisplayAmounts()
     {
@@ -91,7 +115,9 @@ public class QuickExpenseWidgetPresetsViewModelTests
     private static QuickExpenseWidgetPresetsViewModel CreateSut(
         IQuickExpenseWidgetPresetStore store,
         IWidgetTimelineReloader? reloader = null,
-        IFeedbackService? feedback = null)
+        IFeedbackService? feedback = null,
+        IWidgetSettingsStore? settings = null,
+        IWidgetSnapshotRefresher? refresher = null)
     {
         var loc = Substitute.For<ILocalizationService>();
         loc.GetString(Arg.Any<string>()).Returns(ci => ci.ArgAt<string>(0));
@@ -108,6 +134,8 @@ public class QuickExpenseWidgetPresetsViewModelTests
             loc,
             Substitute.For<IDialogService>(),
             feedback ?? Substitute.For<IFeedbackService>(),
-            reloader ?? Substitute.For<IWidgetTimelineReloader>());
+            reloader ?? Substitute.For<IWidgetTimelineReloader>(),
+            widgetSettings: settings,
+            snapshotRefresher: refresher);
     }
 }

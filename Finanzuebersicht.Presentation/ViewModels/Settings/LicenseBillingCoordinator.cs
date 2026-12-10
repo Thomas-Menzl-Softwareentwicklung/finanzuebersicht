@@ -15,7 +15,8 @@ public sealed class LicenseBillingCoordinator(
     ILicenseService licenseService,
     IDialogService dialogService,
     IFeedbackService feedbackService,
-    ILocalizationService localizationService)
+    ILocalizationService localizationService,
+    Finanzuebersicht.Presentation.Services.Widgets.IWidgetSnapshotRefresher? widgetSnapshotRefresher = null)
 {
     private readonly IStoreBillingService _billingService = billingService;
     private readonly ILicenseEntitlementStore _entitlementStore = entitlementStore;
@@ -102,6 +103,7 @@ public sealed class LicenseBillingCoordinator(
             if (owned.Count > 0)
                 await _entitlementStore.ApplyOwnedProductIdsAsync(owned);
             await _licenseService.RefreshAsync();
+            widgetSnapshotRefresher?.RequestRefresh();
             await onEntitlementsRefreshed();
             await _feedbackService.ShowSnackbarAsync(ok || owned.Count > 0
                 ? _loc.GetString(ResourceKeys.Lic_RestoreSuccess)
@@ -118,5 +120,6 @@ public sealed class LicenseBillingCoordinator(
         var owned = await _billingService.GetOwnedProductIdsAsync();
         await _entitlementStore.ApplyOwnedProductIdsAsync(owned);
         await _licenseService.RefreshAsync();
+        widgetSnapshotRefresher?.RequestRefresh();
     }
 }

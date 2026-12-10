@@ -388,6 +388,9 @@ Please restart the app.</value></data>
   <data name="A11y_SchnellAusgabe" xml:space="preserve"><value>Quick expense capture</value></data>
   <data name="Stn_WidgetShortcutsTitle" xml:space="preserve"><value>Widget shortcuts</value></data>
   <data name="Stn_WidgetShortcutsHint" xml:space="preserve"><value>Up to four presets on the Home Screen widget. Empty slots are hidden. Tap books immediately; the edit button opens Quick expense.</value></data>
+  <data name="Stn_WidgetsPrivacyTitle" xml:space="preserve"><value>Home and Lock Screen</value></data>
+  <data name="Stn_WidgetsHideOnLockScreen" xml:space="preserve"><value>Hide figures on the Lock Screen</value></data>
+  <data name="Stn_WidgetsHideOnLockScreenHint" xml:space="preserve"><value>While your iPhone is locked, widgets only show their title and names.</value></data>
   <data name="Stn_WidgetShortcutSlot" xml:space="preserve"><value>Slot {0}</value></data>
   <data name="Stn_WidgetShortcutTitle" xml:space="preserve"><value>Title</value></data>
   <data name="Stn_WidgetShortcutAmount" xml:space="preserve"><value>Amount</value></data>

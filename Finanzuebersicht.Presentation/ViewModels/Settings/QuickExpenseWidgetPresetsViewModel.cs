@@ -5,6 +5,7 @@ using Finanzuebersicht.Application.UseCases.Transactions;
 using Finanzuebersicht.Core.Licensing;
 using Finanzuebersicht.Core.Services;
 using Finanzuebersicht.Presentation.Services;
+using Finanzuebersicht.Presentation.Services.Widgets;
 using Finanzuebersicht.Resources.Strings;
 using Microsoft.Extensions.Logging;
 
@@ -39,6 +40,8 @@ public partial class QuickExpenseWidgetPresetsViewModel : ObservableObject
     private readonly IWidgetTimelineReloader _widgetReloader;
     private readonly ILicenseService _licenseService;
     private readonly ILogger<QuickExpenseWidgetPresetsViewModel>? _logger;
+    private readonly IWidgetSettingsStore _widgetSettings;
+    private readonly IWidgetSnapshotRefresher? _snapshotRefresher;
 
     public ObservableCollection<QuickExpenseWidgetPresetSlotItem> Slots { get; } = [];
 
@@ -63,9 +66,13 @@ public partial class QuickExpenseWidgetPresetsViewModel : ObservableObject
         IWidgetTimelineReloader? widgetTimelineReloader = null,
         ILicenseService? licenseService = null,
         ILogger<QuickExpenseWidgetPresetsViewModel>? logger = null,
-        IProOverviewService? proOverview = null)
+        IProOverviewService? proOverview = null,
+        IWidgetSettingsStore? widgetSettings = null,
+        IWidgetSnapshotRefresher? snapshotRefresher = null)
     {
         _proOverview = proOverview;
+        _widgetSettings = widgetSettings ?? new InMemoryWidgetSettingsStore();
+        _snapshotRefresher = snapshotRefresher;
         _loadUseCase = loadUseCase;
         _saveUseCase = saveUseCase;
         _loc = localizationService;
@@ -80,6 +87,24 @@ public partial class QuickExpenseWidgetPresetsViewModel : ObservableObject
 
         HasProAccess = _licenseService.HasFeature(AppFeature.QuickExpenseCapture);
     }
+
+    /// <summary>Hide figures in the home- and lock-screen widgets while the device is locked (device-local).</summary>
+    public bool HideOnLockScreen
+    {
+        get => _widgetSettings.HideOnLockScreen;
+        set
+        {
+            if (_widgetSettings.HideOnLockScreen == value)
+                return;
+            _widgetSettings.HideOnLockScreen = value;
+            OnPropertyChanged();
+            _snapshotRefresher?.RequestRefresh();
+        }
+    }
+
+    public string PrivacyTitle => _loc.GetString(ResourceKeys.Stn_WidgetsPrivacyTitle);
+    public string HideOnLockScreenLabel => _loc.GetString(ResourceKeys.Stn_WidgetsHideOnLockScreen);
+    public string HideOnLockScreenHint => _loc.GetString(ResourceKeys.Stn_WidgetsHideOnLockScreenHint);
 
     public string SectionTitle => _loc.GetString(ResourceKeys.Stn_WidgetShortcutsTitle);
     public string SectionHint => _loc.GetString(ResourceKeys.Stn_WidgetShortcutsHint);

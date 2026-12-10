@@ -31,6 +31,15 @@ JSON shape (camelCase, array):
 
 Pro flag for the Intent: App Group `UserDefaults` key `hasPro` (written by `AppGroupQuickExpenseInboxStore.PublishHasPro`).
 
+## Pro display widgets (1.29)
+
+Same extension, bundled via `WidgetsBundle.swift` (`@main FinanzWidgets`): **Frei verfügbar** (small), **Sparziel** (small, goal chosen in „Widget bearbeiten“), **Budget-Tempo** (medium) and a **Sperrbildschirm** widget (circular, rectangular, inline; shows Frei verfügbar, a savings goal, a budget category or the next fixed cost).
+
+- The app writes `widget-snapshot.json` into the App Group (`WidgetSnapshotRefresher` → `AppGroupWidgetSnapshotWriter`, debounced on `DataChanged`, language/currency change, purchase; immediately on start/resume). Shape: `WidgetSnapshotSerializer` (C#) ↔ `WidgetSnapshot.swift`; `schemaVersion` 1.
+- The snapshot holds one precomputed entry per remaining day of the month (`BuildWidgetSnapshotUseCase`). Swift only picks today's entry; after month end or with an unreadable snapshot widgets show „App öffnen“.
+- Without Pro (`hasPro` false in the snapshot): example numbers with „Mit Pro freischalten“; tap → `finanzuebersicht://pro` (Pro overview).
+- „Zahlen auf dem Sperrbildschirm ausblenden“ (Einstellungen → Widgets, default on, device-local) → `hideOnLockScreen`; figures use `.privacySensitive()`.
+
 ## In-app (all targets)
 
 Transaktionen → Schnell works on iOS, Mac Catalyst, and Windows. The Home Screen widget is **iOS-only**; Mac/Windows use In-App only.

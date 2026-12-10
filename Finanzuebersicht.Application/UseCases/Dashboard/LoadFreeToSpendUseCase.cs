@@ -185,7 +185,7 @@ public class LoadFreeToSpendUseCase(
         return Math.Max(0, open - unmatchedBookings.Count);
     }
 
-    private static bool TryGetEffectiveDate(RecurringTransaction recurring, DateTime candidate, out DateTime effective)
+    internal static bool TryGetEffectiveDate(RecurringTransaction recurring, DateTime candidate, out DateTime effective)
     {
         effective = candidate.Date;
         var exception = recurring.Exceptions?.FirstOrDefault(e => e.InstanceDate.Date == candidate.Date);
@@ -216,13 +216,13 @@ public class LoadFreeToSpendUseCase(
         return result;
     }
 
-    private static decimal RoundCents(decimal amount)
+    internal static decimal RoundCents(decimal amount)
         => Math.Round(amount, 2, MidpointRounding.AwayFromZero);
 
     private static decimal SpentRatio(decimal spent, decimal variableBudget)
         => variableBudget > 0 ? spent / variableBudget : 1m;
 
-    private static FreeToSpendPace PaceFor(decimal free, decimal paceDifference)
+    internal static FreeToSpendPace PaceFor(decimal free, decimal paceDifference)
     {
         if (free < 0)
             return FreeToSpendPace.OverBudget;

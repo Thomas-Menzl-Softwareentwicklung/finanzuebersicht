@@ -148,6 +148,9 @@ public static class MauiProgram
 		builder.Services.AddSingleton<Finanzuebersicht.Presentation.Services.IFilePicker, MauiFilePicker>();
 		builder.Services.AddSingleton<IAppEvents, AppEvents>();
 		builder.Services.AddSingleton<IWidgetTimelineReloader, MauiWidgetTimelineReloader>();
+		builder.Services.AddSingleton<Finanzuebersicht.Presentation.Services.Widgets.IWidgetSnapshotWriter, AppGroupWidgetSnapshotWriter>();
+		builder.Services.AddSingleton<Finanzuebersicht.Presentation.Services.Widgets.IWidgetSettingsStore, PreferencesWidgetSettingsStore>();
+		builder.Services.AddSingleton<Finanzuebersicht.Presentation.Services.Widgets.IWidgetSnapshotRefresher, Finanzuebersicht.Presentation.Services.Widgets.WidgetSnapshotRefresher>();
 		builder.Services.AddSingleton<ICreateFormModalService, CreateFormModalService>();
 		builder.Services.AddSingleton<IProOverviewService, ProOverviewSheetService>();
 		builder.Services.AddTransient<ProOverviewPage>();

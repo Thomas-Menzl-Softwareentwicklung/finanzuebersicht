@@ -388,6 +388,9 @@ Bitte starte die App neu.</value></data>
   <data name="A11y_SchnellAusgabe" xml:space="preserve"><value>Ausgabe schnell erfassen</value></data>
   <data name="Stn_WidgetShortcutsTitle" xml:space="preserve"><value>Widget-Shortcuts</value></data>
   <data name="Stn_WidgetShortcutsHint" xml:space="preserve"><value>Bis zu vier Vorlagen auf dem Home-Screen-Widget. Leere Slots werden ausgeblendet. Tippen bucht sofort; der Anpassen-Button öffnet die Schnellerfassung.</value></data>
+  <data name="Stn_WidgetsPrivacyTitle" xml:space="preserve"><value>Home- und Sperrbildschirm</value></data>
+  <data name="Stn_WidgetsHideOnLockScreen" xml:space="preserve"><value>Zahlen auf dem Sperrbildschirm ausblenden</value></data>
+  <data name="Stn_WidgetsHideOnLockScreenHint" xml:space="preserve"><value>Solange das iPhone gesperrt ist, zeigen die Widgets nur Überschrift und Namen.</value></data>
   <data name="Stn_WidgetShortcutSlot" xml:space="preserve"><value>Slot {0}</value></data>
   <data name="Stn_WidgetShortcutTitle" xml:space="preserve"><value>Titel</value></data>
   <data name="Stn_WidgetShortcutAmount" xml:space="preserve"><value>Betrag</value></data>

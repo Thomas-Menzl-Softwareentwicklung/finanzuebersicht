@@ -147,7 +147,7 @@ enum QuickExpenseSharedStore {
     }
 }
 
-private enum L10n {
+enum L10n {
     static func string(_ key: String.LocalizationValue, locale: Locale = QuickExpenseSharedStore.preferredLocale) -> String {
         String(localized: key, locale: locale)
     }
@@ -366,7 +366,6 @@ struct QuickExpenseWidgetEntryView: View {
     }
 }
 
-@main
 struct QuickExpenseWidget: Widget {
     let kind = "QuickExpenseWidget"
 

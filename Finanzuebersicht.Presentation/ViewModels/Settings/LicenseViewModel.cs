@@ -40,7 +40,8 @@ public partial class LicenseViewModel : ObservableObject
         StartCloudSyncUseCase startCloudSyncUseCase,
         IAppEvents appEvents,
         IExternalBrowser externalBrowser,
-        IProOverviewService? proOverview = null)
+        IProOverviewService? proOverview = null,
+        Finanzuebersicht.Presentation.Services.Widgets.IWidgetSnapshotRefresher? widgetSnapshotRefresher = null)
     {
         _proOverview = proOverview;
         _licenseService = licenseService;
@@ -55,7 +56,8 @@ public partial class LicenseViewModel : ObservableObject
             licenseService,
             dialogService,
             feedbackService,
-            localizationService);
+            localizationService,
+            widgetSnapshotRefresher);
         _cloudSync = new LicenseCloudSyncCoordinator(
             licenseService,
             localizationService,
