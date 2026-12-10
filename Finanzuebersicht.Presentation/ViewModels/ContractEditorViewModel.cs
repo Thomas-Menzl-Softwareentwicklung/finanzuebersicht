@@ -121,13 +121,15 @@ public partial class ContractEditorViewModel : ObservableObject
 
     /// <summary>
     /// Baut die Vertragsangaben aus den Eingaben. Schalter aus ⇒ <c>true</c> mit <c>null</c>.
-    /// Ungültige Eingaben ⇒ <c>false</c> und ein ResourceKey für die Meldung.
+    /// Nicht bearbeitbar (Free) ⇒ <c>true</c> ohne Prüfung. Ungültige Eingaben ⇒ <c>false</c> und ein ResourceKey für die Meldung.
     /// </summary>
     public bool TryBuild(out ContractTerms? terms, out string? errorKey)
     {
         terms = null;
         errorKey = null;
-        if (!HasContract)
+        // Without Pro the stored details are kept as they are (never sent to save), so they must never
+        // block saving the standing order either — the fields are disabled and could not be fixed.
+        if (!HasContract || !IsEditable)
             return true;
 
         if (!TryParseNotice(out var notice))

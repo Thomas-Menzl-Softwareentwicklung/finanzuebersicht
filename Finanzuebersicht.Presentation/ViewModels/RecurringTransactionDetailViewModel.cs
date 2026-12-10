@@ -198,8 +198,12 @@ public partial class RecurringTransactionDetailViewModel(
     }
 
     [RelayCommand]
-    private Task ShowContractsPro() =>
-        ProGate.ShowAsync(proOverview, _dialogService, _loc, ProOverviewRequest.ForFeature(AppFeature.Contracts, _loc));
+    private async Task ShowContractsPro()
+    {
+        await ProGate.ShowAsync(proOverview, _dialogService, _loc, ProOverviewRequest.ForFeature(AppFeature.Contracts, _loc));
+        // Bought Pro from here? Unlock the section without reopening the form.
+        Contract.IsEditable = CanEditContracts;
+    }
 
     [RelayCommand]
     private async Task Save()

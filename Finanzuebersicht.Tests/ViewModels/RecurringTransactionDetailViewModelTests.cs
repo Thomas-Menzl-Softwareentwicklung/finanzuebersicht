@@ -86,7 +86,8 @@ public class RecurringTransactionDetailViewModelTests
         RecurringTransactionDetailViewModel Sut,
         IRecurringTransactionRepository Repo,
         IDialogService Dialogs,
-        Finanzuebersicht.Presentation.Services.IProOverviewService Pro);
+        Finanzuebersicht.Presentation.Services.IProOverviewService Pro,
+        Finanzuebersicht.Core.Licensing.ILicenseService License);
 
     private static ContractHarness CreateContractSut(bool hasPro)
     {
@@ -124,7 +125,7 @@ public class RecurringTransactionDetailViewModelTests
             clock: new FixedClock(new DateTime(2026, 12, 10)),
             proOverview: pro,
             licenseService: license);
-        return new ContractHarness(sut, repo, dialogs, pro);
+        return new ContractHarness(sut, repo, dialogs, pro, license);
     }
 
     private static RecurringTransaction FitnessWithContract() => new()
@@ -202,6 +203,41 @@ public class RecurringTransactionDetailViewModelTests
 
         await h.Pro.Received(1).ShowAsync(Arg.Is<ProOverviewRequest>(r =>
             r.Reason == $"{ResourceKeys.Pro_ReasonFeature} {ResourceKeys.Pro_FeatureContracts}"));
+    }
+
+    [Fact]
+    public async Task Save_WithoutPro_StoredContractEndsBeforeNewStart_StillSavesAndKeepsContract()
+    {
+        var h = CreateContractSut(hasPro: false);
+        var existing = FitnessWithContract();
+        var contract = existing.Contract;
+        h.Sut.RecurringTransaction = existing;
+        await h.Sut.LoadKategorienCommand.ExecuteAsync(null);
+        h.Sut.Startdatum = new DateTime(2027, 5, 1);
+
+        Assert.True(await h.Sut.TrySaveAsync());
+
+        await h.Dialogs.DidNotReceive().ShowAlertAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>());
+        await h.Repo.Received(1).SaveRecurringTransactionAsync(NonNullArg.Is<RecurringTransaction>(r =>
+            ReferenceEquals(r.Contract, contract)));
+    }
+
+    [Fact]
+    public async Task ShowContractsPro_AfterPurchase_UnlocksEditor()
+    {
+        var h = CreateContractSut(hasPro: false);
+        await h.Sut.ResetForCreateAsync();
+        Assert.True(h.Sut.Contract.IsLocked);
+        h.Pro.ShowAsync(Arg.Any<ProOverviewRequest>()).Returns(_ =>
+        {
+            h.License.HasFeature(Arg.Any<Finanzuebersicht.Core.Licensing.AppFeature>()).Returns(true);
+            return Task.CompletedTask;
+        });
+
+        await h.Sut.ShowContractsProCommand.ExecuteAsync(null);
+
+        Assert.True(h.Sut.Contract.IsEditable);
+        Assert.False(h.Sut.Contract.IsLocked);
     }
 
     private sealed class FixedClock(DateTime today) : IClock
