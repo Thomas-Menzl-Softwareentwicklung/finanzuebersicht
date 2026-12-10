@@ -35,7 +35,7 @@ namespace Finanzuebersicht.Infrastructure.Services
             PropertyNamingPolicy = JsonNamingPolicy.CamelCase
         };
 
-        private const int CurrentSchemaVersion = 3;
+        private const int CurrentSchemaVersion = 4;
 
         public BackupService(
             ICategoryRepository categoryRepository,

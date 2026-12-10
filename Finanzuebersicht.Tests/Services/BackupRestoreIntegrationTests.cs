@@ -147,6 +147,51 @@ namespace Finanzuebersicht.Tests.Services
         }
 
         [Fact]
+        public async Task BackupAndRestore_RecurringWithContractAndPriceHistory_RoundTrips()
+        {
+            var service = new BackupService(_mockDataService, _mockDataService, _mockDataService, _mockDataService, _mockDataService, _mockDataService, _mockSettingsService, new DataMigrationService([new V1ToV2Migrator(), new V2ToV3Migrator(), new V3ToV4Migrator()]), _mockDataService);
+            var backupPath = Path.Combine(_testDir, "backups");
+            _mockDataService.SetCategories([new Category { Id = "c1", Name = "Freizeit" }]);
+            _mockDataService.SetRecurring([
+                new RecurringTransaction
+                {
+                    Id = "r1",
+                    Titel = "Fitnessstudio",
+                    Betrag = 39.90m,
+                    KategorieId = "c1",
+                    Contract = new ContractTerms
+                    {
+                        MinimumTermEnd = new DateTime(2027, 3, 31),
+                        NoticePeriod = 3,
+                        NoticePeriodUnit = NoticePeriodUnit.Months,
+                        RenewalMonths = 12,
+                        CancellationReminderDays = 14
+                    },
+                    PriceHistory =
+                    [
+                        new PriceChange { ValidFrom = new DateTime(2025, 1, 1), Amount = 34.90m },
+                        new PriceChange { ValidFrom = new DateTime(2026, 1, 1), Amount = 39.90m }
+                    ]
+                }
+            ]);
+
+            var backup = await service.CreateBackupAsync(backupPath);
+            _mockDataService.SetRecurring([]);
+            var restoreResult = await service.RestoreBackupAsync(backupPath, backup.Id);
+
+            Assert.True(restoreResult.Success, restoreResult.ErrorMessage);
+            Assert.Equal(4, restoreResult.RestoredMetadata!.SchemaVersion);
+            var restored = Assert.Single(await _mockDataService.GetRecurringTransactionsAsync());
+            Assert.NotNull(restored.Contract);
+            Assert.Equal(new DateTime(2027, 3, 31), restored.Contract!.MinimumTermEnd);
+            Assert.Equal(3, restored.Contract.NoticePeriod);
+            Assert.Equal(NoticePeriodUnit.Months, restored.Contract.NoticePeriodUnit);
+            Assert.Equal(12, restored.Contract.RenewalMonths);
+            Assert.Equal(14, restored.Contract.CancellationReminderDays);
+            Assert.Equal([34.90m, 39.90m], restored.PriceHistory.Select(p => p.Amount));
+        }
+
+        [Fact]
         public async Task FullBackupRestoreCycle_PreservesCsvImportProfiles()
         {
             var profileStore = new InMemoryCsvImportProfileStore();
