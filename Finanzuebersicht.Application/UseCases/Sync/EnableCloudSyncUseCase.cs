@@ -51,6 +51,7 @@ public sealed class EnableCloudSyncUseCase(
         var metadata = await metadataStore.GetAsync();
         metadata.SyncEnabled = true;
         metadata.SchemaVersionSeen = CloudSyncSchema.CurrentVersion;
+        metadata.AppSchemaVersion = CloudSyncSchema.CurrentVersion;
         await metadataStore.SaveAsync(metadata);
 
         // Pull onto an empty device must not fetch before the orchestrator subscribes —
@@ -230,7 +231,6 @@ public sealed class EnableCloudSyncUseCase(
         profile.UpdatedAt = DateTime.UtcNow;
         await csvImportProfileStore.UpsertAsync(profile);
     }
-
 
     private static CloudSyncRecordDto ToRecord<T>(SyncEntityType entityType, string id, T entity, DateTime? updatedAt)
     {

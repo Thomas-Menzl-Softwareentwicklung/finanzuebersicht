@@ -153,8 +153,9 @@ public sealed class LicenseCloudSyncCoordinator(
         if (snapshot.SyncEnabled && !_licenseService.CanUseCloudSync)
             return _loc.GetString(ResourceKeys.Sync_PausedRenew);
 
-        // Stored by the sync pause when another device runs a newer schema (also by 1.28).
-        if (snapshot.LastError == CloudSyncSchema.TooNewError)
+        // Paused because another device runs a newer schema. The stored text covers
+        // installs paused by 1.28, which did not know PausedForNewerSchema.
+        if (snapshot.PausedForNewerSchema || snapshot.LastError == CloudSyncSchema.TooNewError)
             return _loc.GetString(ResourceKeys.Sync_PausedUpdateRequired);
 
         if (!string.IsNullOrWhiteSpace(snapshot.LastError))

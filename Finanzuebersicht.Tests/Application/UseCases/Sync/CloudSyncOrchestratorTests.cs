@@ -534,6 +534,89 @@ public class CloudSyncOrchestratorTests
     }
 
     [Fact]
+    public async Task StartIfEnabled_AfterOlderAppPausedForThisSchema_RefetchesEverythingAndClearsError()
+    {
+        // 1.28 saw schema 2, paused and skipped that fetch batch; the device now runs 1.29.
+        var transport = new FakeCloudSyncTransport();
+        var metadata = new SyncMetadata
+        {
+            SyncEnabled = true,
+            SchemaVersionSeen = 2,
+            LastError = CloudSyncSchema.TooNewError
+        };
+        var metadataStore = Substitute.For<ISyncMetadataStore>();
+        metadataStore.GetAsync().Returns(metadata);
+        var sut = CreateSut(transport, metadataStore);
+
+        await sut.StartIfEnabledAsync();
+
+        Assert.True(transport.CallOrder.IndexOf("ResetEngineState") is >= 0 and var reset
+            && reset < transport.CallOrder.IndexOf("Start"));
+        Assert.Null(metadata.LastError);
+        Assert.Equal(CloudSyncSchema.CurrentVersion, metadata.AppSchemaVersion);
+    }
+
+    [Fact]
+    public async Task StartIfEnabled_AfterOlderAppPausedEvenWithoutStoredError_Refetches()
+    {
+        // 1.28 may have cleared LastError in the same SyncNow run; the version gap alone counts.
+        var transport = new FakeCloudSyncTransport();
+        var metadata = new SyncMetadata { SyncEnabled = true, SchemaVersionSeen = 2 };
+        var metadataStore = Substitute.For<ISyncMetadataStore>();
+        metadataStore.GetAsync().Returns(metadata);
+        var sut = CreateSut(transport, metadataStore);
+
+        await sut.StartIfEnabledAsync();
+
+        Assert.Contains("ResetEngineState", transport.CallOrder);
+    }
+
+    [Fact]
+    public async Task StartIfEnabled_WhenThisAppVersionAlreadyRan_DoesNotRefetch()
+    {
+        var transport = new FakeCloudSyncTransport();
+        var sut = CreateSut(transport, CreateEnabledMetadataStore());
+
+        await sut.StartIfEnabledAsync();
+        await sut.StartIfEnabledAsync();
+
+        Assert.DoesNotContain("ResetEngineState", transport.CallOrder);
+    }
+
+    [Fact]
+    public async Task StartIfEnabled_UpgradeFromUnpausedOlderApp_RaisesSchemaWithoutRefetch()
+    {
+        var transport = new FakeCloudSyncTransport();
+        var metadata = new SyncMetadata { SyncEnabled = true, SchemaVersionSeen = 1 };
+        var metadataStore = Substitute.For<ISyncMetadataStore>();
+        metadataStore.GetAsync().Returns(metadata);
+        var sut = CreateSut(transport, metadataStore);
+
+        await sut.StartIfEnabledAsync();
+
+        Assert.DoesNotContain("ResetEngineState", transport.CallOrder);
+        Assert.Equal(CloudSyncSchema.CurrentVersion, metadata.AppSchemaVersion);
+    }
+
+    [Fact]
+    public async Task SyncNow_WhenFetchPausesForNewerSchema_KeepsPauseAndError()
+    {
+        var transport = new FakeCloudSyncTransport();
+        var metadata = new SyncMetadata { SyncEnabled = true, SchemaVersionSeen = CloudSyncSchema.CurrentVersion, AppSchemaVersion = CloudSyncSchema.CurrentVersion };
+        var metadataStore = Substitute.For<ISyncMetadataStore>();
+        metadataStore.GetAsync().Returns(metadata);
+        var sut = CreateSut(transport, metadataStore);
+        await sut.StartIfEnabledAsync();
+        transport.RecordsDuringFetch = [SyncMetaRecord(CloudSyncSchema.CurrentVersion + 1)];
+
+        await sut.SyncNowAsync();
+
+        Assert.Equal(CloudSyncSchema.TooNewError, metadata.LastError);
+        Assert.Equal(CloudSyncSchema.CurrentVersion + 1, metadata.SchemaVersionSeen);
+        Assert.Null(metadata.LastSyncUtc);
+    }
+
+    [Fact]
     public async Task ApplyRemote_RecurringWithContract_SavesContractAndPriceHistory()
     {
         var transport = new FakeCloudSyncTransport();
@@ -649,7 +732,7 @@ public class CloudSyncOrchestratorTests
     private static ISyncMetadataStore CreateEnabledMetadataStore()
     {
         var metadataStore = Substitute.For<ISyncMetadataStore>();
-        metadataStore.GetAsync().Returns(new SyncMetadata { SyncEnabled = true, SchemaVersionSeen = CloudSyncSchema.CurrentVersion });
+        metadataStore.GetAsync().Returns(new SyncMetadata { SyncEnabled = true, SchemaVersionSeen = CloudSyncSchema.CurrentVersion, AppSchemaVersion = CloudSyncSchema.CurrentVersion });
         return metadataStore;
     }
 
@@ -780,6 +863,11 @@ public class CloudSyncOrchestratorTests
                 throw FetchChangesException;
             }
 
+            if (RecordsDuringFetch is not null)
+            {
+                RaiseRecordsChanged(RecordsDuringFetch);
+            }
+
             return Task.CompletedTask;
         }
 
@@ -790,7 +878,12 @@ public class CloudSyncOrchestratorTests
             return Task.CompletedTask;
         }
 
-        public Task ResetEngineStateAsync(CancellationToken ct = default) =>
-            Task.CompletedTask;
+        public IReadOnlyList<CloudSyncRecordDto>? RecordsDuringFetch { get; set; }
+
+        public Task ResetEngineStateAsync(CancellationToken ct = default)
+        {
+            CallOrder.Add("ResetEngineState");
+            return Task.CompletedTask;
+        }
     }
 }

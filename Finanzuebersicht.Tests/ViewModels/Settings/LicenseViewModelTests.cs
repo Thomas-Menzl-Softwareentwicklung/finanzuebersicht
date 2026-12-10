@@ -75,6 +75,24 @@ public class LicenseViewModelTests
     }
 
     [Fact]
+    public async Task StatusLine_WhenSchemaSeenNewerThanApp_ShowsUpdateRequiredWithoutError()
+    {
+        var license = CreateLicenseService(canUseCloudSync: true, isImplemented: true);
+        var metadataStore = Substitute.For<ISyncMetadataStore>();
+        metadataStore.GetAsync().Returns(new SyncMetadata
+        {
+            SyncEnabled = true,
+            SchemaVersionSeen = CloudSyncSchema.CurrentVersion + 1,
+            LastSyncUtc = new DateTime(2026, 12, 1, 0, 0, 0, DateTimeKind.Utc)
+        });
+        var sut = CreateSut(license, metadataStore: metadataStore);
+
+        await sut.InitializeAsync();
+
+        Assert.Equal(ResourceKeys.Sync_PausedUpdateRequired, sut.CloudSyncStatusLine);
+    }
+
+    [Fact]
     public async Task StatusLine_WhenLastErrorIsOther_ShowsSyncError()
     {
         var license = CreateLicenseService(canUseCloudSync: true, isImplemented: true);

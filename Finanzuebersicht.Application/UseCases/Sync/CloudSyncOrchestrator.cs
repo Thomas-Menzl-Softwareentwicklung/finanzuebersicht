@@ -48,6 +48,16 @@ public sealed partial class CloudSyncOrchestrator(
             _subscribed = true;
         }
 
+        // Apps up to 1.28 never stored AppSchemaVersion; they ran schema 1.
+        var previousAppVersion = metadata.AppSchemaVersion == 0 ? 1 : metadata.AppSchemaVersion;
+        if (metadata.SchemaVersionSeen > previousAppVersion)
+        {
+            // An older app version paused here for this schema and skipped the batch that
+            // carried the newer SyncMeta (its change token moved on). Fetch everything again;
+            // last-write-wins keeps local edits that are newer.
+            await transport.ResetEngineStateAsync(ct);
+        }
+
         await transport.StartAsync(ct);
 
         if (metadata.SchemaVersionSeen < CloudSyncSchema.CurrentVersion)
@@ -56,6 +66,17 @@ public sealed partial class CloudSyncOrchestrator(
             // current version once so older devices pause instead of overwriting new fields.
             await transport.EnqueueUpsertAsync(SyncMetaRecordFactory.Create(), ct);
             metadata.SchemaVersionSeen = CloudSyncSchema.CurrentVersion;
+        }
+
+        if (metadata.AppSchemaVersion != CloudSyncSchema.CurrentVersion
+            || metadata.LastError == CloudSyncSchema.TooNewError)
+        {
+            metadata.AppSchemaVersion = CloudSyncSchema.CurrentVersion;
+            if (metadata.LastError == CloudSyncSchema.TooNewError)
+            {
+                metadata.LastError = null;
+            }
+
             await metadataStore.SaveAsync(metadata);
         }
 
@@ -121,6 +142,15 @@ public sealed partial class CloudSyncOrchestrator(
             await FlushPendingUpsertsAsync();
 
             await transport.FetchChangesAsync(ct);
+
+            // The fetch may have delivered a newer SyncMeta; let that apply finish and
+            // respect the pause instead of sending and overwriting its error.
+            await _lastApplyTask;
+            if (!await IsSyncEnabledAsync())
+            {
+                return;
+            }
+
             await transport.SendChangesAsync(ct);
 
             var metadata = await metadataStore.GetAsync();
