@@ -170,4 +170,48 @@ public class SaveRecurringTransactionDetailUseCaseTests
         Assert.Equal(87.50m, existing.LastBookedAmount);
         await recurringGenerationService.Received(1).GeneratePendingRecurringTransactionsAsync();
     }
+
+    [Fact]
+    public async Task Execute_ExistingRecurringWithContract_KeepsContractAndPriceHistory()
+    {
+        var recurringRepository = Substitute.For<IRecurringTransactionRepository>();
+        var accountRepository = Substitute.For<IAccountRepository>();
+        accountRepository.GetAccountsAsync().Returns(new List<Account> { new() { Id = "acc-1", IsArchived = false } });
+        var contract = new ContractTerms
+        {
+            MinimumTermEnd = new DateTime(2027, 3, 31),
+            NoticePeriod = 3,
+            NoticePeriodUnit = NoticePeriodUnit.Months,
+            RenewalMonths = 12,
+            CancellationReminderDays = 14
+        };
+        var existing = new RecurringTransaction
+        {
+            Id = "r-1",
+            Titel = "Fitnessstudio",
+            Betrag = 39.90m,
+            KategorieId = "cat-1",
+            Contract = contract,
+            PriceHistory = [new PriceChange { ValidFrom = new DateTime(2026, 1, 1), Amount = 39.90m }]
+        };
+        var sut = new SaveRecurringTransactionDetailUseCase(
+            recurringRepository, Substitute.For<IRecurringGenerationService>(), accountRepository);
+
+        await sut.ExecuteAsync(
+            existing,
+            betrag: 42m,
+            titel: "Fitnessstudio",
+            kategorieId: "cat-1",
+            accountId: "acc-1",
+            typ: TransactionType.Ausgabe,
+            startdatum: new DateTime(2026, 1, 1),
+            enddatum: null,
+            aktiv: true,
+            isVariableAmount: false);
+
+        await recurringRepository.Received(1).SaveRecurringTransactionAsync(NonNullArg.Is<RecurringTransaction>(r =>
+            ReferenceEquals(r.Contract, contract)
+            && r.PriceHistory.Count == 1
+            && r.PriceHistory[0].Amount == 39.90m));
+    }
 }

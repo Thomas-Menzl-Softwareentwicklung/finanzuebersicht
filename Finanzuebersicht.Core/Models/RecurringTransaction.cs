@@ -32,4 +32,10 @@ public class RecurringTransaction
 
     /// <summary>Last content change for future sync. Null on legacy data.</summary>
     public DateTime? UpdatedAt { get; set; }
+
+    /// <summary>Optionale Vertragsangaben (1.29). Null = kein Vertrag.</summary>
+    public ContractTerms? Contract { get; set; }
+
+    /// <summary>Preisverlauf, aufsteigend nach <see cref="PriceChange.ValidFrom"/>. Leer auf Altdaten.</summary>
+    public List<PriceChange> PriceHistory { get; set; } = new();
 }
