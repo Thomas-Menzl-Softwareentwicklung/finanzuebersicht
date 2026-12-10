@@ -213,7 +213,7 @@ public partial class FixedCostsViewModel(
     /// <summary>„kündbar bis …“ / „jederzeit kündbar“; shown whenever contract details exist, also in Free.</summary>
     private (string? Text, bool DueSoon) BuildContractInfo(ContractTerms? contract)
     {
-        if (contract is null)
+        if (contract is null || !Finanzuebersicht.Core.Services.ContractDeadlineCalculator.IsPlausible(contract))
             return (null, false);
 
         var today = _clock.Today.Date;

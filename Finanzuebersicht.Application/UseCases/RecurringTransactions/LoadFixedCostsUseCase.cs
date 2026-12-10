@@ -1,3 +1,4 @@
+using Finanzuebersicht.Core.Services;
 using Finanzuebersicht.Models;
 
 namespace Finanzuebersicht.Application.UseCases.RecurringTransactions;
@@ -10,7 +11,8 @@ public sealed record FixedCostItem(
     decimal YearlyAmount,
     string? CategoryId,
     string? CategoryName,
-    string? CategoryColor)
+    string? CategoryColor,
+    PriceIncrease? RecentIncrease = null)
 {
     public bool IsVariableAmount => Recurring.IsVariableAmount;
 }
@@ -29,7 +31,12 @@ public sealed record FixedCostsOverview(
     IReadOnlyList<FixedCostCategoryShare> Categories,
     IReadOnlyList<FixedCostItem> Items,
     int NotCountedCount,
-    int StandingOrderCount);
+    int StandingOrderCount,
+    IReadOnlyList<FixedCostHint>? Hints = null)
+{
+    /// <summary>Hints for Pro (1.29); empty when there are none.</summary>
+    public IReadOnlyList<FixedCostHint> Hints { get; init; } = Hints ?? [];
+}
 
 /// <summary>Fixed costs from the existing standing orders (Free): totals, split by category, list.</summary>
 public class LoadFixedCostsUseCase(
@@ -64,7 +71,8 @@ public class LoadFixedCostsUseCase(
                     FixedCostCalculator.YearlyAmount(r),
                     category?.Id,
                     category?.Name,
-                    category?.Color);
+                    category?.Color,
+                    SafeRecentIncrease(r, today));
             })
             .OrderByDescending(i => i.YearlyAmount)
             .ThenBy(i => i.Recurring.Titel, StringComparer.CurrentCultureIgnoreCase)
@@ -90,6 +98,13 @@ public class LoadFixedCostsUseCase(
             .ThenBy(s => s.CategoryName, StringComparer.CurrentCultureIgnoreCase)
             .ToList();
 
-        return new FixedCostsOverview(totals.Monthly, totals.Yearly, shares, items, notCounted, recurringItems.Count);
+        return new FixedCostsOverview(totals.Monthly, totals.Yearly, shares, items, notCounted, recurringItems.Count,
+            FixedCostHintCalculator.Build(counted, today));
+    }
+
+    private static PriceIncrease? SafeRecentIncrease(RecurringTransaction recurring, DateTime today)
+    {
+        try { return FixedCostHintCalculator.GetRecentIncrease(recurring, today); }
+        catch (Exception) { return null; }
     }
 }

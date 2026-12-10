@@ -29,6 +29,13 @@ public static class ContractDeadlineCalculator
     /// <summary>Safety cap for the roll-forward loop (renewals of at least 1 month over 1000 years).</summary>
     private const int MaxRenewals = 12000;
 
+    private static readonly DateTime MinPlausible = new(1900, 1, 1);
+    private static readonly DateTime MaxPlausible = new(2200, 12, 31);
+
+    /// <summary>False for contract data that cannot be meant (e.g. an end date 01.01.0001 from sync).</summary>
+    public static bool IsPlausible(ContractTerms terms) =>
+        terms.MinimumTermEnd.Date >= MinPlausible && terms.MinimumTermEnd.Date <= MaxPlausible;
+
     public static ContractDeadline Calculate(ContractTerms terms, DateTime today)
     {
         ArgumentNullException.ThrowIfNull(terms);
