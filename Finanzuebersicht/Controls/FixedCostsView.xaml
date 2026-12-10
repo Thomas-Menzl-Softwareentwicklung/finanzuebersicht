@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!-- „Planung“ → Fixkosten: Summe pro Monat und Jahr, Aufteilung nach Kategorie, Liste.
-     Free: unscharfe Vorschau der Pro-Hinweise, öffnet die Pro-Übersicht nur auf Tipp. -->
+     Pro: Hinweiskarten (Preiserhöhung, Kündigungsfrist, Jahreszahlung), „+x €“ in der Liste.
+     Free: Karte mit dem Weg zur Pro-Übersicht, öffnet sie nur auf Tipp. -->
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:Finanzuebersicht.ViewModels"
@@ -69,7 +70,55 @@
                         </VerticalStackLayout>
                     </Border>
 
-                    <!-- Pro-Karte in Free; die Fixkosten-Hinweise (Pro_FixkostenHinweis*) kommen mit 1.29 dazu -->
+                    <!-- 1.29 Pro: Hinweiskarten; ein Tipp öffnet den Dauerauftrag -->
+                    <VerticalStackLayout Spacing="8" IsVisible="{Binding HasHintCards}"
+                                         BindableLayout.ItemsSource="{Binding HintCards}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:FixedCostHintCard">
+                                <Border Style="{StaticResource FixkostenCard}" Padding="14,12">
+                                    <Border.Triggers>
+                                        <DataTrigger TargetType="Border" Binding="{Binding IsPriceIncrease}" Value="True">
+                                            <Setter Property="StrokeThickness" Value="1" />
+                                            <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource Warning}, Dark={StaticResource WarningDark}}" />
+                                        </DataTrigger>
+                                    </Border.Triggers>
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type vm:FixedCostsViewModel}}, Path=OpenHintCommand}"
+                                            CommandParameter="{Binding .}" />
+                                    </Border.GestureRecognizers>
+                                    <Grid ColumnDefinitions="28, *" ColumnSpacing="10">
+                                        <Label Grid.Column="0" Text="📅" FontSize="17" VerticalOptions="Center"
+                                               HorizontalOptions="Center" AutomationProperties.IsInAccessibleTree="False">
+                                            <Label.Triggers>
+                                                <DataTrigger TargetType="Label" Binding="{Binding IsCancellationDeadline}" Value="True">
+                                                    <Setter Property="Text" Value="🔔" />
+                                                </DataTrigger>
+                                                <DataTrigger TargetType="Label" Binding="{Binding IsPriceIncrease}" Value="True">
+                                                    <Setter Property="Text" Value="↗" />
+                                                    <Setter Property="FontAttributes" Value="Bold" />
+                                                    <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Warning}, Dark={StaticResource WarningDark}}" />
+                                                </DataTrigger>
+                                            </Label.Triggers>
+                                        </Label>
+                                        <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                            <Label Text="{Binding Title}" FontSize="14" FontAttributes="Bold">
+                                                <Label.Triggers>
+                                                    <DataTrigger TargetType="Label" Binding="{Binding IsPriceIncrease}" Value="True">
+                                                        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Warning}, Dark={StaticResource WarningDark}}" />
+                                                    </DataTrigger>
+                                                </Label.Triggers>
+                                            </Label>
+                                            <Label Text="{Binding Detail}" FontSize="12"
+                                                   TextColor="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}" />
+                                        </VerticalStackLayout>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+
+                    <!-- Pro-Karte in Free: zeigt, was Pro hier ergänzt (Hinweise, Verträge) -->
                     <Border Style="{StaticResource FixkostenCard}" IsVisible="{Binding IsProHintsLocked}">
                         <Border.GestureRecognizers>
                             <TapGestureRecognizer Command="{Binding ShowProOverviewCommand}" />
@@ -147,8 +196,14 @@
                                 </Label.Triggers>
                             </Label>
                         </VerticalStackLayout>
-                        <Label Grid.Column="2" Text="{Binding MonthlyAmountText}" FontSize="15" FontAttributes="Bold"
-                               VerticalOptions="Center" />
+                        <VerticalStackLayout Grid.Column="2" Spacing="2" VerticalOptions="Center">
+                            <Label Text="{Binding MonthlyAmountText}" FontSize="15" FontAttributes="Bold"
+                                   HorizontalOptions="End" />
+                            <!-- 1.29 Pro: recent price rise per booking -->
+                            <Label Text="{Binding PriceIncreaseText}" IsVisible="{Binding HasPriceIncrease}"
+                                   FontSize="12" FontAttributes="Bold" HorizontalOptions="End"
+                                   TextColor="{AppThemeBinding Light={StaticResource Warning}, Dark={StaticResource WarningDark}}" />
+                        </VerticalStackLayout>
                     </Grid>
                 </DataTemplate>
             </CollectionView.ItemTemplate>

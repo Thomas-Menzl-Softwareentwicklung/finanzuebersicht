@@ -347,4 +347,142 @@ public class FixedCostsViewModelTests
         Assert.False(row.HasContractText);
         Assert.False(row.IsContractDueSoon);
     }
+
+    // ── Hinweise (1.29 Paket 3) ──
+
+    private static RecurringTransaction Netflix()
+    {
+        var r = Expense("Netflix", 15.99m, "cat-1");
+        r.Id = "netflix";
+        r.PriceHistory =
+        [
+            new PriceChange { ValidFrom = new DateTime(2025, 1, 1), Amount = 13.99m },
+            new PriceChange { ValidFrom = new DateTime(2026, 11, 1), Amount = 15.99m }
+        ];
+        return r;
+    }
+
+    private static RecurringTransaction Gym()
+    {
+        var r = Expense("Fitnessstudio", 39.90m, "cat-1");
+        r.Contract = new ContractTerms
+        {
+            MinimumTermEnd = new DateTime(2027, 1, 31),
+            NoticePeriod = 1,
+            NoticePeriodUnit = NoticePeriodUnit.Months,
+            RenewalMonths = 12,
+            CancellationReminderDays = 14
+        };
+        return r;
+    }
+
+    private static RecurringTransaction Liability()
+    {
+        var r = Expense("Haftpflicht", 78m, "cat-1", RecurrenceInterval.Yearly);
+        r.Startdatum = new DateTime(2026, 1, 2);
+        r.LetzteAusfuehrung = new DateTime(2026, 1, 2);
+        return r;
+    }
+
+    [Fact]
+    public async Task Load_Pro_ShowsHintCards_WithTexts()
+    {
+        var h = Create([Netflix(), Gym(), Liability()], hasPro: true);
+        var previous = CultureInfo.CurrentCulture;
+        CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("de-DE");
+        try
+        {
+            await h.Sut.LoadCommand.ExecuteAsync(null);
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = previous;
+        }
+
+        Assert.True(h.Sut.HasHintCards);
+        Assert.Equal(3, h.Sut.HintCards.Count);
+        var deadline = h.Sut.HintCards[0];
+        Assert.Equal("Lbl_HinweisKuendbar(Fitnessstudio|31.12.2026)", deadline.Title);
+        Assert.Equal("Lbl_HinweisAusVertrag" + "Lbl_HinweisErinnerungAm(17.12.2026)", deadline.Detail);
+        var yearly = h.Sut.HintCards[1];
+        Assert.Equal("Lbl_HinweisJahreszahlung(Haftpflicht|27)", yearly.Title);
+        Assert.Equal("Lbl_HinweisJahreszahlungDetail(78,00 €|02.01.2027)", yearly.Detail);
+        var increase = h.Sut.HintCards[2];
+        Assert.True(increase.IsPriceIncrease);
+        Assert.Equal("Lbl_HinweisTeurer(Netflix)", increase.Title);
+        Assert.Equal("Lbl_HinweisTeurerDetail(13,99 €|15,99 €|November|24 €)", increase.Detail);
+    }
+
+    [Fact]
+    public async Task Load_Free_NoHintCards_ProPreviewStays()
+    {
+        var h = Create([Netflix(), Gym()], hasPro: false);
+
+        await h.Sut.LoadCommand.ExecuteAsync(null);
+
+        Assert.True(h.Sut.IsProHintsLocked);
+        Assert.False(h.Sut.HasHintCards);
+        Assert.Empty(h.Sut.HintCards);
+    }
+
+    [Fact]
+    public async Task Load_Pro_NoHints_NothingShown()
+    {
+        var h = Create([Expense("Miete", 800m, "cat-1")], hasPro: true);
+
+        await h.Sut.LoadCommand.ExecuteAsync(null);
+
+        Assert.False(h.Sut.HasHintCards);
+        Assert.False(h.Sut.IsProHintsLocked);
+    }
+
+    [Fact]
+    public async Task OpenHint_NavigatesToRecurring()
+    {
+        var netflix = Netflix();
+        var h = Create([netflix], hasPro: true);
+        await h.Sut.LoadCommand.ExecuteAsync(null);
+
+        await h.Sut.OpenHintCommand.ExecuteAsync(h.Sut.HintCards[0]);
+
+        await h.Navigation.Received(1).GoToAsync(
+            Routes.RecurringTransactionDetail,
+            Arg.Is<IDictionary<string, object>>(d => ReferenceEquals(d[NavigationQueryKeys.RecurringTransaction], netflix)));
+    }
+
+    [Fact]
+    public async Task Row_PriceIncrease_Pro_ShowsPlusText()
+    {
+        var h = Create([Netflix()], hasPro: true);
+
+        await h.Sut.LoadCommand.ExecuteAsync(null);
+
+        var row = Assert.Single(h.Sut.Items);
+        Assert.True(row.HasPriceIncrease);
+        Assert.Equal("+2,00 €", row.PriceIncreaseText);
+    }
+
+    [Fact]
+    public async Task Row_PriceIncrease_Free_NoPlusText()
+    {
+        var h = Create([Netflix()], hasPro: false);
+
+        await h.Sut.LoadCommand.ExecuteAsync(null);
+
+        Assert.False(Assert.Single(h.Sut.Items).HasPriceIncrease);
+    }
+
+    [Fact]
+    public async Task Load_InvalidContract_ListLoadsWithoutContractText()
+    {
+        var broken = Expense("Kaputt", 10m, "cat-1");
+        broken.Contract = new ContractTerms { MinimumTermEnd = default, NoticePeriod = 3, NoticePeriodUnit = NoticePeriodUnit.Months, RenewalMonths = 12 };
+        var h = Create([broken, Expense("Miete", 800m, "cat-1")], hasPro: true);
+
+        await h.Sut.LoadCommand.ExecuteAsync(null);
+
+        Assert.Equal(2, h.Sut.Items.Count);
+        Assert.All(h.Sut.Items, r => Assert.False(r.HasContractText));
+        Assert.False(h.Sut.HasHintCards);
+    }
 }
