@@ -61,6 +61,33 @@ public class LicenseViewModelTests
     }
 
     [Fact]
+    public async Task StatusLine_WhenLastErrorIsSchemaTooNew_ShowsUpdateRequired()
+    {
+        var license = CreateLicenseService(canUseCloudSync: true, isImplemented: true);
+        var metadataStore = Substitute.For<ISyncMetadataStore>();
+        metadataStore.GetAsync().Returns(new SyncMetadata { SyncEnabled = true, LastError = CloudSyncSchema.TooNewError });
+        var sut = CreateSut(license, metadataStore: metadataStore);
+
+        await sut.InitializeAsync();
+
+        Assert.Equal(ResourceKeys.Sync_PausedUpdateRequired, sut.CloudSyncStatusLine);
+        Assert.DoesNotContain(CloudSyncSchema.TooNewError, sut.CloudSyncStatusLine ?? string.Empty);
+    }
+
+    [Fact]
+    public async Task StatusLine_WhenLastErrorIsOther_ShowsSyncError()
+    {
+        var license = CreateLicenseService(canUseCloudSync: true, isImplemented: true);
+        var metadataStore = Substitute.For<ISyncMetadataStore>();
+        metadataStore.GetAsync().Returns(new SyncMetadata { SyncEnabled = true, LastError = "Network down" });
+        var sut = CreateSut(license, metadataStore: metadataStore);
+
+        await sut.InitializeAsync();
+
+        Assert.Equal(ResourceKeys.Sync_Error, sut.CloudSyncStatusLine);
+    }
+
+    [Fact]
     public async Task ShowSyncPurchaseLaterHint_HiddenWhenEngineIsImplemented()
     {
         var license = CreateLicenseService(canUseCloudSync: false, isImplemented: true);
