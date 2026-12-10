@@ -1,0 +1,79 @@
+using Finanzuebersicht.Models;
+
+namespace Finanzuebersicht.Core.Services;
+
+public enum ContractDeadlineKind
+{
+    /// <summary>Es gibt einen letzten Kündigungstag.</summary>
+    FixedDate,
+
+    /// <summary>Nach der Mindestlaufzeit jederzeit mit Frist kündbar.</summary>
+    AnyTime
+}
+
+/// <summary>Ergebnis von <see cref="ContractDeadlineCalculator.Calculate"/>.</summary>
+/// <param name="LastCancellationDay">Nur bei <see cref="ContractDeadlineKind.FixedDate"/>.</param>
+/// <param name="TermEnd">Laufzeitende, zu dem die Kündigung wirkt (bei AnyTime: heute + Frist).</param>
+/// <param name="ReminderDate">Letzter Kündigungstag minus Erinnerungstage; fehlt bei AnyTime oder 0 Tagen.</param>
+public sealed record ContractDeadline(
+    ContractDeadlineKind Kind,
+    DateTime? LastCancellationDay,
+    DateTime TermEnd,
+    DateTime? ReminderDate);
+
+/// <summary>
+/// Berechnet den letzten Kündigungstag eines Vertrags. Im Zweifel fällt der Tag früher, nie später.
+/// </summary>
+public static class ContractDeadlineCalculator
+{
+    /// <summary>Safety cap for the roll-forward loop (renewals of at least 1 month over 1000 years).</summary>
+    private const int MaxRenewals = 12000;
+
+    public static ContractDeadline Calculate(ContractTerms terms, DateTime today)
+    {
+        ArgumentNullException.ThrowIfNull(terms);
+        today = today.Date;
+        var termEnd = terms.MinimumTermEnd.Date;
+        var notice = Math.Max(0, terms.NoticePeriod);
+        var unit = terms.NoticePeriodUnit;
+
+        var last = SubtractNotice(termEnd, notice, unit);
+        if (today <= last)
+            return FixedDate(last, termEnd, terms.CancellationReminderDays);
+
+        if (terms.RenewalMonths > 0)
+        {
+            for (var k = 1; k <= MaxRenewals; k++)
+            {
+                // Always from the original end, so a 31st does not drift to the 28th via short months.
+                var candidateEnd = termEnd.AddMonths(k * terms.RenewalMonths);
+                var candidateLast = SubtractNotice(candidateEnd, notice, unit);
+                if (candidateLast >= today)
+                    return FixedDate(candidateLast, candidateEnd, terms.CancellationReminderDays);
+            }
+        }
+
+        return new ContractDeadline(ContractDeadlineKind.AnyTime, null, AddNotice(today, notice, unit), null);
+    }
+
+    public static DateTime SubtractNotice(DateTime date, int notice, NoticePeriodUnit unit) => unit switch
+    {
+        NoticePeriodUnit.Days => date.Date.AddDays(-notice),
+        NoticePeriodUnit.Weeks => date.Date.AddDays(-7 * notice),
+        _ => date.Date.AddMonths(-notice)
+    };
+
+    public static DateTime AddNotice(DateTime date, int notice, NoticePeriodUnit unit) => unit switch
+    {
+        NoticePeriodUnit.Days => date.Date.AddDays(notice),
+        NoticePeriodUnit.Weeks => date.Date.AddDays(7 * notice),
+        _ => date.Date.AddMonths(notice)
+    };
+
+    private static ContractDeadline FixedDate(DateTime last, DateTime termEnd, int reminderDays)
+        => new(
+            ContractDeadlineKind.FixedDate,
+            last,
+            termEnd,
+            reminderDays > 0 ? last.AddDays(-reminderDays) : null);
+}
