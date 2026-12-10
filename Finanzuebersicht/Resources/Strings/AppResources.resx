@@ -586,6 +586,20 @@ Please restart the app.</value></data>
   <data name="Lbl_FixkostenVariabel" xml:space="preserve"><value>variable, last amount</value></data>
   <data name="Lbl_FixkostenKuendbarBis" xml:space="preserve"><value>cancel by {0}</value></data>
   <data name="Lbl_FixkostenJederzeitKuendbar" xml:space="preserve"><value>cancel any time</value></data>
+  <data name="Lbl_HinweisTeurer" xml:space="preserve"><value>{0} got more expensive</value></data>
+  <data name="Lbl_HinweisTeurerDetail" xml:space="preserve"><value>{0} → {1} since {2} · +{3} a year</value></data>
+  <data name="Lbl_HinweisKuendbar" xml:space="preserve"><value>{0}: cancel by {1}</value></data>
+  <data name="Lbl_HinweisAusVertrag" xml:space="preserve"><value>From your contract details</value></data>
+  <data name="Lbl_HinweisErinnerungAm" xml:space="preserve"><value> · Reminder on {0}</value></data>
+  <data name="Lbl_HinweisJahreszahlung" xml:space="preserve"><value>{0}: yearly payment in {1} days</value></data>
+  <data name="Lbl_HinweisJahreszahlungHeute" xml:space="preserve"><value>{0}: yearly payment today</value></data>
+  <data name="Lbl_HinweisJahreszahlungMorgen" xml:space="preserve"><value>{0}: yearly payment tomorrow</value></data>
+  <data name="Lbl_HinweisJahreszahlungDetail" xml:space="preserve"><value>{0} on {1}</value></data>
+  <data name="Lbl_Preisverlauf" xml:space="preserve"><value>Price history</value></data>
+  <data name="Lbl_PreisverlaufSeit" xml:space="preserve"><value>since {0}</value></data>
+  <data name="Lbl_PreisverlaufBis" xml:space="preserve"><value>until {0}</value></data>
+  <data name="Lbl_PreisverlaufLeer" xml:space="preserve"><value>No price change yet.</value></data>
+  <data name="Lbl_PreisverlaufHinweis" xml:space="preserve"><value>Saved as soon as you change the amount or book a different amount more than once.</value></data>
   <data name="Lbl_FixkostenNichtMitgerechnet" xml:space="preserve"><value>{0} paused or ended not included</value></data>
   <data name="Lbl_FixkostenFreeLimit" xml:space="preserve"><value>{0} of {1} in Free</value></data>
   <data name="Empty_KeineFixkosten" xml:space="preserve"><value>No fixed costs yet</value></data>

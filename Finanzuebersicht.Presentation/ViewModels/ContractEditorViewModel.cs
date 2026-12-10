@@ -244,7 +244,11 @@ public partial class ContractEditorViewModel : ObservableObject
         }
 
         var terms = CurrentTerms(notice);
-        var deadline = ContractDeadlineCalculator.Calculate(terms, _clock.Today);
+        if (ContractDeadlineCalculator.TryCalculate(terms, _clock.Today) is not { } deadline)
+        {
+            DeadlineText = string.Empty;
+            return;
+        }
         var culture = CultureInfo.CurrentCulture;
         if (deadline.Kind == ContractDeadlineKind.AnyTime)
         {

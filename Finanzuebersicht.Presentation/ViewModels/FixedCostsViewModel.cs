@@ -25,14 +25,31 @@ public sealed record FixedCostRow(
     string Initial,
     string Color,
     string? ContractText = null,
-    bool IsContractDueSoon = false)
+    bool IsContractDueSoon = false,
+    string? PriceIncreaseText = null)
 {
     public bool HasContractText => !string.IsNullOrEmpty(ContractText);
+
+    /// <summary>Pro: „+2,00 €“ under the amount after a recent price rise.</summary>
+    public bool HasPriceIncrease => !string.IsNullOrEmpty(PriceIncreaseText);
+}
+
+/// <summary>One hint card in the fixed cost view (Pro, 1.29).</summary>
+public sealed record FixedCostHintCard(
+    Finanzuebersicht.Core.Services.FixedCostHintKind Kind,
+    RecurringTransaction Recurring,
+    string Title,
+    string Detail)
+{
+    public bool IsPriceIncrease => Kind == Finanzuebersicht.Core.Services.FixedCostHintKind.PriceIncrease;
+    public bool IsCancellationDeadline => Kind == Finanzuebersicht.Core.Services.FixedCostHintKind.CancellationDeadline;
+    public bool IsYearlyPayment => Kind == Finanzuebersicht.Core.Services.FixedCostHintKind.YearlyPayment;
 }
 
 /// <summary>
 /// „Planung“ → Fixkosten: totals per month and year, split by category and list, all from the existing
-/// standing orders (Free). In Free a card points to what Pro adds here; the fixed cost hints join it in 1.29.
+/// standing orders (Free). Pro shows hint cards (price rise, cancellation deadline, yearly payment);
+/// Free sees a blurred preview of them that opens the Pro overview.
 /// </summary>
 public partial class FixedCostsViewModel(
     LoadFixedCostsUseCase loadFixedCostsUseCase,
@@ -89,6 +106,13 @@ public partial class FixedCostsViewModel(
     [ObservableProperty]
     private bool isProHintsLocked;
 
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasHintCards))]
+    private ObservableCollection<FixedCostHintCard> hintCards = [];
+
+    /// <summary>Pro with at least one hint.</summary>
+    public bool HasHintCards => HintCards.Count > 0;
+
     public bool HasItems => Items.Count > 0;
 
     public bool HasNotCounted => !string.IsNullOrEmpty(NotCountedText);
@@ -139,6 +163,15 @@ public partial class FixedCostsViewModel(
             new Dictionary<string, object> { [NavigationQueryKeys.RecurringTransaction] = row.Recurring });
     }
 
+    [RelayCommand]
+    private Task OpenHint(FixedCostHintCard? card)
+    {
+        if (card is null) return Task.CompletedTask;
+        return navigationService.GoToAsync(
+            Routes.RecurringTransactionDetail,
+            new Dictionary<string, object> { [NavigationQueryKeys.RecurringTransaction] = card.Recurring });
+    }
+
     public void RefreshCurrencyDisplay()
     {
         if (_overview is not null)
@@ -156,6 +189,9 @@ public partial class FixedCostsViewModel(
             ? _loc.GetString(ResourceKeys.Lbl_FixkostenNichtMitgerechnet, overview.NotCountedCount)
             : null;
         IsProHintsLocked = !_license.HasPro;
+        HintCards = _license.HasPro
+            ? new ObservableCollection<FixedCostHintCard>(overview.Hints.Select(h => BuildHintCard(h, culture)))
+            : [];
         FreeLimitText = _license.HasPro
             ? null
             : _loc.GetString(ResourceKeys.Lbl_FixkostenFreeLimit, overview.StandingOrderCount, FreeTierLimits.MaxRecurringTransactions);
@@ -207,17 +243,56 @@ public partial class FixedCostsViewModel(
             initial,
             item.CategoryColor ?? OtherColor,
             contractText,
-            dueSoon);
+            dueSoon,
+            _license.HasPro && item.RecentIncrease is { } increase
+                ? "+" + (increase.NewAmount - increase.OldAmount).ToString("C", culture)
+                : null);
+    }
+
+    private FixedCostHintCard BuildHintCard(Finanzuebersicht.Core.Services.FixedCostHint hint, CultureInfo culture)
+    {
+        var title = hint.Recurring.Titel;
+        var dateCulture = CultureInfo.CurrentCulture;
+        switch (hint.Kind)
+        {
+            case Finanzuebersicht.Core.Services.FixedCostHintKind.CancellationDeadline:
+                var detail = _loc.GetString(ResourceKeys.Lbl_HinweisAusVertrag);
+                if (hint.ReminderDate is { } reminder)
+                    detail += _loc.GetString(ResourceKeys.Lbl_HinweisErinnerungAm, reminder.ToString("d", dateCulture));
+                return new FixedCostHintCard(hint.Kind, hint.Recurring,
+                    _loc.GetString(ResourceKeys.Lbl_HinweisKuendbar, title, hint.Date.ToString("d", dateCulture)), detail);
+
+            case Finanzuebersicht.Core.Services.FixedCostHintKind.YearlyPayment:
+                var yearlyTitle = hint.DaysUntil switch
+                {
+                    0 => _loc.GetString(ResourceKeys.Lbl_HinweisJahreszahlungHeute, title),
+                    1 => _loc.GetString(ResourceKeys.Lbl_HinweisJahreszahlungMorgen, title),
+                    _ => _loc.GetString(ResourceKeys.Lbl_HinweisJahreszahlung, title, hint.DaysUntil)
+                };
+                return new FixedCostHintCard(hint.Kind, hint.Recurring, yearlyTitle,
+                    _loc.GetString(ResourceKeys.Lbl_HinweisJahreszahlungDetail,
+                        hint.Amount.ToString("C", culture), hint.Date.ToString("d", dateCulture)));
+
+            default:
+                var inc = hint.Increase!;
+                return new FixedCostHintCard(hint.Kind, hint.Recurring,
+                    _loc.GetString(ResourceKeys.Lbl_HinweisTeurer, title),
+                    _loc.GetString(ResourceKeys.Lbl_HinweisTeurerDetail,
+                        inc.OldAmount.ToString("C", culture),
+                        inc.NewAmount.ToString("C", culture),
+                        inc.Since.ToString("MMMM", dateCulture),
+                        Math.Round(inc.YearlyExtra, 0, MidpointRounding.AwayFromZero).ToString("C0", culture)));
+        }
     }
 
     /// <summary>„kündbar bis …“ / „jederzeit kündbar“; shown whenever contract details exist, also in Free.</summary>
     private (string? Text, bool DueSoon) BuildContractInfo(ContractTerms? contract)
     {
-        if (contract is null)
+        var today = _clock.Today.Date;
+        if (contract is null
+            || Finanzuebersicht.Core.Services.ContractDeadlineCalculator.TryCalculate(contract, today) is not { } deadline)
             return (null, false);
 
-        var today = _clock.Today.Date;
-        var deadline = Finanzuebersicht.Core.Services.ContractDeadlineCalculator.Calculate(contract, today);
         if (deadline.LastCancellationDay is not { } last)
             return (_loc.GetString(ResourceKeys.Lbl_FixkostenJederzeitKuendbar), false);
 

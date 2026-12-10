@@ -153,4 +153,25 @@ public class LoadFixedCostsUseCaseTests
         Assert.Empty(result.Items);
         Assert.Empty(result.Categories);
     }
+
+    [Fact]
+    public async Task LoadFixedCosts_ReturnsHintsAndRecentIncreaseOnItem()
+    {
+        var netflix = new RecurringTransaction
+        {
+            Id = "n", Titel = "Netflix", Betrag = 15.99m, Typ = TransactionType.Ausgabe,
+            Startdatum = Today.AddYears(-1),
+            PriceHistory =
+            [
+                new PriceChange { ValidFrom = Today.AddYears(-1), Amount = 13.99m },
+                new PriceChange { ValidFrom = Today.AddDays(-10), Amount = 15.99m }
+            ]
+        };
+
+        var overview = await CreateSut([netflix]).ExecuteAsync();
+
+        var hint = Assert.Single(overview.Hints);
+        Assert.Equal(Finanzuebersicht.Core.Services.FixedCostHintKind.PriceIncrease, hint.Kind);
+        Assert.Equal(2.00m, overview.Items.Single().RecentIncrease!.NewAmount - overview.Items.Single().RecentIncrease!.OldAmount);
+    }
 }

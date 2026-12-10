@@ -188,4 +188,17 @@ public class ContractEditorViewModelTests
         Assert.False(sut.IsEditable);
         Assert.False(sut.HasContract);
     }
+
+    [Fact]
+    public void Load_BrokenContract_DoesNotThrow()
+    {
+        var sut = CreateSut();
+
+        var ex = Record.Exception(() => sut.Load(
+            new ContractTerms { MinimumTermEnd = default, NoticePeriod = 1, NoticePeriodUnit = NoticePeriodUnit.Months, RenewalMonths = 12 },
+            new DateTime(2026, 1, 1), canEdit: true));
+
+        Assert.Null(ex);
+        Assert.Equal(string.Empty, sut.DeadlineText);
+    }
 }

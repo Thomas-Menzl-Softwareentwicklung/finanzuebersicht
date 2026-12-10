@@ -1,6 +1,7 @@
 using Finanzuebersicht.Application.Results;
 using Finanzuebersicht.Application.UseCases.Sync;
 using Finanzuebersicht.Core.Licensing;
+using Finanzuebersicht.Core.Services;
 using Finanzuebersicht.Core.Sync;
 using Finanzuebersicht.Models;
 
@@ -11,8 +12,10 @@ public class SaveRecurringTransactionDetailUseCase(
     IRecurringGenerationService recurringGenerationService,
     IAccountRepository accountRepository,
     ILicenseService? licenseService = null,
-    ICloudSyncOrchestrator? cloudSyncOrchestrator = null)
+    ICloudSyncOrchestrator? cloudSyncOrchestrator = null,
+    IClock? clock = null)
 {
+    private readonly IClock _clock = clock ?? SystemClock.Instance;
     private readonly IRecurringTransactionRepository _recurringTransactionRepository = recurringTransactionRepository;
     private readonly IRecurringGenerationService _recurringGenerationService = recurringGenerationService;
     private readonly IAccountRepository _accountRepository = accountRepository;
@@ -36,6 +39,7 @@ public class SaveRecurringTransactionDetailUseCase(
         bool isVariableAmount = false,
         ContractTerms? contract = null,
         bool contractProvided = false,
+        List<PriceChange>? priceHistory = null,
         CancellationToken cancellationToken = default)
     {
         // Contracts are Pro. Unchanged data (e.g. after a refund or synced from another device) always passes,
@@ -60,6 +64,15 @@ public class SaveRecurringTransactionDetailUseCase(
         }
 
         var recurring = existing ?? new RecurringTransaction();
+        var previousAmount = recurring.Betrag;
+        var previousStart = recurring.Startdatum;
+        // Editing the history (deleting entries) is Pro; Free keeps the stored history untouched.
+        if (existing != null && priceHistory != null && _licenseService.HasPro)
+            recurring.PriceHistory = priceHistory.Select(p => new PriceChange { ValidFrom = p.ValidFrom, Amount = p.Amount }).ToList();
+        // Before the first booking (start today or later) a new amount is a correction, not a price change.
+        if (existing != null && !isVariableAmount && !existing.IsVariableAmount && previousAmount != betrag
+            && previousStart.Date < _clock.Today.Date)
+            RecordAmountChange(recurring, previousAmount, previousStart, betrag, _clock.Today);
         recurring.Betrag = betrag;
         recurring.Titel = titel;
         recurring.KategorieId = kategorieId;
@@ -87,6 +100,19 @@ public class SaveRecurringTransactionDetailUseCase(
         await _recurringGenerationService.GeneratePendingRecurringTransactionsAsync(cancellationToken);
 
         return UseCaseResult.Ok();
+    }
+
+    /// <summary>Form change of a fixed amount (1.29): baseline with the old amount first, then the new one from today.</summary>
+    private static void RecordAmountChange(RecurringTransaction recurring, decimal oldAmount, DateTime start, decimal newAmount, DateTime today)
+    {
+        var history = recurring.PriceHistory.OrderBy(p => p.ValidFrom).ToList();
+        if (history.Count > 0 && history[^1].Amount == newAmount)
+            return;
+        if (history.Count == 0)
+            history.Add(new PriceChange { ValidFrom = start.Date, Amount = oldAmount });
+        history.RemoveAll(p => p.ValidFrom.Date == today.Date && history.Count > 1);
+        history.Add(new PriceChange { ValidFrom = today.Date, Amount = newAmount });
+        recurring.PriceHistory = history;
     }
 
     private static bool SameTerms(ContractTerms a, ContractTerms? b) =>

@@ -53,6 +53,23 @@ public partial class RecurringTransactionDetailViewModel(
 
     private bool CanEditContracts => _license.HasFeature(AppFeature.Contracts);
 
+    /// <summary>Working copy of the price history; only sent on save after the user deleted an entry (Pro).</summary>
+    private List<PriceChange> _priceHistory = [];
+    private bool _priceHistoryEdited;
+
+    /// <summary>„Preisverlauf“, newest first (Pro, 1.29).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasPriceHistory))]
+    [NotifyPropertyChangedFor(nameof(IsPriceHistoryEmpty))]
+    private ObservableCollection<PriceHistoryRow> priceHistoryRows = [];
+
+    public bool HasPriceHistory => PriceHistoryRows.Count > 0;
+
+    public bool IsPriceHistoryEmpty => PriceHistoryRows.Count == 0;
+
+    /// <summary>Section shown when editing with Pro; Free keeps the history but never sees or changes it here.</summary>
+    public bool ShowPriceHistory => IsEditing && _license.HasPro;
+
     public System.Windows.Input.ICommand AutoLoadCommand => LoadKategorienCommand;
 
     [ObservableProperty]
@@ -167,7 +184,11 @@ public partial class RecurringTransactionDetailViewModel(
                 ReminderDaysBeforeText = value.ReminderDaysBefore.ToString();
                 Exceptions = new ObservableCollection<RecurringException>(value.Exceptions ?? new List<RecurringException>());
                 Contract.Load(value.Contract, value.Startdatum, CanEditContracts);
+                _priceHistory = (value.PriceHistory ?? []).Select(p => new PriceChange { ValidFrom = p.ValidFrom, Amount = p.Amount }).ToList();
+                _priceHistoryEdited = false;
+                RebuildPriceHistoryRows();
                 OnPropertyChanged(nameof(IsEditing));
+                OnPropertyChanged(nameof(ShowPriceHistory));
             }
         }
     }
@@ -203,6 +224,34 @@ public partial class RecurringTransactionDetailViewModel(
         await ProGate.ShowAsync(proOverview, _dialogService, _loc, ProOverviewRequest.ForFeature(AppFeature.Contracts, _loc));
         // Bought Pro from here? Unlock the section without reopening the form.
         Contract.IsEditable = CanEditContracts;
+        OnPropertyChanged(nameof(ShowPriceHistory));
+    }
+
+    [RelayCommand]
+    private void RemovePriceEntry(PriceHistoryRow? row)
+    {
+        if (row is null || !ShowPriceHistory) return;
+        if (_priceHistory.Remove(row.Entry))
+        {
+            _priceHistoryEdited = true;
+            RebuildPriceHistoryRows();
+        }
+    }
+
+    private void RebuildPriceHistoryRows()
+    {
+        var dateCulture = System.Globalization.CultureInfo.CurrentCulture;
+        var ordered = _priceHistory.OrderByDescending(p => p.ValidFrom).ToList();
+        var rows = new List<PriceHistoryRow>(ordered.Count);
+        for (var i = 0; i < ordered.Count; i++)
+        {
+            var entry = ordered[i];
+            var dateText = i == 0
+                ? _loc.GetString(ResourceKeys.Lbl_PreisverlaufSeit, entry.ValidFrom.ToString("d", dateCulture))
+                : _loc.GetString(ResourceKeys.Lbl_PreisverlaufBis, ordered[i - 1].ValidFrom.AddDays(-1).ToString("d", dateCulture));
+            rows.Add(new PriceHistoryRow(entry, dateText, Math.Abs(entry.Amount).ToString("C", CurrencyCulture.Instance)));
+        }
+        PriceHistoryRows = new ObservableCollection<PriceHistoryRow>(rows);
     }
 
     [RelayCommand]
@@ -230,10 +279,14 @@ public partial class RecurringTransactionDetailViewModel(
         ReminderDaysBeforeText = "0";
         Exceptions = [];
         Contract.ResetForCreate(_clock.Today, CanEditContracts);
+        _priceHistory = [];
+        _priceHistoryEdited = false;
+        RebuildPriceHistoryRows();
         SelectedKategorie = null;
         SelectedAccount = null;
         SelectedIntervalOption = VerfuegbareIntervalle.FirstOrDefault(option => option.Value == Interval);
         OnPropertyChanged(nameof(IsEditing));
+        OnPropertyChanged(nameof(ShowPriceHistory));
         await LoadKategorienCommand.ExecuteAsync(null);
     }
 
@@ -304,7 +357,8 @@ public partial class RecurringTransactionDetailViewModel(
                 Exceptions.ToList(),
                 IsVariableAmount,
                 contract: contractTerms,
-                contractProvided: Contract.IsEditable);
+                contractProvided: Contract.IsEditable,
+                priceHistory: ShowPriceHistory && _priceHistoryEdited ? _priceHistory.ToList() : null);
             if (!result.IsSuccess)
             {
                 await UseCaseErrorPresenter.ShowAsync(_dialogService, _loc, result.Error!);
@@ -435,3 +489,6 @@ public partial class RecurringTransactionDetailViewModel(
 }
 
 public sealed record RecurrenceIntervalOption(RecurrenceInterval Value, string DisplayName);
+
+/// <summary>One row of the „Preisverlauf“ section: „seit …“ for the newest entry, „bis …“ for older ones.</summary>
+public sealed record PriceHistoryRow(PriceChange Entry, string DateText, string AmountText);

@@ -1,3 +1,4 @@
+using Finanzuebersicht.Application.UseCases.RecurringTransactions;
 ﻿using System.Globalization;
 using Finanzuebersicht.Application.UseCases;
 using Finanzuebersicht.Application.UseCases.ScreenshotDemo;
@@ -30,6 +31,7 @@ public partial class App : global::Microsoft.Maui.Controls.Application
 	private readonly IQuickExpenseWidgetPresetStore? _quickExpenseWidgetPresetStore;
 	private readonly SeedScreenshotDemoDataUseCase _seedScreenshotDemoDataUseCase;
 	private readonly StartCloudSyncUseCase _startCloudSyncUseCase;
+	private readonly DetectPriceChangesUseCase _detectPriceChangesUseCase;
 	private readonly ILogger<App>? _logger;
 	private readonly string _savedTheme;
 	private readonly bool _screenshotDemoMode;
@@ -59,6 +61,7 @@ public partial class App : global::Microsoft.Maui.Controls.Application
 		ProcessQuickExpenseInboxUseCase processQuickExpenseInboxUseCase,
 		SeedScreenshotDemoDataUseCase seedScreenshotDemoDataUseCase,
 		StartCloudSyncUseCase startCloudSyncUseCase,
+		DetectPriceChangesUseCase detectPriceChangesUseCase,
 		ILicenseService licenseService,
 		INavigationService navigationService,
 		IAppEvents appEvents,
@@ -89,6 +92,7 @@ public partial class App : global::Microsoft.Maui.Controls.Application
 
 		InitializeComponent();
 		_recurringGenerationService = recurringGenerationService;
+		_detectPriceChangesUseCase = detectPriceChangesUseCase;
 		_initializeAppDataUseCase = initializeAppDataUseCase;
 		_themeService = themeService;
 		_processQuickExpenseInboxUseCase = processQuickExpenseInboxUseCase;
@@ -185,6 +189,7 @@ public partial class App : global::Microsoft.Maui.Controls.Application
 				await _recurringGenerationService.GeneratePendingRecurringTransactionsAsync();
 				await ProcessQuickExpenseInboxAsync();
 				await RunCloudSyncIfEnabledAsync();
+				await DetectPriceChangesAsync();
 			}
 			catch (Exception ex)
 			{
@@ -271,6 +276,7 @@ public partial class App : global::Microsoft.Maui.Controls.Application
 				await _recurringGenerationService.GeneratePendingRecurringTransactionsAsync();
 				await ProcessQuickExpenseInboxAsync();
 				await RunCloudSyncIfEnabledAsync();
+				await DetectPriceChangesAsync();
 				await SyncLocalNotificationsAsync();
 			}
 		}
@@ -399,6 +405,19 @@ public partial class App : global::Microsoft.Maui.Controls.Application
 		var scheduler = IPlatformApplication.Current?.Services.GetService<Finanzuebersicht.Presentation.Services.Notifications.MonthReviewNotificationScheduler>();
 		if (scheduler is not null)
 			await scheduler.SyncAsync();
+	}
+
+	/// <summary>Preiserkennung (1.29) nach dem Sync, damit sie auf dem Stand der anderen Geräte rechnet.</summary>
+	private async Task DetectPriceChangesAsync()
+	{
+		try
+		{
+			await _detectPriceChangesUseCase.ExecuteAsync();
+		}
+		catch (Exception ex)
+		{
+			_logger?.LogWarning(ex, "Preiserkennung fehlgeschlagen");
+		}
 	}
 
 	private async Task RunCloudSyncIfEnabledAsync()

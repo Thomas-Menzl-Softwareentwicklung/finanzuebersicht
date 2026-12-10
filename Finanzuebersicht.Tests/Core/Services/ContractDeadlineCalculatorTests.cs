@@ -103,4 +103,16 @@ public class ContractDeadlineCalculatorTests
         var r = ContractDeadlineCalculator.Calculate(T(D(2027, 3, 31).AddHours(13), 3, NoticePeriodUnit.Months, 12, 0), D(2026, 12, 31).AddHours(23));
         Assert.Equal(D(2026, 12, 31), r.LastCancellationDay);
     }
+
+    [Fact]
+    public void TryCalculate_ImplausibleOrOverflowingTerms_ReturnsNull()
+    {
+        var today = new DateTime(2026, 12, 10);
+        Assert.Null(ContractDeadlineCalculator.TryCalculate(
+            new ContractTerms { MinimumTermEnd = default, NoticePeriod = 1, NoticePeriodUnit = NoticePeriodUnit.Months, RenewalMonths = 12 }, today));
+        Assert.Null(ContractDeadlineCalculator.TryCalculate(
+            new ContractTerms { MinimumTermEnd = new DateTime(2027, 3, 31), NoticePeriod = int.MaxValue, NoticePeriodUnit = NoticePeriodUnit.Months, RenewalMonths = 12 }, today));
+        Assert.NotNull(ContractDeadlineCalculator.TryCalculate(
+            new ContractTerms { MinimumTermEnd = new DateTime(2027, 3, 31), NoticePeriod = 3, NoticePeriodUnit = NoticePeriodUnit.Months, RenewalMonths = 12 }, today));
+    }
 }
