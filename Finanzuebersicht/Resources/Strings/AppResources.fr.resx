@@ -761,12 +761,17 @@ Veuillez redémarrer l’app.</value></data>
   <data name="Review_Fmt_HintTitle" xml:space="preserve"><value>Votre bilan de {0} est prêt</value></data>
   <data name="Review_HintBody" xml:space="preserve"><value>Épargne, budgets et objectifs en un coup d'œil.</value></data>
   <data name="Review_HintDismiss" xml:space="preserve"><value>Masquer l'indication</value></data>
-  <data name="Onboarding_TitleReviewNotification" xml:space="preserve"><value>Bilan mensuel</value></data>
-  <data name="Onboarding_DescReviewNotification" xml:space="preserve"><value>Le 1er de chaque mois, une notification peut vous rappeler votre bilan. Elle reste désactivée tant que vous ne l'activez pas.</value></data>
+  <data name="Onboarding_TitleReviewNotification" xml:space="preserve"><value>Notifications</value></data>
+  <data name="Onboarding_DescReviewNotification" xml:space="preserve"><value>L’app peut vous rappeler des choses. Tout reste désactivé jusqu’à ce que vous l’activiez.</value></data>
+  <data name="Onboarding_ContractsProLine" xml:space="preserve"><value>Avec Pro : rappels avant les délais de résiliation de vos contrats.</value></data>
   <data name="Onboarding_Btn_EnableReviewNotification" xml:space="preserve"><value>Activer la notification</value></data>
   <data name="Onboarding_ReviewNotificationOn" xml:space="preserve"><value>Activée. Vous pouvez la désactiver dans les Réglages.</value></data>
   <data name="Stn_Notifications" xml:space="preserve"><value>Notifications</value></data>
   <data name="Stn_NotifMonthReviewHint" xml:space="preserve"><value>Le 1er de chaque mois</value></data>
+  <data name="Stn_NotifRecurringDue" xml:space="preserve"><value>Virements permanents à payer</value></data>
+  <data name="Stn_NotifRecurringDueHint" xml:space="preserve"><value>Vous rappelle à 9 h le jour de l’échéance les virements permanents à montant variable. « Rappel (jours avant) » sur le virement vous prévient aussi à l’avance.</value></data>
+  <data name="Stn_NotifContracts" xml:space="preserve"><value>Délais de résiliation</value></data>
+  <data name="Stn_NotifContractsHint" xml:space="preserve"><value>Le jour de rappel que vous définissez dans le contrat.</value></data>
   <data name="Stn_NotificationsFooter" xml:space="preserve"><value>Les notifications sont planifiées sur cet appareil. Rien n'est envoyé à un serveur.</value></data>
 
   <!-- Frei verfügbar / Budget-Tempo -->

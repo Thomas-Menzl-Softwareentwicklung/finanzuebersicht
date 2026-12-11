@@ -20,7 +20,8 @@ public partial class OnboardingViewModel(
     ILicenseService? licenseService = null,
     ISettingsService? settingsService = null,
     IProOverviewService? proOverview = null,
-    MonthReviewNotificationScheduler? monthReviewNotifications = null) : ObservableObject
+    MonthReviewNotificationScheduler? monthReviewNotifications = null,
+    RecurringNotificationScheduler? recurringNotifications = null) : ObservableObject
 {
     private readonly IOnboardingCoordinator _onboardingCoordinator = onboardingCoordinator;
     private readonly INavigationService _navigationService = navigationService;
@@ -34,14 +35,15 @@ public partial class OnboardingViewModel(
     [ObservableProperty]
     private int selectedCurrencyIndex = displayCurrency.SelectedIndex;
 
+    private bool _suppressNotificationApply;
+
+    /// <summary>Opt-in switch; stays off unless the user turns it on.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowEnableReviewNotification))]
     private bool isReviewNotificationEnabled = monthReviewNotifications?.IsEnabled ?? false;
 
+    /// <summary>Opt-in switch for "due standing orders" (1.29).</summary>
     [ObservableProperty]
-    private string reviewNotificationStatus = monthReviewNotifications?.IsEnabled == true
-        ? localizationService.GetString(ResourceKeys.Onboarding_ReviewNotificationOn)
-        : string.Empty;
+    private bool isRecurringDueNotificationEnabled = recurringNotifications?.IsDueEnabled ?? false;
 
     [ObservableProperty]
     private bool showOpenNotificationSettings;
@@ -57,7 +59,7 @@ public partial class OnboardingViewModel(
     public bool ShowTransactionActions => CurrentStep == 2;
     public bool ShowBackupActions => CurrentStep == 3;
     public bool ShowReviewNotificationActions => CurrentStep == ReviewNotificationStep;
-    public bool ShowEnableReviewNotification => !IsReviewNotificationEnabled;
+    public bool ShowRecurringDueNotificationSwitch => recurringNotifications is not null;
 
     public string StepTitle => CurrentStep switch
     {
@@ -165,18 +167,58 @@ public partial class OnboardingViewModel(
     private Task OpenSettings()
         => _navigationService.GoToAsync(Routes.Settings);
 
-    /// <summary>Opt-in only: the review notification stays off unless the user taps this.</summary>
+    partial void OnIsReviewNotificationEnabledChanged(bool value)
+    {
+        if (!_suppressNotificationApply)
+            _ = ApplyReviewNotificationCommand.ExecuteAsync(null);
+    }
+
+    partial void OnIsRecurringDueNotificationEnabledChanged(bool value)
+    {
+        if (!_suppressNotificationApply)
+            _ = ApplyRecurringDueNotificationCommand.ExecuteAsync(null);
+    }
+
     [RelayCommand]
-    private async Task EnableReviewNotification()
+    private async Task ApplyReviewNotification()
     {
         if (monthReviewNotifications is null)
             return;
 
-        IsReviewNotificationEnabled = await monthReviewNotifications.EnableAsync();
-        ShowOpenNotificationSettings = !IsReviewNotificationEnabled;
-        ReviewNotificationStatus = _loc.GetString(IsReviewNotificationEnabled
-            ? ResourceKeys.Onboarding_ReviewNotificationOn
-            : ResourceKeys.Notif_PermissionDenied);
+        if (!IsReviewNotificationEnabled)
+        {
+            await monthReviewNotifications.DisableAsync();
+            return;
+        }
+
+        var enabled = await monthReviewNotifications.EnableAsync();
+        ShowOpenNotificationSettings = !enabled;
+        SetNotificationSilently(() => IsReviewNotificationEnabled = enabled);
+    }
+
+    [RelayCommand]
+    private async Task ApplyRecurringDueNotification()
+    {
+        if (recurringNotifications is null)
+            return;
+
+        var wanted = IsRecurringDueNotificationEnabled;
+        var enabled = await recurringNotifications.SetDueEnabledAsync(wanted);
+        ShowOpenNotificationSettings = wanted && !enabled;
+        SetNotificationSilently(() => IsRecurringDueNotificationEnabled = enabled);
+    }
+
+    private void SetNotificationSilently(Action change)
+    {
+        _suppressNotificationApply = true;
+        try
+        {
+            change();
+        }
+        finally
+        {
+            _suppressNotificationApply = false;
+        }
     }
 
     [RelayCommand]

@@ -766,10 +766,15 @@ public static class ResourceKeys
     public const string Review_HintDismiss = nameof(Review_HintDismiss);
     public const string Onboarding_TitleReviewNotification = nameof(Onboarding_TitleReviewNotification);
     public const string Onboarding_DescReviewNotification = nameof(Onboarding_DescReviewNotification);
+    public const string Onboarding_ContractsProLine = nameof(Onboarding_ContractsProLine);
     public const string Onboarding_Btn_EnableReviewNotification = nameof(Onboarding_Btn_EnableReviewNotification);
     public const string Onboarding_ReviewNotificationOn = nameof(Onboarding_ReviewNotificationOn);
     public const string Stn_Notifications = nameof(Stn_Notifications);
     public const string Stn_NotifMonthReviewHint = nameof(Stn_NotifMonthReviewHint);
+    public const string Stn_NotifRecurringDue = nameof(Stn_NotifRecurringDue);
+    public const string Stn_NotifRecurringDueHint = nameof(Stn_NotifRecurringDueHint);
+    public const string Stn_NotifContracts = nameof(Stn_NotifContracts);
+    public const string Stn_NotifContractsHint = nameof(Stn_NotifContractsHint);
     public const string Stn_NotificationsFooter = nameof(Stn_NotificationsFooter);
 
     // Frei verfügbar / Budget-Tempo
