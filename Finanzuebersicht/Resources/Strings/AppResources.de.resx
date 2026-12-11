@@ -726,6 +726,13 @@ Bitte starte die App neu.</value></data>
   <data name="Notif_MonthReview_Body" xml:space="preserve"><value>Sieh dir an, wie dein letzter Monat gelaufen ist.</value></data>
   <data name="Notif_PermissionDenied" xml:space="preserve"><value>Mitteilungen sind für Finanzübersicht ausgeschaltet. Du kannst sie in den Systemeinstellungen erlauben.</value></data>
   <data name="Notif_Btn_OpenSystemSettings" xml:space="preserve"><value>Systemeinstellungen öffnen</value></data>
+  <data name="Notif_RecurringDue_Title" xml:space="preserve"><value>Betrag eintragen</value></data>
+  <data name="Notif_RecurringSoon_Title" xml:space="preserve"><value>Bald fällig</value></data>
+  <data name="Notif_SoonInDays" xml:space="preserve"><value>{0} in {1} Tagen</value></data>
+  <data name="Notif_SoonTomorrow" xml:space="preserve"><value>{0} morgen</value></data>
+  <data name="Notif_ListMore" xml:space="preserve"><value>{0} und {1} weitere</value></data>
+  <data name="Notif_Contract_Title" xml:space="preserve"><value>Kündigungsfrist: {0}</value></data>
+  <data name="Notif_Contract_Body" xml:space="preserve"><value>Letzter Kündigungstag ist der {0}.</value></data>
   <data name="Review_PageTitle" xml:space="preserve"><value>Monatsrückblick</value></data>
   <data name="Review_Eyebrow" xml:space="preserve"><value>Dein Rückblick</value></data>
   <data name="Review_Saved" xml:space="preserve"><value>Gespart</value></data>

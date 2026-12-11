@@ -726,6 +726,13 @@ Please restart the app.</value></data>
   <data name="Notif_MonthReview_Body" xml:space="preserve"><value>See how last month went.</value></data>
   <data name="Notif_PermissionDenied" xml:space="preserve"><value>Notifications are turned off for Finanzübersicht. You can allow them in system settings.</value></data>
   <data name="Notif_Btn_OpenSystemSettings" xml:space="preserve"><value>Open system settings</value></data>
+  <data name="Notif_RecurringDue_Title" xml:space="preserve"><value>Enter the amount</value></data>
+  <data name="Notif_RecurringSoon_Title" xml:space="preserve"><value>Due soon</value></data>
+  <data name="Notif_SoonInDays" xml:space="preserve"><value>{0} in {1} days</value></data>
+  <data name="Notif_SoonTomorrow" xml:space="preserve"><value>{0} tomorrow</value></data>
+  <data name="Notif_ListMore" xml:space="preserve"><value>{0} and {1} more</value></data>
+  <data name="Notif_Contract_Title" xml:space="preserve"><value>Cancellation deadline: {0}</value></data>
+  <data name="Notif_Contract_Body" xml:space="preserve"><value>The last day to cancel is {0}.</value></data>
   <data name="Review_PageTitle" xml:space="preserve"><value>Monthly review</value></data>
   <data name="Review_Eyebrow" xml:space="preserve"><value>Your review</value></data>
   <data name="Review_Saved" xml:space="preserve"><value>Saved</value></data>

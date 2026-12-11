@@ -725,6 +725,13 @@ Veuillez redémarrer l’app.</value></data>
   <data name="Notif_MonthReview_Body" xml:space="preserve"><value>Découvrez comment s'est passé votre mois dernier.</value></data>
   <data name="Notif_PermissionDenied" xml:space="preserve"><value>Les notifications sont désactivées pour Finanzübersicht. Vous pouvez les autoriser dans les réglages du système.</value></data>
   <data name="Notif_Btn_OpenSystemSettings" xml:space="preserve"><value>Ouvrir les réglages du système</value></data>
+  <data name="Notif_RecurringDue_Title" xml:space="preserve"><value>Saisissez le montant</value></data>
+  <data name="Notif_RecurringSoon_Title" xml:space="preserve"><value>Bientôt à payer</value></data>
+  <data name="Notif_SoonInDays" xml:space="preserve"><value>{0} dans {1} jours</value></data>
+  <data name="Notif_SoonTomorrow" xml:space="preserve"><value>{0} demain</value></data>
+  <data name="Notif_ListMore" xml:space="preserve"><value>{0} et {1} autres</value></data>
+  <data name="Notif_Contract_Title" xml:space="preserve"><value>Délai de résiliation : {0}</value></data>
+  <data name="Notif_Contract_Body" xml:space="preserve"><value>Le dernier jour pour résilier est le {0}.</value></data>
   <data name="Review_PageTitle" xml:space="preserve"><value>Bilan mensuel</value></data>
   <data name="Review_Eyebrow" xml:space="preserve"><value>Votre bilan</value></data>
   <data name="Review_Saved" xml:space="preserve"><value>Épargné</value></data>

@@ -728,6 +728,13 @@ public static class ResourceKeys
     public const string Notif_MonthReview_Body = nameof(Notif_MonthReview_Body);
     public const string Notif_PermissionDenied = nameof(Notif_PermissionDenied);
     public const string Notif_Btn_OpenSystemSettings = nameof(Notif_Btn_OpenSystemSettings);
+    public const string Notif_RecurringDue_Title = nameof(Notif_RecurringDue_Title);
+    public const string Notif_RecurringSoon_Title = nameof(Notif_RecurringSoon_Title);
+    public const string Notif_SoonInDays = nameof(Notif_SoonInDays);
+    public const string Notif_SoonTomorrow = nameof(Notif_SoonTomorrow);
+    public const string Notif_ListMore = nameof(Notif_ListMore);
+    public const string Notif_Contract_Title = nameof(Notif_Contract_Title);
+    public const string Notif_Contract_Body = nameof(Notif_Contract_Body);
     public const string Review_PageTitle = nameof(Review_PageTitle);
     public const string Review_Eyebrow = nameof(Review_Eyebrow);
     public const string Review_Saved = nameof(Review_Saved);

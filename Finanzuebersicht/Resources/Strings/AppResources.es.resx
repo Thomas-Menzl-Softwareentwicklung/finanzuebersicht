@@ -725,6 +725,13 @@ Reinicia la app.</value></data>
   <data name="Notif_MonthReview_Body" xml:space="preserve"><value>Mira cómo te fue el mes pasado.</value></data>
   <data name="Notif_PermissionDenied" xml:space="preserve"><value>Las notificaciones están desactivadas para Finanzübersicht. Puedes permitirlas en los ajustes del sistema.</value></data>
   <data name="Notif_Btn_OpenSystemSettings" xml:space="preserve"><value>Abrir ajustes del sistema</value></data>
+  <data name="Notif_RecurringDue_Title" xml:space="preserve"><value>Introduce el importe</value></data>
+  <data name="Notif_RecurringSoon_Title" xml:space="preserve"><value>Vence pronto</value></data>
+  <data name="Notif_SoonInDays" xml:space="preserve"><value>{0} en {1} días</value></data>
+  <data name="Notif_SoonTomorrow" xml:space="preserve"><value>{0} mañana</value></data>
+  <data name="Notif_ListMore" xml:space="preserve"><value>{0} y {1} más</value></data>
+  <data name="Notif_Contract_Title" xml:space="preserve"><value>Plazo de cancelación: {0}</value></data>
+  <data name="Notif_Contract_Body" xml:space="preserve"><value>El último día para cancelar es el {0}.</value></data>
   <data name="Review_PageTitle" xml:space="preserve"><value>Resumen mensual</value></data>
   <data name="Review_Eyebrow" xml:space="preserve"><value>Tu resumen</value></data>
   <data name="Review_Saved" xml:space="preserve"><value>Ahorrado</value></data>
