@@ -94,6 +94,15 @@ public class MonthHighlightsCalculatorTests
         => Assert.Empty(Calc([], [Order("N", (new DateTime(2026, 11, 3), 15.99m))]).PriceIncreases);
 
     [Fact]
+    public void PriceIncrease_NoHistory_NotListed()
+    {
+        var legacy = Order("Alt", (new DateTime(2026, 1, 1), 10m));
+        legacy.PriceHistory = [];
+
+        Assert.Empty(Calc([], [legacy]).PriceIncreases);
+    }
+
+    [Fact]
     public void PriceIncrease_IncomeRecurring_NotListed()
     {
         var salary = Order("Gehalt", (new DateTime(2026, 1, 1), 3000m), (new DateTime(2026, 11, 1), 3200m));
@@ -120,6 +129,19 @@ public class MonthHighlightsCalculatorTests
         var increase = Assert.Single(Calc([], [order]).PriceIncreases);
 
         Assert.Equal((13.99m, 15.99m, new DateTime(2026, 11, 20)), (increase.OldAmount, increase.NewAmount, increase.Since));
+    }
+
+    [Fact]
+    public void PriceIncrease_ImplausibleOrder_SkipsOnlyThatOrder()
+    {
+        // e.g. a corrupt amount from sync: the yearly extra overflows
+        var broken = Order("Kaputt", (new DateTime(2026, 1, 1), 0m), (new DateTime(2026, 11, 5), decimal.MaxValue));
+        var fine = Order("Netflix", (new DateTime(2026, 5, 1), 13.99m), (new DateTime(2026, 11, 3), 15.99m));
+
+        var result = Calc([Expense(649m, new DateTime(2026, 11, 14), title: "Waschmaschine")], [broken, fine]);
+
+        Assert.Equal(["Netflix"], result.PriceIncreases.Select(p => p.Title));
+        Assert.NotNull(result.LargestExpense);
     }
 
     [Fact]

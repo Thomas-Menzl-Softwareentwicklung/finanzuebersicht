@@ -238,7 +238,7 @@ public partial class MonthReviewViewModel(
             items.Add(new MonthHighlightItem(
                 "⚠️",
                 localization.GetString(ResourceKeys.Review_HighlightSpike),
-                $"{spike.CategoryIcon} {CategoryName(spike.CategoryName)}",
+                $"{spike.CategoryIcon} {CategoryName(spike.CategoryName)}".Trim(),
                 spike.Amount.ToString("C", Money),
                 localization.GetString(ResourceKeys.Review_Fmt_SpikeDetail, spike.Extra.ToString("C", Money))));
         }

@@ -32,4 +32,20 @@ public class LoadMonthHighlightsUseCaseTests
 
         Assert.Equal("Waschmaschine", result.LargestExpense?.Title);
     }
+
+    [Fact]
+    public async Task ExecuteAsync_IgnoresForecastOfUnbookedStandingOrders()
+    {
+        var store = new InMemoryFinanceStore();
+        store.SetCategories([new Category { Id = "haus", Name = "Haushalt" }]);
+        store.SetRecurring([new RecurringTransaction
+        {
+            Id = "miete", Titel = "Miete", Betrag = 900m, KategorieId = "haus", Typ = TransactionType.Ausgabe,
+            Interval = RecurrenceInterval.Monthly, Startdatum = new DateTime(2026, 1, 1), Aktiv = true
+        }]);
+
+        var result = await new LoadMonthHighlightsUseCase(store, store, store).ExecuteAsync(new DateTime(2027, 1, 1));
+
+        Assert.True(result.IsEmpty);
+    }
 }

@@ -753,7 +753,7 @@ Reinicia la app.</value></data>
   <data name="Review_CategoriesTitle" xml:space="preserve"><value>Adónde fue tu dinero</value></data>
   <data name="Review_HighlightsTitle" xml:space="preserve"><value>Destacado</value></data>
   <data name="Review_HighlightLargest" xml:space="preserve"><value>Mayor gasto</value></data>
-  <data name="Review_HighlightPrice" xml:space="preserve"><value>Precio subido</value></data>
+  <data name="Review_HighlightPrice" xml:space="preserve"><value>Subida de precio</value></data>
   <data name="Review_HighlightSpike" xml:space="preserve"><value>Más de lo habitual</value></data>
   <data name="Review_Fmt_PriceDetail" xml:space="preserve"><value>desde el {0} · +{1} al año</value></data>
   <data name="Review_Fmt_SpikeDetail" xml:space="preserve"><value>+{0} frente a la media de 6 meses</value></data>

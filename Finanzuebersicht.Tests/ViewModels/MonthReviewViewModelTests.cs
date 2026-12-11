@@ -324,6 +324,33 @@ public class MonthReviewViewModelTests
     }
 
     [Fact]
+    public async Task Load_SpikeCategoryWithoutIcon_HasNoLeadingSpace()
+    {
+        _store.SetCategories([new Category { Id = "rest", Name = "Restaurants", Icon = "" }]);
+        _store.SetTransactions(
+        [
+            Tx(2026, 8, 5, 100m, "rest"), Tx(2026, 9, 5, 100m, "rest"), Tx(2026, 10, 5, 100m, "rest"),
+            new Transaction { Datum = new DateTime(2026, 11, 5), Betrag = 400m, KategorieId = "rest", Typ = TransactionType.Ausgabe, DauerauftragId = "x" }
+        ]);
+
+        var sut = await OpenWithHighlightsAsync(hasPro: true);
+
+        Assert.Equal("Restaurants", Assert.Single(sut.Highlights).Title);
+    }
+
+    [Fact]
+    public async Task Load_LargestExpenseUnknownCategoryEmptyTitle_ShowsUncategorized()
+    {
+        _store.SetTransactions([new Transaction { Datum = new DateTime(2026, 11, 14), Betrag = 80m, KategorieId = "weg", Titel = "", Typ = TransactionType.Ausgabe }]);
+
+        var sut = await OpenWithHighlightsAsync(hasPro: true);
+
+        var largest = Assert.Single(sut.Highlights);
+        Assert.Equal(ResourceKeys.Btn_UnkategorisiertFilterZero, largest.Title);
+        Assert.Equal($"{ResourceKeys.Btn_UnkategorisiertFilterZero} · 14. November", largest.Detail);
+    }
+
+    [Fact]
     public async Task OpenProOverview_ShowsGateWithReason()
     {
         var proOverview = Substitute.For<IProOverviewService>();

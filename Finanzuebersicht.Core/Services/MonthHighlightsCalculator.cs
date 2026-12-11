@@ -75,26 +75,41 @@ public static class MonthHighlightsCalculator
         var result = new List<PriceIncreaseHighlight>();
         foreach (var order in recurring.Where(r => r.Typ == TransactionType.Ausgabe))
         {
-            var history = order.PriceHistory.OrderBy(p => p.ValidFrom).ToList();
-            // First change within the month that has an earlier entry to compare with
-            // (an order created this month compares with its starting price).
-            var firstInMonth = history.FindIndex(1, p => p.ValidFrom >= start && p.ValidFrom < end);
-            if (firstInMonth < 1)
-                continue;
-
-            var lastInMonth = history.FindLastIndex(p => p.ValidFrom >= start && p.ValidFrom < end);
-            var oldAmount = Math.Abs(history[firstInMonth - 1].Amount);
-            var newAmount = Math.Abs(history[lastInMonth].Amount);
-            if (newAmount <= oldAmount)
-                continue;
-
-            var perOccurrence = FixedCostCalculator.AmountPerOccurrence(order);
-            var occurrencesPerYear = perOccurrence == 0 ? 12m : FixedCostCalculator.YearlyAmount(order) / perOccurrence;
-            var yearlyExtra = Math.Round((newAmount - oldAmount) * occurrencesPerYear, 2, MidpointRounding.AwayFromZero);
-            result.Add(new PriceIncreaseHighlight(order.Id, order.Titel, oldAmount, newAmount, history[firstInMonth].ValidFrom.Date, yearlyExtra));
+            try
+            {
+                if (PriceIncrease(order, start, end) is { } increase)
+                    result.Add(increase);
+            }
+            catch (Exception ex) when (ex is ArithmeticException or ArgumentException or InvalidOperationException)
+            {
+                // Implausible data (e.g. from sync) skips only this standing order, like FixedCostHintCalculator.Build.
+            }
         }
 
         return result.OrderByDescending(p => p.YearlyExtra).ThenBy(p => p.Title, StringComparer.OrdinalIgnoreCase).ToList();
+    }
+
+    private static PriceIncreaseHighlight? PriceIncrease(RecurringTransaction order, DateTime start, DateTime end)
+    {
+        var history = order.PriceHistory.OrderBy(p => p.ValidFrom).ToList();
+        if (history.Count < 2)
+            return null;
+        // First change within the month that has an earlier entry to compare with
+        // (an order created this month compares with its starting price).
+        var firstInMonth = history.FindIndex(1, p => p.ValidFrom >= start && p.ValidFrom < end);
+        if (firstInMonth < 1)
+            return null;
+
+        var lastInMonth = history.FindLastIndex(p => p.ValidFrom >= start && p.ValidFrom < end);
+        var oldAmount = Math.Abs(history[firstInMonth - 1].Amount);
+        var newAmount = Math.Abs(history[lastInMonth].Amount);
+        if (newAmount <= oldAmount)
+            return null;
+
+        var perOccurrence = FixedCostCalculator.AmountPerOccurrence(order);
+        var occurrencesPerYear = perOccurrence == 0 ? 12m : FixedCostCalculator.YearlyAmount(order) / perOccurrence;
+        var yearlyExtra = Math.Round((newAmount - oldAmount) * occurrencesPerYear, 2, MidpointRounding.AwayFromZero);
+        return new PriceIncreaseHighlight(order.Id, order.Titel, oldAmount, newAmount, history[firstInMonth].ValidFrom.Date, yearlyExtra);
     }
 
     private static List<CategorySpikeHighlight> Spikes(
