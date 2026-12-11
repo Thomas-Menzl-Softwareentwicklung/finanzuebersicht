@@ -278,6 +278,35 @@ public class MonthReviewViewModelTests
         Assert.True(sut.HasData);
         Assert.Empty(sut.Highlights);
         Assert.False(sut.HasNoHighlights);
+        Assert.False(sut.ShowHighlights);
+    }
+
+    [Fact]
+    public async Task Load_MonthChangedWhileHighlightsLoad_DropsStaleResult()
+    {
+        var gate = new TaskCompletionSource<List<Transaction>>();
+        var transactions = Substitute.For<ITransactionRepository>();
+        var calls = 0;
+        transactions.GetTransactionsAsync(default, default).ReturnsForAnyArgs(_ => ++calls == 1
+            ? gate.Task
+            : Task.FromResult(new List<Transaction>()));
+        var loc = Substitute.For<ILocalizationService>();
+        loc.GetString(Arg.Any<string>()).Returns(c => c.ArgAt<string>(0));
+        loc.GetString(Arg.Any<string>(), Arg.Any<object[]>()).Returns(c => c.ArgAt<string>(0));
+        var license = Substitute.For<ILicenseService>();
+        license.HasPro.Returns(true);
+        var sut = new MonthReviewViewModel(
+            new LoadMonthReviewUseCase(new LoadDashboardMonthUseCase(_store, _store, _store, _store), _store, _store),
+            loc, _clock, new LoadMonthHighlightsUseCase(transactions, _store, _store), license, culture: German);
+        sut.ApplyQueryAttributes(new Dictionary<string, object> { [NavigationQueryKeys.Month] = new DateTime(2026, 11, 1) });
+
+        var first = sut.LoadCommand.ExecuteAsync(null);          // November, highlights pending
+        await sut.PreviousMonthCommand.ExecuteAsync(null);       // October, completes
+        gate.SetResult([new Transaction { Datum = new DateTime(2026, 11, 4), Betrag = 999m, KategorieId = "essen", Titel = "Alt", Typ = TransactionType.Ausgabe }]);
+        await first;
+
+        Assert.Equal("Oktober 2026", sut.MonthTitle);
+        Assert.DoesNotContain(sut.Highlights, h => h.Title == "Alt");
     }
 
     [Fact]

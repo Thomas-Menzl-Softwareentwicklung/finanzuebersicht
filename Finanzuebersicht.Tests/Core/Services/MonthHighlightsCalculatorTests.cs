@@ -113,6 +113,16 @@ public class MonthHighlightsCalculatorTests
     }
 
     [Fact]
+    public void PriceIncrease_InCreationMonth_ComparedWithEarlierEntry()
+    {
+        var order = Order("Neu", (new DateTime(2026, 11, 1), 13.99m), (new DateTime(2026, 11, 20), 15.99m));
+
+        var increase = Assert.Single(Calc([], [order]).PriceIncreases);
+
+        Assert.Equal((13.99m, 15.99m, new DateTime(2026, 11, 20)), (increase.OldAmount, increase.NewAmount, increase.Since));
+    }
+
+    [Fact]
     public void PriceIncreases_SortedByYearlyExtra()
     {
         var small = Order("Klein", (new DateTime(2026, 1, 1), 10m), (new DateTime(2026, 11, 5), 11m));

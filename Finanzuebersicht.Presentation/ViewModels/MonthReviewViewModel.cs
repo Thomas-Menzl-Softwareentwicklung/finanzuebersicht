@@ -27,6 +27,7 @@ public partial class MonthReviewViewModel(
 {
     private MonthReviewData? _data;
     private MonthHighlights? _highlights;
+    private bool _highlightsFailed;
     private DateTime _month = FirstOfMonth(clock.Today).AddMonths(-1);
 
     private CultureInfo Culture => culture ?? CultureInfo.CurrentCulture;
@@ -50,7 +51,7 @@ public partial class MonthReviewViewModel(
     public System.Windows.Input.ICommand AutoLoadCommand => LoadCommand;
 
     /// <summary>The "Aufgefallen" card is shown once the month has data (never inside the shared image).</summary>
-    public bool ShowHighlights => HasData && loadMonthHighlightsUseCase is not null;
+    public bool ShowHighlights => HasData && loadMonthHighlightsUseCase is not null && !_highlightsFailed;
     public bool IsHighlightsLocked => !(license?.HasPro ?? false);
     public bool HasNoHighlights => !IsHighlightsLocked && _highlights is { IsEmpty: true };
 
@@ -138,6 +139,7 @@ public partial class MonthReviewViewModel(
             Kategorien = [];
             Sparziele = [];
             _highlights = null;
+            _highlightsFailed = false;
             Highlights = [];
         }
         finally
@@ -150,19 +152,26 @@ public partial class MonthReviewViewModel(
     private async Task LoadHighlightsAsync()
     {
         _highlights = null;
+        _highlightsFailed = false;
         Highlights = [];
         if (!HasData || loadMonthHighlightsUseCase is null || IsHighlightsLocked)
             return;
 
+        var month = _month;
         try
         {
-            _highlights = await loadMonthHighlightsUseCase.ExecuteAsync(_month);
-            Highlights = ToItems(_highlights);
+            var highlights = await loadMonthHighlightsUseCase.ExecuteAsync(month);
+            if (month != _month)
+                return; // the user switched months meanwhile; that load fills the card
+            _highlights = highlights;
+            Highlights = ToItems(highlights);
         }
         catch (Exception ex)
         {
-            // The Free part of the review stays usable; the card just shows nothing.
-            logger?.LogError(ex, "MonthReviewViewModel: loading highlights for {Month} failed", _month);
+            // The Free part of the review stays usable; the card is hidden instead of showing up empty.
+            logger?.LogError(ex, "MonthReviewViewModel: loading highlights for {Month} failed", month);
+            if (month == _month)
+                _highlightsFailed = true;
         }
     }
 

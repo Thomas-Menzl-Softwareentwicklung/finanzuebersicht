@@ -76,7 +76,9 @@ public static class MonthHighlightsCalculator
         foreach (var order in recurring.Where(r => r.Typ == TransactionType.Ausgabe))
         {
             var history = order.PriceHistory.OrderBy(p => p.ValidFrom).ToList();
-            var firstInMonth = history.FindIndex(p => p.ValidFrom >= start && p.ValidFrom < end);
+            // First change within the month that has an earlier entry to compare with
+            // (an order created this month compares with its starting price).
+            var firstInMonth = history.FindIndex(1, p => p.ValidFrom >= start && p.ValidFrom < end);
             if (firstInMonth < 1)
                 continue;
 
