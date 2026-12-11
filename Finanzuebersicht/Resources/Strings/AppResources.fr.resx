@@ -389,7 +389,7 @@ Veuillez redémarrer l’app.</value></data>
   <data name="Stn_WidgetShortcutsHint" xml:space="preserve"><value>Jusqu’à quatre raccourcis sur le widget de l’écran d’accueil. Les emplacements vides sont masqués. Un toucher enregistre immédiatement ; le bouton de modification ouvre Dépense rapide.</value></data>
   <data name="Stn_WidgetsPrivacyTitle" xml:space="preserve"><value>Écran d’accueil et verrouillé</value></data>
   <data name="Stn_WidgetsHideOnLockScreen" xml:space="preserve"><value>Masquer les chiffres sur l’écran verrouillé</value></data>
-  <data name="Stn_WidgetsHideOnLockScreenHint" xml:space="preserve"><value>Tant que l’iPhone est verrouillé, les widgets n’affichent que le titre et les noms.</value></data>
+  <data name="Stn_WidgetsHideOnLockScreenHint" xml:space="preserve"><value>Tant que l’iPhone est verrouillé, les widgets n’affichent que le titre et les noms. Pour que cela fonctionne, désactivez « Widgets de l’écran verrouillé » dans Réglages iOS → « Face ID et code » → « Autoriser l’accès en mode verrouillé ».</value></data>
   <data name="Stn_WidgetShortcutSlot" xml:space="preserve"><value>Emplacement {0}</value></data>
   <data name="Stn_WidgetShortcutTitle" xml:space="preserve"><value>Titre</value></data>
   <data name="Stn_WidgetShortcutAmount" xml:space="preserve"><value>Montant</value></data>
