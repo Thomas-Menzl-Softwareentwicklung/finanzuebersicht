@@ -712,6 +712,7 @@ Bitte starte die App neu.</value></data>
   <data name="Pro_SyncNote" xml:space="preserve"><value>iCloud-Sync ist ein eigenes Abo</value></data>
   <data name="Pro_HasPro" xml:space="preserve"><value>Du hast Pro. Danke!</value></data>
   <data name="Pro_ReasonFeature" xml:space="preserve"><value>{0} gehört zu Pro.</value></data>
+  <data name="Pro_ReasonReviewHighlights" xml:space="preserve"><value>„Aufgefallen“ im Monatsrückblick ist Teil von Pro.</value></data>
   <data name="Pro_ReasonLimitAccounts" xml:space="preserve"><value>Du nutzt {0} von {1} Konten in Free.</value></data>
   <data name="Pro_ReasonLimitRecurringTransactions" xml:space="preserve"><value>Du nutzt {0} von {1} Daueraufträgen in Free.</value></data>
   <data name="Pro_ReasonLimitSparZiele" xml:space="preserve"><value>Du nutzt {0} von {1} Sparzielen in Free.</value></data>
@@ -751,6 +752,14 @@ Bitte starte die App neu.</value></data>
   <data name="Review_GoalReached" xml:space="preserve"><value>Erreicht</value></data>
   <data name="Review_NoGoals" xml:space="preserve"><value>Noch keine Sparziele</value></data>
   <data name="Review_CategoriesTitle" xml:space="preserve"><value>Wohin dein Geld ging</value></data>
+  <data name="Review_HighlightsTitle" xml:space="preserve"><value>Aufgefallen</value></data>
+  <data name="Review_HighlightLargest" xml:space="preserve"><value>Größte Ausgabe</value></data>
+  <data name="Review_HighlightPrice" xml:space="preserve"><value>Preis gestiegen</value></data>
+  <data name="Review_HighlightSpike" xml:space="preserve"><value>Mehr als üblich</value></data>
+  <data name="Review_Fmt_PriceDetail" xml:space="preserve"><value>ab {0} · +{1} im Jahr</value></data>
+  <data name="Review_Fmt_SpikeDetail" xml:space="preserve"><value>+{0} ggü. Ø der letzten 6 Monate</value></data>
+  <data name="Review_HighlightsEmpty" xml:space="preserve"><value>Diesen Monat ist nichts Ungewöhnliches aufgefallen.</value></data>
+  <data name="Review_HighlightsLocked" xml:space="preserve"><value>Mit Pro siehst du hier deine größte Ausgabe, gestiegene Preise und Kategorien über dem Üblichen.</value></data>
   <data name="Review_CategoryNew" xml:space="preserve"><value>neu</value></data>
   <data name="Review_Empty" xml:space="preserve"><value>Für diesen Monat gibt es noch keine Buchungen.</value></data>
   <data name="Review_InProgress" xml:space="preserve"><value>Der Monat läuft noch, Stand heute.</value></data>

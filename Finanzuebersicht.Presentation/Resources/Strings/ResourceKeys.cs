@@ -277,6 +277,7 @@ public static class ResourceKeys
     public const string Pro_SyncNote = nameof(Pro_SyncNote);
     public const string Pro_HasPro = nameof(Pro_HasPro);
     public const string Pro_ReasonFeature = nameof(Pro_ReasonFeature);
+    public const string Pro_ReasonReviewHighlights = nameof(Pro_ReasonReviewHighlights);
     public const string Pro_ReasonLimitAccounts = nameof(Pro_ReasonLimitAccounts);
     public const string Pro_ReasonLimitRecurringTransactions = nameof(Pro_ReasonLimitRecurringTransactions);
     public const string Pro_ReasonLimitSparZiele = nameof(Pro_ReasonLimitSparZiele);
@@ -753,6 +754,14 @@ public static class ResourceKeys
     public const string Review_GoalReached = nameof(Review_GoalReached);
     public const string Review_NoGoals = nameof(Review_NoGoals);
     public const string Review_CategoriesTitle = nameof(Review_CategoriesTitle);
+    public const string Review_HighlightsTitle = nameof(Review_HighlightsTitle);
+    public const string Review_HighlightLargest = nameof(Review_HighlightLargest);
+    public const string Review_HighlightPrice = nameof(Review_HighlightPrice);
+    public const string Review_HighlightSpike = nameof(Review_HighlightSpike);
+    public const string Review_Fmt_PriceDetail = nameof(Review_Fmt_PriceDetail);
+    public const string Review_Fmt_SpikeDetail = nameof(Review_Fmt_SpikeDetail);
+    public const string Review_HighlightsEmpty = nameof(Review_HighlightsEmpty);
+    public const string Review_HighlightsLocked = nameof(Review_HighlightsLocked);
     public const string Review_CategoryNew = nameof(Review_CategoryNew);
     public const string Review_Empty = nameof(Review_Empty);
     public const string Review_InProgress = nameof(Review_InProgress);

@@ -711,6 +711,7 @@ Veuillez redémarrer l’app.</value></data>
   <data name="Pro_SyncNote" xml:space="preserve"><value>La synchronisation iCloud est un abonnement séparé</value></data>
   <data name="Pro_HasPro" xml:space="preserve"><value>Vous avez Pro. Merci !</value></data>
   <data name="Pro_ReasonFeature" xml:space="preserve"><value>{0} fait partie de Pro.</value></data>
+  <data name="Pro_ReasonReviewHighlights" xml:space="preserve"><value>« À noter » dans le bilan mensuel fait partie de Pro.</value></data>
   <data name="Pro_ReasonLimitAccounts" xml:space="preserve"><value>Vous utilisez {0} comptes sur {1} en Free.</value></data>
   <data name="Pro_ReasonLimitRecurringTransactions" xml:space="preserve"><value>Vous utilisez {0} opérations récurrentes sur {1} en Free.</value></data>
   <data name="Pro_ReasonLimitSparZiele" xml:space="preserve"><value>Vous utilisez {0} objectifs d'épargne sur {1} en Free.</value></data>
@@ -750,6 +751,14 @@ Veuillez redémarrer l’app.</value></data>
   <data name="Review_GoalReached" xml:space="preserve"><value>Atteint</value></data>
   <data name="Review_NoGoals" xml:space="preserve"><value>Pas encore d'objectif d'épargne</value></data>
   <data name="Review_CategoriesTitle" xml:space="preserve"><value>Où est passé votre argent</value></data>
+  <data name="Review_HighlightsTitle" xml:space="preserve"><value>À noter</value></data>
+  <data name="Review_HighlightLargest" xml:space="preserve"><value>Plus grosse dépense</value></data>
+  <data name="Review_HighlightPrice" xml:space="preserve"><value>Hausse de prix</value></data>
+  <data name="Review_HighlightSpike" xml:space="preserve"><value>Plus que d’habitude</value></data>
+  <data name="Review_Fmt_PriceDetail" xml:space="preserve"><value>depuis le {0} · +{1} par an</value></data>
+  <data name="Review_Fmt_SpikeDetail" xml:space="preserve"><value>+{0} par rapport à la moyenne sur 6 mois</value></data>
+  <data name="Review_HighlightsEmpty" xml:space="preserve"><value>Rien d’inhabituel ce mois-ci.</value></data>
+  <data name="Review_HighlightsLocked" xml:space="preserve"><value>Avec Pro, vous voyez ici votre plus grosse dépense, les hausses de prix et les catégories plus élevées que d’habitude.</value></data>
   <data name="Review_CategoryNew" xml:space="preserve"><value>nouveau</value></data>
   <data name="Review_Empty" xml:space="preserve"><value>Aucune opération pour ce mois pour l'instant.</value></data>
   <data name="Review_InProgress" xml:space="preserve"><value>Le mois n'est pas terminé, chiffres à ce jour.</value></data>
