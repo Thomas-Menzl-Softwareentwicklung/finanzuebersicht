@@ -726,6 +726,13 @@ Please restart the app.</value></data>
   <data name="Notif_MonthReview_Body" xml:space="preserve"><value>See how last month went.</value></data>
   <data name="Notif_PermissionDenied" xml:space="preserve"><value>Notifications are turned off for Finanzübersicht. You can allow them in system settings.</value></data>
   <data name="Notif_Btn_OpenSystemSettings" xml:space="preserve"><value>Open system settings</value></data>
+  <data name="Notif_RecurringDue_Title" xml:space="preserve"><value>Enter the amount</value></data>
+  <data name="Notif_RecurringSoon_Title" xml:space="preserve"><value>Due soon</value></data>
+  <data name="Notif_SoonInDays" xml:space="preserve"><value>{0} in {1} days</value></data>
+  <data name="Notif_SoonTomorrow" xml:space="preserve"><value>{0} tomorrow</value></data>
+  <data name="Notif_ListMore" xml:space="preserve"><value>{0} and {1} more</value></data>
+  <data name="Notif_Contract_Title" xml:space="preserve"><value>Cancellation deadline: {0}</value></data>
+  <data name="Notif_Contract_Body" xml:space="preserve"><value>The last day to cancel is {0}.</value></data>
   <data name="Review_PageTitle" xml:space="preserve"><value>Monthly review</value></data>
   <data name="Review_Eyebrow" xml:space="preserve"><value>Your review</value></data>
   <data name="Review_Saved" xml:space="preserve"><value>Saved</value></data>
@@ -755,12 +762,15 @@ Please restart the app.</value></data>
   <data name="Review_Fmt_HintTitle" xml:space="preserve"><value>Your {0} review is ready</value></data>
   <data name="Review_HintBody" xml:space="preserve"><value>Savings rate, budgets and goals at a glance.</value></data>
   <data name="Review_HintDismiss" xml:space="preserve"><value>Dismiss hint</value></data>
-  <data name="Onboarding_TitleReviewNotification" xml:space="preserve"><value>Monthly review</value></data>
-  <data name="Onboarding_DescReviewNotification" xml:space="preserve"><value>On the 1st of each month, a notification can remind you of your review. It stays off unless you turn it on.</value></data>
-  <data name="Onboarding_Btn_EnableReviewNotification" xml:space="preserve"><value>Turn on notification</value></data>
-  <data name="Onboarding_ReviewNotificationOn" xml:space="preserve"><value>Turned on. You can turn it off again in Settings.</value></data>
+  <data name="Onboarding_TitleReviewNotification" xml:space="preserve"><value>Notifications</value></data>
+  <data name="Onboarding_DescReviewNotification" xml:space="preserve"><value>The app can remind you. Everything stays off until you turn it on.</value></data>
+  <data name="Onboarding_ContractsProLine" xml:space="preserve"><value>With Pro: reminders before your contracts' cancellation deadlines.</value></data>
   <data name="Stn_Notifications" xml:space="preserve"><value>Notifications</value></data>
   <data name="Stn_NotifMonthReviewHint" xml:space="preserve"><value>On the 1st of each month</value></data>
+  <data name="Stn_NotifRecurringDue" xml:space="preserve"><value>Recurring transactions due</value></data>
+  <data name="Stn_NotifRecurringDueHint" xml:space="preserve"><value>Reminds you at 9 am on the due date about recurring transactions with a variable amount. "Reminder (days before)" on a recurring transaction also reminds you in advance.</value></data>
+  <data name="Stn_NotifContracts" xml:space="preserve"><value>Cancellation deadlines</value></data>
+  <data name="Stn_NotifContractsHint" xml:space="preserve"><value>On the reminder day you set in the contract.</value></data>
   <data name="Stn_NotificationsFooter" xml:space="preserve"><value>Notifications stay on this device. Nothing is sent to a server.</value></data>
 
   <!-- Frei verfügbar / Budget-Tempo -->

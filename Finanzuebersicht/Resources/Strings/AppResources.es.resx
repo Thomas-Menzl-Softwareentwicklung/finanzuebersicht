@@ -725,6 +725,13 @@ Reinicia la app.</value></data>
   <data name="Notif_MonthReview_Body" xml:space="preserve"><value>Mira cómo te fue el mes pasado.</value></data>
   <data name="Notif_PermissionDenied" xml:space="preserve"><value>Las notificaciones están desactivadas para Finanzübersicht. Puedes permitirlas en los ajustes del sistema.</value></data>
   <data name="Notif_Btn_OpenSystemSettings" xml:space="preserve"><value>Abrir ajustes del sistema</value></data>
+  <data name="Notif_RecurringDue_Title" xml:space="preserve"><value>Introduce el importe</value></data>
+  <data name="Notif_RecurringSoon_Title" xml:space="preserve"><value>Vence pronto</value></data>
+  <data name="Notif_SoonInDays" xml:space="preserve"><value>{0} en {1} días</value></data>
+  <data name="Notif_SoonTomorrow" xml:space="preserve"><value>{0} mañana</value></data>
+  <data name="Notif_ListMore" xml:space="preserve"><value>{0} y {1} más</value></data>
+  <data name="Notif_Contract_Title" xml:space="preserve"><value>Plazo de cancelación: {0}</value></data>
+  <data name="Notif_Contract_Body" xml:space="preserve"><value>El último día para cancelar es el {0}.</value></data>
   <data name="Review_PageTitle" xml:space="preserve"><value>Resumen mensual</value></data>
   <data name="Review_Eyebrow" xml:space="preserve"><value>Tu resumen</value></data>
   <data name="Review_Saved" xml:space="preserve"><value>Ahorrado</value></data>
@@ -754,12 +761,15 @@ Reinicia la app.</value></data>
   <data name="Review_Fmt_HintTitle" xml:space="preserve"><value>Tu resumen de {0} está listo</value></data>
   <data name="Review_HintBody" xml:space="preserve"><value>Ahorro, presupuestos y objetivos de un vistazo.</value></data>
   <data name="Review_HintDismiss" xml:space="preserve"><value>Ocultar aviso</value></data>
-  <data name="Onboarding_TitleReviewNotification" xml:space="preserve"><value>Resumen mensual</value></data>
-  <data name="Onboarding_DescReviewNotification" xml:space="preserve"><value>El día 1 de cada mes, una notificación puede recordarte tu resumen. Está desactivada hasta que la actives.</value></data>
-  <data name="Onboarding_Btn_EnableReviewNotification" xml:space="preserve"><value>Activar notificación</value></data>
-  <data name="Onboarding_ReviewNotificationOn" xml:space="preserve"><value>Activada. Puedes desactivarla en Ajustes.</value></data>
+  <data name="Onboarding_TitleReviewNotification" xml:space="preserve"><value>Notificaciones</value></data>
+  <data name="Onboarding_DescReviewNotification" xml:space="preserve"><value>La app puede recordarte cosas. Todo queda desactivado hasta que lo actives.</value></data>
+  <data name="Onboarding_ContractsProLine" xml:space="preserve"><value>Con Pro: recordatorios antes de los plazos de cancelación de tus contratos.</value></data>
   <data name="Stn_Notifications" xml:space="preserve"><value>Notificaciones</value></data>
   <data name="Stn_NotifMonthReviewHint" xml:space="preserve"><value>El día 1 de cada mes</value></data>
+  <data name="Stn_NotifRecurringDue" xml:space="preserve"><value>Movimientos periódicos pendientes</value></data>
+  <data name="Stn_NotifRecurringDueHint" xml:space="preserve"><value>Te recuerda a las 9 h del día de vencimiento los movimientos periódicos con importe variable. «Recordatorio (días antes)» en el movimiento también te avisa con antelación.</value></data>
+  <data name="Stn_NotifContracts" xml:space="preserve"><value>Plazos de cancelación</value></data>
+  <data name="Stn_NotifContractsHint" xml:space="preserve"><value>El día de recordatorio que fijes en el contrato.</value></data>
   <data name="Stn_NotificationsFooter" xml:space="preserve"><value>Las notificaciones se programan en este dispositivo. No se envía nada a ningún servidor.</value></data>
 
   <!-- Frei verfügbar / Budget-Tempo -->

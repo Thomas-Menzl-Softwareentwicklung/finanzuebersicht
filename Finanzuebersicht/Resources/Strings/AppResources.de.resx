@@ -726,6 +726,13 @@ Bitte starte die App neu.</value></data>
   <data name="Notif_MonthReview_Body" xml:space="preserve"><value>Sieh dir an, wie dein letzter Monat gelaufen ist.</value></data>
   <data name="Notif_PermissionDenied" xml:space="preserve"><value>Mitteilungen sind für Finanzübersicht ausgeschaltet. Du kannst sie in den Systemeinstellungen erlauben.</value></data>
   <data name="Notif_Btn_OpenSystemSettings" xml:space="preserve"><value>Systemeinstellungen öffnen</value></data>
+  <data name="Notif_RecurringDue_Title" xml:space="preserve"><value>Betrag eintragen</value></data>
+  <data name="Notif_RecurringSoon_Title" xml:space="preserve"><value>Bald fällig</value></data>
+  <data name="Notif_SoonInDays" xml:space="preserve"><value>{0} in {1} Tagen</value></data>
+  <data name="Notif_SoonTomorrow" xml:space="preserve"><value>{0} morgen</value></data>
+  <data name="Notif_ListMore" xml:space="preserve"><value>{0} und {1} weitere</value></data>
+  <data name="Notif_Contract_Title" xml:space="preserve"><value>Kündigungsfrist: {0}</value></data>
+  <data name="Notif_Contract_Body" xml:space="preserve"><value>Letzter Kündigungstag ist der {0}.</value></data>
   <data name="Review_PageTitle" xml:space="preserve"><value>Monatsrückblick</value></data>
   <data name="Review_Eyebrow" xml:space="preserve"><value>Dein Rückblick</value></data>
   <data name="Review_Saved" xml:space="preserve"><value>Gespart</value></data>
@@ -755,12 +762,15 @@ Bitte starte die App neu.</value></data>
   <data name="Review_Fmt_HintTitle" xml:space="preserve"><value>Dein Rückblick für {0} ist da</value></data>
   <data name="Review_HintBody" xml:space="preserve"><value>Sparquote, Budgets und Sparziele auf einen Blick.</value></data>
   <data name="Review_HintDismiss" xml:space="preserve"><value>Hinweis ausblenden</value></data>
-  <data name="Onboarding_TitleReviewNotification" xml:space="preserve"><value>Monatsrückblick</value></data>
-  <data name="Onboarding_DescReviewNotification" xml:space="preserve"><value>Am 1. jedes Monats kann dich eine Mitteilung an deinen Rückblick erinnern. Sie bleibt aus, bis du sie einschaltest.</value></data>
-  <data name="Onboarding_Btn_EnableReviewNotification" xml:space="preserve"><value>Mitteilung einschalten</value></data>
-  <data name="Onboarding_ReviewNotificationOn" xml:space="preserve"><value>Eingeschaltet. In den Einstellungen kannst du sie wieder ausschalten.</value></data>
+  <data name="Onboarding_TitleReviewNotification" xml:space="preserve"><value>Mitteilungen</value></data>
+  <data name="Onboarding_DescReviewNotification" xml:space="preserve"><value>Die App kann dich erinnern. Alles bleibt aus, bis du es einschaltest.</value></data>
+  <data name="Onboarding_ContractsProLine" xml:space="preserve"><value>Mit Pro: Erinnerung vor Kündigungsfristen deiner Verträge.</value></data>
   <data name="Stn_Notifications" xml:space="preserve"><value>Mitteilungen</value></data>
   <data name="Stn_NotifMonthReviewHint" xml:space="preserve"><value>Am 1. jedes Monats</value></data>
+  <data name="Stn_NotifRecurringDue" xml:space="preserve"><value>Fällige Daueraufträge</value></data>
+  <data name="Stn_NotifRecurringDueHint" xml:space="preserve"><value>Erinnert am Fälligkeitstag um 9 Uhr an Daueraufträge mit variablem Betrag. „Erinnerung (Tage vorher)“ am Dauerauftrag erinnert zusätzlich vorab.</value></data>
+  <data name="Stn_NotifContracts" xml:space="preserve"><value>Kündigungsfristen</value></data>
+  <data name="Stn_NotifContractsHint" xml:space="preserve"><value>Am Erinnerungstag, den du im Vertrag einstellst.</value></data>
   <data name="Stn_NotificationsFooter" xml:space="preserve"><value>Mitteilungen werden auf diesem Gerät geplant. Es wird nichts an einen Server gesendet.</value></data>
 
   <!-- Frei verfügbar / Budget-Tempo -->

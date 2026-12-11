@@ -95,14 +95,41 @@
             </VerticalStackLayout>
 
             <VerticalStackLayout Spacing="12" IsVisible="{Binding ShowReviewNotificationActions}">
-                <Button Text="{loc:Translate Onboarding_Btn_EnableReviewNotification}"
-                        Command="{Binding EnableReviewNotificationCommand}"
-                        IsVisible="{Binding ShowEnableReviewNotification}"
-                        BackgroundColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}"
-                        TextColor="White"
-                        CornerRadius="12"
-                        HeightRequest="48" />
-                <Label Text="{Binding ReviewNotificationStatus}"
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <Label Text="{loc:Translate Review_PageTitle}"
+                           FontSize="16"
+                           VerticalOptions="Center"
+                           TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource TextPrimaryDark}}" />
+                    <Switch Grid.Column="1"
+                            VerticalOptions="Center"
+                            IsToggled="{Binding IsReviewNotificationEnabled}"
+                            SemanticProperties.Description="{loc:Translate Review_PageTitle}" />
+                </Grid>
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" IsVisible="{Binding ShowRecurringDueNotificationSwitch}">
+                    <Label Text="{loc:Translate Stn_NotifRecurringDue}"
+                           FontSize="16"
+                           VerticalOptions="Center"
+                           TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource TextPrimaryDark}}" />
+                    <Switch Grid.Column="1"
+                            VerticalOptions="Center"
+                            IsToggled="{Binding IsRecurringDueNotificationEnabled}"
+                            SemanticProperties.Description="{loc:Translate Stn_NotifRecurringDue}" />
+                </Grid>
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                    <Border Padding="6,2" StrokeThickness="0" StrokeShape="RoundRectangle 5"
+                            VerticalOptions="Center"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}">
+                        <Label Text="PRO" FontSize="10" FontAttributes="Bold" TextColor="White" />
+                    </Border>
+                    <Label Grid.Column="1"
+                           Text="{loc:Translate Onboarding_ContractsProLine}"
+                           FontSize="14"
+                           LineBreakMode="WordWrap"
+                           VerticalOptions="Center"
+                           TextColor="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}" />
+                </Grid>
+                <Label Text="{loc:Translate Notif_PermissionDenied}"
+                       IsVisible="{Binding ShowOpenNotificationSettings}"
                        FontSize="14"
                        HorizontalTextAlignment="Center"
                        LineBreakMode="WordWrap"

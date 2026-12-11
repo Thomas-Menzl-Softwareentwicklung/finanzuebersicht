@@ -158,6 +158,47 @@ public static class RecurringScheduleCalculator
         return false;
     }
 
+    /// <summary>
+    /// Effective dates (after Skip/Shift) of all instances after <see cref="RecurringTransaction.LetzteAusfuehrung"/>
+    /// (or from <see cref="RecurringTransaction.Startdatum"/> when never booked) that fall within
+    /// [<paramref name="from"/>, <paramref name="to"/>]. A skipped instance is dropped, a shifted one counts on its
+    /// new date. Ascending, without duplicates; empty when inactive.
+    /// </summary>
+    public static IReadOnlyList<DateTime> GetOpenOccurrences(RecurringTransaction recurring, DateTime from, DateTime to)
+    {
+        if (!recurring.Aktiv || to.Date < from.Date)
+            return [];
+
+        var result = new SortedSet<DateTime>();
+        var start = recurring.Startdatum.Date;
+        var candidate = recurring.LetzteAusfuehrung.HasValue
+            ? GetNextInstance(recurring, recurring.LetzteAusfuehrung.Value)
+            : start;
+        if (candidate < start)
+            candidate = start;
+
+        // Shifts can move an instance up to a year earlier or later, so look past the window.
+        var limit = to.Date.AddDays(366);
+        while (candidate <= limit)
+        {
+            if (recurring.Enddatum.HasValue && candidate > recurring.Enddatum.Value.Date)
+                break;
+
+            if (TryGetEffectiveDate(recurring, candidate, out var effective)
+                && effective >= from.Date && effective <= to.Date)
+            {
+                result.Add(effective);
+            }
+
+            var next = GetNextInstance(recurring, candidate);
+            if (next <= candidate)
+                break;
+            candidate = next;
+        }
+
+        return result.ToList();
+    }
+
     private static bool TryGetEffectiveDate(
         RecurringTransaction recurring,
         DateTime candidate,

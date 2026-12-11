@@ -121,45 +121,86 @@ public class OnboardingViewModelTests
     }
 
     [Fact]
-    public async Task EnableReviewNotification_WhenAllowed_SchedulesAndShowsConfirmation()
+    public async Task ToggleReview_On_WhenAllowed_Schedules()
     {
         _notifications.RequestPermissionAsync().Returns(true);
         var sut = CreateSut();
         sut.CurrentStep = sut.TotalSteps - 2;
 
-        await sut.EnableReviewNotificationCommand.ExecuteAsync(null);
+        sut.IsReviewNotificationEnabled = true;
+        await sut.ApplyReviewNotificationCommand.ExecutionTask!;
 
         Assert.True(sut.IsReviewNotificationEnabled);
         Assert.Equal("true", _store[SettingsKeys.MonthReviewNotificationEnabled]);
-        Assert.Equal(ResourceKeys.Onboarding_ReviewNotificationOn, sut.ReviewNotificationStatus);
         Assert.False(sut.ShowOpenNotificationSettings);
         await _notifications.Received(1).ScheduleAsync(Arg.Is<LocalNotification>(n => n.Id == MonthReviewNotificationScheduler.NotificationId));
     }
 
     [Fact]
-    public async Task EnableReviewNotification_WhenDenied_ExplainsHowToAllowIt()
+    public async Task ToggleReview_Off_Disables()
+    {
+        _store[SettingsKeys.MonthReviewNotificationEnabled] = "true";
+        var sut = CreateSut();
+
+        sut.IsReviewNotificationEnabled = false;
+        await sut.ApplyReviewNotificationCommand.ExecutionTask!;
+
+        Assert.Equal("false", _store[SettingsKeys.MonthReviewNotificationEnabled]);
+        await _notifications.Received(1).CancelAsync(MonthReviewNotificationScheduler.NotificationId);
+    }
+
+    [Fact]
+    public async Task ToggleReview_WhenDenied_RevertsAndOffersSettings()
     {
         _notifications.RequestPermissionAsync().Returns(false);
         var sut = CreateSut();
         sut.CurrentStep = sut.TotalSteps - 2;
 
-        await sut.EnableReviewNotificationCommand.ExecuteAsync(null);
+        sut.IsReviewNotificationEnabled = true;
+        await sut.ApplyReviewNotificationCommand.ExecutionTask!;
 
         Assert.False(sut.IsReviewNotificationEnabled);
-        Assert.Equal(ResourceKeys.Notif_PermissionDenied, sut.ReviewNotificationStatus);
         Assert.True(sut.ShowOpenNotificationSettings);
     }
 
     [Fact]
-    public void ReviewNotificationStep_ShowsWhenItIsAlreadyOn()
+    public async Task ToggleRecurringDue_On_SavesThroughScheduler()
     {
-        _store[SettingsKeys.MonthReviewNotificationEnabled] = "true";
-
+        _notifications.RequestPermissionAsync().Returns(true);
         var sut = CreateSut();
         sut.CurrentStep = sut.TotalSteps - 2;
 
+        sut.IsRecurringDueNotificationEnabled = true;
+        await sut.ApplyRecurringDueNotificationCommand.ExecutionTask!;
+
+        Assert.True(sut.IsRecurringDueNotificationEnabled);
+        Assert.Equal("true", _store[SettingsKeys.RecurringDueNotificationEnabled]);
+    }
+
+    [Fact]
+    public async Task ToggleRecurringDue_WhenDenied_RevertsAndOffersSettings()
+    {
+        _notifications.RequestPermissionAsync().Returns(false);
+        var sut = CreateSut();
+        sut.CurrentStep = sut.TotalSteps - 2;
+
+        sut.IsRecurringDueNotificationEnabled = true;
+        await sut.ApplyRecurringDueNotificationCommand.ExecutionTask!;
+
+        Assert.False(sut.IsRecurringDueNotificationEnabled);
+        Assert.True(sut.ShowOpenNotificationSettings);
+    }
+
+    [Fact]
+    public void NotificationStep_ShowsStoredSwitches()
+    {
+        _store[SettingsKeys.MonthReviewNotificationEnabled] = "true";
+        _store[SettingsKeys.RecurringDueNotificationEnabled] = "true";
+
+        var sut = CreateSut();
+
         Assert.True(sut.IsReviewNotificationEnabled);
-        Assert.Equal(ResourceKeys.Onboarding_ReviewNotificationOn, sut.ReviewNotificationStatus);
+        Assert.True(sut.IsRecurringDueNotificationEnabled);
     }
 
     private static async Task FinishAsync(OnboardingViewModel sut)
@@ -177,6 +218,9 @@ public class OnboardingViewModelTests
         license.HasPro.Returns(hasPro);
         var loc = Substitute.For<ILocalizationService>();
         loc.GetString(Arg.Any<string>()).Returns(c => c.ArgAt<string>(0));
+        _notifications.GetPendingIdsAsync().Returns(Task.FromResult<IReadOnlyList<string>>([]));
+        var repository = Substitute.For<IRecurringTransactionRepository>();
+        repository.GetRecurringTransactionsAsync().Returns(Task.FromResult(new List<Finanzuebersicht.Models.RecurringTransaction>()));
         return new OnboardingViewModel(
             _coordinator,
             _navigation,
@@ -186,6 +230,8 @@ public class OnboardingViewModelTests
             license,
             _settings,
             _pro,
-            new MonthReviewNotificationScheduler(_notifications, _settings, loc));
+            new MonthReviewNotificationScheduler(_notifications, _settings, loc),
+            new RecurringNotificationScheduler(_notifications, _settings, repository, license,
+                new RecurringNotificationPlanner(loc), Substitute.For<IClock>()));
     }
 }

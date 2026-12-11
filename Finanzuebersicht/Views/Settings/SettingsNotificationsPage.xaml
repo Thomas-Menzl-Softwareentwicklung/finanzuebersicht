@@ -34,6 +34,66 @@
                 </Grid>
             </Border>
 
+            <Border StrokeShape="RoundRectangle 12"
+                    Stroke="{AppThemeBinding Light={StaticResource Separator}, Dark={StaticResource SeparatorDark}}"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource CardBackground}, Dark={StaticResource CardBackgroundDark}}"
+                    Padding="16,12"
+                    IsVisible="{Binding ShowRecurringOptions}">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                        <Label Text="{loc:Translate Stn_NotifRecurringDue}"
+                               FontSize="16"
+                               TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource TextPrimaryDark}}" />
+                        <Label Text="{loc:Translate Stn_NotifRecurringDueHint}"
+                               FontSize="13"
+                               TextColor="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}" />
+                    </VerticalStackLayout>
+                    <Switch Grid.Column="1"
+                            VerticalOptions="Center"
+                            IsToggled="{Binding IsRecurringDueEnabled}"
+                            SemanticProperties.Description="{loc:Translate Stn_NotifRecurringDue}"
+                            SemanticProperties.Hint="{loc:Translate Stn_NotifRecurringDueHint}" />
+                </Grid>
+            </Border>
+            <!-- Kündigungsfristen (Pro): without Pro a hint row opens the Pro overview; the stored switch is kept. -->
+            <Border StrokeShape="RoundRectangle 12"
+                    Stroke="{AppThemeBinding Light={StaticResource Separator}, Dark={StaticResource SeparatorDark}}"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource CardBackground}, Dark={StaticResource CardBackgroundDark}}"
+                    Padding="16,12"
+                    IsVisible="{Binding ShowRecurringOptions}">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                        <HorizontalStackLayout Spacing="8">
+                            <Label Text="{loc:Translate Stn_NotifContracts}"
+                                   FontSize="16"
+                                   VerticalOptions="Center"
+                                   TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource TextPrimaryDark}}" />
+                            <Border Padding="6,2" StrokeThickness="0" StrokeShape="RoundRectangle 5"
+                                    VerticalOptions="Center"
+                                    BackgroundColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}">
+                                <Label Text="PRO" FontSize="10" FontAttributes="Bold" TextColor="White" />
+                            </Border>
+                        </HorizontalStackLayout>
+                        <Label Text="{loc:Translate Stn_NotifContractsHint}"
+                               FontSize="13"
+                               TextColor="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}" />
+                        <Button Text="{loc:Translate Pro_SeeWhatsIncluded}"
+                                IsVisible="{Binding ShowContractsProHint}"
+                                Command="{Binding OpenProOverviewCommand}"
+                                HorizontalOptions="Start"
+                                Padding="0"
+                                FontSize="14"
+                                BackgroundColor="Transparent"
+                                TextColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}" />
+                    </VerticalStackLayout>
+                    <Switch Grid.Column="1"
+                            VerticalOptions="Center"
+                            IsVisible="{Binding ShowContractsSwitch}"
+                            IsToggled="{Binding IsContractsEnabled}"
+                            SemanticProperties.Description="{loc:Translate Stn_NotifContracts}"
+                            SemanticProperties.Hint="{loc:Translate Stn_NotifContractsHint}" />
+                </Grid>
+            </Border>
             <VerticalStackLayout Spacing="6" Padding="16,4" IsVisible="{Binding ShowPermissionHint}">
                 <Label Text="{loc:Translate Notif_PermissionDenied}"
                        FontSize="13"

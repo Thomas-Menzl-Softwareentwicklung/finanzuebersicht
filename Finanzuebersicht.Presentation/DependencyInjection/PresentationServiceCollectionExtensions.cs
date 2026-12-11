@@ -80,6 +80,10 @@ public static class PresentationServiceCollectionExtensions
         services.AddTransient<NotificationSettingsViewModel>();
         services.AddSingleton<Finanzuebersicht.Presentation.Services.Notifications.MonthReviewNotificationScheduler>();
         services.AddSingleton<Finanzuebersicht.Presentation.Services.Notifications.NotificationTapRouter>();
+        services.AddSingleton<Finanzuebersicht.Presentation.Services.Notifications.RecurringNotificationPlanner>();
+        services.AddSingleton<Finanzuebersicht.Presentation.Services.Notifications.RecurringNotificationScheduler>();
+        services.AddSingleton<Finanzuebersicht.Presentation.Services.Notifications.IRecurringNotificationRescheduler>(
+            sp => sp.GetRequiredService<Finanzuebersicht.Presentation.Services.Notifications.RecurringNotificationScheduler>());
 
         return services;
     }
