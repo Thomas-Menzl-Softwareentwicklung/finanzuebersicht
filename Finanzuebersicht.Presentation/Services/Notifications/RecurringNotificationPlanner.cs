@@ -100,7 +100,12 @@ public sealed class RecurringNotificationPlanner(ILocalizationService localizati
     {
         if (order.Contract is not { CancellationReminderDays: > 0 } terms)
             return null;
-        if (ContractDeadlineCalculator.TryCalculate(terms, today) is not { ReminderDate: { } reminder, LastCancellationDay: { } last })
+        if (order.Enddatum is { } end && end.Date < today)
+            return null;
+        if (ContractDeadlineCalculator.TryCalculate(terms, today) is not { ReminderDate: { } reminder, LastCancellationDay: { } last } deadline)
+            return null;
+        // Payments end by the term end: the contract has already been cancelled.
+        if (order.Enddatum is { } paymentsEnd && paymentsEnd.Date <= deadline.TermEnd.Date)
             return null;
         if (reminder.Date < firstDay)
             return null;

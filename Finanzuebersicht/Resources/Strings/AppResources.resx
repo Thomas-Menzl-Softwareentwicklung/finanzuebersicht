@@ -767,8 +767,8 @@ Please restart the app.</value></data>
   <data name="Onboarding_ContractsProLine" xml:space="preserve"><value>With Pro: reminders before your contracts' cancellation deadlines.</value></data>
   <data name="Stn_Notifications" xml:space="preserve"><value>Notifications</value></data>
   <data name="Stn_NotifMonthReviewHint" xml:space="preserve"><value>On the 1st of each month</value></data>
-  <data name="Stn_NotifRecurringDue" xml:space="preserve"><value>Due standing orders</value></data>
-  <data name="Stn_NotifRecurringDueHint" xml:space="preserve"><value>Reminds you at 9 am on the due date about standing orders with a variable amount. "Reminder (days before)" on a standing order also reminds you in advance.</value></data>
+  <data name="Stn_NotifRecurringDue" xml:space="preserve"><value>Recurring transactions due</value></data>
+  <data name="Stn_NotifRecurringDueHint" xml:space="preserve"><value>Reminds you at 9 am on the due date about recurring transactions with a variable amount. "Reminder (days before)" on a recurring transaction also reminds you in advance.</value></data>
   <data name="Stn_NotifContracts" xml:space="preserve"><value>Cancellation deadlines</value></data>
   <data name="Stn_NotifContractsHint" xml:space="preserve"><value>On the reminder day you set in the contract.</value></data>
   <data name="Stn_NotificationsFooter" xml:space="preserve"><value>Notifications stay on this device. Nothing is sent to a server.</value></data>

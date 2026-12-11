@@ -178,6 +178,44 @@ public class NotificationSettingsViewModelTests
         Assert.Equal(ResourceKeys.Sync_RowOff, sut.SummaryText);
     }
 
+    [Fact]
+    public async Task ToggleDue_OffWhileTurningOnIsStillSaving_EndsOff()
+    {
+        var permission = new TaskCompletionSource<bool>();
+        _notifications.RequestPermissionAsync().Returns(permission.Task);
+        var sut = await CreateLoadedAsync();
+
+        sut.IsRecurringDueEnabled = true;
+        var first = sut.ApplyRecurringDueCommand.ExecutionTask!;
+        sut.IsRecurringDueEnabled = false;
+        permission.SetResult(true);
+        await first;
+        while (sut.IsBusy)
+            await Task.Delay(10);
+
+        Assert.False(sut.IsRecurringDueEnabled);
+        Assert.Equal("false", _store[SettingsKeys.RecurringDueNotificationEnabled]);
+    }
+
+    [Fact]
+    public async Task ToggleReview_WhileDueIsStillSaving_IsAppliedAfterwards()
+    {
+        var permission = new TaskCompletionSource<bool>();
+        _notifications.RequestPermissionAsync().Returns(permission.Task);
+        var sut = await CreateLoadedAsync();
+
+        sut.IsRecurringDueEnabled = true;
+        var first = sut.ApplyRecurringDueCommand.ExecutionTask!;
+        sut.IsMonthReviewEnabled = true;
+        permission.SetResult(true);
+        await first;
+        while (sut.IsBusy)
+            await Task.Delay(10);
+
+        Assert.True(sut.IsMonthReviewEnabled);
+        Assert.Equal("true", _store[SettingsKeys.MonthReviewNotificationEnabled]);
+    }
+
     private async Task<NotificationSettingsViewModel> CreateLoadedAsync()
     {
         var settings = InMemorySettings.Create(_store);

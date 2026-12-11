@@ -90,50 +90,64 @@ public partial class NotificationSettingsViewModel(
     }
 
     [RelayCommand]
-    private async Task Apply()
-    {
-        await RunAsync(async () =>
-        {
-            if (IsMonthReviewEnabled)
-            {
-                var enabled = await monthReview.EnableAsync();
-                ShowPermissionHint = !enabled;
-                Silently(() => IsMonthReviewEnabled = enabled);
-            }
-            else
-            {
-                await monthReview.DisableAsync();
-                ShowPermissionHint = false;
-            }
-        });
-    }
+    private Task Apply() => RunAsync(ApplyMonthReviewAsync);
 
     [RelayCommand]
-    private async Task ApplyRecurringDue()
+    private Task ApplyRecurringDue() => recurringNotifications is null ? Task.CompletedTask : RunAsync(ApplyRecurringDueAsync);
+
+    [RelayCommand]
+    private Task ApplyContracts() => recurringNotifications is null ? Task.CompletedTask : RunAsync(ApplyContractsAsync);
+
+    private async Task ApplyMonthReviewAsync()
     {
-        if (recurringNotifications is null)
-            return;
-        await RunAsync(async () =>
+        if (IsMonthReviewEnabled)
         {
-            var wanted = IsRecurringDueEnabled;
-            var enabled = await recurringNotifications.SetDueEnabledAsync(wanted);
-            ShowPermissionHint = wanted && !enabled;
+            var enabled = await monthReview.EnableAsync();
+            ShowPermissionHint = !enabled;
+            Silently(() => IsMonthReviewEnabled = enabled);
+        }
+        else
+        {
+            await monthReview.DisableAsync();
+            ShowPermissionHint = false;
+        }
+    }
+
+    private async Task ApplyRecurringDueAsync()
+    {
+        var wanted = IsRecurringDueEnabled;
+        var enabled = await recurringNotifications!.SetDueEnabledAsync(wanted);
+        ShowPermissionHint = wanted && !enabled;
+        if (IsRecurringDueEnabled == wanted)
             Silently(() => IsRecurringDueEnabled = enabled);
-        });
     }
 
-    [RelayCommand]
-    private async Task ApplyContracts()
+    private async Task ApplyContractsAsync()
     {
-        if (recurringNotifications is null)
-            return;
-        await RunAsync(async () =>
-        {
-            var wanted = IsContractsEnabled;
-            var enabled = await recurringNotifications.SetContractsEnabledAsync(wanted);
-            ShowPermissionHint = wanted && !enabled;
+        var wanted = IsContractsEnabled;
+        var enabled = await recurringNotifications!.SetContractsEnabledAsync(wanted);
+        ShowPermissionHint = wanted && !enabled;
+        if (IsContractsEnabled == wanted)
             Silently(() => IsContractsEnabled = enabled);
-        });
+    }
+
+    /// <summary>
+    /// Toggles made while another switch was saving are skipped by the change handlers (busy);
+    /// apply every switch that no longer matches what is stored.
+    /// </summary>
+    private async Task ReconcileAsync()
+    {
+        for (var round = 0; round < 3; round++)
+        {
+            if (IsMonthReviewEnabled != monthReview.IsEnabled)
+                await ApplyMonthReviewAsync();
+            else if (recurringNotifications is not null && IsRecurringDueEnabled != recurringNotifications.IsDueEnabled)
+                await ApplyRecurringDueAsync();
+            else if (recurringNotifications is not null && IsContractsEnabled != recurringNotifications.IsContractsEnabled)
+                await ApplyContractsAsync();
+            else
+                return;
+        }
     }
 
     [RelayCommand]
@@ -153,6 +167,7 @@ public partial class NotificationSettingsViewModel(
         try
         {
             await action();
+            await ReconcileAsync();
         }
         finally
         {

@@ -163,4 +163,23 @@ public class RecurringNotificationPlannerTests
 
         Assert.Equal(["recurring-due-2026-12-15", "contract-Früh"], result.Select(n => n.Id));
     }
+
+    [Fact]
+    public void Contract_OrderAlreadyEnded_NotPlanned()
+    {
+        var gym = WithContract("Fitness", new DateTime(2027, 2, 28), 14);
+        gym.Enddatum = new DateTime(2026, 11, 30);
+
+        Assert.Empty(_sut.Build([gym], Morning, All));
+    }
+
+    [Fact]
+    public void Contract_OrderEndsByTermEnd_NotPlanned()
+    {
+        // Payments stop at the term end: the contract was already cancelled.
+        var gym = WithContract("Fitness", new DateTime(2027, 2, 28), 14);
+        gym.Enddatum = new DateTime(2027, 2, 28);
+
+        Assert.Empty(_sut.Build([gym], Morning, All));
+    }
 }
