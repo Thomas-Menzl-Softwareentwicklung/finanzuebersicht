@@ -2,6 +2,7 @@ using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Finanzuebersicht.Application.UseCases.Dashboard;
+using Finanzuebersicht.Core.Licensing;
 using Finanzuebersicht.Core.Services;
 using Finanzuebersicht.Navigation;
 using Finanzuebersicht.Presentation.Services;
@@ -10,15 +11,22 @@ using Microsoft.Extensions.Logging;
 
 namespace Finanzuebersicht.ViewModels;
 
-/// <summary>Monthly review page (Free): savings rate, budgets, savings goals and categories vs. the previous month.</summary>
+/// <summary>
+/// Monthly review page (Free): savings rate, budgets, savings goals and categories vs. the previous month.
+/// With Pro it adds "Aufgefallen" (largest expense, price increases, categories above usual); Free sees a locked card.
+/// </summary>
 public partial class MonthReviewViewModel(
     LoadMonthReviewUseCase loadMonthReviewUseCase,
     ILocalizationService localization,
     IClock clock,
+    LoadMonthHighlightsUseCase? loadMonthHighlightsUseCase = null,
+    ILicenseService? license = null,
+    IProOverviewService? proOverview = null,
     ILogger<MonthReviewViewModel>? logger = null,
     CultureInfo? culture = null) : ObservableObject, IApplyQueryAttributes, ILocalizableViewModel, IAutoLoadViewModel
 {
     private MonthReviewData? _data;
+    private MonthHighlights? _highlights;
     private DateTime _month = FirstOfMonth(clock.Today).AddMonths(-1);
 
     private CultureInfo Culture => culture ?? CultureInfo.CurrentCulture;
@@ -36,7 +44,15 @@ public partial class MonthReviewViewModel(
     [ObservableProperty]
     private IReadOnlyList<MonthReviewGoalItem> sparziele = [];
 
+    [ObservableProperty]
+    private IReadOnlyList<MonthHighlightItem> highlights = [];
+
     public System.Windows.Input.ICommand AutoLoadCommand => LoadCommand;
+
+    /// <summary>The "Aufgefallen" card is shown once the month has data (never inside the shared image).</summary>
+    public bool ShowHighlights => HasData && loadMonthHighlightsUseCase is not null;
+    public bool IsHighlightsLocked => !(license?.HasPro ?? false);
+    public bool HasNoHighlights => !IsHighlightsLocked && _highlights is { IsEmpty: true };
 
     public DateTime Month => _month;
     public string MonthTitle => _month.ToString("MMMM yyyy", Culture);
@@ -112,6 +128,7 @@ public partial class MonthReviewViewModel(
             HasData = _data.HasData;
             Kategorien = _data.Kategorien.Select(ToItem).ToList();
             Sparziele = _data.Sparziele.Select(ToItem).ToList();
+            await LoadHighlightsAsync();
         }
         catch (Exception ex)
         {
@@ -120,6 +137,8 @@ public partial class MonthReviewViewModel(
             HasData = false;
             Kategorien = [];
             Sparziele = [];
+            _highlights = null;
+            Highlights = [];
         }
         finally
         {
@@ -127,6 +146,31 @@ public partial class MonthReviewViewModel(
             RaiseAll();
         }
     }
+
+    private async Task LoadHighlightsAsync()
+    {
+        _highlights = null;
+        Highlights = [];
+        if (!HasData || loadMonthHighlightsUseCase is null || IsHighlightsLocked)
+            return;
+
+        try
+        {
+            _highlights = await loadMonthHighlightsUseCase.ExecuteAsync(_month);
+            Highlights = ToItems(_highlights);
+        }
+        catch (Exception ex)
+        {
+            // The Free part of the review stays usable; the card just shows nothing.
+            logger?.LogError(ex, "MonthReviewViewModel: loading highlights for {Month} failed", _month);
+        }
+    }
+
+    [RelayCommand]
+    private Task OpenProOverview() =>
+        proOverview?.ShowAsync(new ProOverviewRequest(
+            ProOverviewSource.Gate, localization.GetString(ResourceKeys.Pro_ReasonReviewHighlights)))
+        ?? Task.CompletedTask;
 
     [RelayCommand]
     private Task PreviousMonth()
@@ -151,8 +195,50 @@ public partial class MonthReviewViewModel(
             Kategorien = _data.Kategorien.Select(ToItem).ToList();
             Sparziele = _data.Sparziele.Select(ToItem).ToList();
         }
+        if (_highlights is not null)
+            Highlights = ToItems(_highlights);
         RaiseAll();
     }
+
+    private List<MonthHighlightItem> ToItems(MonthHighlights highlights)
+    {
+        var items = new List<MonthHighlightItem>();
+        if (highlights.LargestExpense is { } largest)
+        {
+            items.Add(new MonthHighlightItem(
+                "💸",
+                localization.GetString(ResourceKeys.Review_HighlightLargest),
+                largest.Title.Length > 0 ? largest.Title : CategoryName(largest.CategoryName),
+                largest.Amount.ToString("C", Money),
+                $"{CategoryName(largest.CategoryName)} · {largest.Date.ToString("M", Culture)}"));
+        }
+
+        foreach (var price in highlights.PriceIncreases)
+        {
+            items.Add(new MonthHighlightItem(
+                "📈",
+                localization.GetString(ResourceKeys.Review_HighlightPrice),
+                price.Title,
+                $"{price.OldAmount.ToString("C", Money)} → {price.NewAmount.ToString("C", Money)}",
+                localization.GetString(ResourceKeys.Review_Fmt_PriceDetail,
+                    price.Since.ToString("M", Culture), price.YearlyExtra.ToString("C", Money))));
+        }
+
+        foreach (var spike in highlights.CategorySpikes)
+        {
+            items.Add(new MonthHighlightItem(
+                "⚠️",
+                localization.GetString(ResourceKeys.Review_HighlightSpike),
+                $"{spike.CategoryIcon} {CategoryName(spike.CategoryName)}",
+                spike.Amount.ToString("C", Money),
+                localization.GetString(ResourceKeys.Review_Fmt_SpikeDetail, spike.Extra.ToString("C", Money))));
+        }
+
+        return items;
+    }
+
+    private string CategoryName(string name)
+        => string.IsNullOrEmpty(name) ? localization.GetString(ResourceKeys.Btn_UnkategorisiertFilterZero) : name;
 
     private MonthReviewCategoryItem ToItem(MonthReviewCategory category)
     {
@@ -195,7 +281,8 @@ public partial class MonthReviewViewModel(
                      nameof(Gespart), nameof(SavedPositive), nameof(SavedLabel), nameof(SavedAmountText),
                      nameof(SavingsRateText), nameof(IncomeExpensesText), nameof(ComparisonText),
                      nameof(HasBudgets), nameof(BudgetsOverspent), nameof(BudgetsValue), nameof(BudgetsDetail),
-                     nameof(HasGoals), nameof(PreviousMonthText), nameof(NextMonthText), nameof(ShareTitle)
+                     nameof(HasGoals), nameof(PreviousMonthText), nameof(NextMonthText), nameof(ShareTitle),
+                     nameof(ShowHighlights), nameof(IsHighlightsLocked), nameof(HasNoHighlights)
                  })
             OnPropertyChanged(name);
     }
@@ -222,4 +309,11 @@ public sealed record MonthReviewGoalItem(
 {
     /// <summary>False when nothing was saved towards the goal in this month: the amount is hidden instead of showing 0.</summary>
     public bool HasContribution => !string.IsNullOrEmpty(ContributionText);
+}
+
+/// <summary>One row of the "Aufgefallen" card (Pro).</summary>
+public sealed record MonthHighlightItem(string Icon, string Label, string Title, string Value, string Detail)
+{
+    /// <summary>The whole row as one sentence for screen readers.</summary>
+    public string Description => $"{Label}: {Title}, {Value}. {Detail}";
 }

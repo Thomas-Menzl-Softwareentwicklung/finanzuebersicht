@@ -712,6 +712,7 @@ Please restart the app.</value></data>
   <data name="Pro_SyncNote" xml:space="preserve"><value>iCloud Sync is a separate subscription</value></data>
   <data name="Pro_HasPro" xml:space="preserve"><value>You have Pro. Thank you!</value></data>
   <data name="Pro_ReasonFeature" xml:space="preserve"><value>{0} is part of Pro.</value></data>
+  <data name="Pro_ReasonReviewHighlights" xml:space="preserve"><value>“Worth noting” in the monthly review is part of Pro.</value></data>
   <data name="Pro_ReasonLimitAccounts" xml:space="preserve"><value>You are using {0} of {1} accounts in Free.</value></data>
   <data name="Pro_ReasonLimitRecurringTransactions" xml:space="preserve"><value>You are using {0} of {1} recurring transactions in Free.</value></data>
   <data name="Pro_ReasonLimitSparZiele" xml:space="preserve"><value>You are using {0} of {1} savings goals in Free.</value></data>
@@ -751,6 +752,14 @@ Please restart the app.</value></data>
   <data name="Review_GoalReached" xml:space="preserve"><value>Reached</value></data>
   <data name="Review_NoGoals" xml:space="preserve"><value>No savings goals yet</value></data>
   <data name="Review_CategoriesTitle" xml:space="preserve"><value>Where your money went</value></data>
+  <data name="Review_HighlightsTitle" xml:space="preserve"><value>Worth noting</value></data>
+  <data name="Review_HighlightLargest" xml:space="preserve"><value>Largest expense</value></data>
+  <data name="Review_HighlightPrice" xml:space="preserve"><value>Price increased</value></data>
+  <data name="Review_HighlightSpike" xml:space="preserve"><value>More than usual</value></data>
+  <data name="Review_Fmt_PriceDetail" xml:space="preserve"><value>from {0} · +{1} a year</value></data>
+  <data name="Review_Fmt_SpikeDetail" xml:space="preserve"><value>+{0} vs. the 6-month average</value></data>
+  <data name="Review_HighlightsEmpty" xml:space="preserve"><value>Nothing unusual stood out this month.</value></data>
+  <data name="Review_HighlightsLocked" xml:space="preserve"><value>With Pro, you see your largest expense, price increases and categories above usual here.</value></data>
   <data name="Review_CategoryNew" xml:space="preserve"><value>new</value></data>
   <data name="Review_Empty" xml:space="preserve"><value>There are no transactions for this month yet.</value></data>
   <data name="Review_InProgress" xml:space="preserve"><value>This month isn't over yet, figures as of today.</value></data>

@@ -182,6 +182,66 @@
                     </VerticalStackLayout>
                 </VerticalStackLayout>
 
+                <!-- "Aufgefallen" (Pro). Deliberately outside ShareContent: never part of the shared image. -->
+                <Border Style="{StaticResource ReviewCard}" IsVisible="{Binding ShowHighlights}" AutomationId="review.highlights">
+                    <VerticalStackLayout Spacing="12">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <HorizontalStackLayout Spacing="8">
+                                <Label Text="🔒" FontSize="15" VerticalOptions="Center"
+                                       IsVisible="{Binding IsHighlightsLocked}"
+                                       AutomationProperties.IsInAccessibleTree="False" />
+                                <Label Text="{loc:Translate Review_HighlightsTitle}"
+                                       Style="{StaticResource ReviewCardTitle}" VerticalOptions="Center" />
+                            </HorizontalStackLayout>
+                            <Border Grid.Column="1" Padding="6,2" StrokeThickness="0" StrokeShape="RoundRectangle 5"
+                                    VerticalOptions="Center"
+                                    BackgroundColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}">
+                                <Label Text="PRO" FontSize="10" FontAttributes="Bold" TextColor="White" />
+                            </Border>
+                        </Grid>
+
+                        <!-- Free: locked preview without real numbers -->
+                        <VerticalStackLayout Spacing="12" IsVisible="{Binding IsHighlightsLocked}">
+                            <Label Text="{loc:Translate Review_HighlightsLocked}" Style="{StaticResource ReviewCaption}" />
+                            <Button Text="{loc:Translate Pro_SeeWhatsIncluded}"
+                                    Command="{Binding OpenProOverviewCommand}"
+                                    FontSize="15" FontAttributes="Bold"
+                                    CornerRadius="10" Padding="12"
+                                    BackgroundColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}"
+                                    TextColor="White" />
+                        </VerticalStackLayout>
+
+                        <!-- Pro: rows -->
+                        <VerticalStackLayout Spacing="14" BindableLayout.ItemsSource="{Binding Highlights}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="vm:MonthHighlightItem">
+                                    <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="2"
+                                          SemanticProperties.Description="{Binding Description}">
+                                        <Label Grid.RowSpan="3" Text="{Binding Icon}" FontSize="18" VerticalOptions="Start"
+                                               AutomationProperties.IsInAccessibleTree="False" />
+                                        <Label Grid.Column="1" Text="{Binding Label}" Style="{StaticResource ReviewCaption}"
+                                               AutomationProperties.IsInAccessibleTree="False" />
+                                        <Label Grid.Row="1" Grid.Column="1" Text="{Binding Title}" FontSize="14"
+                                               LineBreakMode="TailTruncation"
+                                               AutomationProperties.IsInAccessibleTree="False"
+                                               TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource TextPrimaryDark}}" />
+                                        <Label Grid.Row="1" Grid.Column="2" Text="{Binding Value}" FontSize="14" FontAttributes="Bold"
+                                               HorizontalTextAlignment="End"
+                                               AutomationProperties.IsInAccessibleTree="False"
+                                               TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource TextPrimaryDark}}" />
+                                        <Label Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Text="{Binding Detail}"
+                                               Style="{StaticResource ReviewCaption}"
+                                               AutomationProperties.IsInAccessibleTree="False" />
+                                    </Grid>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+
+                        <Label Text="{loc:Translate Review_HighlightsEmpty}" Style="{StaticResource ReviewCaption}"
+                               IsVisible="{Binding HasNoHighlights}" />
+                    </VerticalStackLayout>
+                </Border>
+
                 <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
                     <Button x:Name="ShareButton"
                             Text="{loc:Translate Review_Btn_Share}"
