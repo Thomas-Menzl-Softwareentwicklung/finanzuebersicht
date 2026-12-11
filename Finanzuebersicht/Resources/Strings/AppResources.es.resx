@@ -389,7 +389,7 @@ Reinicia la app.</value></data>
   <data name="Stn_WidgetShortcutsHint" xml:space="preserve"><value>Hasta cuatro accesos rápidos en el widget de la pantalla de inicio. Las posiciones vacías se ocultan. Al tocar se registra al instante; el botón de editar abre Gasto rápido.</value></data>
   <data name="Stn_WidgetsPrivacyTitle" xml:space="preserve"><value>Pantalla de inicio y bloqueo</value></data>
   <data name="Stn_WidgetsHideOnLockScreen" xml:space="preserve"><value>Ocultar cifras en la pantalla bloqueada</value></data>
-  <data name="Stn_WidgetsHideOnLockScreenHint" xml:space="preserve"><value>Mientras el iPhone está bloqueado, los widgets solo muestran el título y los nombres.</value></data>
+  <data name="Stn_WidgetsHideOnLockScreenHint" xml:space="preserve"><value>Mientras el iPhone está bloqueado, los widgets solo muestran el título y los nombres. Para que funcione, desactiva “Widgets de la pantalla bloqueada” en Ajustes de iOS → “Face ID y código” → “Permitir acceso con el dispositivo bloqueado”.</value></data>
   <data name="Stn_WidgetShortcutSlot" xml:space="preserve"><value>Posición {0}</value></data>
   <data name="Stn_WidgetShortcutTitle" xml:space="preserve"><value>Título</value></data>
   <data name="Stn_WidgetShortcutAmount" xml:space="preserve"><value>Importe</value></data>

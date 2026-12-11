@@ -102,6 +102,7 @@ Stand 10.12.2026. Konzept: „Plan 1.28 und 1.29“ (claude.ai/artifact/WDk1czms
 - Ein Tageseintrag fehlt, der Snapshot ist nicht lesbar oder seine Schema-Version ist unbekannt: Das Widget zeigt „App öffnen“.
 - **Datenschutz:**
   - Alle Zahlen in den Sperrbildschirm-Widgets (Beträge, Prozente, Ringe, Balken, „in 3 Tagen“) bekommen `.privacySensitive()`, wenn die Einstellung an ist. iOS blendet sie dann aus, solange das Gerät gesperrt ist. Überschrift und Name bleiben sichtbar.
+  - Nachtrag 11.12. (TestFlight 1.29.1): iOS schwärzt `.privacySensitive()` nur, wenn in Einstellungen → Face ID & Code → „Bei Sperre Zugriff erlauben“ der Schalter „Sperrbildschirm-Widgets“ aus ist (ab Werk an). Thomas hat entschieden: kein Data-Protection-Entitlement (würde gesperrt alle Widgets der Extension inkl. Schnell-Ausgabe zum Platzhalter machen), stattdessen erklärt der Hinweistext unter dem Schalter die iOS-Einstellung.
   - Für Home-Widgets im StandBy gilt dasselbe (siehe Builder-Spielraum).
 - **Ohne Pro:** Die Widgets zeigen feste Beispielzahlen wie im Entwurf (412 €, Urlaub 68 %) mit „Mit Pro freischalten“. `widgetURL` ist dann `finanzuebersicht://pro`.
 - **Mit Pro:** Ein Tipp öffnet die App ohne bestimmtes Ziel.
