@@ -692,6 +692,7 @@ Reinicia la app.</value></data>
   <data name="Stn_GroupSecurityData" xml:space="preserve"><value>SEGURIDAD Y DATOS</value></data>
   <data name="Stn_GroupHelpInfo" xml:space="preserve"><value>AYUDA E INFORMACIÓN</value></data>
   <data name="Stn_SuggestLanguage" xml:space="preserve"><value>Sugerir un idioma</value></data>
+  <data name="Stn_RateApp" xml:space="preserve"><value>Valorar la app</value></data>
   <data name="Stn_ICloudSync" xml:space="preserve"><value>Sincronización con iCloud</value></data>
   <data name="Stn_ProSection" xml:space="preserve"><value>Finanzübersicht Pro · compra única</value></data>
   <data name="Stn_SyncSection" xml:space="preserve"><value>Sincronización con iCloud · suscripción anual</value></data>

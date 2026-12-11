@@ -1,4 +1,5 @@
 using Finanzuebersicht.Navigation;
+using Finanzuebersicht.Presentation.Services.AppReview;
 using Finanzuebersicht.Resources.Strings;
 using Finanzuebersicht.Services;
 using Finanzuebersicht.ViewModels;
@@ -9,13 +10,36 @@ namespace Finanzuebersicht.Views;
 public partial class MonthReviewPage : BaseContentPage, IQueryAttributable
 {
     private readonly ILogger<MonthReviewPage>? _logger;
+    private readonly AppReviewCoordinator _appReview;
     private bool _sharing;
 
-    public MonthReviewPage(MonthReviewViewModel viewModel, ILogger<MonthReviewPage>? logger = null)
+    public MonthReviewPage(MonthReviewViewModel viewModel, AppReviewCoordinator appReview, ILogger<MonthReviewPage>? logger = null)
     {
         InitializeComponent();
         BindingContext = viewModel;
+        _appReview = appReview;
         _logger = logger;
+    }
+
+    protected override async void OnDisappearing()
+    {
+        base.OnDisappearing();
+        if (!_appReview.IsAvailable || BindingContext is not MonthReviewViewModel { HasData: true })
+            return;
+
+        try
+        {
+            // Ask only when the user is back on the dashboard and has not started anything else.
+            await Task.Delay(TimeSpan.FromSeconds(1.5));
+            if (Shell.Current is { CurrentPage: DashboardPage } shell
+                && shell.Navigation.ModalStack.Count == 0
+                && Microsoft.Maui.Controls.Application.Current is App { AppLockCanAccessContent: true })
+                await _appReview.TryRequestAsync();
+        }
+        catch (Exception ex)
+        {
+            _logger?.LogWarning(ex, "MonthReviewPage: rating request failed");
+        }
     }
 
     public void ApplyQueryAttributes(IDictionary<string, object> query)

@@ -2,6 +2,8 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Finanzuebersicht.Navigation;
 using Finanzuebersicht.Presentation.Services;
+using Finanzuebersicht.Presentation.Services.AppReview;
+using Microsoft.Extensions.Logging;
 
 namespace Finanzuebersicht.ViewModels;
 
@@ -14,7 +16,9 @@ public partial class SettingsViewModel(
     QuickExpenseWidgetPresetsViewModel widgetPresets,
     AppLockViewModel appLock,
     INavigationService navigationService,
-    NotificationSettingsViewModel? notifications = null) : ObservableObject
+    NotificationSettingsViewModel? notifications = null,
+    AppReviewCoordinator? appReview = null,
+    ILogger<SettingsViewModel>? logger = null) : ObservableObject
 {
     public AppearanceViewModel Appearance { get; } = appearance;
     public StorageViewModel Storage { get; } = storage;
@@ -24,6 +28,25 @@ public partial class SettingsViewModel(
     public QuickExpenseWidgetPresetsViewModel WidgetPresets { get; } = widgetPresets;
     public AppLockViewModel AppLock { get; } = appLock;
     public NotificationSettingsViewModel? Notifications { get; } = notifications;
+
+    /// <summary>App Store builds only.</summary>
+    public bool CanRateApp => appReview?.IsAvailable == true;
+
+    [RelayCommand]
+    private async Task RateApp()
+    {
+        if (appReview is null)
+            return;
+
+        try
+        {
+            await appReview.OpenReviewPageAsync();
+        }
+        catch (Exception ex)
+        {
+            logger?.LogWarning(ex, "Opening the App Store review page failed");
+        }
+    }
 
     [RelayCommand]
     private Task ShowOnboardingAgain()

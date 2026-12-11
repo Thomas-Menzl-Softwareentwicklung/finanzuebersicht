@@ -141,6 +141,13 @@ namespace Finanzuebersicht.Core.Services
         /// <summary>Month (yyyy-MM) whose dashboard review hint the user dismissed.</summary>
         public const string MonthReviewHintDismissedMonth = "MonthReviewHintDismissedMonth";
 
+        // App-Store-Bewertung
+        /// <summary>Date (yyyy-MM-dd) from which the waiting period for the rating request counts.</summary>
+        public const string AppReviewFirstUse = "AppReview.FirstUse";
+
+        /// <summary>Date (yyyy-MM-dd) of the last rating request or user-initiated rating.</summary>
+        public const string AppReviewLastRequest = "AppReview.LastRequest";
+
         // Licensing stubs (Store builds until StoreKit is wired)
         /// <summary>Stub: Pro unlocked (true/false). Ignored for Direct builds.</summary>
         public const string LicenseStubHasPro = "License.Stub.HasPro";

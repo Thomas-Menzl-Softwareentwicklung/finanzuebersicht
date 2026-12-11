@@ -293,6 +293,8 @@ public partial class App : global::Microsoft.Maui.Controls.Application
 				await DetectPriceChangesAsync();
 				await RefreshWidgetSnapshotAsync();
 				await SyncLocalNotificationsAsync();
+				IPlatformApplication.Current?.Services
+					.GetService<Finanzuebersicht.Presentation.Services.AppReview.AppReviewCoordinator>()?.TrackFirstUse();
 			}
 		}
 		catch (Exception ex)

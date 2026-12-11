@@ -1,5 +1,6 @@
 using Finanzuebersicht.Navigation;
 using Finanzuebersicht.Presentation.Services;
+using Finanzuebersicht.Presentation.Services.AppReview;
 using Finanzuebersicht.ViewModels;
 
 namespace Finanzuebersicht.Tests.ViewModels.Settings;
@@ -28,6 +29,20 @@ public class SettingsViewModelTests
         await command.ExecuteAsync(null);
 
         await navigation.Received(1).GoToAsync(route, null);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void CanRateApp_FollowsStoreAvailability(bool available)
+    {
+        var service = Substitute.For<IAppReviewService>();
+        service.IsAvailable.Returns(available);
+        var coordinator = new AppReviewCoordinator(service, Substitute.For<ISettingsService>(), new InMemoryFinanceStore(), new FixedClock(DateTime.Today));
+
+        var sut = new SettingsViewModel(null!, null!, null!, null!, null!, null!, null!, Substitute.For<INavigationService>(), appReview: coordinator);
+
+        Assert.Equal(available, sut.CanRateApp);
     }
 
     [Fact]
