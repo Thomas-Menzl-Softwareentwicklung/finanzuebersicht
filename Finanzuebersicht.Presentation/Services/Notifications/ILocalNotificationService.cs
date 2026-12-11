@@ -18,6 +18,9 @@ public interface ILocalNotificationService
     /// <summary>Removes the pending (and delivered) notification with this id.</summary>
     Task CancelAsync(string id);
 
+    /// <summary>Ids of all notifications this app has scheduled and the system has not delivered yet.</summary>
+    Task<IReadOnlyList<string>> GetPendingIdsAsync();
+
     /// <summary>Opens the system settings for this app's notifications.</summary>
     Task OpenSystemSettingsAsync();
 }

@@ -7,5 +7,7 @@ public sealed class UnavailableLocalNotificationService : ILocalNotificationServ
     public Task<bool> RequestPermissionAsync() => Task.FromResult(false);
     public Task ScheduleAsync(LocalNotification notification) => Task.CompletedTask;
     public Task CancelAsync(string id) => Task.CompletedTask;
+    public Task<IReadOnlyList<string>> GetPendingIdsAsync() => Task.FromResult<IReadOnlyList<string>>([]);
+
     public Task OpenSystemSettingsAsync() => Task.CompletedTask;
 }

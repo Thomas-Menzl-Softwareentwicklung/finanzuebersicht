@@ -58,6 +58,12 @@ public sealed class AppleLocalNotificationService : ILocalNotificationService
         return Task.CompletedTask;
     }
 
+    public async Task<IReadOnlyList<string>> GetPendingIdsAsync()
+    {
+        var requests = await Center.GetPendingNotificationRequestsAsync();
+        return requests.Select(r => r.Identifier).ToList();
+    }
+
     public Task OpenSystemSettingsAsync()
     {
         var target = OperatingSystem.IsIOSVersionAtLeast(16) || OperatingSystem.IsMacCatalystVersionAtLeast(16)

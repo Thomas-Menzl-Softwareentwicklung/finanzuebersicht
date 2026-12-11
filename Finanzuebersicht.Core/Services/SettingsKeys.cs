@@ -133,6 +133,10 @@ namespace Finanzuebersicht.Core.Services
         // Monatsrückblick und Mitteilungen
         /// <summary>Whether the local "monthly review" notification on the 1st is on (true/false). Default off.</summary>
         public const string MonthReviewNotificationEnabled = "MonthReviewNotificationEnabled";
+        /// <summary>1.29: "Betrag eintragen" / "Bald fällig" notifications for standing orders. Device-local, off by default.</summary>
+        public const string RecurringDueNotificationEnabled = "RecurringDueNotificationEnabled";
+        /// <summary>1.29 (Pro): cancellation reminders for contracts. Kept when Pro lapses. Device-local, off by default.</summary>
+        public const string ContractNotificationEnabled = "ContractNotificationEnabled";
 
         /// <summary>Month (yyyy-MM) whose dashboard review hint the user dismissed.</summary>
         public const string MonthReviewHintDismissedMonth = "MonthReviewHintDismissedMonth";
