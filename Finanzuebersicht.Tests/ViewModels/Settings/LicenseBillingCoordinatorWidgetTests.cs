@@ -1,5 +1,6 @@
 using Finanzuebersicht.Core.Licensing;
 using Finanzuebersicht.Presentation.Services;
+using Finanzuebersicht.Presentation.Services.Notifications;
 using Finanzuebersicht.Presentation.Services.Widgets;
 using Finanzuebersicht.ViewModels;
 
@@ -10,6 +11,7 @@ public class LicenseBillingCoordinatorWidgetTests
 {
     private readonly IStoreBillingService _billing = Substitute.For<IStoreBillingService>();
     private readonly IWidgetSnapshotRefresher _refresher = Substitute.For<IWidgetSnapshotRefresher>();
+    private readonly IRecurringNotificationRescheduler _notifications = Substitute.For<IRecurringNotificationRescheduler>();
 
     private LicenseBillingCoordinator Create()
     {
@@ -24,7 +26,8 @@ public class LicenseBillingCoordinatorWidgetTests
             Substitute.For<IDialogService>(),
             Substitute.For<IFeedbackService>(),
             loc,
-            _refresher);
+            _refresher,
+            _notifications);
     }
 
     [Fact]
@@ -36,6 +39,7 @@ public class LicenseBillingCoordinatorWidgetTests
         await Create().PurchaseProductAsync(LicenseProductIds.Pro, "ok", () => busy, b => busy = b, () => Task.CompletedTask);
 
         _refresher.Received(1).RequestRefresh();
+        _notifications.Received(1).RequestReschedule();
     }
 
     [Fact]
@@ -47,5 +51,6 @@ public class LicenseBillingCoordinatorWidgetTests
         await Create().RestorePurchasesAsync(() => busy, b => busy = b, () => Task.CompletedTask);
 
         _refresher.Received(1).RequestRefresh();
+        _notifications.Received(1).RequestReschedule();
     }
 }

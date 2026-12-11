@@ -765,8 +765,6 @@ Bitte starte die App neu.</value></data>
   <data name="Onboarding_TitleReviewNotification" xml:space="preserve"><value>Mitteilungen</value></data>
   <data name="Onboarding_DescReviewNotification" xml:space="preserve"><value>Die App kann dich erinnern. Alles bleibt aus, bis du es einschaltest.</value></data>
   <data name="Onboarding_ContractsProLine" xml:space="preserve"><value>Mit Pro: Erinnerung vor Kündigungsfristen deiner Verträge.</value></data>
-  <data name="Onboarding_Btn_EnableReviewNotification" xml:space="preserve"><value>Mitteilung einschalten</value></data>
-  <data name="Onboarding_ReviewNotificationOn" xml:space="preserve"><value>Eingeschaltet. In den Einstellungen kannst du sie wieder ausschalten.</value></data>
   <data name="Stn_Notifications" xml:space="preserve"><value>Mitteilungen</value></data>
   <data name="Stn_NotifMonthReviewHint" xml:space="preserve"><value>Am 1. jedes Monats</value></data>
   <data name="Stn_NotifRecurringDue" xml:space="preserve"><value>Fällige Daueraufträge</value></data>

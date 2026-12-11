@@ -764,8 +764,6 @@ Reinicia la app.</value></data>
   <data name="Onboarding_TitleReviewNotification" xml:space="preserve"><value>Notificaciones</value></data>
   <data name="Onboarding_DescReviewNotification" xml:space="preserve"><value>La app puede recordarte cosas. Todo queda desactivado hasta que lo actives.</value></data>
   <data name="Onboarding_ContractsProLine" xml:space="preserve"><value>Con Pro: recordatorios antes de los plazos de cancelación de tus contratos.</value></data>
-  <data name="Onboarding_Btn_EnableReviewNotification" xml:space="preserve"><value>Activar notificación</value></data>
-  <data name="Onboarding_ReviewNotificationOn" xml:space="preserve"><value>Activada. Puedes desactivarla en Ajustes.</value></data>
   <data name="Stn_Notifications" xml:space="preserve"><value>Notificaciones</value></data>
   <data name="Stn_NotifMonthReviewHint" xml:space="preserve"><value>El día 1 de cada mes</value></data>
   <data name="Stn_NotifRecurringDue" xml:space="preserve"><value>Órdenes permanentes pendientes</value></data>

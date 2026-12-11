@@ -30,6 +30,7 @@ public partial class App : global::Microsoft.Maui.Controls.Application
 	private readonly Finanzuebersicht.Core.AppLock.IAppLockCoordinator _appLockCoordinator;
 	private readonly IQuickExpenseWidgetPresetStore? _quickExpenseWidgetPresetStore;
 	private readonly Finanzuebersicht.Presentation.Services.Widgets.IWidgetSnapshotRefresher? _widgetSnapshotRefresher;
+	private readonly Finanzuebersicht.Presentation.Services.Notifications.RecurringNotificationScheduler? _recurringNotifications;
 	private readonly SeedScreenshotDemoDataUseCase _seedScreenshotDemoDataUseCase;
 	private readonly StartCloudSyncUseCase _startCloudSyncUseCase;
 	private readonly DetectPriceChangesUseCase _detectPriceChangesUseCase;
@@ -70,12 +71,17 @@ public partial class App : global::Microsoft.Maui.Controls.Application
 		Finanzuebersicht.Core.AppLock.IAppLockCoordinator appLockCoordinator,
 		IQuickExpenseWidgetPresetStore? quickExpenseWidgetPresetStore = null,
 		Finanzuebersicht.Presentation.Services.Widgets.IWidgetSnapshotRefresher? widgetSnapshotRefresher = null,
+		Finanzuebersicht.Presentation.Services.Notifications.RecurringNotificationScheduler? recurringNotifications = null,
 		ILogger<App>? logger = null)
 	{
 		_appEvents = appEvents;
 		_widgetSnapshotRefresher = ScreenshotDemoBootstrap.IsActive() ? null : widgetSnapshotRefresher;
+		// Demo mode (store screenshots) never plans notifications.
+		_recurringNotifications = ScreenshotDemoBootstrap.IsActive() ? null : recurringNotifications;
 		_appEvents.DataChanged += RequestWidgetSnapshotRefresh;
 		_appEvents.LanguageChanged += RequestWidgetSnapshotRefresh;
+		_appEvents.DataChanged += RequestNotificationReschedule;
+		_appEvents.LanguageChanged += RequestNotificationReschedule;
 		_appEvents.CurrencyChanged += RequestWidgetSnapshotRefresh;
 		_appLockLifecycleBridge = appLockLifecycleBridge;
 		_appLockCoordinator = appLockCoordinator;
@@ -197,6 +203,7 @@ public partial class App : global::Microsoft.Maui.Controls.Application
 				await RunCloudSyncIfEnabledAsync();
 				await DetectPriceChangesAsync();
 				await RefreshWidgetSnapshotAsync();
+				await SyncLocalNotificationsAsync();
 			}
 			catch (Exception ex)
 			{
@@ -416,6 +423,8 @@ public partial class App : global::Microsoft.Maui.Controls.Application
 
 	private void RequestWidgetSnapshotRefresh() => _widgetSnapshotRefresher?.RequestRefresh();
 
+	private void RequestNotificationReschedule() => _recurringNotifications?.RequestReschedule();
+
 	private async Task RefreshWidgetSnapshotAsync()
 	{
 		if (_widgetSnapshotRefresher is null)
@@ -446,12 +455,17 @@ public partial class App : global::Microsoft.Maui.Controls.Application
 		await MainThread.InvokeOnMainThreadAsync(() => router.HandleAsync(data, delivered));
 	}
 
-	/// <summary>Re-plans local notifications with the current language, or cancels them when off. Never prompts.</summary>
-	private static async Task SyncLocalNotificationsAsync()
+	/// <summary>
+	/// Re-plans local notifications with the current language and data, or cancels them when off. Never prompts.
+	/// Runs after auto-booking and sync, so already booked standing orders are not reminded.
+	/// </summary>
+	private async Task SyncLocalNotificationsAsync()
 	{
 		var scheduler = IPlatformApplication.Current?.Services.GetService<Finanzuebersicht.Presentation.Services.Notifications.MonthReviewNotificationScheduler>();
 		if (scheduler is not null)
 			await scheduler.SyncAsync();
+		if (_recurringNotifications is not null)
+			await _recurringNotifications.RescheduleNowAsync();
 	}
 
 	/// <summary>Preiserkennung (1.29) nach dem Sync, damit sie auf dem Stand der anderen Geräte rechnet.</summary>

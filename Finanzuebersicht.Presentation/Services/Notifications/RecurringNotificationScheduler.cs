@@ -4,6 +4,12 @@ using Microsoft.Extensions.Logging;
 
 namespace Finanzuebersicht.Presentation.Services.Notifications;
 
+/// <summary>Asks for a debounced re-plan of the standing-order notifications (e.g. after a Pro purchase).</summary>
+public interface IRecurringNotificationRescheduler
+{
+    void RequestReschedule();
+}
+
 /// <summary>
 /// Switches and re-planning for the standing-order notifications (1.29): "enter the amount" / "due soon" (Free)
 /// and cancellation reminders (Pro). Both off by default. Re-planning replaces every notification with one of
@@ -17,7 +23,7 @@ public sealed class RecurringNotificationScheduler(
     RecurringNotificationPlanner planner,
     IClock clock,
     ILogger<RecurringNotificationScheduler>? logger = null,
-    TimeSpan? debounce = null)
+    TimeSpan? debounce = null) : IRecurringNotificationRescheduler
 {
     /// <summary>iOS keeps at most 64 pending notifications per app; stay below and leave one for the month review.</summary>
     public const int MaxTotal = 60;

@@ -767,8 +767,6 @@ public static class ResourceKeys
     public const string Onboarding_TitleReviewNotification = nameof(Onboarding_TitleReviewNotification);
     public const string Onboarding_DescReviewNotification = nameof(Onboarding_DescReviewNotification);
     public const string Onboarding_ContractsProLine = nameof(Onboarding_ContractsProLine);
-    public const string Onboarding_Btn_EnableReviewNotification = nameof(Onboarding_Btn_EnableReviewNotification);
-    public const string Onboarding_ReviewNotificationOn = nameof(Onboarding_ReviewNotificationOn);
     public const string Stn_Notifications = nameof(Stn_Notifications);
     public const string Stn_NotifMonthReviewHint = nameof(Stn_NotifMonthReviewHint);
     public const string Stn_NotifRecurringDue = nameof(Stn_NotifRecurringDue);
