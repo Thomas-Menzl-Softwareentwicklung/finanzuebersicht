@@ -70,7 +70,7 @@ public class DetectPriceChangesUseCase(
 
             var bookings = await LoadBookingsAsync(today, PriceChangeDetector.LookbackMonthsFor(recurring));
             if (!await TryApplyAsync(recurring, bookings, today, cancellationToken) && rewound)
-                await SaveAsync(recurring, cancellationToken);
+                await recurringTransactionRepository.SaveRecurringTransactionAsync(recurring);
         }
         catch (OperationCanceledException)
         {
@@ -99,7 +99,12 @@ public class DetectPriceChangesUseCase(
             if (result.NewEntries.Count > 0)
                 recurring.PriceHistory = recurring.PriceHistory.Concat(result.NewEntries).OrderBy(p => p.ValidFrom).ToList();
             recurring.PriceCheckedUntil = result.CheckedUntil;
-            await SaveAsync(recurring, cancellationToken);
+            if (result.NewEntries.Count > 0)
+                await SaveAsync(recurring, cancellationToken);
+            else
+                // Only the watermark moved. Without a new UpdatedAt this copy never wins over an edit made on
+                // another device; the other devices move their own watermark.
+                await recurringTransactionRepository.SaveRecurringTransactionAsync(recurring);
             return true;
         }
         catch (OperationCanceledException)

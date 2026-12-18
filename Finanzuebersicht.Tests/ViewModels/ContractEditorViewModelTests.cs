@@ -201,4 +201,34 @@ public class ContractEditorViewModelTests
         Assert.Null(ex);
         Assert.Equal(string.Empty, sut.DeadlineText);
     }
+
+    [Fact]
+    public void RemindersOff_NoPromiseButHint()
+    {
+        var sut = CreateSut();
+        sut.Load(Sample(), new DateTime(2026, 1, 1), canEdit: true);
+        Assert.Contains(ResourceKeys.Lbl_VertragErinnerungAm, sut.DeadlineText);
+        Assert.False(sut.ShowReminderOffHint);
+
+        sut.RemindersActive = false;
+
+        Assert.Contains(ResourceKeys.Lbl_VertragLetzterTag, sut.DeadlineText);
+        Assert.DoesNotContain(ResourceKeys.Lbl_VertragErinnerungAm, sut.DeadlineText);
+        Assert.True(sut.ShowReminderOffHint);
+
+        sut.SelectedReminder = sut.ReminderOptions.Single(o => o.Days == 0);
+        Assert.False(sut.ShowReminderOffHint);
+    }
+
+    [Fact]
+    public void RemindersOff_ReadOnlyWithoutPro_NoPromiseAndNoHint()
+    {
+        var sut = CreateSut();
+        sut.Load(Sample(), new DateTime(2026, 1, 1), canEdit: false);
+
+        sut.RemindersActive = false;
+
+        Assert.DoesNotContain(ResourceKeys.Lbl_VertragErinnerungAm, sut.DeadlineText);
+        Assert.False(sut.ShowReminderOffHint);
+    }
 }

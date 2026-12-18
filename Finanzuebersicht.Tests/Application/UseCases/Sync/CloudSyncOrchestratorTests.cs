@@ -702,6 +702,104 @@ public class CloudSyncOrchestratorTests
         await accountRepository.DidNotReceive().SaveAccountAsync(Arg.Any<Account>());
     }
 
+    [Fact]
+    public async Task SyncNow_ReportsWhetherLocalDataIsCurrent()
+    {
+        var ok = CreateSut(new FakeCloudSyncTransport(), CreateEnabledMetadataStore());
+        Assert.True(await ok.SyncNowAsync());
+
+        var offline = CreateSut(new FakeCloudSyncTransport { FetchChangesException = new IOException("offline") }, CreateEnabledMetadataStore());
+        Assert.False(await offline.SyncNowAsync());
+
+        var off = Substitute.For<ISyncMetadataStore>();
+        off.GetAsync().Returns(new SyncMetadata { SyncEnabled = false });
+        Assert.True(await CreateSut(new FakeCloudSyncTransport(), off).SyncNowAsync());
+
+        Assert.False(await CreateSut(new FakeCloudSyncTransport(), CreatePausedMetadataStore()).SyncNowAsync());
+    }
+
+    [Fact]
+    public async Task NotifyLocalDelete_WhilePausedForNewerSchema_StoresTombstoneWithoutSending()
+    {
+        var transport = new FakeCloudSyncTransport();
+        var tombstoneStore = Substitute.For<ISyncTombstoneStore>();
+        var sut = CreateSut(transport, CreatePausedMetadataStore(), tombstoneStore: tombstoneStore);
+
+        await sut.NotifyLocalDeleteAsync(SyncEntityType.Transaction, "tx-1");
+
+        await tombstoneStore.Received(1).UpsertAsync(Arg.Is<SyncTombstone>(t => t.Id == "tx-1"));
+        Assert.Empty(transport.EnqueuedDeletes);
+    }
+
+    [Fact]
+    public async Task NotifyLocalDelete_WhenSyncIsOff_StoresNothing()
+    {
+        var tombstoneStore = Substitute.For<ISyncTombstoneStore>();
+        var off = Substitute.For<ISyncMetadataStore>();
+        off.GetAsync().Returns(new SyncMetadata { SyncEnabled = false });
+
+        await CreateSut(new FakeCloudSyncTransport(), off, tombstoneStore: tombstoneStore)
+            .NotifyLocalDeleteAsync(SyncEntityType.Transaction, "tx-1");
+
+        await tombstoneStore.DidNotReceive().UpsertAsync(Arg.Any<SyncTombstone>());
+    }
+
+    [Fact]
+    public async Task StartIfEnabled_SendsDeletionsMadeSinceLastSync_ButNotForRestoredEntities()
+    {
+        var lastSync = new DateTime(2026, 12, 1, 0, 0, 0, DateTimeKind.Utc);
+        var metadataStore = Substitute.For<ISyncMetadataStore>();
+        metadataStore.GetAsync().Returns(new SyncMetadata
+        {
+            SyncEnabled = true, LastSyncUtc = lastSync,
+            SchemaVersionSeen = CloudSyncSchema.CurrentVersion, AppSchemaVersion = CloudSyncSchema.CurrentVersion
+        });
+        var accounts = Substitute.For<IAccountRepository>();
+        accounts.GetAccountsAsync().Returns([new Account { Id = "restored", Name = "Giro", UpdatedAt = lastSync }]);
+        var tombstones = Substitute.For<ISyncTombstoneStore>();
+        tombstones.GetAllAsync().Returns(
+        [
+            new SyncTombstone { EntityType = SyncEntityType.Account, Id = "old", DeletedAt = lastSync.AddDays(-1) },
+            new SyncTombstone { EntityType = SyncEntityType.Account, Id = "paused", DeletedAt = lastSync.AddDays(1) },
+            new SyncTombstone { EntityType = SyncEntityType.Account, Id = "restored", DeletedAt = lastSync.AddDays(1) }
+        ]);
+        var transport = new FakeCloudSyncTransport();
+
+        await CreateSut(transport, metadataStore, accounts, tombstoneStore: tombstones).StartIfEnabledAsync();
+
+        Assert.Equal((SyncEntityType.Account, "paused", lastSync.AddDays(1)), Assert.Single(transport.EnqueuedDeletes));
+    }
+
+    [Theory]
+    [InlineData(1, false)]
+    [InlineData(3, true)]
+    public async Task ApplyRemote_LocallyDeletedEntity_ComesBackOnlyWhenRemoteIsNewer(int remoteDay, bool expectSaved)
+    {
+        var accounts = Substitute.For<IAccountRepository>();
+        accounts.GetAccountsAsync().Returns([]);
+        var tombstones = Substitute.For<ISyncTombstoneStore>();
+        tombstones.GetAllAsync().Returns(
+            [new SyncTombstone { EntityType = SyncEntityType.Account, Id = "acc-1", DeletedAt = new DateTime(2026, 1, 2, 0, 0, 0, DateTimeKind.Utc) }]);
+        var transport = new FakeCloudSyncTransport();
+        var sut = CreateSut(transport, CreateEnabledMetadataStore(), accounts, tombstoneStore: tombstones);
+
+        await sut.StartIfEnabledAsync();
+        transport.RaiseRecordsChanged([CreateAccountRecord("acc-1", "Remote", new DateTime(2026, 1, remoteDay, 0, 0, 0, DateTimeKind.Utc))]);
+        await sut.WaitForLastApplyForTestsAsync();
+
+        await accounts.Received(expectSaved ? 1 : 0).SaveAccountAsync(Arg.Any<Account>());
+    }
+
+    private static ISyncMetadataStore CreatePausedMetadataStore()
+    {
+        var store = Substitute.For<ISyncMetadataStore>();
+        store.GetAsync().Returns(new SyncMetadata
+        {
+            SyncEnabled = true, SchemaVersionSeen = CloudSyncSchema.CurrentVersion + 1, AppSchemaVersion = CloudSyncSchema.CurrentVersion
+        });
+        return store;
+    }
+
     private static CloudSyncRecordDto CreateAccountRecord(string id, string name, DateTime updatedAt, string? systemKey = null)
     {
         var account = new Account { Id = id, Name = name, UpdatedAt = updatedAt, SystemKey = systemKey };

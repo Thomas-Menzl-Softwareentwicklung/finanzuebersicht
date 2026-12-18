@@ -1,3 +1,4 @@
+using Finanzuebersicht.Presentation.Services.Notifications;
 using Finanzuebersicht.Tests.TestHelpers;
 using Finanzuebersicht.Resources.Strings;
 using Finanzuebersicht.Application.UseCases.RecurringTransactions;
@@ -87,7 +88,9 @@ public class RecurringTransactionDetailViewModelTests
         IRecurringTransactionRepository Repo,
         IDialogService Dialogs,
         Finanzuebersicht.Presentation.Services.IProOverviewService Pro,
-        Finanzuebersicht.Core.Licensing.ILicenseService License);
+        Finanzuebersicht.Core.Licensing.ILicenseService License,
+        ILocalNotificationService Notifications,
+        IAppEvents Events);
 
     private static ContractHarness CreateContractSut(bool hasPro)
     {
@@ -111,6 +114,12 @@ public class RecurringTransactionDetailViewModelTests
             call.ArgAt<string>(0) + " " + string.Join(" ", call.ArgAt<object[]>(1)));
         var dialogs = Substitute.For<IDialogService>();
         var pro = Substitute.For<Finanzuebersicht.Presentation.Services.IProOverviewService>();
+        var notifications = Substitute.For<ILocalNotificationService>();
+        notifications.GetPendingIdsAsync().Returns((IReadOnlyList<string>)[]);
+        var clock = new FixedClock(new DateTime(2026, 12, 10));
+        var scheduler = new RecurringNotificationScheduler(
+            notifications, InMemorySettings.Create(new Dictionary<string, string>()), repo, license, new RecurringNotificationPlanner(loc), clock);
+        var events = Substitute.For<IAppEvents>();
         var sut = new RecurringTransactionDetailViewModel(
             new SaveRecurringTransactionDetailUseCase(repo, Substitute.For<IRecurringGenerationService>(), accountRepository, license),
             new LoadRecurringTransactionDetailDataUseCase(categoryRepository, accountRepository),
@@ -121,11 +130,12 @@ public class RecurringTransactionDetailViewModelTests
             dialogs,
             loc,
             Substitute.For<IFeedbackService>(),
-            Substitute.For<IAppEvents>(),
-            clock: new FixedClock(new DateTime(2026, 12, 10)),
+            events,
+            clock: clock,
             proOverview: pro,
-            licenseService: license);
-        return new ContractHarness(sut, repo, dialogs, pro, license);
+            licenseService: license,
+            recurringNotifications: scheduler);
+        return new ContractHarness(sut, repo, dialogs, pro, license, notifications, events);
     }
 
     private static RecurringTransaction FitnessWithContract() => new()
@@ -335,5 +345,79 @@ public class RecurringTransactionDetailViewModelTests
         public DateTime Now => today;
         public DateTime Today => today.Date;
         public DateTime UtcNow => today.ToUniversalTime();
+    }
+
+    [Fact]
+    public async Task Contract_RemindersSwitchedOff_HintTurnsThemOn()
+    {
+        var h = CreateContractSut(hasPro: true);
+        h.Sut.RecurringTransaction = FitnessWithContract();
+        await h.Sut.LoadKategorienCommand.ExecuteAsync(null);
+        Assert.True(h.Sut.Contract.ShowReminderOffHint);
+
+        h.Notifications.RequestPermissionAsync().Returns(true);
+        h.Notifications.GetPermissionAsync().Returns(LocalNotificationPermission.Authorized);
+        await h.Sut.EnableContractRemindersCommand.ExecuteAsync(null);
+
+        Assert.False(h.Sut.Contract.ShowReminderOffHint);
+        Assert.Contains(ResourceKeys.Lbl_VertragErinnerungAm, h.Sut.Contract.DeadlineText);
+        await h.Dialogs.DidNotReceive().ShowConfirmationAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>());
+    }
+
+    [Fact]
+    public async Task Contract_RemindersDeniedBySystem_OffersSystemSettings()
+    {
+        var h = CreateContractSut(hasPro: true);
+        h.Sut.RecurringTransaction = FitnessWithContract();
+        h.Notifications.RequestPermissionAsync().Returns(false);
+        h.Dialogs.ShowConfirmationAsync(Arg.Any<string>(), ResourceKeys.Notif_PermissionDenied, Arg.Any<string>(), Arg.Any<string>()).Returns(true);
+
+        await h.Sut.EnableContractRemindersCommand.ExecuteAsync(null);
+
+        Assert.True(h.Sut.Contract.ShowReminderOffHint);
+        await h.Notifications.Received(1).OpenSystemSettingsAsync();
+    }
+
+    [Fact]
+    public async Task SkipNextInstanceAndRemoveException_NotifyDataChanged()
+    {
+        var h = CreateContractSut(hasPro: true);
+        var order = FitnessWithContract();
+        h.Repo.GetRecurringTransactionsAsync().Returns(new List<RecurringTransaction> { order });
+        h.Sut.RecurringTransaction = order;
+
+        await h.Sut.AddSkipNextInstanceCommand.ExecuteAsync(null);
+        h.Events.Received(1).NotifyDataChanged();
+
+        await h.Sut.RemoveExceptionCommand.ExecuteAsync(h.Sut.Exceptions[0]);
+        h.Events.Received(2).NotifyDataChanged();
+    }
+
+    [Fact]
+    public async Task Reload_AfterSelectionPopupCloses_KeepsWhatTheUserPicked()
+    {
+        var gate = Task.CompletedTask;
+        var categories = Substitute.For<ICategoryRepository>();
+        categories.GetCategoriesAsync().Returns(async _ =>
+        {
+            await gate;
+            return new List<Category> { new() { Id = "cat-1", Name = "Miete" }, new() { Id = "cat-2", Name = "Sport" } };
+        });
+        var accounts = Substitute.For<IAccountRepository>();
+        accounts.GetAccountsAsync().Returns(new List<Account> { new() { Id = "acc-1", Name = "Giro" }, new() { Id = "acc-2", Name = "Spar" } });
+        var sut = CreateSut(categories, accounts);
+        sut.RecurringTransaction = new RecurringTransaction { Id = "rec-1", KategorieId = "cat-1", AccountId = "acc-1" };
+        await sut.LoadKategorienCommand.ExecuteAsync(null);
+
+        var pending = new TaskCompletionSource();
+        gate = pending.Task;
+        var reload = sut.LoadKategorienCommand.ExecuteAsync(null);
+        sut.SelectedKategorie = sut.Kategorien.Single(k => k.Id == "cat-2");
+        sut.SelectedAccount = sut.Accounts.Single(a => a.Id == "acc-2");
+        pending.SetResult();
+        await reload;
+
+        Assert.Equal("cat-2", sut.SelectedKategorie?.Id);
+        Assert.Equal("acc-2", sut.SelectedAccount?.Id);
     }
 }

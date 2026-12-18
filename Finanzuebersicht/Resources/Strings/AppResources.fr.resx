@@ -336,6 +336,7 @@ Veuillez redémarrer l’app.</value></data>
   <data name="Lbl_VertragKeineErinnerung" xml:space="preserve"><value>aucun</value></data>
   <data name="Lbl_VertragNTageVorher" xml:space="preserve"><value>{0} jours avant</value></data>
   <data name="Lbl_VertragLetzterTag" xml:space="preserve"><value>Dernier jour pour résilier : {0}.</value></data>
+  <data name="Lbl_VertragErinnerungAus" xml:space="preserve"><value>Les rappels de résiliation sont désactivés. Activer maintenant</value></data>
   <data name="Lbl_VertragErinnerungAm" xml:space="preserve"><value>Rappel le {0}.</value></data>
   <data name="Lbl_VertragJederzeit" xml:space="preserve"><value>Après la durée minimale, résiliable à tout moment avec un préavis de {0}.</value></data>
   <data name="Lbl_VertragFristTag" xml:space="preserve"><value>{0} jour</value></data>

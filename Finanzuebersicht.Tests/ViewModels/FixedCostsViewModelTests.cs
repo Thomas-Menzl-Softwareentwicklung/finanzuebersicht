@@ -336,6 +336,20 @@ public class FixedCostsViewModelTests
     }
 
     [Fact]
+    public async Task Row_AlreadyCancelledContract_NoText()
+    {
+        var r = WithContract(Today.AddDays(40), 14, NoticePeriodUnit.Days);
+        r.Enddatum = Today.AddDays(40);
+        var h = Create([r], Categories);
+
+        await h.Sut.LoadCommand.ExecuteAsync(null);
+
+        var row = Assert.Single(h.Sut.Items);
+        Assert.False(row.HasContractText);
+        Assert.False(row.IsContractDueSoon);
+    }
+
+    [Fact]
     public async Task Row_WithoutContract_NoText()
     {
         var h = Create([Expense("Miete", 850m, "wohnen")], Categories);

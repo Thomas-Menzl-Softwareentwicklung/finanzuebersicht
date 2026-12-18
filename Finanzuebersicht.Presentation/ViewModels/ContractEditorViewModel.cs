@@ -97,6 +97,14 @@ public partial class ContractEditorViewModel : ObservableObject
     [ObservableProperty]
     private string deadlineText = string.Empty;
 
+    /// <summary>False while cancellation reminders are switched off or not allowed: then no reminder date is promised.</summary>
+    [ObservableProperty]
+    private bool remindersActive = true;
+
+    /// <summary>A reminder is chosen, but it would not arrive.</summary>
+    [ObservableProperty]
+    private bool showReminderOffHint;
+
     public void Load(ContractTerms? terms, DateTime startdatum, bool canEdit)
     {
         _suppressUpdates = true;
@@ -159,6 +167,10 @@ public partial class ContractEditorViewModel : ObservableObject
         }
         UpdateDeadlineText();
     }
+
+    partial void OnRemindersActiveChanged(bool value) => UpdateDeadlineText();
+
+    partial void OnIsEditableChanged(bool value) => UpdateDeadlineText();
 
     partial void OnMinimumTermEndChanged(DateTime value) => UpdateDeadlineText();
 
@@ -237,6 +249,7 @@ public partial class ContractEditorViewModel : ObservableObject
     {
         if (_suppressUpdates)
             return;
+        ShowReminderOffHint = false;
         if (!HasContract || !TryParseNotice(out var notice))
         {
             DeadlineText = string.Empty;
@@ -257,7 +270,9 @@ public partial class ContractEditorViewModel : ObservableObject
         }
 
         var text = _loc.GetString(ResourceKeys.Lbl_VertragLetzterTag, deadline.LastCancellationDay!.Value.ToString("d", culture));
-        if (deadline.ReminderDate is { } reminder)
+        if (deadline.ReminderDate is not null && !RemindersActive)
+            ShowReminderOffHint = IsEditable;
+        else if (deadline.ReminderDate is { } reminder)
             text += " " + _loc.GetString(ResourceKeys.Lbl_VertragErinnerungAm, reminder.ToString("d", culture));
         DeadlineText = text;
     }

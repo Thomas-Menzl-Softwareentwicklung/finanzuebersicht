@@ -20,6 +20,18 @@ public sealed partial class CloudSyncOrchestrator
         await EnqueueDirtyOfTypeAsync(SyncEntityType.RecurringTransaction, lastSync, ct);
         await EnqueueDirtyOfTypeAsync(SyncEntityType.SparZiel, lastSync, ct);
         await EnqueueDirtyOfTypeAsync(SyncEntityType.CsvImportProfile, lastSync, ct);
+        await EnqueueDeletionsSinceAsync(lastSync, ct);
+    }
+
+    /// <summary>Deletions made while sync was paused; an entity that exists again (undo) is not deleted.</summary>
+    private async Task EnqueueDeletionsSinceAsync(DateTime lastSyncUtc, CancellationToken ct)
+    {
+        foreach (var tombstone in (await tombstoneStore.GetAllAsync()).Where(t => t.DeletedAt > lastSyncUtc).ToList())
+        {
+            var (exists, _) = await GetLocalPresenceAsync(tombstone.EntityType, tombstone.Id);
+            if (!exists)
+                await transport.EnqueueDeleteAsync(tombstone.EntityType, tombstone.Id, tombstone.DeletedAt, ct);
+        }
     }
 
     private async Task EnqueueDirtyOfTypeAsync(SyncEntityType type, DateTime lastSyncUtc, CancellationToken ct)

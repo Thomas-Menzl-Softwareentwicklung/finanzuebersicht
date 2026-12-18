@@ -200,8 +200,9 @@ public partial class App : global::Microsoft.Maui.Controls.Application
 				PublishWidgetSharedState();
 				await _recurringGenerationService.GeneratePendingRecurringTransactionsAsync();
 				await ProcessQuickExpenseInboxAsync();
-				await RunCloudSyncIfEnabledAsync();
-				await DetectPriceChangesAsync();
+				// A price found on stale data would overwrite newer edits from other devices at the next sync.
+				if (await RunCloudSyncIfEnabledAsync())
+					await DetectPriceChangesAsync();
 				await RefreshWidgetSnapshotAsync();
 				await SyncLocalNotificationsAsync();
 			}
@@ -289,8 +290,9 @@ public partial class App : global::Microsoft.Maui.Controls.Application
 				PublishWidgetSharedState();
 				await _recurringGenerationService.GeneratePendingRecurringTransactionsAsync();
 				await ProcessQuickExpenseInboxAsync();
-				await RunCloudSyncIfEnabledAsync();
-				await DetectPriceChangesAsync();
+				// A price found on stale data would overwrite newer edits from other devices at the next sync.
+				if (await RunCloudSyncIfEnabledAsync())
+					await DetectPriceChangesAsync();
 				await RefreshWidgetSnapshotAsync();
 				await SyncLocalNotificationsAsync();
 				IPlatformApplication.Current?.Services
@@ -483,15 +485,17 @@ public partial class App : global::Microsoft.Maui.Controls.Application
 		}
 	}
 
-	private async Task RunCloudSyncIfEnabledAsync()
+	/// <summary>False when local data may be behind the other devices (offline, paused).</summary>
+	private async Task<bool> RunCloudSyncIfEnabledAsync()
 	{
 		try
 		{
-			await _startCloudSyncUseCase.ExecuteAsync();
+			return await _startCloudSyncUseCase.ExecuteAsync();
 		}
 		catch (Exception ex)
 		{
 			_logger?.LogError(ex, "Cloud-Sync bei App-Start/Resume fehlgeschlagen");
+			return false;
 		}
 	}
 

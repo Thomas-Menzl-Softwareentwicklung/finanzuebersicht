@@ -337,6 +337,7 @@ Please restart the app.</value></data>
   <data name="Lbl_VertragKeineErinnerung" xml:space="preserve"><value>none</value></data>
   <data name="Lbl_VertragNTageVorher" xml:space="preserve"><value>{0} days before</value></data>
   <data name="Lbl_VertragLetzterTag" xml:space="preserve"><value>Last day to cancel: {0}.</value></data>
+  <data name="Lbl_VertragErinnerungAus" xml:space="preserve"><value>Cancellation reminders are off. Turn on now</value></data>
   <data name="Lbl_VertragErinnerungAm" xml:space="preserve"><value>Reminder on {0}.</value></data>
   <data name="Lbl_VertragJederzeit" xml:space="preserve"><value>After the minimum term you can cancel any time with {0} notice.</value></data>
   <data name="Lbl_VertragFristTag" xml:space="preserve"><value>{0} day</value></data>

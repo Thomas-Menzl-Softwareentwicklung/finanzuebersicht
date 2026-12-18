@@ -1,3 +1,5 @@
+using System.Globalization;
+using Finanzuebersicht.Core.Sync;
 using Finanzuebersicht.Models;
 
 namespace Finanzuebersicht.Application.UseCases.Dashboard;
@@ -73,7 +75,7 @@ public class LoadFreeToSpendUseCase(
                      && r.Typ == TransactionType.Ausgabe
                      && budgets.ContainsKey(r.KategorieId)))
         {
-            var booked = expenses.Where(t => t.DauerauftragId == recurring.Id).Select(t => t.Datum.Date).ToList();
+            var booked = expenses.Where(t => t.DauerauftragId == recurring.Id).ToList();
             var openInstances = CountOpenInstances(recurring, monthStart, monthEnd, booked);
             if (openInstances == 0)
                 continue;
@@ -136,7 +138,7 @@ public class LoadFreeToSpendUseCase(
         RecurringTransaction recurring,
         DateTime monthStart,
         DateTime monthEnd,
-        IReadOnlyCollection<DateTime> bookedDates)
+        IReadOnlyCollection<Transaction> bookings)
     {
         var start = recurring.Startdatum.Date;
         var end = recurring.Enddatum?.Date;
@@ -169,9 +171,13 @@ public class LoadFreeToSpendUseCase(
                 && e.ShiftToDate.Value.Date <= monthEnd)
             .Select(e => e.ShiftToDate!.Value.Date));
 
-        // A booking matches the instance on its date; bookings on other dates (booked early or late)
-        // cover the remaining instances one by one so nothing is counted twice.
-        var unmatchedBookings = bookedDates.ToList();
+        // Instances up to the last execution are already left out above, so their bookings must not cover
+        // an open one. A booking matches the instance on its date; bookings on other dates (booked early
+        // or late) cover the remaining instances one by one so nothing is counted twice.
+        var unmatchedBookings = bookings
+            .Where(b => !BelongsToExecutedInstance(recurring, b))
+            .Select(b => b.Datum.Date)
+            .ToList();
         var open = 0;
         foreach (var date in effectiveDates)
         {
@@ -183,6 +189,25 @@ public class LoadFreeToSpendUseCase(
         }
 
         return Math.Max(0, open - unmatchedBookings.Count);
+    }
+
+    /// <summary>True when the booking stands for an instance up to <see cref="RecurringTransaction.LetzteAusfuehrung"/>.</summary>
+    private static bool BelongsToExecutedInstance(RecurringTransaction recurring, Transaction booking)
+    {
+        if (recurring.LetzteAusfuehrung?.Date is not { } last)
+            return false;
+
+        // Auto-booked instances carry their scheduled date in the id, also after the user moved the booking.
+        var prefix = RecurringInstanceIds.PrefixFor(recurring.Id);
+        if (booking.Id.StartsWith(prefix, StringComparison.Ordinal)
+            && DateTime.TryParseExact(booking.Id[prefix.Length..], RecurringInstanceIds.DateFormat,
+                CultureInfo.InvariantCulture, DateTimeStyles.None, out var instance))
+            return instance <= last;
+
+        var date = booking.Datum.Date;
+        return date <= last || (recurring.Exceptions ?? []).Any(e => e.Type == RecurringExceptionType.Shift
+            && e.InstanceDate.Date <= last
+            && e.ShiftToDate?.Date == date);
     }
 
     internal static bool TryGetEffectiveDate(RecurringTransaction recurring, DateTime candidate, out DateTime effective)
