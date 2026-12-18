@@ -22,21 +22,22 @@ public class FixedCostCalculatorTests
     };
 
     [Theory]
-    [InlineData(RecurrenceInterval.Weekly, 1, 10, 520, 43.33)]
-    [InlineData(RecurrenceInterval.Weekly, 2, 10, 260, 21.67)]
-    [InlineData(RecurrenceInterval.Monthly, 1, 850, 10200, 850)]
-    [InlineData(RecurrenceInterval.Monthly, 2, 30, 180, 15)]
-    [InlineData(RecurrenceInterval.Quarterly, 1, 90, 360, 30)]
-    [InlineData(RecurrenceInterval.Yearly, 1, 288, 288, 24)]
-    [InlineData(RecurrenceInterval.Yearly, 2, 240, 120, 10)]
-    [InlineData(RecurrenceInterval.Daily, 1, 1, 365, 30.42)]
+    [InlineData(RecurrenceInterval.Weekly, 1, 10, 520, "43.33")]
+    [InlineData(RecurrenceInterval.Weekly, 2, 10, 260, "21.67")]
+    [InlineData(RecurrenceInterval.Monthly, 1, 850, 10200, "850")]
+    [InlineData(RecurrenceInterval.Monthly, 2, 30, 180, "15")]
+    [InlineData(RecurrenceInterval.Quarterly, 1, 90, 360, "30")]
+    [InlineData(RecurrenceInterval.Yearly, 1, 288, 288, "24")]
+    [InlineData(RecurrenceInterval.Yearly, 2, 240, 120, "10")]
+    [InlineData(RecurrenceInterval.Daily, 1, 1, 365, "30.42")]
     public void YearlyAndMonthly_ConvertEachInterval(
-        RecurrenceInterval interval, int factor, double betrag, double yearly, double monthly)
+        RecurrenceInterval interval, int factor, double betrag, double yearly, string monthly)
     {
         var recurring = Expense((decimal)betrag, interval, factor);
 
         Assert.Equal((decimal)yearly, FixedCostCalculator.YearlyAmount(recurring));
-        Assert.Equal((decimal)monthly, FixedCostCalculator.MonthlyAmount(recurring));
+        // String: since .NET 11 double -> decimal is exact, so 43.33 would not become 43.33m.
+        Assert.Equal(decimal.Parse(monthly, CultureInfo.InvariantCulture), FixedCostCalculator.MonthlyAmount(recurring));
     }
 
     [Fact]
