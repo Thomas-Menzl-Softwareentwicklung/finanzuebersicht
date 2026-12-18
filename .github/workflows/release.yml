@@ -58,6 +58,14 @@ jobs:
         with:
           dotnet-version: '10.0.100'
 
+      - name: Pin .NET 10 SDK
+        shell: bash
+        # The runner images also ship .NET 11. Without a pin, dotnet picks the newest SDK
+        # and loads the MAUI 11 workloads, which breaks the net10.0 restore (NETSDK1147).
+        run: |
+          echo '{ "sdk": { "version": "10.0.100", "rollForward": "latestFeature" } }' > global.json
+          dotnet --version
+
       - name: Install .NET MAUI workloads
         run: dotnet workload install maui-maccatalyst maui-ios --skip-manifest-update
 
@@ -111,6 +119,14 @@ jobs:
         uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '10.0.100'
+
+      - name: Pin .NET 10 SDK
+        shell: bash
+        # The runner images also ship .NET 11. Without a pin, dotnet picks the newest SDK
+        # and loads the MAUI 11 workloads, which breaks the net10.0 restore (NETSDK1147).
+        run: |
+          echo '{ "sdk": { "version": "10.0.100", "rollForward": "latestFeature" } }' > global.json
+          dotnet --version
 
       - name: Install .NET MAUI workloads
         run: dotnet workload install maui-windows maui-ios maui-maccatalyst --skip-manifest-update
