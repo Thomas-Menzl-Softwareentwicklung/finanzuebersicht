@@ -399,7 +399,6 @@ Reinicia la app.</value></data>
   <data name="Btn_Prev" xml:space="preserve"><value>‹</value></data>
   <data name="Btn_Next" xml:space="preserve"><value>›</value></data>
   <data name="Title_AppName" xml:space="preserve"><value>Finanzübersicht</value></data>
-  <data name="Lbl_FrameworkInfo" xml:space="preserve"><value>.NET 10 · MAUI · MVVM</value></data>
   <data name="Icn_Recurring" xml:space="preserve"><value>🔄</value></data>
 
   <!-- Budgeting & Forecasting -->
