@@ -133,6 +133,12 @@ public static class ScreenshotDemoBootstrap
             if (command.ExecutionTask is { IsCompleted: false } running) await running;
             else if (vm.ShouldAutoLoad) await command.ExecuteAsync(null);
         }
+        if (page is Views.MonthReviewPage review && DeviceInfo.Idiom != DeviceIdiom.Tablet)
+        {
+            // The cards are only measured after the data is bound.
+            await Task.Delay(1000);
+            await review.ScrollToEndForScreenshotAsync();
+        }
         // The Mac capture script waits for this marker instead of capturing a half-loaded screen.
         var language = CultureInfo.CurrentUICulture.Name;
         await File.WriteAllTextAsync(Path.Combine(GetIsolatedDataPath(), $"capture-ready-{language}-{scene}"), scene);

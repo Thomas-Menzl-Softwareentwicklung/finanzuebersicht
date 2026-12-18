@@ -26,8 +26,8 @@ class StoreScreenshotTests(unittest.TestCase):
             for locale in renderer.LOCALES:
                 files = sorted((root / "store" / locale).glob("*.png"))
                 self.assertEqual(len(files), 7)
-                self.assertIn("month-review", files[1].name)
-                self.assertIn("fixed-costs", files[2].name)
+                self.assertIn("fixed-costs", files[1].name)
+                self.assertIn("month-review", files[2].name)
                 self.assertFalse(any("settings" in f.name for f in files))
                 with Image.open(files[0]) as image:
                     self.assertEqual(image.size, (1280, 800))
@@ -46,7 +46,10 @@ class StoreScreenshotTests(unittest.TestCase):
             storyboard = renderer.json.loads((renderer.ROOT / "fastlane/screenshot-storyboard.json").read_text())
             for _, file, _, caption in renderer.prepare_jobs(root, storyboard):
                 if "fixed-costs" in file.name:
-                    self.assertEqual("feature" in caption, not file.name.startswith("iPhone"), file.name)
+                    # The hint cards are Pro on every device; the cash flow column only exists on iPad and Mac.
+                    self.assertIn("feature", caption, file.name)
+                    cashflow = any(word in caption["feature"] for word in ("CASH", "CAJA", "TRÉSORERIE"))
+                    self.assertEqual(cashflow, not file.name.startswith("iPhone"), file.name)
 
     def test_transparent_window_corners_use_composition_background(self):
         with tempfile.TemporaryDirectory() as temp:
