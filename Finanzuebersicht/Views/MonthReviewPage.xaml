@@ -32,7 +32,7 @@
     </ContentPage.Resources>
 
     <controls:DesktopContentHost>
-        <ScrollView>
+        <ScrollView x:Name="ReviewScroll">
             <VerticalStackLayout Spacing="14" Padding="16,8,16,24" MaximumWidthRequest="640">
 
                 <!-- Everything inside ShareContent ends up in the shared image. -->

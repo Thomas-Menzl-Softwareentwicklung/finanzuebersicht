@@ -110,7 +110,7 @@ python3 scripts/check-asc-metadata.py
 bundle exec fastlane upload_listing
 ```
 
-`upload_listing` setzt Version **1.26** falls nötig, lädt DE/EN-Texte und überschreibt iOS-Screenshots. Kein Binary, kein Review. iOS und Mac teilen dieselbe ASC-Version (`ASC_APP_VERSION` in `fastlane/Fastfile`).
+`upload_listing` legt die Version aus `ASC_APP_VERSION` falls nötig an, lädt die Texte in DE/EN/ES/FR und überschreibt iOS-Screenshots. Kein Binary, kein Review. iOS und Mac teilen dieselbe ASC-Version (`ASC_APP_VERSION` in `fastlane/Fastfile`).
 
 Mac-Listing (Texte + Store-Kompositionen aus `fastlane/screenshots-mac-store/`, 16:10 — typisch Retina 2560×1600). Die macOS-App muss in ASC existieren, sonst schlägt die Lane fehl:
 
@@ -214,7 +214,7 @@ Demo-Daten: Launch-Argument `--screenshot-demo` (nur Debug; isolierter Demo-Pfad
 
 ### Store-Bilder mit Nutzenüberschriften (ab 1.25)
 
-`fastlane screenshots` baut die aktuelle Debug-App automatisch, installiert sie auf den drei konfigurierten Simulatoren, erstellt elf Rohaufnahmen pro Sprache/Gerät und rendert sieben Store-Bilder. Die Simulatorarchitektur wird passend zum Ruby-Host gewählt (`iossimulator-x64` auf Intel, `iossimulator-arm64` auf Apple Silicon). Bei Rosetta oder abweichenden Setups kann `SCREENSHOT_SIMULATOR_RID` explizit gesetzt werden. Die Simulator-Bridges und das Widget werden für Intel und Apple Silicon gebaut; Geräte-/Store-Artefakte bleiben ARM64. Alle Store-Motive zeigen die App selbst.
+`fastlane screenshots` baut die aktuelle Debug-App automatisch, installiert sie auf den drei konfigurierten Simulatoren, erstellt elf Rohaufnahmen pro Sprache/Gerät und rendert sieben Store-Bilder. Die Simulatorarchitektur wird passend zum Ruby-Host gewählt (`iossimulator-x64` auf Intel, `iossimulator-arm64` auf Apple Silicon). Bei Rosetta oder abweichenden Setups kann `SCREENSHOT_SIMULATOR_RID` explizit gesetzt werden. Die Simulator-Bridges und das Widget werden für Intel und Apple Silicon gebaut; Geräte-/Store-Artefakte bleiben ARM64. Alle Store-Motive zeigen die App selbst. Das Motiv `month-review` scrollt auf iPhone und Mac zu „Aufgefallen“.
 
 Voraussetzung für den Bild-Renderer:
 

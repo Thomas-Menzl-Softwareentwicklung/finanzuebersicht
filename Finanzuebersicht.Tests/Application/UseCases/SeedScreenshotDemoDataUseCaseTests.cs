@@ -181,6 +181,55 @@ public class SeedScreenshotDemoDataUseCaseTests
         Assert.Equal(2800m, goal.AktuellerBetrag + linked);
     }
 
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(18)]
+    [InlineData(31)]
+    public void Fixture_ShowsContractDeadlineYearlyPaymentAndPriceIncrease_OnAnyDay(int day)
+    {
+        var today = new DateTime(2026, 12, day);
+        var snapshot = ScreenshotDemoFixture.Create(new FixedClock(today));
+
+        var hints = FixedCostHintCalculator.Build(snapshot.RecurringTransactions, today);
+
+        Assert.Equal(
+            [FixedCostHintKind.CancellationDeadline, FixedCostHintKind.YearlyPayment, FixedCostHintKind.PriceIncrease],
+            hints.Select(h => h.Kind));
+        Assert.All(hints.Take(2), h => Assert.InRange(h.DaysUntil, 7, 28));
+        Assert.NotNull(hints[0].ReminderDate);
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(18)]
+    [InlineData(31)]
+    public void Fixture_ReviewOfPreviousMonth_HasOneHighlightOfEachKind(int day)
+    {
+        var snapshot = ScreenshotDemoFixture.Create(new FixedClock(new DateTime(2026, 12, day)));
+
+        var highlights = MonthHighlightsCalculator.Calculate(
+            new DateTime(2026, 11, 1), snapshot.Transactions, snapshot.Categories, snapshot.RecurringTransactions);
+
+        Assert.Equal("Optiker", highlights.LargestExpense!.Title);
+        Assert.Equal("Netflix", Assert.Single(highlights.PriceIncreases).Title);
+        Assert.Equal("Gesundheit", Assert.Single(highlights.CategorySpikes).CategoryName);
+    }
+
+    [Fact]
+    public void Fixture_BookedAmountsFollowThePriceIncrease()
+    {
+        var snapshot = ScreenshotDemoFixture.Create(new FixedClock(new DateTime(2026, 12, 18)));
+        var streaming = Assert.Single(snapshot.RecurringTransactions, r => r.Titel == "Netflix");
+
+        var booked = snapshot.Transactions.Where(t => t.DauerauftragId == streaming.Id).OrderBy(t => t.Datum).ToList();
+
+        Assert.Equal(6, booked.Count);
+        Assert.All(booked, t => Assert.Equal(
+            streaming.PriceHistory.Last(p => p.ValidFrom <= t.Datum).Amount, Math.Abs(t.Betrag)));
+        Assert.Equal(streaming.Betrag, Math.Abs(booked[^1].Betrag));
+    }
+
     [Fact]
     public void Fixture_Create_IsDeterministicForSameClock()
     {

@@ -764,7 +764,7 @@ Reinicia la app.</value></data>
   <data name="Review_CategoryNew" xml:space="preserve"><value>nuevo</value></data>
   <data name="Review_Empty" xml:space="preserve"><value>Aún no hay movimientos en este mes.</value></data>
   <data name="Review_InProgress" xml:space="preserve"><value>El mes aún no ha terminado, datos de hoy.</value></data>
-  <data name="Review_Btn_Share" xml:space="preserve"><value>Compartir como imagen</value></data>
+  <data name="Review_Btn_Share" xml:space="preserve"><value>Compartir imagen</value></data>
   <data name="Review_Fmt_Btn_ViewMonth" xml:space="preserve"><value>Ver {0}</value></data>
   <data name="Review_Fmt_ShareTitle" xml:space="preserve"><value>Mi resumen mensual {0}</value></data>
   <data name="Review_ShareError" xml:space="preserve"><value>No se pudo crear la imagen.</value></data>

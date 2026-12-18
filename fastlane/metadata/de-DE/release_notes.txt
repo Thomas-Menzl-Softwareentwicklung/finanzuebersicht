@@ -1,10 +1,10 @@
-Neu in Version 1.28:
+Neu in Version 1.29:
 
-• „Frei verfügbar“: Das Dashboard zeigt, wie viel von deinen Budgets noch übrig ist, pro Tag gerechnet und mit Markierung, ob du im Plan liegst.
-• Mehr Grafiken: Ausgaben nach Kategorie jetzt auch auf dem iPhone, dazu Einnahmen und Ausgaben der letzten 6 Monate mit Kennzahlen.
-• Monatsrückblick: Sparquote, Budgets, Sparziele und Kategorien im Vergleich zum Vormonat, auch als Bild zum Teilen. Auf Wunsch erinnert dich eine Mitteilung am Monatsanfang.
-• Fixkosten in der Planung: Summe pro Monat und Jahr, aufgeteilt nach Kategorie.
-• Übersichtlichere Einstellungen mit eigenen Unterseiten.
-• Neue Übersicht, was in Pro enthalten ist.
+• Verträge im Blick (Pro): Trage bei Daueraufträgen Laufzeit und Kündigungsfrist ein. Die App zeigt dir den letzten Kündigungstag und erinnert dich auf Wunsch rechtzeitig vorher.
+• Hinweise zu deinen Fixkosten (Pro): Du siehst, was teurer geworden ist, welche Jahreszahlungen anstehen und welche Kündigungsfristen bald ablaufen.
+• „Aufgefallen“ im Monatsrückblick (Pro): größte Ausgabe, gestiegene Preise und Kategorien, die höher liegen als üblich.
+• Neue Widgets für iPhone und iPad (Pro): „Frei verfügbar“, Sparziel und Budgets auf dem Home-Bildschirm, dazu ein Widget für den Sperrbildschirm.
+• Mitteilungen für Daueraufträge (kostenlos): Die App erinnert dich an fällige Zahlungen und daran, variable Beträge einzutragen. Einschalten kannst du sie in den Einstellungen.
+• Fehlerbehebungen, unter anderem bei „Frei verfügbar“, beim Bearbeiten von Buchungen und beim iCloud-Sync.
 
-Grafiken, „Frei verfügbar“, Monatsrückblick und Fixkosten-Übersicht sind kostenlos.
+Wichtig, wenn du iCloud-Sync nutzt: Bitte aktualisiere alle deine Geräte auf Version 1.29. Auf Geräten mit älterer Version pausiert der Sync bis zum Update. Lösche dort bis dahin am besten nichts, sonst können gelöschte Einträge wieder auftauchen.

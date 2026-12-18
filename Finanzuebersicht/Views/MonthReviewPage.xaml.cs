@@ -48,6 +48,10 @@ public partial class MonthReviewPage : BaseContentPage, IQueryAttributable
             vm.ApplyQueryAttributes(query);
     }
 
+    /// <summary>The store image shows "Aufgefallen", which sits below the fold on iPhone and Mac.</summary>
+    internal Task ScrollToEndForScreenshotAsync() =>
+        ReviewScroll.ScrollToAsync(0, Math.Max(0, ReviewScroll.ContentSize.Height - ReviewScroll.Height), animated: false);
+
     /// <summary>Renders the review section (not the buttons) to a PNG and opens the share sheet.</summary>
     private async void OnShareClicked(object? sender, EventArgs e)
     {

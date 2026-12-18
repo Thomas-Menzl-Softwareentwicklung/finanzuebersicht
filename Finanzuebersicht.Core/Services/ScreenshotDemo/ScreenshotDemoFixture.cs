@@ -8,6 +8,8 @@ public static class ScreenshotDemoFixture
 {
     private const int HistoryMonths = 6;
     private const decimal Salary = 2850m;
+    private const decimal OldStreamingPrice = 12.99m;
+    private const decimal StreamingPrice = 14.99m;
 
     public sealed class Snapshot
     {
@@ -47,6 +49,8 @@ public static class ScreenshotDemoFixture
         public required string SavingsTransfer { get; init; }
         public required string TransitPass { get; init; }
         public required string Gym { get; init; }
+        public required string Optician { get; init; }
+        public required string CarInsurance { get; init; }
     }
 
     private static class Ids
@@ -69,6 +73,7 @@ public static class ScreenshotDemoFixture
         public const string RecurringStreaming = "screenshot-rec-streaming";
         public const string RecurringTransit = "screenshot-rec-transit";
         public const string RecurringGym = "screenshot-rec-gym";
+        public const string RecurringCarInsurance = "screenshot-rec-car-insurance";
         public const string SparZielUrlaub = "screenshot-spar-urlaub";
         public const string SparZielEmergency = "screenshot-spar-emergency";
         public const string BudgetLebensmittel = "screenshot-budget-lebensmittel";
@@ -127,7 +132,9 @@ public static class ScreenshotDemoFixture
                 Clothing = "Clothing",
                 SavingsTransfer = "Savings",
                 TransitPass = "Monthly pass",
-                Gym = "Gym"
+                Gym = "Gym",
+                Optician = "Optician",
+                CarInsurance = "Car insurance"
             },
             "es" => new Labels
             {
@@ -156,7 +163,9 @@ public static class ScreenshotDemoFixture
                 Clothing = "Ropa",
                 SavingsTransfer = "Ahorro",
                 TransitPass = "Abono transporte",
-                Gym = "Gimnasio"
+                Gym = "Gimnasio",
+                Optician = "Óptica",
+                CarInsurance = "Seguro del coche"
             },
             "fr" => new Labels
             {
@@ -185,7 +194,9 @@ public static class ScreenshotDemoFixture
                 Clothing = "Vêtements",
                 SavingsTransfer = "Épargne",
                 TransitPass = "Abonnement transports",
-                Gym = "Salle de sport"
+                Gym = "Salle de sport",
+                Optician = "Opticien",
+                CarInsurance = "Assurance auto"
             },
             _ => new Labels
             {
@@ -214,7 +225,9 @@ public static class ScreenshotDemoFixture
                 Clothing = "Kleidung",
                 SavingsTransfer = "Sparen",
                 TransitPass = "Monatskarte",
-                Gym = "Fitnessstudio"
+                Gym = "Fitnessstudio",
+                Optician = "Optiker",
+                CarInsurance = "Kfz-Versicherung"
             }
         };
 
@@ -366,7 +379,8 @@ public static class ScreenshotDemoFixture
         Add("rent", labels.Miete, SystemCategoryKeys.Wohnen, 3, Monthly(-950m), Ids.RecurringMiete);
         Add("electricity", labels.Electricity, SystemCategoryKeys.Wohnen, 3, Monthly(-78.50m), Ids.RecurringElectricity);
         Add("internet", labels.Internet, SystemCategoryKeys.Wohnen, 3, Monthly(-39.90m), Ids.RecurringInternet);
-        Add("streaming", "Netflix", SystemCategoryKeys.Unterhaltung, 3, Monthly(-12.99m), Ids.RecurringStreaming);
+        Add("streaming", "Netflix", SystemCategoryKeys.Unterhaltung, 3,
+            [-OldStreamingPrice, -OldStreamingPrice, -OldStreamingPrice, -OldStreamingPrice, -StreamingPrice, -StreamingPrice], Ids.RecurringStreaming);
         Add("transit", labels.TransitPass, SystemCategoryKeys.Transport, 3, Monthly(-63m), Ids.RecurringTransit);
         Add("gym", labels.Gym, SystemCategoryKeys.Gesundheit, 3, Monthly(-29.90m), Ids.RecurringGym);
 
@@ -375,6 +389,8 @@ public static class ScreenshotDemoFixture
         Add("market-2", labels.Discounter, SystemCategoryKeys.Lebensmittel, 7, [-42.80m, -51.15m, -47.30m, -55.90m, -46.70m, -31.85m]);
         Add("cinema", labels.Cinema, SystemCategoryKeys.Unterhaltung, 11, [-24.00m, -38.50m, 0m, -26.00m, -41.50m, -24.00m]);
         Add("pharmacy", labels.Apotheke, SystemCategoryKeys.Gesundheit, 12, [-18.20m, 0m, -31.40m, -14.90m, -23.50m, -12.80m]);
+        // Stands out in the review of the previous month ("Aufgefallen").
+        Add("optician", labels.Optician, SystemCategoryKeys.Gesundheit, 14, [0m, 0m, 0m, 0m, -129.00m, 0m]);
         Add("market-3", labels.Supermarket, SystemCategoryKeys.Lebensmittel, 15, [-93.40m, -88.70m, -102.15m, -97.60m, -82.30m, -86.90m]);
         Add("train", labels.Train, SystemCategoryKeys.Transport, 18, [-39.90m, -89.00m, -29.90m, -59.90m, -39.90m, -49.90m]);
         Add("clothing", labels.Clothing, SystemCategoryKeys.Sonstiges, 20, [-129.00m, -45.90m, -84.50m, -64.90m, -79.90m, -59.90m]);
@@ -432,15 +448,40 @@ public static class ScreenshotDemoFixture
             IsVariableAmount = variable,
             LastBookedAmount = variable ? Math.Abs(amount) : null
         };
+
+        // Planung → Fixkosten shows one hint of each kind: price increase, cancellation deadline, yearly payment.
+        var streaming = Recurring(Ids.RecurringStreaming, "Netflix", -StreamingPrice, SystemCategoryKeys.Unterhaltung);
+        streaming.PriceHistory =
+        [
+            new PriceChange { ValidFrom = streaming.Startdatum, Amount = OldStreamingPrice },
+            new PriceChange { ValidFrom = new DateTime(today.Year, today.Month, 3).AddMonths(-1), Amount = StreamingPrice }
+        ];
+
+        var gym = Recurring(Ids.RecurringGym, labels.Gym, -29.90m, SystemCategoryKeys.Gesundheit);
+        gym.Contract = new ContractTerms
+        {
+            MinimumTermEnd = today.AddDays(21).AddMonths(1),
+            NoticePeriod = 1,
+            NoticePeriodUnit = NoticePeriodUnit.Months,
+            RenewalMonths = 12,
+            CancellationReminderDays = 14
+        };
+
+        var carInsurance = Recurring(Ids.RecurringCarInsurance, labels.CarInsurance, -412.80m, SystemCategoryKeys.Transport);
+        carInsurance.Interval = RecurrenceInterval.Yearly;
+        carInsurance.LetzteAusfuehrung = today.AddDays(14).AddYears(-1);
+        carInsurance.Startdatum = today.AddDays(14).AddYears(-2);
+
         return
         [
             Recurring(Ids.RecurringMiete, labels.Miete, -950m, SystemCategoryKeys.Wohnen),
             Recurring(Ids.RecurringSalary, labels.Gehalt, Salary, SystemCategoryKeys.Gehalt),
             Recurring(Ids.RecurringElectricity, labels.Electricity, -78.50m, SystemCategoryKeys.Wohnen, variable: true),
             Recurring(Ids.RecurringInternet, labels.Internet, -39.90m, SystemCategoryKeys.Wohnen),
-            Recurring(Ids.RecurringStreaming, "Netflix", -12.99m, SystemCategoryKeys.Unterhaltung),
+            streaming,
             Recurring(Ids.RecurringTransit, labels.TransitPass, -63m, SystemCategoryKeys.Transport),
-            Recurring(Ids.RecurringGym, labels.Gym, -29.90m, SystemCategoryKeys.Gesundheit)
+            gym,
+            carInsurance
         ];
     }
 

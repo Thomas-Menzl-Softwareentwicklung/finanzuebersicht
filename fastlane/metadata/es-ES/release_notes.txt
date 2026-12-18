@@ -1,10 +1,10 @@
-Novedades de la versión 1.28:
+Novedades de la versión 1.29:
 
-• Disponible para gastar: el resumen muestra cuánto queda de tus presupuestos, calculado por día y con una marca que indica si vas según lo previsto.
-• Más gráficos: gastos por categoría ahora también en el iPhone, además de ingresos y gastos de los últimos 6 meses con cifras clave.
-• Resumen mensual: tasa de ahorro, presupuestos, objetivos de ahorro y categorías en comparación con el mes anterior. Compártelo como imagen y, si quieres, activa un aviso a principios de mes.
-• Gastos fijos en Planificación: total al mes y al año, repartido por categoría.
-• Ajustes más claros, con páginas propias.
-• Nueva vista con todo lo que incluye Pro.
+• Tus contratos bajo control (Pro): añade la permanencia y el plazo de preaviso a tus transacciones periódicas. La app te muestra el último día para cancelar y, si quieres, te avisa con tiempo.
+• Avisos sobre tus gastos fijos (Pro): descubre qué ha subido de precio, qué pagos anuales se acercan y qué plazos de cancelación están a punto de acabar.
+• «Destacado» en el resumen mensual (Pro): tu mayor gasto, las subidas de precio y las categorías por encima de lo habitual.
+• Nuevos widgets para iPhone y iPad (Pro): «Disponible», objetivo de ahorro y presupuestos en la pantalla de inicio, además de un widget para la pantalla bloqueada.
+• Notificaciones para transacciones periódicas (gratis): la app te recuerda los pagos que vencen y los importes variables que debes introducir. Actívalas en Ajustes.
+• Corrección de errores, entre otros en Disponible para gastar, al editar movimientos y en la sincronización con iCloud.
 
-Los gráficos, Disponible para gastar, el resumen mensual y la vista de gastos fijos son gratuitos.
+Importante si usas la sincronización con iCloud: actualiza todos tus dispositivos a la versión 1.29. En los que tengan una versión anterior, la sincronización queda en pausa hasta que los actualices. Hasta entonces, es mejor no borrar nada en ellos, porque las entradas borradas podrían volver a aparecer.
