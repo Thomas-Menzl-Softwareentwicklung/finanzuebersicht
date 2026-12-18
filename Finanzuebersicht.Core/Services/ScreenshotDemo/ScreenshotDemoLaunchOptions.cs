@@ -74,6 +74,10 @@ public static class ScreenshotDemoLaunchOptions
                 return new CultureInfo("en-US");
             if (token.StartsWith("de", StringComparison.OrdinalIgnoreCase))
                 return new CultureInfo("de-DE");
+            if (token.StartsWith("es", StringComparison.OrdinalIgnoreCase))
+                return new CultureInfo("es-ES");
+            if (token.StartsWith("fr", StringComparison.OrdinalIgnoreCase))
+                return new CultureInfo("fr-FR");
         }
 
         return null;
@@ -90,7 +94,8 @@ public static class ScreenshotDemoLaunchOptions
         if (index < 0 || index + 1 >= args.Count) return null;
         var scene = args[index + 1];
         return scene is "dashboard" or "transactions" or "accounts" or "import" or
-            "recurring" or "management" or "savings" or "settings" or "quick-expense"
+            "recurring" or "management" or "savings" or "settings" or "quick-expense" or
+            "month-review" or "fixed-costs"
             ? scene : null;
 #else
         return null;

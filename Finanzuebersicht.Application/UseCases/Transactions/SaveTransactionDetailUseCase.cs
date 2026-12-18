@@ -1,4 +1,5 @@
 using Finanzuebersicht.Application.Results;
+using Finanzuebersicht.Application.UseCases.RecurringTransactions;
 using Finanzuebersicht.Application.UseCases.Sync;
 using Finanzuebersicht.Constants;
 using Finanzuebersicht.Core.Sync;
@@ -9,7 +10,8 @@ namespace Finanzuebersicht.Application.UseCases.Transactions;
 public class SaveTransactionDetailUseCase(
     ITransactionRepository transactionRepository,
     IAccountRepository accountRepository,
-    ICloudSyncOrchestrator? cloudSyncOrchestrator = null)
+    ICloudSyncOrchestrator? cloudSyncOrchestrator = null,
+    DetectPriceChangesUseCase? detectPriceChanges = null)
 {
     private readonly ITransactionRepository _transactionRepository = transactionRepository;
     private readonly IAccountRepository _accountRepository = accountRepository;
@@ -40,6 +42,7 @@ public class SaveTransactionDetailUseCase(
                 return UseCaseResult.Fail(UseCaseErrorCode.AccountArchived);
         }
 
+        var previousDate = existingTransaction?.Datum;
         var transaction = existingTransaction ?? new Transaction();
         transaction.Betrag = betrag;
         transaction.Titel = titel;
@@ -58,6 +61,13 @@ public class SaveTransactionDetailUseCase(
             SyncEntityType.Transaction,
             transaction.Id,
             cancellationToken);
+
+        if (detectPriceChanges != null && !string.IsNullOrEmpty(transaction.DauerauftragId))
+        {
+            var earliest = previousDate is { } prev && prev < transaction.Datum ? prev : transaction.Datum;
+            await detectPriceChanges.ExecuteForAsync(transaction.DauerauftragId, earliest, cancellationToken);
+        }
+
         return UseCaseResult.Ok();
     }
 

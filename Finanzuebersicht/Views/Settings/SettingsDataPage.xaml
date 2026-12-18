@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Finanzuebersicht.ViewModels"
+             xmlns:loc="clr-namespace:Finanzuebersicht.Extensions"
+             xmlns:controls="clr-namespace:Finanzuebersicht.Controls"
+             xmlns:conv="clr-namespace:Finanzuebersicht.Converters"
+             xmlns:helpers="clr-namespace:Finanzuebersicht.Helpers"
+             xmlns:icons="clr-namespace:Finanzuebersicht.Resources"
+             x:Class="Finanzuebersicht.Views.SettingsDataPage"
+             x:DataType="vm:SettingsDataViewModel"
+             Title="{loc:Translate Stn_DataAndBackup}"
+             BackgroundColor="{AppThemeBinding Light={StaticResource PageBackground}, Dark={StaticResource PageBackgroundDark}}">
+
+    <ContentPage.Resources>
+        <conv:InvertBoolConverter x:Key="InvertBool" />
+    </ContentPage.Resources>
+
+    <controls:DesktopContentHost>
+        <ScrollView Padding="16">
+            <VerticalStackLayout Spacing="24" Padding="0,0,0,24">
+
+            <Border StrokeShape="RoundRectangle 12"
+                    Stroke="{AppThemeBinding Light={StaticResource Separator}, Dark={StaticResource SeparatorDark}}"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource CardBackground}, Dark={StaticResource CardBackgroundDark}}"
+                    Padding="16">
+                <VerticalStackLayout Spacing="12">
+                        <Label Text="{loc:Translate Msg_BackupRestoreTitle}"
+                           FontSize="18"
+                           FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource TextPrimaryDark}}" />
+
+                        <Label Text="{loc:Translate Msg_BackupRestoreDesc}"
+                           FontSize="14"
+                           TextColor="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}" />
+
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                        <Button Text="{loc:Translate Btn_BackupCreate}"
+                            Command="{Binding Backup.CreateBackupCommand}"
+                            FontSize="14"
+                            Padding="12,8" />
+                        <Button Text="{loc:Translate Btn_BackupManage}"
+                            Grid.Column="1"
+                            Command="{Binding Backup.BrowseBackupsCommand}"
+                            FontSize="14"
+                            Padding="12,8" />
+                        </Grid>
+
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                        <Button Text="{loc:Translate Btn_BackupRestore}"
+                            Command="{Binding Backup.RestoreBackupCommand}"
+                            FontSize="14"
+                            Padding="12,8"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource Warning}, Dark={StaticResource WarningDark}}" />
+                        <Button Text="{loc:Translate Btn_ExportCSV}"
+                            Grid.Column="1"
+                            Command="{Binding Backup.ExportAsCSVCommand}"
+                            FontSize="14"
+                            Padding="12,8" />
+                        </Grid>
+
+                    <Label Text="{Binding Backup.LastBackupInfo}"
+                           FontSize="12"
+                           TextColor="{AppThemeBinding Light={StaticResource TextTertiary}, Dark={StaticResource Gray400}}"
+                           Margin="0,4,0,0" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border StrokeShape="RoundRectangle 12"
+                    Stroke="{AppThemeBinding Light={StaticResource Separator}, Dark={StaticResource SeparatorDark}}"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource CardBackground}, Dark={StaticResource CardBackgroundDark}}"
+                    Padding="16">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="{loc:Translate Lbl_Speicherort}"
+                           FontSize="18"
+                           FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource TextPrimaryDark}}" />
+
+                    <Label Text="{loc:Translate Lbl_DatenWerdenGespeichert}"
+                           FontSize="14"
+                           TextColor="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}" />
+
+                    <Border StrokeShape="RoundRectangle 8"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource Gray100}, Dark={StaticResource Gray900}}"
+                            Padding="12,8"
+                            StrokeThickness="0">
+                        <Label Text="{Binding Storage.DataPath}"
+                               FontSize="13"
+                               FontFamily="monospace"
+                               LineBreakMode="TailTruncation"
+                               TextColor="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}" />
+                    </Border>
+
+                    <Label Text="{loc:Translate Hint_SpeicherortNeustart}"
+                           IsVisible="{Binding Storage.RequiresRestart}"
+                           FontSize="12"
+                           TextColor="{StaticResource TextTertiary}" />
+
+                    <HorizontalStackLayout Spacing="8" IsVisible="{Binding Storage.CanChangeDataPath}">
+                        <Button Text="{loc:Translate Btn_OrdnerWaehlen}"
+                                Command="{Binding Storage.ChooseDataPathCommand}"
+                                FontSize="14"
+                                Padding="12,8" />
+                        <Button Text="{loc:Translate Btn_Zuruecksetzen}"
+                                Command="{Binding Storage.ResetDataPathCommand}"
+                                FontSize="14"
+                                Padding="12,8"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray800}}"
+                                TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource TextPrimaryDark}}" />
+                    </HorizontalStackLayout>
+
+                    <Label Text="{loc:Translate Hint_iCloudTipp}"
+                           IsVisible="{Binding Storage.CanChangeDataPath}"
+                           FontSize="12"
+                           TextColor="{StaticResource TextTertiary}" />
+
+                    <Label Text="{loc:Translate Hint_SpeicherortAppContainer}"
+                           IsVisible="{Binding Storage.ShowAppContainerStorageHint}"
+                           FontSize="12"
+                           TextColor="{StaticResource TextTertiary}" />
+                </VerticalStackLayout>
+            </Border>
+
+            </VerticalStackLayout>
+        </ScrollView>
+    </controls:DesktopContentHost>
+</ContentPage>

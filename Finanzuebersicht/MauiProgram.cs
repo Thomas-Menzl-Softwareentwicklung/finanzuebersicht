@@ -139,11 +139,26 @@ public static class MauiProgram
 		builder.Services.AddSingleton<IExternalBrowser, MauiExternalBrowser>();
 		builder.Services.AddSingleton<IFeedbackService, MauiFeedbackService>();
 		builder.Services.AddSingleton<IOnboardingCoordinator, OnboardingCoordinator>();
+#if IOS || MACCATALYST
+		builder.Services.AddSingleton<Finanzuebersicht.Presentation.Services.Notifications.ILocalNotificationService, Finanzuebersicht.Services.Notifications.AppleLocalNotificationService>();
+#else
+		builder.Services.AddSingleton<Finanzuebersicht.Presentation.Services.Notifications.ILocalNotificationService, Finanzuebersicht.Presentation.Services.Notifications.UnavailableLocalNotificationService>();
+#endif
+#if (IOS || MACCATALYST) && APP_DISTRIBUTION_STORE
+		builder.Services.AddSingleton<Finanzuebersicht.Presentation.Services.AppReview.IAppReviewService, Finanzuebersicht.Services.AppReview.AppleAppReviewService>();
+#else
+		builder.Services.AddSingleton<Finanzuebersicht.Presentation.Services.AppReview.IAppReviewService, Finanzuebersicht.Presentation.Services.AppReview.UnavailableAppReviewService>();
+#endif
 		builder.Services.AddSingleton<IMainThreadDispatcher, MauiMainThreadDispatcher>();
 		builder.Services.AddSingleton<Finanzuebersicht.Presentation.Services.IFilePicker, MauiFilePicker>();
 		builder.Services.AddSingleton<IAppEvents, AppEvents>();
 		builder.Services.AddSingleton<IWidgetTimelineReloader, MauiWidgetTimelineReloader>();
+		builder.Services.AddSingleton<Finanzuebersicht.Presentation.Services.Widgets.IWidgetSnapshotWriter, AppGroupWidgetSnapshotWriter>();
+		builder.Services.AddSingleton<Finanzuebersicht.Presentation.Services.Widgets.IWidgetSettingsStore, PreferencesWidgetSettingsStore>();
+		builder.Services.AddSingleton<Finanzuebersicht.Presentation.Services.Widgets.IWidgetSnapshotRefresher, Finanzuebersicht.Presentation.Services.Widgets.WidgetSnapshotRefresher>();
 		builder.Services.AddSingleton<ICreateFormModalService, CreateFormModalService>();
+		builder.Services.AddSingleton<IProOverviewService, ProOverviewSheetService>();
+		builder.Services.AddTransient<ProOverviewPage>();
 		builder.Services.AddSingleton<ICategoryCreateSheetService, CategoryCreateSheetService>();
 		builder.Services.AddSingleton<IAccountCreateSheetService, AccountCreateSheetService>();
 		builder.Services.AddSingleton<ISparZielCreateSheetService, SparZielCreateSheetService>();
@@ -183,6 +198,13 @@ public static class MauiProgram
 		builder.Services.AddTransient<CategoryDetailPage>();
 		builder.Services.AddTransient<AccountDetailPage>();
 		builder.Services.AddTransient<SettingsPage>();
+		builder.Services.AddTransient<SettingsAppLockPage>();
+		builder.Services.AddTransient<SettingsDataPage>();
+		builder.Services.AddTransient<SettingsPurchasesPage>();
+		builder.Services.AddTransient<SettingsWidgetsPage>();
+		builder.Services.AddTransient<SettingsAboutPage>();
+		builder.Services.AddTransient<SettingsNotificationsPage>();
+		builder.Services.AddTransient<MonthReviewPage>();
 		builder.Services.AddTransient<SparZielePage>();
 		builder.Services.AddTransient<SparZielDetailPage>();
 		builder.Services.AddTransient<BackupListPage>();

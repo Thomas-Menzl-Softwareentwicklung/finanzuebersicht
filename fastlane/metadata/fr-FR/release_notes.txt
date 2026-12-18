@@ -1,9 +1,10 @@
-Nouveautés de la version 1.27 :
+Nouveautés de la version 1.29 :
 
-• Nouveau design sur Mac : barre latérale avec sections et soldes des comptes, opérations dans un tableau triable avec inspecteur, recherche sur tous les mois et filtres pour un ou plusieurs comptes.
-• Nouvelle section Planification avec opérations récurrentes et trésorerie, sur Mac, iPhone et iPad.
-• iPad : barre latérale, tableau avec inspecteur et Planification sur deux colonnes.
-• Opérations : en-tête de jour avec jour de la semaine et total du jour, et comparaison des dépenses avec le mois précédent.
-• Synthèse : touchez un compte pour afficher ses opérations ; la vue des comptes se trouve juste sous le solde total.
-• L’app vous demande confirmation avant de perdre des modifications non enregistrées.
-• L’app est désormais disponible en espagnol et en français.
+• Vos contrats sous contrôle (Pro) : ajoutez la durée et le délai de préavis à vos opérations récurrentes. L’app vous indique le dernier jour pour résilier et, si vous le souhaitez, vous prévient à temps.
+• Alertes sur vos charges fixes (Pro) : voyez ce qui a augmenté, les paiements annuels à venir et les délais de résiliation qui arrivent à leur terme.
+• « À noter » dans le bilan mensuel (Pro) : votre plus grosse dépense, les hausses de prix et les catégories plus élevées que d’habitude.
+• Nouveaux widgets pour iPhone et iPad (Pro) : montant disponible, objectif d’épargne et budgets sur l’écran d’accueil, ainsi qu’un widget pour l’écran verrouillé.
+• Notifications pour les opérations récurrentes (gratuit) : l’app vous rappelle les paiements à échéance et les montants variables à saisir. Activez-les dans les réglages.
+• Corrections de bugs, notamment pour Disponible, la modification des opérations et la synchronisation iCloud.
+
+Important si vous utilisez la synchronisation iCloud : mettez à jour tous vos appareils vers la version 1.29. Sur les appareils dotés d’une version plus ancienne, la synchronisation est en pause jusqu’à la mise à jour. D’ici là, évitez d’y supprimer des données : les éléments supprimés pourraient réapparaître.

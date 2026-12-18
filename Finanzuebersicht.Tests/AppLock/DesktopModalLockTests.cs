@@ -7,16 +7,17 @@ namespace Finanzuebersicht.Tests.AppLock
         private readonly global::Finanzuebersicht.App _app = new();
         private string _draft = "Unfinished expense";
         private int _dismissals;
+        private readonly IDisposable _dismissRegistration;
 
         public DesktopModalLockTests()
         {
             Microsoft.Maui.Controls.Application.Current = _app;
-            DesktopMenuBridge.DismissModalAsync = () =>
+            _dismissRegistration = DesktopMenuBridge.DismissHandlers.Push(() =>
             {
                 _dismissals++;
                 _draft = string.Empty;
                 return Task.CompletedTask;
-            };
+            });
         }
 
         [Fact]
@@ -61,7 +62,7 @@ namespace Finanzuebersicht.Tests.AppLock
 
         public void Dispose()
         {
-            DesktopMenuBridge.DismissModalAsync = null;
+            _dismissRegistration.Dispose();
             Microsoft.Maui.Controls.Application.Current = null;
             MainThread.Clear();
         }

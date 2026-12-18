@@ -5,6 +5,7 @@ using Finanzuebersicht.Application.UseCases.Transactions;
 using Finanzuebersicht.Core.Licensing;
 using Finanzuebersicht.Core.Services;
 using Finanzuebersicht.Presentation.Services;
+using Finanzuebersicht.Presentation.Services.Widgets;
 using Finanzuebersicht.Resources.Strings;
 using Microsoft.Extensions.Logging;
 
@@ -33,11 +34,14 @@ public partial class QuickExpenseWidgetPresetsViewModel : ObservableObject
     private readonly LoadQuickExpenseWidgetPresetsUseCase _loadUseCase;
     private readonly SaveQuickExpenseWidgetPresetsUseCase _saveUseCase;
     private readonly ILocalizationService _loc;
+    private readonly IProOverviewService? _proOverview;
     private readonly IDialogService _dialogService;
     private readonly IFeedbackService _feedbackService;
     private readonly IWidgetTimelineReloader _widgetReloader;
     private readonly ILicenseService _licenseService;
     private readonly ILogger<QuickExpenseWidgetPresetsViewModel>? _logger;
+    private readonly IWidgetSettingsStore _widgetSettings;
+    private readonly IWidgetSnapshotRefresher? _snapshotRefresher;
 
     public ObservableCollection<QuickExpenseWidgetPresetSlotItem> Slots { get; } = [];
 
@@ -61,8 +65,14 @@ public partial class QuickExpenseWidgetPresetsViewModel : ObservableObject
         IFeedbackService feedbackService,
         IWidgetTimelineReloader? widgetTimelineReloader = null,
         ILicenseService? licenseService = null,
-        ILogger<QuickExpenseWidgetPresetsViewModel>? logger = null)
+        ILogger<QuickExpenseWidgetPresetsViewModel>? logger = null,
+        IProOverviewService? proOverview = null,
+        IWidgetSettingsStore? widgetSettings = null,
+        IWidgetSnapshotRefresher? snapshotRefresher = null)
     {
+        _proOverview = proOverview;
+        _widgetSettings = widgetSettings ?? new InMemoryWidgetSettingsStore();
+        _snapshotRefresher = snapshotRefresher;
         _loadUseCase = loadUseCase;
         _saveUseCase = saveUseCase;
         _loc = localizationService;
@@ -77,6 +87,24 @@ public partial class QuickExpenseWidgetPresetsViewModel : ObservableObject
 
         HasProAccess = _licenseService.HasFeature(AppFeature.QuickExpenseCapture);
     }
+
+    /// <summary>Hide figures in the home- and lock-screen widgets while the device is locked (device-local).</summary>
+    public bool HideOnLockScreen
+    {
+        get => _widgetSettings.HideOnLockScreen;
+        set
+        {
+            if (_widgetSettings.HideOnLockScreen == value)
+                return;
+            _widgetSettings.HideOnLockScreen = value;
+            OnPropertyChanged();
+            _snapshotRefresher?.RequestRefresh();
+        }
+    }
+
+    public string PrivacyTitle => _loc.GetString(ResourceKeys.Stn_WidgetsPrivacyTitle);
+    public string HideOnLockScreenLabel => _loc.GetString(ResourceKeys.Stn_WidgetsHideOnLockScreen);
+    public string HideOnLockScreenHint => _loc.GetString(ResourceKeys.Stn_WidgetsHideOnLockScreenHint);
 
     public string SectionTitle => _loc.GetString(ResourceKeys.Stn_WidgetShortcutsTitle);
     public string SectionHint => _loc.GetString(ResourceKeys.Stn_WidgetShortcutsHint);
@@ -129,10 +157,7 @@ public partial class QuickExpenseWidgetPresetsViewModel : ObservableObject
     {
         if (!HasProAccess)
         {
-            await _dialogService.ShowAlertAsync(
-                _loc.GetString(ResourceKeys.Err_Titel),
-                _loc.GetString(ResourceKeys.Err_ProErforderlich),
-                _loc.GetString(ResourceKeys.Btn_OK));
+            await ShowProGateAsync();
             return;
         }
 
@@ -175,10 +200,7 @@ public partial class QuickExpenseWidgetPresetsViewModel : ObservableObject
         catch (FeatureGateException)
         {
             HasProAccess = false;
-            await _dialogService.ShowAlertAsync(
-                _loc.GetString(ResourceKeys.Err_Titel),
-                _loc.GetString(ResourceKeys.Err_ProErforderlich),
-                _loc.GetString(ResourceKeys.Btn_OK));
+            await ShowProGateAsync();
         }
         catch (Exception ex)
         {
@@ -193,4 +215,11 @@ public partial class QuickExpenseWidgetPresetsViewModel : ObservableObject
             IsBusy = false;
         }
     }
+
+    [RelayCommand]
+    private Task ShowProOverview() =>
+        ProGate.ShowAsync(_proOverview, _dialogService, _loc, new ProOverviewRequest(ProOverviewSource.Settings));
+
+    private Task ShowProGateAsync() =>
+        ProGate.ShowAsync(_proOverview, _dialogService, _loc, ProOverviewRequest.ForFeature(AppFeature.QuickExpenseCapture, _loc));
 }

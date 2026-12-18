@@ -1,9 +1,12 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Finanzuebersicht.Application.UseCases.Accounts;
+using Finanzuebersicht.Core.Licensing;
+using Finanzuebersicht.Core.Services;
 using Finanzuebersicht.Models;
 using Finanzuebersicht.Navigation;
 using Finanzuebersicht.Presentation.Services;
+using Finanzuebersicht.Presentation.Services.Notifications;
 using Finanzuebersicht.Resources.Strings;
 
 namespace Finanzuebersicht.ViewModels;
@@ -13,7 +16,12 @@ public partial class OnboardingViewModel(
     INavigationService navigationService,
     ILocalizationService localizationService,
     IDisplayCurrencyService displayCurrency,
-    LoadAccountsUseCase loadAccountsUseCase) : ObservableObject
+    LoadAccountsUseCase loadAccountsUseCase,
+    ILicenseService? licenseService = null,
+    ISettingsService? settingsService = null,
+    IProOverviewService? proOverview = null,
+    MonthReviewNotificationScheduler? monthReviewNotifications = null,
+    RecurringNotificationScheduler? recurringNotifications = null) : ObservableObject
 {
     private readonly IOnboardingCoordinator _onboardingCoordinator = onboardingCoordinator;
     private readonly INavigationService _navigationService = navigationService;
@@ -27,7 +35,22 @@ public partial class OnboardingViewModel(
     [ObservableProperty]
     private int selectedCurrencyIndex = displayCurrency.SelectedIndex;
 
-    public int TotalSteps => 5;
+    private bool _suppressNotificationApply;
+
+    /// <summary>Opt-in switch; stays off unless the user turns it on.</summary>
+    [ObservableProperty]
+    private bool isReviewNotificationEnabled = monthReviewNotifications?.IsEnabled ?? false;
+
+    /// <summary>Opt-in switch for "due standing orders" (1.29).</summary>
+    [ObservableProperty]
+    private bool isRecurringDueNotificationEnabled = recurringNotifications?.IsDueEnabled ?? false;
+
+    [ObservableProperty]
+    private bool showOpenNotificationSettings;
+
+    private const int ReviewNotificationStep = 4;
+
+    public int TotalSteps => 6;
 
     public string StepIndicator => $"{CurrentStep + 1} / {TotalSteps}";
 
@@ -35,6 +58,8 @@ public partial class OnboardingViewModel(
     public bool ShowAccountActions => CurrentStep == 1;
     public bool ShowTransactionActions => CurrentStep == 2;
     public bool ShowBackupActions => CurrentStep == 3;
+    public bool ShowReviewNotificationActions => CurrentStep == ReviewNotificationStep;
+    public bool ShowRecurringDueNotificationSwitch => recurringNotifications is not null;
 
     public string StepTitle => CurrentStep switch
     {
@@ -42,6 +67,7 @@ public partial class OnboardingViewModel(
         1 => _loc.GetString(ResourceKeys.Onboarding_TitleAccount),
         2 => _loc.GetString(ResourceKeys.Onboarding_TitleFirstTransaction),
         3 => _loc.GetString(ResourceKeys.Onboarding_TitleBackup),
+        ReviewNotificationStep => _loc.GetString(ResourceKeys.Onboarding_TitleReviewNotification),
         _ => _loc.GetString(ResourceKeys.Onboarding_TitleDone)
     };
 
@@ -51,6 +77,7 @@ public partial class OnboardingViewModel(
         1 => _loc.GetString(ResourceKeys.Onboarding_DescAccount),
         2 => _loc.GetString(ResourceKeys.Onboarding_DescFirstTransaction),
         3 => _loc.GetString(ResourceKeys.Onboarding_DescBackup),
+        ReviewNotificationStep => _loc.GetString(ResourceKeys.Onboarding_DescReviewNotification),
         _ => _loc.GetString(ResourceKeys.Onboarding_DescDone)
     };
 
@@ -73,6 +100,7 @@ public partial class OnboardingViewModel(
         OnPropertyChanged(nameof(ShowAccountActions));
         OnPropertyChanged(nameof(ShowTransactionActions));
         OnPropertyChanged(nameof(ShowBackupActions));
+        OnPropertyChanged(nameof(ShowReviewNotificationActions));
     }
 
     partial void OnSelectedCurrencyIndexChanged(int value)
@@ -86,11 +114,16 @@ public partial class OnboardingViewModel(
     }
 
     [RelayCommand]
-    private void Next()
+    private async Task Next()
     {
         if (IsLastStep)
         {
-            Complete();
+            // "Einrichtung wiederholen" opens the same wizard: only a first-time completion shows the sheet.
+            var isFirstCompletion = settingsService?.Get(SettingsKeys.OnboardingCompleted, "false") != "true";
+            _onboardingCoordinator.MarkCompleted();
+            await _navigationService.GoBackAsync();
+            if (isFirstCompletion)
+                await ShowProOverviewOnceAsync();
             return;
         }
 
@@ -134,6 +167,64 @@ public partial class OnboardingViewModel(
     private Task OpenSettings()
         => _navigationService.GoToAsync(Routes.Settings);
 
+    partial void OnIsReviewNotificationEnabledChanged(bool value)
+    {
+        if (!_suppressNotificationApply)
+            _ = ApplyReviewNotificationCommand.ExecuteAsync(null);
+    }
+
+    partial void OnIsRecurringDueNotificationEnabledChanged(bool value)
+    {
+        if (!_suppressNotificationApply)
+            _ = ApplyRecurringDueNotificationCommand.ExecuteAsync(null);
+    }
+
+    [RelayCommand]
+    private async Task ApplyReviewNotification()
+    {
+        if (monthReviewNotifications is null)
+            return;
+
+        if (!IsReviewNotificationEnabled)
+        {
+            await monthReviewNotifications.DisableAsync();
+            return;
+        }
+
+        var enabled = await monthReviewNotifications.EnableAsync();
+        ShowOpenNotificationSettings = !enabled;
+        SetNotificationSilently(() => IsReviewNotificationEnabled = enabled);
+    }
+
+    [RelayCommand]
+    private async Task ApplyRecurringDueNotification()
+    {
+        if (recurringNotifications is null)
+            return;
+
+        var wanted = IsRecurringDueNotificationEnabled;
+        var enabled = await recurringNotifications.SetDueEnabledAsync(wanted);
+        ShowOpenNotificationSettings = wanted && !enabled;
+        SetNotificationSilently(() => IsRecurringDueNotificationEnabled = enabled);
+    }
+
+    private void SetNotificationSilently(Action change)
+    {
+        _suppressNotificationApply = true;
+        try
+        {
+            change();
+        }
+        finally
+        {
+            _suppressNotificationApply = false;
+        }
+    }
+
+    [RelayCommand]
+    private Task OpenNotificationSettings()
+        => monthReviewNotifications?.OpenSystemSettingsAsync() ?? Task.CompletedTask;
+
     private void CompleteNavigationPending()
     {
         _onboardingCoordinator.MarkCompleted();
@@ -144,5 +235,19 @@ public partial class OnboardingViewModel(
     {
         _onboardingCoordinator.MarkCompleted();
         _ = _navigationService.GoBackAsync();
+    }
+
+    /// <summary>Last-step "Next" only (not Skip): Store builds without Pro see the overview once.</summary>
+    private Task ShowProOverviewOnceAsync()
+    {
+        if (proOverview is null || licenseService is null || settingsService is null)
+            return Task.CompletedTask;
+        if (licenseService.Channel != DistributionChannel.Store || licenseService.HasPro)
+            return Task.CompletedTask;
+        if (settingsService.Get(SettingsKeys.ProOverviewShownAfterOnboarding, "false") == "true")
+            return Task.CompletedTask;
+
+        settingsService.Set(SettingsKeys.ProOverviewShownAfterOnboarding, "true");
+        return proOverview.ShowAsync(new ProOverviewRequest(ProOverviewSource.Onboarding));
     }
 }

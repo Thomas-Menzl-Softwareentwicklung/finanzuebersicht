@@ -13,6 +13,9 @@
         <array>
             <string>iCloud.de.thomasmenzl.finanzuebersicht</string>
         </array>
+        <!-- Development profiles allow both environments; CloudKit aborts at launch unless exactly one is set. -->
+        <key>com.apple.developer.icloud-container-environment</key>
+        <string>Development</string>
         <key>com.apple.developer.icloud-services</key>
         <array>
             <string>CloudKit</string>

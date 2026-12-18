@@ -1,9 +1,10 @@
-What's new in version 1.27:
+What's new in version 1.29:
 
-• New Mac design: a sidebar with areas and account balances, transactions as a sortable table with an inspector, search across all months, and filters for one or more accounts.
-• New Planning area with recurring transactions and cashflow, on Mac, iPhone, and iPad.
-• iPad: sidebar, table with inspector, and a two-column Planning view.
-• Transactions: day headers with weekday and daily total, plus a comparison of spending with the previous month.
-• Dashboard: tap an account to open its transactions; the account overview now sits right below the total balance.
-• The app asks before unsaved changes are lost.
-• The app is now also available in Spanish and French.
+• Keep an eye on contracts (Pro): add the term and notice period to your recurring transactions. The app shows you the last day to cancel and, if you like, reminds you in good time.
+• Hints on your fixed costs (Pro): see what has become more expensive, which annual payments are coming up, and which cancellation deadlines are close.
+• “Worth noting” in the monthly review (Pro): your largest expense, price increases, and categories that are higher than usual.
+• New widgets for iPhone and iPad (Pro): free to spend, a savings goal, and your budgets on the Home Screen, plus a widget for the Lock Screen.
+• Notifications for recurring transactions (free): the app reminds you about payments that are due and about entering variable amounts. Turn them on in Settings.
+• Bug fixes, including for Available to spend, editing transactions, and iCloud Sync.
+
+Important if you use iCloud Sync: please update all your devices to version 1.29. Sync is paused on devices with an older version until you update them. It is best not to delete anything there until then, as deleted entries may reappear.

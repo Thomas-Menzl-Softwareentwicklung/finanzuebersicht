@@ -107,4 +107,22 @@ public class DataMigrationTests
         await Assert.ThrowsAsync<InvalidOperationException>(
             () => service.MigrateAsync(data, targetVersion: 2));
     }
+
+    [Fact]
+    public async Task MigrateAsync_FromV3_ReachesV4_FilesUnchanged()
+    {
+        const string recurringJson = """[{"id":"r1","titel":"Miete","betrag":800}]""";
+        var service = new DataMigrationService([new V1ToV2Migrator(), new V2ToV3Migrator(), new V3ToV4Migrator()]);
+        var data = new BackupArchiveData
+        {
+            Metadata = new BackupMetadata { SchemaVersion = 3 },
+            Files = { [DataFileNames.Recurring] = recurringJson, [DataFileNames.Accounts] = "[]" }
+        };
+
+        var result = await service.MigrateAsync(data, targetVersion: 4);
+
+        Assert.Equal(4, result.Metadata.SchemaVersion);
+        Assert.Equal(recurringJson, result.Files[DataFileNames.Recurring]);
+        Assert.Equal("[]", result.Files[DataFileNames.Accounts]);
+    }
 }

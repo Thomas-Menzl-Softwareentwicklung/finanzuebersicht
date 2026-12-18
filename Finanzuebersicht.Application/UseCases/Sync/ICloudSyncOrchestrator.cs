@@ -8,5 +8,9 @@ public interface ICloudSyncOrchestrator
     Task StopAsync(CancellationToken ct = default);
     Task NotifyLocalUpsertAsync(SyncEntityType type, string id, CancellationToken ct = default);
     Task NotifyLocalDeleteAsync(SyncEntityType type, string id, CancellationToken ct = default);
-    Task SyncNowAsync(CancellationToken ct = default);
+    /// <summary>
+    /// Fetches and sends changes. False when local data may be behind the other devices: the pass failed
+    /// (e.g. offline) or sync is paused for a newer schema. True when it succeeded or sync is off.
+    /// </summary>
+    Task<bool> SyncNowAsync(CancellationToken ct = default);
 }

@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Finanzuebersicht.Controls.SettingsRow"
+             x:Name="Root">
+    <Grid>
+    <Grid ColumnDefinitions="*, Auto, Auto, Auto"
+          ColumnSpacing="8"
+          Padding="16,12"
+          MinimumHeightRequest="44"
+          BackgroundColor="Transparent">
+        <Label Text="{Binding Source={x:Reference Root}, Path=Title}"
+               AutomationProperties.IsInAccessibleTree="False"
+               FontSize="16"
+               VerticalTextAlignment="Center"
+               TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource TextPrimaryDark}}" />
+        <Border Grid.Column="1"
+                StrokeShape="RoundRectangle 6"
+                StrokeThickness="0"
+                Padding="6,2"
+                VerticalOptions="Center"
+                BackgroundColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}"
+                AutomationProperties.IsInAccessibleTree="False"
+                IsVisible="{Binding Source={x:Reference Root}, Path=HasBadge}">
+            <Label Text="{Binding Source={x:Reference Root}, Path=Badge}"
+                   FontSize="11"
+                   FontAttributes="Bold"
+                   TextColor="White" />
+        </Border>
+        <Label Grid.Column="2"
+               AutomationProperties.IsInAccessibleTree="False"
+               Text="{Binding Source={x:Reference Root}, Path=Value}"
+               FontSize="15"
+               MaxLines="1"
+               LineBreakMode="TailTruncation"
+               VerticalTextAlignment="Center"
+               HorizontalTextAlignment="End"
+               TextColor="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}" />
+        <Label Grid.Column="3"
+               AutomationProperties.IsInAccessibleTree="False"
+               Text="›"
+               FontSize="20"
+               VerticalTextAlignment="Center"
+               IsVisible="{Binding Source={x:Reference Root}, Path=ShowChevron}"
+               TextColor="{AppThemeBinding Light={StaticResource Gray400}, Dark={StaticResource Gray600}}" />
+    </Grid>
+        <!-- Transparent button on top: button trait for VoiceOver, keyboard focus on Mac, one tap target. -->
+        <Button
+                Text=""
+                Padding="0"
+                CornerRadius="0"
+                BorderWidth="0"
+                BackgroundColor="Transparent"
+                Command="{Binding Source={x:Reference Root}, Path=Command}"
+                SemanticProperties.Description="{Binding Source={x:Reference Root}, Path=AccessibilityText}" />
+    </Grid>
+</ContentView>

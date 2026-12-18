@@ -71,7 +71,7 @@ public static class ScreenshotDemoBootstrap
         {
             "transactions" or "import" => Routes.TransactionsTab,
             "accounts" or "management" => Routes.CategoriesTab,
-            "recurring" => Routes.RecurringTransactionsTab,
+            "recurring" or "fixed-costs" => Routes.RecurringTransactionsTab,
             "savings" => Routes.SparZieleTab,
             _ => Routes.DashboardTab
         };
@@ -90,6 +90,18 @@ public static class ScreenshotDemoBootstrap
         var page = await WaitForPageAsync(route.TrimStart('/'));
         if (scene == "accounts" && page.BindingContext is CategoriesViewModel categories)
             categories.SelectedSectionIndex = 1;
+        // Independent of the segment remembered on this device, and without changing it.
+        if (page is Views.RecurringTransactionsPage planning)
+            planning.ShowForScreenshot(fixedCosts: scene == "fixed-costs");
+        if (scene == "month-review")
+        {
+            var today = SystemClock.Instance.Today;
+            await navigation.GoToAsync(Routes.MonthReview, new Dictionary<string, object>
+            {
+                [NavigationQueryKeys.Month] = new DateTime(today.Year, today.Month, 1).AddMonths(-1)
+            });
+            page = await WaitForPageAsync(Routes.MonthReview);
+        }
         if (scene == "import")
         {
             await services.GetRequiredService<TransactionImportCoordinator>().ImportCsvAsync(null);
@@ -105,8 +117,13 @@ public static class ScreenshotDemoBootstrap
             await navigation.GoToAsync(Routes.QuickExpenseCapture, new Dictionary<string, object>
             {
                 [NavigationQueryKeys.Amount] = "8.90",
-                [NavigationQueryKeys.Title] = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "en"
-                    ? "Coffee and cake" : "Kaffee und Kuchen"
+                [NavigationQueryKeys.Title] = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName switch
+                {
+                    "en" => "Coffee and cake",
+                    "es" => "Café y tarta",
+                    "fr" => "Café et gâteau",
+                    _ => "Kaffee und Kuchen"
+                }
             });
             page = await WaitForPageAsync(Routes.QuickExpenseCapture);
         }
@@ -115,6 +132,12 @@ public static class ScreenshotDemoBootstrap
         {
             if (command.ExecutionTask is { IsCompleted: false } running) await running;
             else if (vm.ShouldAutoLoad) await command.ExecuteAsync(null);
+        }
+        if (page is Views.MonthReviewPage review && DeviceInfo.Idiom != DeviceIdiom.Tablet)
+        {
+            // The cards are only measured after the data is bound.
+            await Task.Delay(1000);
+            await review.ScrollToEndForScreenshotAsync();
         }
         // The Mac capture script waits for this marker instead of capturing a half-loaded screen.
         var language = CultureInfo.CurrentUICulture.Name;

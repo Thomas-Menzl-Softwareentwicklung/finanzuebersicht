@@ -74,6 +74,14 @@ public sealed partial class CloudSyncOrchestrator
         var metadata = await metadataStore.GetAsync();
         metadata.SchemaVersionSeen = Math.Max(metadata.SchemaVersionSeen, version);
         await metadataStore.SaveAsync(metadata);
+
+        if (version < CloudSyncSchema.CurrentVersion)
+        {
+            // An older app (re)wrote SyncMeta, e.g. when enabling sync. Put the current
+            // version back so that device pauses before it can drop newer fields.
+            await transport.EnqueueUpsertAsync(SyncMetaRecordFactory.Create());
+            await TrySendChangesAsync();
+        }
     }
 
     private static int? ParseSchemaVersion(CloudSyncRecordDto record)
@@ -135,8 +143,13 @@ public sealed partial class CloudSyncOrchestrator
             return;
         }
 
-        var localUpdatedAt = await GetLocalUpdatedAtAsync(record.EntityType, record.Id);
+        var (exists, localUpdatedAt) = await GetLocalPresenceAsync(record.EntityType, record.Id);
         if (localUpdatedAt is not null && !LastWriteWins.RemoteWins(localUpdatedAt, record.UpdatedAt))
+        {
+            return;
+        }
+
+        if (!exists && await IsDeletedLocallyAfterAsync(record))
         {
             return;
         }
@@ -144,6 +157,14 @@ public sealed partial class CloudSyncOrchestrator
         ApplyRemoteMetadata(entity, record);
         await ReplaceLocalSystemDuplicateAsync(entity);
         await SaveLocalAsync(record.EntityType, entity);
+    }
+
+    /// <summary>A complete refetch must not bring back what was deleted here after the record's last change.</summary>
+    private async Task<bool> IsDeletedLocallyAfterAsync(CloudSyncRecordDto record)
+    {
+        var tombstone = (await tombstoneStore.GetAllAsync())
+            .FirstOrDefault(t => t.EntityType == record.EntityType && t.Id == record.Id);
+        return tombstone is not null && !LastWriteWins.RemoteWins(tombstone.DeletedAt, record.UpdatedAt);
     }
 
     private async Task ReplaceLocalSystemDuplicateAsync(object entity)

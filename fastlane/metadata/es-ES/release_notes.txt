@@ -1,9 +1,10 @@
-Novedades de la versión 1.27:
+Novedades de la versión 1.29:
 
-• Nuevo diseño en el Mac: barra lateral con secciones y saldos de las cuentas, movimientos en una tabla ordenable con inspector, búsqueda en todos los meses y filtros para una o varias cuentas.
-• Nueva sección Planificación con movimientos periódicos y flujo de caja, en Mac, iPhone y iPad.
-• iPad: barra lateral, tabla con inspector y Planificación en dos columnas.
-• Movimientos: encabezado diario con día de la semana y total del día, y comparación de los gastos con el mes anterior.
-• Resumen: toca una cuenta para ver sus movimientos; el resumen de cuentas aparece justo debajo del saldo total.
-• La app te pregunta antes de que se pierdan cambios sin guardar.
-• La app ya está disponible en español y francés.
+• Tus contratos bajo control (Pro): añade la permanencia y el plazo de preaviso a tus transacciones periódicas. La app te muestra el último día para cancelar y, si quieres, te avisa con tiempo.
+• Avisos sobre tus gastos fijos (Pro): descubre qué ha subido de precio, qué pagos anuales se acercan y qué plazos de cancelación están a punto de acabar.
+• «Destacado» en el resumen mensual (Pro): tu mayor gasto, las subidas de precio y las categorías por encima de lo habitual.
+• Nuevos widgets para iPhone y iPad (Pro): «Disponible», objetivo de ahorro y presupuestos en la pantalla de inicio, además de un widget para la pantalla bloqueada.
+• Notificaciones para transacciones periódicas (gratis): la app te recuerda los pagos que vencen y los importes variables que debes introducir. Actívalas en Ajustes.
+• Corrección de errores, entre otros en Disponible para gastar, al editar movimientos y en la sincronización con iCloud.
+
+Importante si usas la sincronización con iCloud: actualiza todos tus dispositivos a la versión 1.29. En los que tengan una versión anterior, la sincronización queda en pausa hasta que los actualices. Hasta entonces, es mejor no borrar nada en ellos, porque las entradas borradas podrían volver a aparecer.

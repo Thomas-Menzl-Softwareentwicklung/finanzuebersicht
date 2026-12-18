@@ -19,6 +19,7 @@ public partial class LicenseViewModel : ObservableObject
     private readonly IExternalBrowser _externalBrowser;
     private readonly LicenseBillingCoordinator _billingCoordinator;
     private readonly LicenseCloudSyncCoordinator _cloudSync;
+    private readonly IProOverviewService? _proOverview;
     private bool _suppressCloudSyncToggle;
     private bool _lastKnownCloudSyncEnabled;
     private bool _metadataSyncEnabled;
@@ -38,8 +39,12 @@ public partial class LicenseViewModel : ObservableObject
         RecordCloudSyncErrorUseCase recordCloudSyncErrorUseCase,
         StartCloudSyncUseCase startCloudSyncUseCase,
         IAppEvents appEvents,
-        IExternalBrowser externalBrowser)
+        IExternalBrowser externalBrowser,
+        IProOverviewService? proOverview = null,
+        Finanzuebersicht.Presentation.Services.Widgets.IWidgetSnapshotRefresher? widgetSnapshotRefresher = null,
+        Finanzuebersicht.Presentation.Services.Notifications.IRecurringNotificationRescheduler? recurringNotifications = null)
     {
+        _proOverview = proOverview;
         _licenseService = licenseService;
         _entitlementStore = entitlementStore;
         _billingService = billingService;
@@ -52,7 +57,9 @@ public partial class LicenseViewModel : ObservableObject
             licenseService,
             dialogService,
             feedbackService,
-            localizationService);
+            localizationService,
+            widgetSnapshotRefresher,
+            recurringNotifications);
         _cloudSync = new LicenseCloudSyncCoordinator(
             licenseService,
             localizationService,
@@ -95,6 +102,10 @@ public partial class LicenseViewModel : ObservableObject
     [ObservableProperty]
     private bool canBuyPro;
 
+    /// <summary>Store builds without Pro: "What's included in Pro?" row opens the overview sheet.</summary>
+    [ObservableProperty]
+    private bool showProOverviewLink;
+
     [ObservableProperty]
     private bool isBusy;
 
@@ -128,6 +139,16 @@ public partial class LicenseViewModel : ObservableObject
 
     public bool ShowLegalLinks => _licenseService.Channel == DistributionChannel.Store;
 
+    /// <summary>Row "iCloud-Sync" on the settings overview: Store builds with a sync engine only.</summary>
+    public bool ShowSyncRow =>
+        _licenseService.Channel == DistributionChannel.Store && _licenseService.IsCloudSyncImplemented;
+
+    /// <summary>Short status for the overview row: On / Off / No subscription.</summary>
+    public string SyncRowValue => _loc.GetString(
+        !_licenseService.CanUseCloudSync ? ResourceKeys.Sync_RowNoSubscription
+        : CloudSyncEnabled ? ResourceKeys.Sync_RowOn
+        : ResourceKeys.Sync_RowOff);
+
     public async Task InitializeAsync()
     {
         await _licenseService.RefreshAsync();
@@ -136,8 +157,12 @@ public partial class LicenseViewModel : ObservableObject
         RefreshFromService();
     }
 
+    /// <summary>Re-reads every localized label after an in-app language change.</summary>
+    public void RefreshLocalizedStrings() => RefreshFromService();
+
     partial void OnCloudSyncEnabledChanged(bool value)
     {
+        OnPropertyChanged(nameof(SyncRowValue));
         if (_suppressCloudSyncToggle)
             return;
 
@@ -175,6 +200,10 @@ public partial class LicenseViewModel : ObservableObject
     [RelayCommand]
     private async Task OpenTermsOfUse() =>
         await OpenLegalUrlAsync(StoreLegalUrls.AppleStandardEula);
+
+    [RelayCommand]
+    private Task ShowProOverview() =>
+        ProGate.ShowAsync(_proOverview, _dialogService, _loc, new ProOverviewRequest(ProOverviewSource.Settings));
 
     [RelayCommand]
     private async Task BuyPro()
@@ -306,6 +335,7 @@ public partial class LicenseViewModel : ObservableObject
 
         ShowStorePurchaseControls = isStore && _billingService.IsAvailable;
         CanBuyPro = ShowStorePurchaseControls && !_licenseService.HasPro;
+        ShowProOverviewLink = isStore && !_licenseService.HasPro;
         // Stub toggles: Debug Store builds only (hidden in Release / TestFlight / App Store)
         ShowStoreStubControls = AreLicenseStubsVisible && isStore;
 
@@ -348,6 +378,8 @@ public partial class LicenseViewModel : ObservableObject
         OnPropertyChanged(nameof(ShowSyncPurchaseLaterHint));
         OnPropertyChanged(nameof(CanBuySync));
         OnPropertyChanged(nameof(ShowLegalLinks));
+        OnPropertyChanged(nameof(ShowSyncRow));
+        OnPropertyChanged(nameof(SyncRowValue));
     }
 
     private string ResolvePrivacyPolicyUrl()

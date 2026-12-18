@@ -11,7 +11,9 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-APP="${HOME}/Applications/Finanzübersicht.app"
+# SCREENSHOT_MAC_APP: capture another Debug build (not the Store channel, it has no demo scenes).
+APP="${SCREENSHOT_MAC_APP:-${HOME}/Applications/Finanzübersicht.app}"
+# SCREENSHOT_MAC_ONLY: recapture single shots, e.g. "de-DE/dashboard fr-FR/month-review".
 OUT="${ROOT}/fastlane/screenshots-mac"
 BUILD=0
 
@@ -35,9 +37,10 @@ if [[ ! -d "$APP" ]]; then
   exit 1
 fi
 
+# Only the demo instance: an installed App Store copy has the same name and bundle id.
 quit_app() {
-  osascript -e 'tell application "Finanzübersicht" to quit' 2>/dev/null || true
-  sleep 1
+  pkill -f "Contents/MacOS/Finanzuebersicht --screenshot-demo" 2>/dev/null || true
+  sleep 1.5
 }
 
 # CGWindowID of the front Finanzübersicht window (for screencapture -l).
@@ -68,21 +71,56 @@ exit(2)
 '
 }
 
+# An inactive window has grey buttons and a faded toolbar, so never capture one.
 activate_app() {
-  osascript <<'EOF'
-tell application "Finanzübersicht" to activate
-tell application "System Events"
-  tell process "Finanzübersicht"
-    set frontmost to true
-  end tell
-end tell
-EOF
+  local pid i
+  pid="$(pgrep -f "Contents/MacOS/Finanzuebersicht --screenshot-demo" | head -1)"
+  for i in $(seq 1 20); do
+    if [[ "$(lsappinfo info -only pid "$(lsappinfo front)")" == *"=${pid}" ]]; then
+      return 0
+    fi
+    osascript -e "tell application \"System Events\" to set frontmost of (first process whose unix id is ${pid}) to true" >/dev/null 2>&1 || open "$APP"
+    sleep 0.5
+  done
+  echo "Could not bring the demo app to the front" >&2
+  return 1
+}
+
+# The app can lose focus between activation and capture, so check the image itself:
+# only an active window has a red close button.
+shows_active_window() {
+  SHOT="$1" /usr/bin/swift -e '
+import Cocoa
+guard let data = try? Data(contentsOf: URL(fileURLWithPath: ProcessInfo.processInfo.environment["SHOT"]!)),
+      let image = NSBitmapImageRep(data: data) else { exit(2) }
+for y in stride(from: 0, to: 80, by: 2) {
+  for x in stride(from: 0, to: 100, by: 2) {
+    guard let c = image.colorAt(x: x, y: y)?.usingColorSpace(.sRGB) else { continue }
+    if c.redComponent > 0.8 && c.greenComponent < 0.5 && c.blueComponent < 0.5 { exit(0) }
+  }
+}
+exit(1)
+'
 }
 
 capture_shot() {
+  local attempt
+  for attempt in 1 2 3 4 5; do
+    capture_window "$1"
+    if shows_active_window "$1"; then
+      return 0
+    fi
+    echo "  Window was inactive, retrying ($attempt)" >&2
+  done
+  echo "Only inactive windows captured for $1" >&2
+  return 1
+}
+
+capture_window() {
   local dest="$1"
   activate_app
-  sleep 0.4
+  # The toolbar fades in after the window buttons turn active.
+  sleep 2.5
   local wid
   wid="$(window_id)" || {
     echo "Could not resolve CGWindowID for Finanzübersicht" >&2
@@ -131,13 +169,20 @@ capture_locale() {
     "savings:06-savings" \
     "settings:07-settings" \
     "accounts:08-accounts" \
-    "import:09-import"; do
+    "import:09-import" \
+    "month-review:10-month-review" \
+    "fixed-costs:11-fixed-costs"; do
     scene="${pair%%:*}"
     name="${pair#*:}"
+    if [[ -n "${SCREENSHOT_MAC_ONLY:-}" && " ${SCREENSHOT_MAC_ONLY} " != *" ${lang}/${scene} "* ]]; then
+      continue
+    fi
     launch_demo "$lang" "$scene"
     capture_shot "${staging}/${name}.png"
   done
-  cp "${staging}/"*.png "$dir/"
+  if compgen -G "${staging}/*.png" >/dev/null; then
+    cp "${staging}/"*.png "$dir/"
+  fi
   rm -r "$staging"
   quit_app
 }
@@ -145,7 +190,9 @@ capture_locale() {
 mkdir -p "$OUT"
 capture_locale "de-DE"
 capture_locale "en-US"
+capture_locale "es-ES"
+capture_locale "fr-FR"
 
-echo "Done. Raw PNGs under ${OUT}/{de-DE,en-US}/"
+echo "Done. Raw PNGs under ${OUT}/{de-DE,en-US,es-ES,fr-FR}/"
 echo "Render store images: bundle exec fastlane render_store_screenshots_mac"
 echo "README: ./scripts/copy-readme-screenshots-mac.sh"

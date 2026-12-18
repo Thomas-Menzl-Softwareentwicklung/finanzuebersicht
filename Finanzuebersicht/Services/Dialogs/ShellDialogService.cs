@@ -30,4 +30,12 @@ public class ShellDialogService : IDialogService
             await Shell.Current.DisplayPromptAsync(
                 title, message, accept, cancel, initialValue: initialValue, keyboard: Keyboard.Numeric));
     }
+
+    public async Task<string?> ShowActionSheetAsync(string title, string cancel, params string[] options)
+    {
+        if (Shell.Current is null) return null;
+
+        return await MainThread.InvokeOnMainThreadAsync(async () =>
+            await Shell.Current.DisplayActionSheetAsync(title, cancel, null, options));
+    }
 }

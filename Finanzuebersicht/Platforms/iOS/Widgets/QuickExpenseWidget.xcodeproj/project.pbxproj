@@ -13,6 +13,15 @@
 		2745BBF44A79CF70D35CE673 /* WidgetHostApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3276586BD003741044901FE5 /* WidgetHostApp.swift */; };
 		38AA0E2029CFFEEE3D7336DF /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 89C07390DE04D26F5F7B1959 /* Localizable.xcstrings */; };
 		60C1E322BB443A4108747882 /* QuickExpenseWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = AED6AA31B22AD6A00E6A0E00 /* QuickExpenseWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		6C023CFF2597F8A9CFC1000C /* WidgetsBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7761D82F839A561174121422 /* WidgetsBundle.swift */; };
+		777CF0B9B2F4C8210E19F06A /* WidgetIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5FD108B6DC7B8C32EE9F467 /* WidgetIntents.swift */; };
+		82A72E668F41CFBA6D0BA1B5 /* WidgetSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4AB259A533A2DE62C3597EE /* WidgetSnapshot.swift */; };
+		8CBEFA24EDB9DE59105FF1ED /* LockScreenWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F30232A6CEFE3EB3D0A7F06 /* LockScreenWidget.swift */; };
+		A52B551DAE5E0B88E1F65405 /* FreeToSpendWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37E9192E678EF976BB7B991C /* FreeToSpendWidget.swift */; };
+		BD4080A0BAE9395CCF924B6E /* BudgetPaceWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C8E1C37FD4E2FB0522BD535 /* BudgetPaceWidget.swift */; };
+		BD700B6A43E1002D67F841E1 /* SavingsGoalWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = C54B7D6FCAB6F6112A58FD72 /* SavingsGoalWidget.swift */; };
+		E0FABED2706C6FDE398FBCFB /* FinanzTimeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAF2C53470831F1DA69A93C2 /* FinanzTimeline.swift */; };
+		E8D67545C388667614924060 /* FinanzWidgetViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EE04A4B790AE045AC2B5187 /* FinanzWidgetViews.swift */; };
 		EA27217F0711511DCB96B15A /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = C8369D2A818A48700A52DF8A /* InfoPlist.strings */; };
 		EA284DDDE15C6BAA206E635A /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 1C6DD0E6B7F372961A1B0448 /* PrivacyInfo.xcprivacy */; };
 /* End PBXBuildFile section */
@@ -46,15 +55,24 @@
 		1937560B137C3D8509EF6785 /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		1C6DD0E6B7F372961A1B0448 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		3276586BD003741044901FE5 /* WidgetHostApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetHostApp.swift; sourceTree = "<group>"; };
+		37E9192E678EF976BB7B991C /* FreeToSpendWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FreeToSpendWidget.swift; sourceTree = "<group>"; };
 		5399279586D1FC99DCB568C8 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		5EE04A4B790AE045AC2B5187 /* FinanzWidgetViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FinanzWidgetViews.swift; sourceTree = "<group>"; };
 		6340955998BB227C9409604A /* QuickExpenseWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickExpenseWidget.swift; sourceTree = "<group>"; };
 		6B28749AD849E58B456C08DB /* WidgetHost.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = WidgetHost.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		7761D82F839A561174121422 /* WidgetsBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetsBundle.swift; sourceTree = "<group>"; };
+		7C8E1C37FD4E2FB0522BD535 /* BudgetPaceWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BudgetPaceWidget.swift; sourceTree = "<group>"; };
 		89C07390DE04D26F5F7B1959 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		9F30232A6CEFE3EB3D0A7F06 /* LockScreenWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LockScreenWidget.swift; sourceTree = "<group>"; };
 		A78EC288B0E4AFBC6B4864DB /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		AB2B7B38F3EADDC8DFAFBE1C /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		AED6AA31B22AD6A00E6A0E00 /* QuickExpenseWidget.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = QuickExpenseWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		B4AB259A533A2DE62C3597EE /* WidgetSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetSnapshot.swift; sourceTree = "<group>"; };
+		C54B7D6FCAB6F6112A58FD72 /* SavingsGoalWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavingsGoalWidget.swift; sourceTree = "<group>"; };
+		C5FD108B6DC7B8C32EE9F467 /* WidgetIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetIntents.swift; sourceTree = "<group>"; };
 		CF33EB92560F57344C524532 /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		FA2793D43FA27C8E753A53E6 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		FAF2C53470831F1DA69A93C2 /* FinanzTimeline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FinanzTimeline.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -80,10 +98,19 @@
 			isa = PBXGroup;
 			children = (
 				FA2793D43FA27C8E753A53E6 /* Assets.xcassets */,
+				7C8E1C37FD4E2FB0522BD535 /* BudgetPaceWidget.swift */,
+				FAF2C53470831F1DA69A93C2 /* FinanzTimeline.swift */,
+				5EE04A4B790AE045AC2B5187 /* FinanzWidgetViews.swift */,
+				37E9192E678EF976BB7B991C /* FreeToSpendWidget.swift */,
 				A78EC288B0E4AFBC6B4864DB /* Info.plist */,
 				89C07390DE04D26F5F7B1959 /* Localizable.xcstrings */,
+				9F30232A6CEFE3EB3D0A7F06 /* LockScreenWidget.swift */,
 				1C6DD0E6B7F372961A1B0448 /* PrivacyInfo.xcprivacy */,
 				6340955998BB227C9409604A /* QuickExpenseWidget.swift */,
+				C54B7D6FCAB6F6112A58FD72 /* SavingsGoalWidget.swift */,
+				C5FD108B6DC7B8C32EE9F467 /* WidgetIntents.swift */,
+				7761D82F839A561174121422 /* WidgetsBundle.swift */,
+				B4AB259A533A2DE62C3597EE /* WidgetSnapshot.swift */,
 				C8369D2A818A48700A52DF8A /* InfoPlist.strings */,
 			);
 			path = QuickExpenseWidget;
@@ -208,7 +235,16 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				BD4080A0BAE9395CCF924B6E /* BudgetPaceWidget.swift in Sources */,
+				E0FABED2706C6FDE398FBCFB /* FinanzTimeline.swift in Sources */,
+				E8D67545C388667614924060 /* FinanzWidgetViews.swift in Sources */,
+				A52B551DAE5E0B88E1F65405 /* FreeToSpendWidget.swift in Sources */,
+				8CBEFA24EDB9DE59105FF1ED /* LockScreenWidget.swift in Sources */,
 				0824AE87B2B9946649EBD1F8 /* QuickExpenseWidget.swift in Sources */,
+				BD700B6A43E1002D67F841E1 /* SavingsGoalWidget.swift in Sources */,
+				777CF0B9B2F4C8210E19F06A /* WidgetIntents.swift in Sources */,
+				82A72E668F41CFBA6D0BA1B5 /* WidgetSnapshot.swift in Sources */,
+				6C023CFF2597F8A9CFC1000C /* WidgetsBundle.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

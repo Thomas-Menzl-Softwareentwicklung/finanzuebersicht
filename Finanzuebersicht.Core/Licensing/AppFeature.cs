@@ -7,5 +7,7 @@ public enum AppFeature
     Cashflow = 2,
     CloudSync = 3,
     /// <summary>iOS Quick-Expense Widget (Presets, Inbox, deep link). In-app Schnell is free.</summary>
-    QuickExpenseCapture = 4
+    QuickExpenseCapture = 4,
+    /// <summary>Vertragsangaben am Dauerauftrag (Kündigungsfrist, letzter Kündigungstag). Since 1.29.</summary>
+    Contracts = 5
 }

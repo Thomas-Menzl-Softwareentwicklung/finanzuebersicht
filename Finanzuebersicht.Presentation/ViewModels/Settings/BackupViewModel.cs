@@ -48,7 +48,7 @@ public partial class BackupViewModel : ObservableObject
         _clock = clock ?? SystemClock.Instance;
         _logger = logger;
 
-        UpdateLastBackupInfo();
+        RefreshLastBackupInfo();
     }
 
     [RelayCommand]
@@ -64,7 +64,7 @@ public partial class BackupViewModel : ObservableObject
             }
 
             var metadata = result.Value!;
-            UpdateLastBackupInfo();
+            RefreshLastBackupInfo();
 
             await _dialogService.ShowAlertAsync(
                 _loc.GetString(ResourceKeys.Msg_BackupSuccessTitle),
@@ -183,7 +183,8 @@ public partial class BackupViewModel : ObservableObject
         }
     }
 
-    private void UpdateLastBackupInfo()
+    /// <summary>Re-reads the last backup time, e.g. after a backup made on another settings page.</summary>
+    public void RefreshLastBackupInfo()
     {
         var lastBackupStr = _settings.Get(SettingsKeys.LastBackupTime, string.Empty);
         if (string.IsNullOrEmpty(lastBackupStr))

@@ -1,3 +1,4 @@
+using Finanzuebersicht.Core.Licensing;
 using System.Collections.ObjectModel;
 using Microsoft.Extensions.Logging;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -23,7 +24,8 @@ public partial class TransactionDetailViewModel(
     IAppEvents appEvents,
     ILogger<TransactionDetailViewModel>? logger = null,
     Finanzuebersicht.Core.Services.IClock? clock = null,
-    SaveTransactionTemplateUseCase? saveTransactionTemplateUseCase = null) : ObservableObject, IAutoLoadViewModel, IApplyQueryAttributes
+    SaveTransactionTemplateUseCase? saveTransactionTemplateUseCase = null,
+    IProOverviewService? proOverview = null) : ObservableObject, IAutoLoadViewModel, IApplyQueryAttributes
 {
     private readonly SaveTransactionDetailUseCase _saveTransactionDetailUseCase = saveTransactionDetailUseCase;
     private readonly LoadTransactionDetailDataUseCase _loadTransactionDetailDataUseCase = loadTransactionDetailDataUseCase;
@@ -89,18 +91,7 @@ public partial class TransactionDetailViewModel(
         {
             if (value != null)
             {
-                _existingTransaction = value;
-                _selectedKategorieId = value.KategorieId;
-                _selectedAccountId = value.AccountId;
-                _selectedSparZielId = value.SparZielId;
-                BetragText = value.Betrag.ToString("F2", System.Globalization.CultureInfo.CurrentCulture);
-                Titel = value.Titel;
-                Verwendungszweck = value.Verwendungszweck ?? string.Empty;
-                Datum = value.Datum;
-                Typ = value.Typ;
-
-                // Kategorie nach Laden setzen, danach gilt das Formular als unverändert
-                _ = LoadExistingSelectionAsync(value.KategorieId);
+                _ = LoadExistingSelectionAsync(value);
             }
         }
     }
@@ -160,17 +151,24 @@ public partial class TransactionDetailViewModel(
     [RelayCommand]
     private async Task LoadKategorien()
     {
+        var version = _formVersion;
         var data = await _loadTransactionDetailDataUseCase.ExecuteAsync(
             _selectedKategorieId ?? _existingTransaction?.KategorieId,
             _selectedAccountId ?? _existingTransaction?.AccountId);
-        Kategorien = new ObservableCollection<Category>(data.Kategorien);
-        SelectedKategorie = data.SelectedKategorie;
-        Accounts = new ObservableCollection<Account>(data.Accounts);
-        SelectedAccount = data.SelectedAccount;
-
         var summaries = await _loadSparZieleUseCase.ExecuteAsync();
+
+        // The form shows another transaction by now; that one has its own load.
+        if (version != _formVersion)
+            return;
+
+        // Closing a selection popup makes the page reappear and reload on iPhone: keep what the user picked.
+        Kategorien = new ObservableCollection<Category>(data.Kategorien);
+        SelectedKategorie = Kategorien.FirstOrDefault(k => k.Id == SelectedKategorie?.Id) ?? data.SelectedKategorie;
+        Accounts = new ObservableCollection<Account>(data.Accounts);
+        SelectedAccount = Accounts.FirstOrDefault(a => a.Id == SelectedAccount?.Id) ?? data.SelectedAccount;
         SparZiele = new ObservableCollection<SparZiel>(summaries.Select(s => s.SparZiel));
-        SelectedSparZiel = SparZiele.FirstOrDefault(z => z.Id == _selectedSparZielId);
+        var sparZielId = SelectedSparZiel?.Id ?? _selectedSparZielId;
+        SelectedSparZiel = SparZiele.FirstOrDefault(z => z.Id == sparZielId);
     }
 
     [RelayCommand]
@@ -192,6 +190,12 @@ public partial class TransactionDetailViewModel(
     /// </summary>
     public async Task LoadForEditAsync(Transaction transaction)
     {
+        // Until the pickers are loaded the form must neither count as changed nor show the selection of the
+        // previous transaction, which a save would write into this one.
+        var version = ++_formVersion;
+        _editSnapshot = null;
+        SelectedKategorie = null;
+        SelectedAccount = null;
         SelectedSparZiel = null;
         _existingTransaction = transaction;
         _selectedKategorieId = transaction.KategorieId;
@@ -202,11 +206,15 @@ public partial class TransactionDetailViewModel(
         Verwendungszweck = transaction.Verwendungszweck ?? string.Empty;
         Datum = transaction.Datum;
         Typ = transaction.Typ;
-        await LoadKategorienCommand.ExecuteAsync(null);
-        _editSnapshot = CaptureEditState();
+        await LoadKategorien();
+        if (version == _formVersion)
+            _editSnapshot = CaptureEditState();
     }
 
     private EditState? _editSnapshot;
+
+    /// <summary>Counts up whenever the form shows something else, so a slower earlier load is dropped.</summary>
+    private int _formVersion;
 
     private sealed record EditState(
         string BetragText, string Titel, string Verwendungszweck, DateTime Datum,
@@ -227,6 +235,7 @@ public partial class TransactionDetailViewModel(
 
     public async Task ResetForCreateAsync()
     {
+        _formVersion++;
         _editSnapshot = null;
         _existingTransaction = null;
         _selectedKategorieId = null;
@@ -278,7 +287,7 @@ public partial class TransactionDetailViewModel(
                 Titel,
                 Datum,
                 SelectedKategorie!.Id,
-                _selectedAccountId ?? SelectedAccount?.Id,
+                SelectedAccount?.Id ?? _selectedAccountId,
                 Typ,
                 Verwendungszweck,
                 SelectedSparZiel?.Id);
@@ -341,12 +350,20 @@ public partial class TransactionDetailViewModel(
             Titel = Titel,
             Betrag = betrag,
             KategorieId = SelectedKategorie!.Id,
-            AccountId = _selectedAccountId ?? SelectedAccount?.Id,
+            AccountId = SelectedAccount?.Id ?? _selectedAccountId,
             Typ = Typ,
             Verwendungszweck = Verwendungszweck ?? string.Empty
         };
 
-        await _saveTransactionTemplateUseCase.ExecuteAsync(template);
+        try
+        {
+            await _saveTransactionTemplateUseCase.ExecuteAsync(template);
+        }
+        catch (FeatureGateException ex)
+        {
+            await ProGate.ShowAsync(proOverview, _dialogService, _loc, ProOverviewRequest.FromGate(ex, _loc));
+            return;
+        }
         await _dialogService.ShowAlertAsync(
             _loc.GetString(ResourceKeys.Msg_VorlageGespeichert_Title),
             _loc.GetString(ResourceKeys.Msg_VorlageGespeichert_Body),
@@ -372,10 +389,16 @@ public partial class TransactionDetailViewModel(
         }
     }
 
-    private async Task LoadExistingSelectionAsync(string kategorieId)
+    private async Task LoadExistingSelectionAsync(Transaction transaction)
     {
-        await SetKategorieAsync(kategorieId);
-        _editSnapshot = CaptureEditState();
+        try
+        {
+            await LoadForEditAsync(transaction);
+        }
+        catch (Exception ex)
+        {
+            _logger?.LogWarning(ex, "Fehler beim Laden der Auswahl für die Transaktion");
+        }
     }
 
     /// <summary>

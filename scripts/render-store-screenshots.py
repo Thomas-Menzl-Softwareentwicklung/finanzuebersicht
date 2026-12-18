@@ -15,7 +15,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 ROOT = Path(__file__).resolve().parents[1]
-LOCALES = ("de-DE", "en-US")
+LOCALES = ("de-DE", "en-US", "es-ES", "fr-FR")
 
 
 def find_font(explicit=None):
@@ -106,6 +106,9 @@ def prepare_jobs(source, storyboard):
                 with Image.open(file) as image:
                     sizes.add(image.size)
                 target = f"{prefix}{order:02d}-{caption['source'].split('-', 1)[1]}.png"
+                # iPad and Mac show a second column; "featureWide" labels Pro content that only appears there.
+                if "featureWide" in caption and not prefix.startswith("iPhone"):
+                    caption = {**caption, "feature": caption["featureWide"]}
                 jobs.append((locale, file, target, caption))
             if len(sizes) != 1:
                 raise ValueError(f"Mixed capture dimensions in {locale}/{prefix}: {sizes}")
@@ -144,7 +147,7 @@ def render(source, output, storyboard_path=ROOT / "fastlane/screenshot-storyboar
     preview = """<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Finanzübersicht – Store-Screenshots</title><style>
 body{margin:24px;background:#f3f6f4;color:#183c30;font:16px/1.6 system-ui}h1{font-size:24px}h2{margin-top:32px}.gallery{display:flex;flex-wrap:wrap;gap:18px;align-items:start}.gallery a{display:block;max-width:100%;width:360px}img{display:block;width:100%;height:auto;border:1px solid #ccd8d1}
-</style><h1>Store-Screenshots · DE / EN</h1><p>Lokale Vorschau. Zum Vergrößern ein Bild öffnen. Es wurde nichts hochgeladen.</p>""" + "".join(galleries) + "</html>"
+</style><h1>Store-Screenshots · DE / EN / ES / FR</h1><p>Lokale Vorschau. Zum Vergrößern ein Bild öffnen. Es wurde nichts hochgeladen.</p>""" + "".join(galleries) + "</html>"
     (output / "index.html").write_text(preview)
     return len(jobs)
 

@@ -77,6 +77,17 @@ public class SidebarViewModelTests
     }
 
     [Fact]
+    public async Task Navigate_FromSettingsSubpage_ReturnsToOverview()
+    {
+        var sut = CreateSut(out var navigation);
+        sut.UpdateCurrentLocation("//DashboardPage/SettingsPage/SettingsDataPage");
+
+        await sut.NavigateCommand.ExecuteAsync(sut.FooterItems[1]);
+
+        await navigation.Received(1).GoToAsync("..", null);
+    }
+
+    [Fact]
     public async Task Load_ShowsActiveAccountsWithBalance_AndTotal()
     {
         var sut = CreateSut(out _,

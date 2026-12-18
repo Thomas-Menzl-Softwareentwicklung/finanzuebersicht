@@ -174,18 +174,26 @@ public class TransactionDetailViewModelTests
     private static TransactionDetailViewModel CreateSut(
         out IDialogService dialogService,
         out INavigationService navigationService,
-        ITransactionRepository? transactionRepository = null)
+        ITransactionRepository? transactionRepository = null,
+        Func<Task>? beforeCategories = null)
     {
         var categoryRepository = Substitute.For<ICategoryRepository>();
-        categoryRepository.GetCategoriesAsync().Returns(
-        [
-            new Category { Id = "cat-1", Name = "Essen", SystemKey = Finanzuebersicht.Constants.SystemCategoryKeys.Sonstiges }
-        ]);
+        categoryRepository.GetCategoriesAsync().Returns(async _ =>
+        {
+            if (beforeCategories != null)
+                await beforeCategories();
+            return new List<Category>
+            {
+                new() { Id = "cat-1", Name = "Essen", SystemKey = Finanzuebersicht.Constants.SystemCategoryKeys.Sonstiges },
+                new() { Id = "cat-2", Name = "Reisen" }
+            };
+        });
 
         var accountRepository = Substitute.For<IAccountRepository>();
         accountRepository.GetAccountsAsync().Returns(
         [
-            new Account { Id = "acc-1", Name = "Giro", SystemKey = Finanzuebersicht.Constants.SystemAccountKeys.Default }
+            new Account { Id = "acc-1", Name = "Giro", SystemKey = Finanzuebersicht.Constants.SystemAccountKeys.Default },
+            new Account { Id = "acc-2", Name = "Sparkonto" }
         ]);
 
         transactionRepository ??= Substitute.For<ITransactionRepository>();
@@ -194,7 +202,7 @@ public class TransactionDetailViewModelTests
             .Returns([]);
 
         var sparZielRepository = Substitute.For<ISparZielRepository>();
-        sparZielRepository.GetSparZieleAsync().Returns([]);
+        sparZielRepository.GetSparZieleAsync().Returns([new SparZiel { Id = "goal-1", Titel = "Urlaub" }]);
 
         var saveUseCase = new SaveTransactionDetailUseCase(transactionRepository, accountRepository);
 
@@ -226,5 +234,107 @@ public class TransactionDetailViewModelTests
             dialogService,
             feedbackService,
             appEvents);
+    }
+
+    private static Transaction Booking(string id, string categoryId, string accountId = "acc-1", string? goalId = null) => new()
+    {
+        Id = id, Titel = id, Betrag = 10m, KategorieId = categoryId, AccountId = accountId, SparZielId = goalId,
+        Typ = TransactionType.Ausgabe, Datum = new DateTime(2026, 3, 10)
+    };
+
+    [Fact]
+    public async Task LoadForEdit_WhileLoading_ReportsNoChangesAndOffersNoForeignSelection()
+    {
+        TaskCompletionSource? gate = null;
+        var viewModel = CreateSut(out _, out _, beforeCategories: () => gate?.Task ?? Task.CompletedTask);
+        await viewModel.LoadForEditAsync(Booking("A", "cat-1"));
+
+        gate = new TaskCompletionSource();
+        var loadB = viewModel.LoadForEditAsync(Booking("B", "cat-2", goalId: "goal-1"));
+
+        Assert.False(viewModel.HasUnsavedChanges);
+        Assert.Null(viewModel.SelectedKategorie); // a save now must not put A's category on B
+
+        gate.SetResult();
+        await loadB;
+        Assert.Equal("cat-2", viewModel.SelectedKategorie?.Id);
+        Assert.Equal("goal-1", viewModel.SelectedSparZiel?.Id);
+        Assert.False(viewModel.HasUnsavedChanges);
+    }
+
+    [Fact]
+    public async Task LoadForEdit_OlderLoadFinishesLast_KeepsTheNewerBooking()
+    {
+        var gates = new Queue<TaskCompletionSource>();
+        var first = new TaskCompletionSource();
+        var second = new TaskCompletionSource();
+        gates.Enqueue(first);
+        gates.Enqueue(second);
+        var viewModel = CreateSut(out _, out _, beforeCategories: () => gates.Dequeue().Task);
+
+        var loadA = viewModel.LoadForEditAsync(Booking("A", "cat-1"));
+        var loadB = viewModel.LoadForEditAsync(Booking("B", "cat-2", "acc-2"));
+        second.SetResult();
+        await loadB;
+        first.SetResult();
+        await loadA;
+
+        Assert.Equal("B", viewModel.Titel);
+        Assert.Equal("cat-2", viewModel.SelectedKategorie?.Id);
+        Assert.Equal("acc-2", viewModel.SelectedAccount?.Id);
+        Assert.False(viewModel.HasUnsavedChanges);
+    }
+
+    [Fact]
+    public async Task OpenedForEdit_AfterPageDataWasLoaded_SelectsAccountAndGoalWithoutUnsavedChanges()
+    {
+        var viewModel = CreateSut(out _);
+        await viewModel.LoadKategorienCommand.ExecuteAsync(null);
+
+        viewModel.ApplyQueryAttributes(new Dictionary<string, object>
+        {
+            [NavigationQueryKeys.Transaction] = Booking("B", "cat-2", "acc-2", "goal-1")
+        });
+        await Task.Delay(50);
+
+        Assert.Equal("cat-2", viewModel.SelectedKategorie?.Id);
+        Assert.Equal("acc-2", viewModel.SelectedAccount?.Id);
+        Assert.Equal("goal-1", viewModel.SelectedSparZiel?.Id);
+        Assert.False(viewModel.HasUnsavedChanges);
+    }
+
+    [Fact]
+    public async Task Save_AccountChangedInForm_IsStored()
+    {
+        var transactionRepository = Substitute.For<ITransactionRepository>();
+        var viewModel = CreateSut(out _, transactionRepository);
+        await OpenForEditAsync(viewModel);
+
+        viewModel.SelectedAccount = viewModel.Accounts.Single(a => a.Id == "acc-2");
+        Assert.True(await viewModel.TrySaveAsync());
+
+        await transactionRepository.Received(1).SaveTransactionAsync(NonNullArg.Is<Transaction>(t => t.AccountId == "acc-2"));
+    }
+
+    [Fact]
+    public async Task Reload_AfterSelectionPopupCloses_KeepsWhatTheUserPicked()
+    {
+        TaskCompletionSource? gate = null;
+        var viewModel = CreateSut(out _, out _, beforeCategories: () => gate?.Task ?? Task.CompletedTask);
+        await viewModel.LoadForEditAsync(Booking("A", "cat-1"));
+
+        // On iPhone the page reappears when the popup closes and reloads while the choice arrives.
+        gate = new TaskCompletionSource();
+        var reload = viewModel.LoadKategorienCommand.ExecuteAsync(null);
+        viewModel.SelectedKategorie = viewModel.Kategorien.Single(k => k.Id == "cat-2");
+        viewModel.SelectedAccount = viewModel.Accounts.Single(a => a.Id == "acc-2");
+        viewModel.SelectedSparZiel = viewModel.SparZiele.Single();
+        gate.SetResult();
+        await reload;
+
+        Assert.Equal("cat-2", viewModel.SelectedKategorie?.Id);
+        Assert.Equal("acc-2", viewModel.SelectedAccount?.Id);
+        Assert.Equal("goal-1", viewModel.SelectedSparZiel?.Id);
+        Assert.True(viewModel.HasUnsavedChanges);
     }
 }

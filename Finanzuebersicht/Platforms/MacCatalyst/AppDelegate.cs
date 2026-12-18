@@ -15,6 +15,13 @@ public class AppDelegate : MauiUIApplicationDelegate
 
 	protected override MauiApp CreateMauiApp() => MauiProgram.CreateMauiApp();
 
+	public override bool FinishedLaunching(UIKit.UIApplication application, NSDictionary? launchOptions)
+	{
+		// Before launch completes, so a tap that cold-starts the app still reaches the delegate.
+		Finanzuebersicht.Services.Notifications.AppleNotificationCenterDelegate.Install();
+		return base.FinishedLaunching(application, launchOptions);
+	}
+
 	// Mac Catalyst: Fenster schließen beendet die App nicht (sonst wirkt sie „einfach weg“)
 	[Export("applicationShouldTerminateAfterLastWindowClosed:")]
 	public bool ApplicationShouldTerminateAfterLastWindowClosed(UIApplication application) => false;

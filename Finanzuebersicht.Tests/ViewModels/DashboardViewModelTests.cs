@@ -259,6 +259,62 @@ public class DashboardViewModelTests
         Assert.Equal(new DateTime(2026, 7, 1), viewModel.AktuellerMonat);
     }
 
+    [Fact]
+    public async Task LoadDashboard_InMonthView_LoadsSixMonthTrend()
+    {
+        var accountRepository = Substitute.For<IAccountRepository>();
+        accountRepository.GetAccountsAsync().Returns(Task.FromResult(new List<Account>()));
+        var transactionRepository = Substitute.For<ITransactionRepository>();
+        transactionRepository.GetTransactionsAsync(Arg.Any<DateTime>(), Arg.Any<DateTime>())
+            .Returns(Task.FromResult(new List<Transaction>
+            {
+                new() { Typ = TransactionType.Ausgabe, Betrag = 40m, KategorieId = "cat-1", Datum = new DateTime(2026, 3, 3) }
+            }));
+
+        var viewModel = CreateSut(accountRepository, transactionRepository);
+
+        await viewModel.LoadDashboardCommand.ExecuteAsync(null);
+
+        Assert.NotNull(viewModel.Trend);
+        Assert.True(viewModel.Trend!.IsVisible);
+        Assert.Equal(6, viewModel.Trend.Bars.Count);
+        Assert.Equal(3, viewModel.Trend.Bars[^1].Month);
+    }
+
+    [Fact]
+    public async Task LoadDashboard_ShowsFreeToSpendCardOnlyForCurrentMonthView()
+    {
+        var clock = new FixedClock(new DateTime(2026, 3, 15));
+        var budgetRepository = Substitute.For<IBudgetRepository>();
+        budgetRepository.GetBudgetsAsync().Returns(new List<CategoryBudget> { new() { KategorieId = "cat-1", Betrag = 300m } });
+        var transactionRepository = Substitute.For<ITransactionRepository>();
+        transactionRepository.GetTransactionsAsync(Arg.Any<DateTime>(), Arg.Any<DateTime>())
+            .Returns(Task.FromResult(new List<Transaction>()));
+        var recurringRepository = Substitute.For<IRecurringTransactionRepository>();
+        recurringRepository.GetRecurringTransactionsAsync().Returns(new List<RecurringTransaction>());
+        var card = new FreeToSpendCardViewModel(
+            new LoadFreeToSpendUseCase(budgetRepository, transactionRepository, recurringRepository, clock),
+            Substitute.For<ILocalizationService>(),
+            Substitute.For<INavigationService>());
+        var accountRepository = Substitute.For<IAccountRepository>();
+        accountRepository.GetAccountsAsync().Returns(Task.FromResult(new List<Account>()));
+        var viewModel = CreateSut(accountRepository, transactionRepository, Substitute.For<ISettingsService>(),
+            clock, freeToSpendCard: card);
+
+        await viewModel.LoadDashboardCommand.ExecuteAsync(null);
+        Assert.Same(card, viewModel.FreeToSpendCard);
+        Assert.True(card.ShowCard);
+
+        await viewModel.NextMonthCommand.ExecuteAsync(null);
+        Assert.False(card.ShowCard);
+
+        await viewModel.PreviousMonthCommand.ExecuteAsync(null);
+        Assert.True(card.ShowCard);
+
+        await viewModel.ZeigeJahrCommand.ExecuteAsync(null);
+        Assert.False(card.ShowCard);
+    }
+
     private static DashboardViewModel CreateSut()
     {
         var accountRepository = Substitute.For<IAccountRepository>();
@@ -290,7 +346,10 @@ public class DashboardViewModelTests
         ISettingsService settingsService,
         Finanzuebersicht.Core.Services.IClock? clock = null,
         INavigationService? navigationService = null,
-        AccountFilterState? accountFilter = null)
+        AccountFilterState? accountFilter = null,
+        FreeToSpendCardViewModel? freeToSpendCard = null,
+        IAppEvents? appEvents = null,
+        List<RecurringTransaction>? recurring = null)
     {
         var categoryRepository = Substitute.For<ICategoryRepository>();
         categoryRepository.GetCategoriesAsync().Returns(Task.FromResult(new List<Category>
@@ -300,7 +359,7 @@ public class DashboardViewModelTests
 
         var recurringTransactionRepository = Substitute.For<IRecurringTransactionRepository>();
         recurringTransactionRepository.GetRecurringTransactionsAsync()
-            .Returns(Task.FromResult(new List<RecurringTransaction>()));
+            .Returns(_ => Task.FromResult(recurring ?? []));
 
         var budgetRepository = Substitute.For<IBudgetRepository>();
         budgetRepository.GetBudgetsAsync().Returns(Task.FromResult(new List<CategoryBudget>()));
@@ -308,6 +367,7 @@ public class DashboardViewModelTests
         var localizationService = Substitute.For<ILocalizationService>();
         navigationService ??= Substitute.For<INavigationService>();
         var dialogService = Substitute.For<IDialogService>();
+        dialogService.ShowConfirmationAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>()).Returns(true);
         var forecastService = Substitute.For<IForecastService>();
         forecastService.GetMovingAverageAsync(Arg.Any<int>(), Arg.Any<int>(), Arg.Any<int>(), Arg.Any<string?>())
             .Returns(Task.FromResult(new ForecastResult()));
@@ -358,6 +418,32 @@ public class DashboardViewModelTests
                 Substitute.For<IAppEvents>()),
             Substitute.For<IQuickExpenseCaptureSheetService>(),
             clock,
-            accountFilter: accountFilter);
+            accountFilter: accountFilter,
+            trend: new DashboardTrendViewModel(new LoadMonthTrendUseCase(transactionRepository), localizationService),
+            freeToSpendCard: freeToSpendCard,
+            appEvents: appEvents);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task BookOrSkipDueRecurring_NotifiesDataChanged(bool book)
+    {
+        var accounts = Substitute.For<IAccountRepository>();
+        accounts.GetAccountsAsync().Returns(new List<Account> { new() { Id = "acc-1", Name = "Giro" } });
+        var transactions = Substitute.For<ITransactionRepository>();
+        transactions.GetTransactionsAsync(Arg.Any<DateTime>(), Arg.Any<DateTime>()).Returns(new List<Transaction>());
+        var rent = new RecurringTransaction
+        {
+            Id = "rent", Titel = "Miete", Betrag = 850m, AccountId = "acc-1", KategorieId = "cat-1", Aktiv = true,
+            Startdatum = new DateTime(2026, 3, 15), Interval = RecurrenceInterval.Monthly
+        };
+        var events = Substitute.For<IAppEvents>();
+        var sut = CreateSut(accounts, transactions, Substitute.For<ISettingsService>(), appEvents: events, recurring: [rent]);
+        var item = new DueRecurringItem { Recurring = rent, InstanceDate = rent.Startdatum, DueDate = rent.Startdatum };
+
+        await (book ? sut.BookDueRecurringCommand : sut.SkipDueRecurringCommand).ExecuteAsync(item);
+
+        events.Received(1).NotifyDataChanged();
     }
 }

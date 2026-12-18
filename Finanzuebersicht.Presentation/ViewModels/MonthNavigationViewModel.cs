@@ -43,6 +43,7 @@ public abstract partial class MonthNavigationViewModel : ObservableObject
     {
         MonatAnzeige = AktuellerMonat.ToString("MMMM yyyy",
             System.Globalization.CultureInfo.CurrentCulture);
+        OnPropertyChanged(nameof(AktuellerMonat));
         OnMonatAnzeigeUpdated();
     }
 

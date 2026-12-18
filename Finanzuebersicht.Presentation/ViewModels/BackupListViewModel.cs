@@ -19,6 +19,7 @@ public partial class BackupListViewModel : ObservableObject, IAutoLoadViewModel
     private readonly ILocalizationService _loc;
     private readonly INavigationService _navigationService;
     private readonly ILogger<BackupListViewModel>? _logger;
+    private readonly IAppEvents? _appEvents;
 
     public System.Windows.Input.ICommand AutoLoadCommand => LoadBackupsCommand;
 
@@ -38,7 +39,8 @@ public partial class BackupListViewModel : ObservableObject, IAutoLoadViewModel
         IDialogService dialogService,
         ILocalizationService localizationService,
         INavigationService navigationService,
-        ILogger<BackupListViewModel>? logger = null)
+        ILogger<BackupListViewModel>? logger = null,
+        IAppEvents? appEvents = null)
     {
         _listBackupsUseCase = listBackupsUseCase;
         _restoreBackupUseCase = restoreBackupUseCase;
@@ -47,6 +49,7 @@ public partial class BackupListViewModel : ObservableObject, IAutoLoadViewModel
         _loc = localizationService;
         _navigationService = navigationService;
         _logger = logger;
+        _appEvents = appEvents;
     }
 
     [RelayCommand]
@@ -99,6 +102,7 @@ public partial class BackupListViewModel : ObservableObject, IAutoLoadViewModel
             var result = await _restoreBackupUseCase.ExecuteAsync(backupPath, backup.Id);
             if (result.IsSuccess)
             {
+                _appEvents?.NotifyDataChanged();
                 await _dialogService.ShowAlertAsync(
                     _loc.GetString(ResourceKeys.Msg_RestoreSuccessTitle),
                     _loc.GetString(ResourceKeys.Msg_RestoreSuccessDesc),
