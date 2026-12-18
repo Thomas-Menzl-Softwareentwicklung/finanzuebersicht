@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace Finanzuebersicht.Core.Sync;
 
 /// <summary>
@@ -5,6 +7,11 @@ namespace Finanzuebersicht.Core.Sync;
 /// </summary>
 public static class RecurringInstanceIds
 {
+    public const string DateFormat = "yyyy-MM-dd";
+
     public static string For(string recurringId, DateTime instanceDate)
-        => $"rec:{recurringId}:{instanceDate.Date:yyyy-MM-dd}";
+        => PrefixFor(recurringId) + instanceDate.Date.ToString(DateFormat, CultureInfo.InvariantCulture);
+
+    /// <summary>Everything before the instance date.</summary>
+    public static string PrefixFor(string recurringId) => $"rec:{recurringId}:";
 }

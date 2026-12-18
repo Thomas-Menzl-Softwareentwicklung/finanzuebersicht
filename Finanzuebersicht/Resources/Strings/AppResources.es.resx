@@ -336,6 +336,7 @@ Reinicia la app.</value></data>
   <data name="Lbl_VertragKeineErinnerung" xml:space="preserve"><value>ninguno</value></data>
   <data name="Lbl_VertragNTageVorher" xml:space="preserve"><value>{0} días antes</value></data>
   <data name="Lbl_VertragLetzterTag" xml:space="preserve"><value>Último día para cancelar: {0}.</value></data>
+  <data name="Lbl_VertragErinnerungAus" xml:space="preserve"><value>Los recordatorios de cancelación están desactivados. Activar ahora</value></data>
   <data name="Lbl_VertragErinnerungAm" xml:space="preserve"><value>Recordatorio el {0}.</value></data>
   <data name="Lbl_VertragJederzeit" xml:space="preserve"><value>Tras la permanencia mínima puedes cancelar en cualquier momento con {0} de preaviso.</value></data>
   <data name="Lbl_VertragFristTag" xml:space="preserve"><value>{0} día</value></data>

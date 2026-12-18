@@ -41,7 +41,8 @@ public partial class LicenseViewModel : ObservableObject
         IAppEvents appEvents,
         IExternalBrowser externalBrowser,
         IProOverviewService? proOverview = null,
-        Finanzuebersicht.Presentation.Services.Widgets.IWidgetSnapshotRefresher? widgetSnapshotRefresher = null)
+        Finanzuebersicht.Presentation.Services.Widgets.IWidgetSnapshotRefresher? widgetSnapshotRefresher = null,
+        Finanzuebersicht.Presentation.Services.Notifications.IRecurringNotificationRescheduler? recurringNotifications = null)
     {
         _proOverview = proOverview;
         _licenseService = licenseService;
@@ -57,7 +58,8 @@ public partial class LicenseViewModel : ObservableObject
             dialogService,
             feedbackService,
             localizationService,
-            widgetSnapshotRefresher);
+            widgetSnapshotRefresher,
+            recurringNotifications);
         _cloudSync = new LicenseCloudSyncCoordinator(
             licenseService,
             localizationService,

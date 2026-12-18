@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Finanzuebersicht.Application.UseCases.RecurringTransactions;
 using Finanzuebersicht.Navigation;
+using Finanzuebersicht.Presentation.Services;
 using Finanzuebersicht.Resources.Strings;
 using Finanzuebersicht.Models;
 using Microsoft.Extensions.Logging;
@@ -15,7 +16,8 @@ public partial class RecurringInstanceShiftViewModel(
     IDialogService dialogService,
     ILocalizationService localizationService,
     Finanzuebersicht.Core.Services.IClock? clock = null,
-    ILogger<RecurringInstanceShiftViewModel>? logger = null) : ObservableObject, IApplyQueryAttributes
+    ILogger<RecurringInstanceShiftViewModel>? logger = null,
+    IAppEvents? appEvents = null) : ObservableObject, IApplyQueryAttributes
 {
     private readonly ShiftRecurringInstanceUseCase _shiftRecurringInstanceUseCase = shiftRecurringInstanceUseCase;
     private readonly INavigationService _navigationService = navigationService;
@@ -67,6 +69,7 @@ public partial class RecurringInstanceShiftViewModel(
             return;
         }
 
+        appEvents?.NotifyDataChanged();
         await _navigationService.GoBackAsync();
     }
 

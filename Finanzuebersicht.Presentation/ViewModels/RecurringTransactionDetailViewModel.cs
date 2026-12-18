@@ -9,6 +9,7 @@ using Finanzuebersicht.Application.UseCases.RecurringTransactions;
 using Finanzuebersicht.Presentation.Services;
 using Finanzuebersicht.Core.Services;
 using Finanzuebersicht.Models;
+using Finanzuebersicht.Presentation.Services.Notifications;
 using Finanzuebersicht.Navigation;
 using Finanzuebersicht.Presentation.Services;
 using Finanzuebersicht.Resources.Strings;
@@ -29,7 +30,8 @@ public partial class RecurringTransactionDetailViewModel(
     ILogger<RecurringTransactionDetailViewModel>? logger = null,
     Finanzuebersicht.Core.Services.IClock? clock = null,
     IProOverviewService? proOverview = null,
-    ILicenseService? licenseService = null) : ObservableObject, IAutoLoadViewModel, IApplyQueryAttributes, ILocalizableViewModel
+    ILicenseService? licenseService = null,
+    RecurringNotificationScheduler? recurringNotifications = null) : ObservableObject, IAutoLoadViewModel, IApplyQueryAttributes, ILocalizableViewModel
 {
     private readonly SaveRecurringTransactionDetailUseCase _saveRecurringTransactionDetailUseCase = saveRecurringTransactionDetailUseCase;
     private readonly LoadRecurringTransactionDetailDataUseCase _loadRecurringTransactionDetailDataUseCase = loadRecurringTransactionDetailDataUseCase;
@@ -205,11 +207,13 @@ public partial class RecurringTransactionDetailViewModel(
         var currentCategoryId = SelectedKategorie?.Id ?? _existing?.KategorieId;
         var currentAccountId = SelectedAccount?.Id ?? _existing?.AccountId;
         var data = await _loadRecurringTransactionDetailDataUseCase.ExecuteAsync(currentCategoryId, currentAccountId);
+        // Read again: the user may have picked something while this reload was running.
         Kategorien = new ObservableCollection<Category>(data.Kategorien);
         Accounts = new ObservableCollection<Account>(data.Accounts);
-        SelectedKategorie = data.SelectedKategorie;
-        SelectedAccount = data.SelectedAccount;
+        SelectedKategorie = Kategorien.FirstOrDefault(k => k.Id == SelectedKategorie?.Id) ?? data.SelectedKategorie;
+        SelectedAccount = Accounts.FirstOrDefault(a => a.Id == SelectedAccount?.Id) ?? data.SelectedAccount;
         SelectedIntervalOption ??= VerfuegbareIntervalle.FirstOrDefault(option => option.Value == Interval);
+        await RefreshContractRemindersAsync();
     }
 
     [RelayCommand]
@@ -224,7 +228,31 @@ public partial class RecurringTransactionDetailViewModel(
         await ProGate.ShowAsync(proOverview, _dialogService, _loc, ProOverviewRequest.ForFeature(AppFeature.Contracts, _loc));
         // Bought Pro from here? Unlock the section without reopening the form.
         Contract.IsEditable = CanEditContracts;
+        await RefreshContractRemindersAsync();
         OnPropertyChanged(nameof(ShowPriceHistory));
+    }
+
+    /// <summary>Tap on the „Erinnerungen sind aus“ hint: turns them on here, so a new standing order keeps its input.</summary>
+    [RelayCommand]
+    private async Task EnableContractReminders()
+    {
+        if (recurringNotifications is null) return;
+
+        if (!await recurringNotifications.SetContractsEnabledAsync(true)
+            && await _dialogService.ShowConfirmationAsync(
+                _loc.GetString(ResourceKeys.Stn_Notifications),
+                _loc.GetString(ResourceKeys.Notif_PermissionDenied),
+                _loc.GetString(ResourceKeys.Notif_Btn_OpenSystemSettings),
+                _loc.GetString(ResourceKeys.Btn_Abbrechen)))
+            await recurringNotifications.OpenSystemSettingsAsync();
+
+        await RefreshContractRemindersAsync();
+    }
+
+    private async Task RefreshContractRemindersAsync()
+    {
+        if (recurringNotifications is not null)
+            Contract.RemindersActive = await recurringNotifications.AreContractRemindersActiveAsync();
     }
 
     [RelayCommand]
@@ -404,6 +432,7 @@ public partial class RecurringTransactionDetailViewModel(
         var ex = new RecurringException { Id = Guid.NewGuid().ToString(), InstanceDate = next.Date, Type = RecurringExceptionType.Skip };
         await _addRecurringExceptionUseCase.ExecuteAsync(_existing.Id, ex);
         Exceptions.Add(ex);
+        _appEvents.NotifyDataChanged();
     }
 
     [RelayCommand]
@@ -436,6 +465,7 @@ public partial class RecurringTransactionDetailViewModel(
         if (_existing == null || ex == null) return;
         await _removeRecurringExceptionUseCase.ExecuteAsync(_existing.Id, ex.Id);
         Exceptions.Remove(ex);
+        _appEvents.NotifyDataChanged();
     }
 
     private async Task SetKategorieAsync(string kategorieId)

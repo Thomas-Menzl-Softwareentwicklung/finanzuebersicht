@@ -7,12 +7,6 @@ namespace Finanzuebersicht.Application.UseCases.Sync;
 
 public sealed partial class CloudSyncOrchestrator
 {
-    private async Task<DateTime?> GetLocalUpdatedAtAsync(SyncEntityType type, string id)
-    {
-        var (_, updatedAt) = await GetLocalPresenceAsync(type, id);
-        return updatedAt;
-    }
-
     private async Task<(bool Exists, DateTime? UpdatedAt)> GetLocalPresenceAsync(SyncEntityType type, string id)
     {
         switch (type)

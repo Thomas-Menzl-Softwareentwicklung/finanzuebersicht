@@ -54,6 +54,13 @@ public static class ContractDeadlineCalculator
         }
     }
 
+    /// <summary>
+    /// True when the standing order ends by the term end: the contract has already been cancelled, so there is
+    /// no deadline left to point out.
+    /// </summary>
+    public static bool IsAlreadyCancelled(RecurringTransaction recurring, ContractDeadline deadline) =>
+        recurring.Enddatum is { } end && end.Date <= deadline.TermEnd.Date;
+
     public static ContractDeadline Calculate(ContractTerms terms, DateTime today)
     {
         ArgumentNullException.ThrowIfNull(terms);

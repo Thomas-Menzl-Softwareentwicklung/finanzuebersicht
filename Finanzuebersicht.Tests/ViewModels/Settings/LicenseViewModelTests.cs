@@ -514,6 +514,23 @@ public class LicenseViewModelTests
         await orchestrator.Received(1).StopAsync(Arg.Any<CancellationToken>());
     }
 
+    [Fact]
+    public async Task RestorePurchases_ReplansCancellationReminders()
+    {
+        var billing = Substitute.For<IStoreBillingService>();
+        billing.IsAvailable.Returns(true);
+        billing.RestorePurchasesAsync(Arg.Any<CancellationToken>()).Returns(true);
+        billing.GetOwnedProductIdsAsync(Arg.Any<CancellationToken>()).Returns((IReadOnlyList<string>)[LicenseProductIds.Pro]);
+        var metadata = Substitute.For<ISyncMetadataStore>();
+        metadata.GetAsync().Returns(new SyncMetadata());
+        var reminders = Substitute.For<Finanzuebersicht.Presentation.Services.Notifications.IRecurringNotificationRescheduler>();
+        var sut = CreateSut(CreateLicenseService(false, true), billing: billing, metadataStore: metadata, recurringNotifications: reminders);
+
+        await sut.RestorePurchasesCommand.ExecuteAsync(null);
+
+        reminders.Received(1).RequestReschedule();
+    }
+
     private static LicenseViewModel CreateSut(
         ILicenseService license,
         EnableCloudSyncUseCase? enableUseCase = null,
@@ -529,7 +546,8 @@ public class LicenseViewModelTests
         DisableCloudSyncUseCase? disableUseCase = null,
         IAppEvents? appEvents = null,
         IExternalBrowser? browser = null,
-        IProOverviewService? proOverview = null)
+        IProOverviewService? proOverview = null,
+        Finanzuebersicht.Presentation.Services.Notifications.IRecurringNotificationRescheduler? recurringNotifications = null)
     {
         var metadata = metadataStore ?? Substitute.For<ISyncMetadataStore>();
         var cloudSyncOrchestrator = orchestrator ?? Substitute.For<ICloudSyncOrchestrator>();
@@ -551,7 +569,8 @@ public class LicenseViewModelTests
             new StartCloudSyncUseCase(cloudSyncOrchestrator),
             appEvents ?? Substitute.For<IAppEvents>(),
             browser ?? Substitute.For<IExternalBrowser>(),
-            proOverview);
+            proOverview,
+            recurringNotifications: recurringNotifications);
     }
 
     private static ILicenseService CreateLicenseService(bool canUseCloudSync, bool isImplemented)

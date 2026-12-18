@@ -108,6 +108,9 @@ public static class RecurringScheduleCalculator
         while (candidate.Date < referenceDate.Date)
             candidate = GetNextInstance(recurring, candidate);
 
+        if (recurring.Enddatum.HasValue && candidate.Date > recurring.Enddatum.Value.Date)
+            return null;
+
         var effective = ApplyExceptions(recurring, candidate);
         return (candidate.Date, effective);
     }

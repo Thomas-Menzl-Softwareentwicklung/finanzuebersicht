@@ -374,6 +374,8 @@ public partial class DashboardViewModel : MonthNavigationViewModel, ILocalizable
         OnPropertyChanged(nameof(ShowMonthKpis));
     }
 
+    private readonly IAppEvents? _appEvents;
+
     public DashboardViewModel(
         LoadDashboardMonthUseCase loadDashboardMonthUseCase,
         LoadDashboardYearUseCase loadDashboardYearUseCase,
@@ -394,9 +396,11 @@ public partial class DashboardViewModel : MonthNavigationViewModel, ILocalizable
         ILogger<DashboardViewModel>? logger = null,
         AccountFilterState? accountFilter = null,
         DashboardTrendViewModel? trend = null,
-        FreeToSpendCardViewModel? freeToSpendCard = null) : base(clock)
+        FreeToSpendCardViewModel? freeToSpendCard = null,
+        IAppEvents? appEvents = null) : base(clock)
     {
         _accountFilter = accountFilter;
+        _appEvents = appEvents;
         Trend = trend;
         FreeToSpendCard = freeToSpendCard;
         _clock = clock ?? SystemClock.Instance;
@@ -784,6 +788,7 @@ public partial class DashboardViewModel : MonthNavigationViewModel, ILocalizable
             return;
 
         await LoadDashboard();
+        _appEvents?.NotifyDataChanged();
     }
 
     [RelayCommand]
@@ -793,6 +798,7 @@ public partial class DashboardViewModel : MonthNavigationViewModel, ILocalizable
             return;
 
         await LoadDashboard();
+        _appEvents?.NotifyDataChanged();
     }
 
     [RelayCommand]

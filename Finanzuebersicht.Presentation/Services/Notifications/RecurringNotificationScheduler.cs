@@ -40,6 +40,12 @@ public sealed class RecurringNotificationScheduler(
 
     public bool HasContractsAccess => license.HasFeature(AppFeature.Contracts);
 
+    /// <summary>True when a cancellation reminder would really arrive: switched on, Pro, and allowed by the system.</summary>
+    public async Task<bool> AreContractRemindersActiveAsync()
+        => IsContractsEnabled
+           && HasContractsAccess
+           && await notifications.GetPermissionAsync().ConfigureAwait(false) == LocalNotificationPermission.Authorized;
+
     /// <summary>Turning on asks for permission; denied keeps it off. Returns the resulting state.</summary>
     public Task<bool> SetDueEnabledAsync(bool enabled) => SetAsync(SettingsKeys.RecurringDueNotificationEnabled, enabled);
 

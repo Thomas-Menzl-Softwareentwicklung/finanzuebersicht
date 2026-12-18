@@ -234,7 +234,7 @@ public partial class FixedCostsViewModel(
 
         var title = recurring.Titel;
         var initial = string.IsNullOrWhiteSpace(title) ? "·" : title.Trim()[..1].ToUpper(CultureInfo.CurrentCulture);
-        var (contractText, dueSoon) = BuildContractInfo(recurring.Contract);
+        var (contractText, dueSoon) = BuildContractInfo(recurring);
         return new FixedCostRow(
             recurring,
             title,
@@ -285,12 +285,13 @@ public partial class FixedCostsViewModel(
         }
     }
 
-    /// <summary>„kündbar bis …“ / „jederzeit kündbar“; shown whenever contract details exist, also in Free.</summary>
-    private (string? Text, bool DueSoon) BuildContractInfo(ContractTerms? contract)
+    /// <summary>„kündbar bis …“ / „jederzeit kündbar“; shown whenever contract details exist (also in Free), until the contract is cancelled.</summary>
+    private (string? Text, bool DueSoon) BuildContractInfo(RecurringTransaction recurring)
     {
         var today = _clock.Today.Date;
-        if (contract is null
-            || Finanzuebersicht.Core.Services.ContractDeadlineCalculator.TryCalculate(contract, today) is not { } deadline)
+        if (recurring.Contract is not { } contract
+            || ContractDeadlineCalculator.TryCalculate(contract, today) is not { } deadline
+            || ContractDeadlineCalculator.IsAlreadyCancelled(recurring, deadline))
             return (null, false);
 
         if (deadline.LastCancellationDay is not { } last)

@@ -176,4 +176,26 @@ public class FixedCostHintCalculatorTests
         Assert.Empty(FixedCostHintCalculator.Build([r, Monthly("Ok")], Today));
         Assert.False(ContractDeadlineCalculator.IsPlausible(r.Contract));
     }
+
+    [Theory]
+    [InlineData(0, false)]
+    [InlineData(1, true)]
+    public void Deadline_PaymentsEndByTermEnd_AlreadyCancelled_NoHint(int daysAfterTermEnd, bool expected)
+    {
+        var r = WithDeadline("Fitness", new DateTime(2026, 12, 31));
+        r.Enddatum = r.Contract!.MinimumTermEnd.AddDays(daysAfterTermEnd);
+
+        Assert.Equal(expected, FixedCostHintCalculator.Build([r], Today).Any(h => h.Kind == FixedCostHintKind.CancellationDeadline));
+    }
+
+    [Theory]
+    [InlineData(19, false)]
+    [InlineData(20, true)]
+    public void Yearly_NextPaymentAfterEndDate_NoHint(int endDay, bool expected)
+    {
+        var r = Yearly("Kfz", new DateTime(2026, 12, 20));
+        r.Enddatum = new DateTime(2026, 12, endDay);
+
+        Assert.Equal(expected, FixedCostHintCalculator.Build([r], Today).Any(h => h.Kind == FixedCostHintKind.YearlyPayment));
+    }
 }

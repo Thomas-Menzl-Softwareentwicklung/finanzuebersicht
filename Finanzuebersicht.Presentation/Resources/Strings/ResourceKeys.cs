@@ -380,6 +380,7 @@ public static class ResourceKeys
     public const string Lbl_VertragKeineErinnerung = nameof(Lbl_VertragKeineErinnerung);
     public const string Lbl_VertragNTageVorher = nameof(Lbl_VertragNTageVorher);
     public const string Lbl_VertragLetzterTag = nameof(Lbl_VertragLetzterTag);
+    public const string Lbl_VertragErinnerungAus = nameof(Lbl_VertragErinnerungAus);
     public const string Lbl_VertragErinnerungAm = nameof(Lbl_VertragErinnerungAm);
     public const string Lbl_VertragJederzeit = nameof(Lbl_VertragJederzeit);
     public const string Lbl_VertragFristTag = nameof(Lbl_VertragFristTag);

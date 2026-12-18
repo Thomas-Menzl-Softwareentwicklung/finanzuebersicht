@@ -75,6 +75,7 @@ public partial class RecurringTransactionsViewModel(
     {
         await _toggleRecurringTransactionActiveUseCase.ExecuteAsync(dauerauftrag);
         await LoadDauerauftraege();
+        _appEvents.NotifyDataChanged();
     }
 
     [RelayCommand]

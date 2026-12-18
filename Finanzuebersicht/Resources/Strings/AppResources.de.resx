@@ -337,6 +337,7 @@ Bitte starte die App neu.</value></data>
   <data name="Lbl_VertragKeineErinnerung" xml:space="preserve"><value>keine</value></data>
   <data name="Lbl_VertragNTageVorher" xml:space="preserve"><value>{0} Tage vorher</value></data>
   <data name="Lbl_VertragLetzterTag" xml:space="preserve"><value>Letzter Kündigungstag: {0}.</value></data>
+  <data name="Lbl_VertragErinnerungAus" xml:space="preserve"><value>Kündigungserinnerungen sind aus. Jetzt einschalten</value></data>
   <data name="Lbl_VertragErinnerungAm" xml:space="preserve"><value>Erinnerung am {0}.</value></data>
   <data name="Lbl_VertragJederzeit" xml:space="preserve"><value>Nach der Mindestlaufzeit jederzeit kündbar, Frist {0}.</value></data>
   <data name="Lbl_VertragFristTag" xml:space="preserve"><value>{0} Tag</value></data>

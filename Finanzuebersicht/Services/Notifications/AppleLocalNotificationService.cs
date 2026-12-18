@@ -77,7 +77,14 @@ public sealed class AppleLocalNotificationService : ILocalNotificationService
 
     private static UNCalendarNotificationTrigger CreateTrigger(LocalNotificationSchedule schedule)
     {
-        var components = new NSDateComponents { Hour = schedule.Hour, Minute = schedule.Minute };
+        // Year, month and day are Gregorian. Without a calendar iOS reads them in the device's calendar,
+        // where e.g. the Buddhist year 2026 is long past and the notification never fires.
+        var components = new NSDateComponents
+        {
+            Calendar = new NSCalendar(NSCalendarType.Gregorian),
+            Hour = schedule.Hour,
+            Minute = schedule.Minute
+        };
         if (schedule.At is { } at)
         {
             components.Year = at.Year;

@@ -483,4 +483,51 @@ public class LoadFreeToSpendUseCaseTests
         Assert.Equal(new DateTime(2027, 1, 1), explicitDate.MonthStart);
         Assert.Equal(31, explicitDate.RemainingDays);
     }
+
+    [Fact]
+    public async Task WeeklyRecurring_AlreadyExecutedBookings_DoNotCoverOpenInstances()
+    {
+        Budget(Food, 400m);
+        var box = Recurring("veggie-box", Food, 25m, new DateTime(2026, 12, 7), RecurrenceInterval.Weekly);
+        box.LetzteAusfuehrung = new DateTime(2026, 12, 14);
+        Expense(Food, 25m, new DateTime(2026, 12, 7), recurringId: "veggie-box");
+        Expense(Food, 25m, new DateTime(2026, 12, 14), recurringId: "veggie-box");
+
+        var result = await CreateSut(new DateTime(2026, 12, 18)).ExecuteAsync();
+
+        // December 21 and 28 are still to come.
+        Assert.Equal(50m, result.OpenFixedCosts);
+        Assert.Equal(300m, result.FreeToSpend);
+    }
+
+    [Fact]
+    public async Task WeeklyRecurring_ExecutedInstanceShiftedLater_DoesNotCoverOpenInstances()
+    {
+        Budget(Food, 400m);
+        var box = Recurring("veggie-box", Food, 25m, new DateTime(2026, 12, 14), RecurrenceInterval.Weekly);
+        box.LetzteAusfuehrung = new DateTime(2026, 12, 14);
+        box.Exceptions.Add(new RecurringException
+        {
+            InstanceDate = new DateTime(2026, 12, 14), Type = RecurringExceptionType.Shift, ShiftToDate = new DateTime(2026, 12, 16)
+        });
+        Expense(Food, 25m, new DateTime(2026, 12, 16), recurringId: "veggie-box");
+
+        var result = await CreateSut(new DateTime(2026, 12, 18)).ExecuteAsync();
+
+        Assert.Equal(50m, result.OpenFixedCosts);
+    }
+
+    [Fact]
+    public async Task WeeklyRecurring_ExecutedBookingMovedToAnotherDay_IsRecognizedByItsInstanceId()
+    {
+        Budget(Food, 400m);
+        var box = Recurring("veggie-box", Food, 25m, new DateTime(2026, 12, 14), RecurrenceInterval.Weekly);
+        box.LetzteAusfuehrung = new DateTime(2026, 12, 14);
+        Expense(Food, 25m, new DateTime(2026, 12, 17), recurringId: "veggie-box");
+        _transactions[^1].Id = Finanzuebersicht.Core.Sync.RecurringInstanceIds.For("veggie-box", new DateTime(2026, 12, 14));
+
+        var result = await CreateSut(new DateTime(2026, 12, 18)).ExecuteAsync();
+
+        Assert.Equal(50m, result.OpenFixedCosts);
+    }
 }

@@ -156,4 +156,21 @@ public class DetectPriceChangesUseCaseTests
 
         await _recurrings.DidNotReceive().GetRecurringTransactionsAsync();
     }
+
+    [Fact]
+    public async Task Execute_OnlyWatermarkMoved_KeepsUpdatedAtAndDoesNotSync()
+    {
+        var r = AddRecurring("rent");
+        var edited = new DateTime(2026, 11, 2, 8, 0, 0, DateTimeKind.Utc);
+        r.UpdatedAt = edited;
+        AddBookings("rent", new DateTime(2026, 10, 1), 850m, 850m, 850m);
+
+        await CreateSut().ExecuteAsync();
+
+        Assert.Equal(new DateTime(2026, 12, 1), r.PriceCheckedUntil);
+        await _recurrings.Received(1).SaveRecurringTransactionAsync(r);
+        // Stamping would let this copy win over an edit made on another device.
+        Assert.Equal(edited, r.UpdatedAt);
+        await _sync.DidNotReceive().NotifyLocalUpsertAsync(Arg.Any<SyncEntityType>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
+    }
 }
