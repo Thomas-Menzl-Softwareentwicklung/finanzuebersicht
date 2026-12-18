@@ -700,7 +700,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Disponible, un objectif d’épargne, un budget ou ton prochain frais fixe."
+            "value" : "Disponible, un objectif d’épargne, un budget ou vos prochaines charges fixes."
           }
         }
       }
@@ -744,7 +744,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Combien tu peux encore dépenser ce mois-ci."
+            "value" : "Combien vous pouvez encore dépenser ce mois-ci."
           }
         }
       }
@@ -964,7 +964,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Progression vers l’un de tes objectifs d’épargne."
+            "value" : "Progression vers l’un de vos objectifs d’épargne."
           }
         }
       }
@@ -1162,7 +1162,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tes budgets comparés au plan du jour."
+            "value" : "Vos budgets comparés au plan du jour."
           }
         }
       }
