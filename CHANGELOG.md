@@ -23,6 +23,7 @@
 - iCloud-Sync: Löschungen während einer Pause werden nach dem Update nachgereicht (#474)
 - Buchung bearbeiten: ein geändertes Konto wird gespeichert; Auswahlfelder springen auf dem iPhone nicht mehr zurück; beim schnellen Wechsel vermischen sich keine Buchungen (#474)
 - Französisch: zwei Hinweistexte verwenden jetzt „vous“
+- Englisch: App-Name in Titelleiste und „About“ mit Umlaut
 
 ## [1.28] - 2026-12-10
 
