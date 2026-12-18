@@ -37,7 +37,7 @@ Vollständige Schrittfolge: `Finanzuebersicht/Platforms/iOS/Widgets/README.md` (
 
 1. **Xcode 16+** installieren und `xcode-select` darauf zeigen (nur CLT reicht nicht).
 2. Extension-App-ID `de.thomasmenzl.finanzuebersicht.QuickExpenseWidget` + App Group im Developer Portal.
-3. `dotnet build Finanzuebersicht/Finanzuebersicht.csproj -f net10.0-ios` (baut `.appex` automatisch) **oder** `Platforms/iOS/Widgets/build-release.sh`.
+3. `dotnet build Finanzuebersicht/Finanzuebersicht.csproj -f net11.0-ios` (baut `.appex` automatisch) **oder** `Platforms/iOS/Widgets/build-release.sh`.
 4. Auf Gerät/Simulator: Widget speichern → App öffnen → Transaktion Unkategorisiert; ohne Pro Intent ablehnen.
 5. Ohne Xcode lokal: `-p:EmbedQuickExpenseWidget=false`.
 
@@ -52,6 +52,6 @@ Vollständige Schrittfolge: `Finanzuebersicht/Platforms/iOS/Widgets/README.md` (
 
 ```bash
 dotnet test Finanzuebersicht.Tests/Finanzuebersicht.Tests.csproj -c Release
-dotnet build Finanzuebersicht/Finanzuebersicht.csproj -f net10.0-ios
+dotnet build Finanzuebersicht/Finanzuebersicht.csproj -f net11.0-ios
 # danach: .app enthält PlugIns/*.appex; Home-Screen-Widget manuell testen
 ```

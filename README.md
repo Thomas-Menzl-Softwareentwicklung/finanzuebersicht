@@ -9,13 +9,13 @@
 [![Release](https://github.com/Thomas-Menzl-Softwareentwicklung/finanzuebersicht/actions/workflows/release.yml/badge.svg)](https://github.com/Thomas-Menzl-Softwareentwicklung/finanzuebersicht/actions/workflows/release.yml)
 [![Downloads](https://img.shields.io/github/downloads/Thomas-Menzl-Softwareentwicklung/finanzuebersicht/total)](https://github.com/Thomas-Menzl-Softwareentwicklung/finanzuebersicht/releases)
 [![License: GPL-3.0 / Commercial](https://img.shields.io/badge/License-GPL--3.0%20%2F%20Commercial-blue.svg)](LICENSE-COMMERCIAL)
-[![.NET 10](https://img.shields.io/badge/.NET-10-blueviolet)](https://dotnet.microsoft.com/download)
+[![.NET 11](https://img.shields.io/badge/.NET-11-blueviolet)](https://dotnet.microsoft.com/download)
 
 </div>
 
 Finanzübersicht ist eine Open‑Source App zur lokalen Verwaltung von Einnahmen, Ausgaben und wiederkehrenden Buchungen. Die App speichert Daten lokal als JSON. Optionaler CloudKit-Sync (Store-Build, iOS 17+ / Mac Catalyst 17+, Jahresabo unabhängig von Pro) hält Daten in der **privaten iCloud** — opt-in, kein eigener Server. Direct- und Windows-Builds ohne Sync. Drei-Geräte-QA (iPhone → iPad → iMac): [`docs/CLOUDKIT_SYNC_QA.md`](docs/CLOUDKIT_SYNC_QA.md) ([#243](https://github.com/Thomas-Menzl-Softwareentwicklung/finanzuebersicht/issues/243)).
 
-Kurz: .NET 10 + MAUI, Multi-Language UI (Deutsch & Englisch), MVVM-Architektur.
+Kurz: .NET 11 + MAUI, Multi-Language UI (Deutsch & Englisch), MVVM-Architektur.
 
 ## Kern-Features
 
@@ -62,7 +62,7 @@ Hinweis: Die Benutzeroberfläche unterstützt Deutsch und Englisch; weitere Spra
 
 ## Voraussetzungen
 
-- [.NET 10 SDK](https://dotnet.microsoft.com/download)
+- [.NET 11 SDK](https://dotnet.microsoft.com/download)
 - macOS (Xcode) für iOS / Mac Catalyst Builds
 - Optional: Windows + Visual Studio oder Visual Studio Code für  Windows-Builds
 
@@ -87,7 +87,7 @@ dotnet restore
 Build & Start (Mac Catalyst):
 
 ```bash
-dotnet build Finanzuebersicht/Finanzuebersicht.csproj -f net10.0-maccatalyst
+dotnet build Finanzuebersicht/Finanzuebersicht.csproj -f net11.0-maccatalyst
 # Debug-Build kopiert automatisch nach ~/Applications (nicht /Applications — macOS 26+ Dev-Signatur)
 open ~/Applications/Finanzübersicht.app
 
@@ -115,11 +115,11 @@ Finanzuebersicht.Presentation/     ← Presentation Layer (MVVM)
 ├── Services/                      ← namespace Finanzuebersicht.Presentation.Services
 └── Resources/                     ← Presentation resource helpers (e.g. string keys)
 
-Finanzuebersicht.Application/      ← Use Cases / Application Layer (net10.0)
+Finanzuebersicht.Application/      ← Use Cases / Application Layer (net11.0)
 ├── DependencyInjection/           ← AddApplicationUseCases()
 └── UseCases/                      ← namespace Finanzuebersicht.Application.UseCases.*
 
-Finanzuebersicht.Infrastructure/   ← DI-Registrierung, Persistenz & Infrastrukturdienste (net10.0)
+Finanzuebersicht.Infrastructure/   ← DI-Registrierung, Persistenz & Infrastrukturdienste (net11.0)
 ├── DependencyInjection/           ← AddInfrastructureServices()
 └── Services/                      ← SettingsService, BackupService, LocalDataService, *Store.cs
 
@@ -127,7 +127,7 @@ Finanzuebersicht.Core/             ← Domain Layer (Modelle, Geschäftslogik, S
 ├── Models/                        ← namespace Finanzuebersicht.Models
 └── Services/                      ← namespace Finanzuebersicht.Core.Services (Interfaces, Domain Services, AppPaths, Migrations)
 
-Finanzuebersicht.Tests/            ← xUnit Tests (net10.0)
+Finanzuebersicht.Tests/            ← xUnit Tests (net11.0)
 └── Testet alle Layer (Application, Infrastructure, Presentation, Core)
 ```
 

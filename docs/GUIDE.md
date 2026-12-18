@@ -12,7 +12,7 @@ dotnet restore
 
 ## 2. Voraussetzungen
 
-- [.NET 10 SDK](https://dotnet.microsoft.com/download)
+- [.NET 11 SDK](https://dotnet.microsoft.com/download)
 - **macOS:** Xcode für iOS/Mac Catalyst Builds
 - **Empfohlen:** `dotnet workload install maui`
 
@@ -29,30 +29,30 @@ dotnet workload install maui
 `dotnet run` und `-t:Run` scheitern wegen macOS-Sandboxing — Debug-Builds landen automatisch in `~/Applications`:
 
 ```bash
-dotnet build Finanzuebersicht/Finanzuebersicht.csproj -f net10.0-maccatalyst
+dotnet build Finanzuebersicht/Finanzuebersicht.csproj -f net11.0-maccatalyst
 open ~/Applications/Finanzübersicht.app
 ```
 
 Manuell kopieren (Apple Silicon `arm64`, Intel `x64`):
 
 ```bash
-cp -R Finanzuebersicht/bin/Debug/net10.0-maccatalyst/maccatalyst-arm64/Finanzübersicht.app ~/Applications/
+cp -R Finanzuebersicht/bin/Debug/net11.0-maccatalyst/maccatalyst-arm64/Finanzübersicht.app ~/Applications/
 open ~/Applications/Finanzübersicht.app
 ```
 
 **Ein-Liner nach jedem Build (arm64):**
 
 ```bash
-dotnet build Finanzuebersicht/Finanzuebersicht.csproj -f net10.0-maccatalyst \
+dotnet build Finanzuebersicht/Finanzuebersicht.csproj -f net11.0-maccatalyst \
   && open ~/Applications/Finanzübersicht.app
 ```
 
-> Nur das MAUI-Projekt bauen, nicht die ganze Solution mit `-f net10.0-maccatalyst` — sonst werden auch `net10.0`-only-Projekte (Tests, Core, …) auf das Plattform-TFM gezwungen.
+> Nur das MAUI-Projekt bauen, nicht die ganze Solution mit `-f net11.0-maccatalyst` — sonst werden auch `net11.0`-only-Projekte (Tests, Core, …) auf das Plattform-TFM gezwungen.
 
 ### iOS (Simulator)
 
 ```bash
-dotnet build Finanzuebersicht/Finanzuebersicht.csproj -f net10.0-ios
+dotnet build Finanzuebersicht/Finanzuebersicht.csproj -f net11.0-ios
 ```
 
 ## 4. Tests
@@ -81,7 +81,7 @@ Finanzuebersicht.slnx              ← Solution file
 version.json                       ← Nerdbank.GitVersioning config
 Directory.Build.props              ← Shared MSBuild properties
 
-Finanzuebersicht/                  ← MAUI app entry point (net10.0-ios, net10.0-maccatalyst, net10.0-windows)
+Finanzuebersicht/                  ← MAUI app entry point (net11.0-ios, net11.0-maccatalyst, net11.0-windows)
 ├── MauiProgram.cs                ← thin DI orchestrator; calls Add*() extension methods
 ├── App.xaml / App.xaml.cs         ← App lifecycle
 ├── AppShell.xaml / AppShell.xaml.cs ← Shell navigation (5 Tabs)
@@ -93,7 +93,7 @@ Finanzuebersicht/                  ← MAUI app entry point (net10.0-ios, net10.
 ├── Charts/                        ← Custom chart implementations
 └── Platforms/                     ← iOS, MacCatalyst, Windows platform code
 
-Finanzuebersicht.Presentation/     ← Presentation Layer (net10.0) - MVVM ViewModels & UI abstractions
+Finanzuebersicht.Presentation/     ← Presentation Layer (net11.0) - MVVM ViewModels & UI abstractions
 ├── DependencyInjection/           ← AddPresentationViewModels(...)
 ├── ViewModels/                    ← DashboardViewModel, CashflowViewModel, TransactionsViewModel, etc.
 │   └── Settings/                  ← AppearanceViewModel, BackupViewModel, StorageViewModel, AboutViewModel
@@ -101,21 +101,21 @@ Finanzuebersicht.Presentation/     ← Presentation Layer (net10.0) - MVVM ViewM
 ├── Services/                      ← IDialogService, ILocalizationService, etc.
 └── Resources/Strings/             ← ResourceKeys.cs
 
-Finanzuebersicht.Application/      ← Application / Use Cases Layer (net10.0)
+Finanzuebersicht.Application/      ← Application / Use Cases Layer (net11.0)
 ├── DependencyInjection/           ← AddApplicationUseCases()
 └── UseCases/                      ← Dashboard, Accounts, Transactions, Recurring, SparZiele, Cashflow, …
 
-Finanzuebersicht.Infrastructure/   ← Infrastructure Layer (net10.0)
+Finanzuebersicht.Infrastructure/   ← Infrastructure Layer (net11.0)
 ├── DependencyInjection/           ← AddInfrastructureServices()
 └── Services/                      ← SettingsService, BackupService, LocalDataService, *Store.cs
 
-Finanzuebersicht.Core/             ← Domain Layer (net10.0)
+Finanzuebersicht.Core/             ← Domain Layer (net11.0)
 ├── Models/                        ← Transaction, Category, Account, SparZiel, …
 ├── Services/                      ← I*Repository, CategorizationService, RecurringGenerationService, …
 │   └── Migrations/                ← V1ToV2Migrator, V2ToV3Migrator
 └── Data/                          ← categorization-rules.json
 
-Finanzuebersicht.Tests/            ← xUnit tests (net10.0)
+Finanzuebersicht.Tests/            ← xUnit tests (net11.0)
 └── Tests for all layers (Application, Infrastructure, Presentation, Core)
 ```
 
@@ -213,7 +213,7 @@ nbgv set-version <version> # Version bumpen
 
 ```bash
 dotnet build Finanzuebersicht/Finanzuebersicht.csproj \
-  -f net10.0-ios -c Debug -p:RuntimeIdentifier=iossimulator-arm64
+  -f net11.0-ios -c Debug -p:RuntimeIdentifier=iossimulator-arm64
 bundle exec fastlane screenshots
 ```
 

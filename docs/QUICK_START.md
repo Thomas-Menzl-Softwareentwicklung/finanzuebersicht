@@ -18,30 +18,30 @@ dotnet workload install maui
 `dotnet run` fails due to macOS sandboxing — Debug builds install to `~/Applications`:
 
 ```bash
-dotnet build Finanzuebersicht/Finanzuebersicht.csproj -f net10.0-maccatalyst
+dotnet build Finanzuebersicht/Finanzuebersicht.csproj -f net11.0-maccatalyst
 open ~/Applications/Finanzübersicht.app
 ```
 
 Manual copy (Apple Silicon `arm64`, Intel `x64`):
 
 ```bash
-cp -R Finanzuebersicht/bin/Debug/net10.0-maccatalyst/maccatalyst-arm64/Finanzübersicht.app ~/Applications/
+cp -R Finanzuebersicht/bin/Debug/net11.0-maccatalyst/maccatalyst-arm64/Finanzübersicht.app ~/Applications/
 open ~/Applications/Finanzübersicht.app
 ```
 
 One-liner (arm64):
 
 ```bash
-dotnet build Finanzuebersicht/Finanzuebersicht.csproj -f net10.0-maccatalyst \
+dotnet build Finanzuebersicht/Finanzuebersicht.csproj -f net11.0-maccatalyst \
   && open ~/Applications/Finanzübersicht.app
 ```
 
-> Build the MAUI project only, not the whole solution with `-f net10.0-maccatalyst`.
+> Build the MAUI project only, not the whole solution with `-f net11.0-maccatalyst`.
 
 ### iOS
 
 ```bash
-dotnet build Finanzuebersicht/Finanzuebersicht.csproj -f net10.0-ios
+dotnet build Finanzuebersicht/Finanzuebersicht.csproj -f net11.0-ios
 ```
 
 ## Run Tests
@@ -61,7 +61,7 @@ dotnet test Finanzuebersicht.Tests
 | `Finanzuebersicht.Application/` | Application / Use Cases layer (`UseCases/*`, `AddApplicationUseCases`) |
 | `Finanzuebersicht.Infrastructure/` | Infrastructure layer (`*Store.cs`, `LocalDataService`, `BackupService`, `AddInfrastructureServices`) |
 | `Finanzuebersicht.Core/` | Domain layer: Models + `Core.Services` (interfaces, domain services, migrations) |
-| `Finanzuebersicht.Tests/` | xUnit tests (net10.0) |
+| `Finanzuebersicht.Tests/` | xUnit tests (net11.0) |
 
 ## Key Resources
 
