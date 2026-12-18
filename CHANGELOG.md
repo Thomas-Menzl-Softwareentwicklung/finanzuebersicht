@@ -24,6 +24,7 @@
 - Buchung bearbeiten: ein geändertes Konto wird gespeichert; Auswahlfelder springen auf dem iPhone nicht mehr zurück; beim schnellen Wechsel vermischen sich keine Buchungen (#474)
 - Französisch: zwei Hinweistexte verwenden jetzt „vous“
 - Englisch: App-Name in Titelleiste und „About“ mit Umlaut
+- Spanisch: Knopf zum Teilen im Monatsrückblick ist auf dem iPhone nicht mehr abgeschnitten
 
 ## [1.28] - 2026-12-10
 
