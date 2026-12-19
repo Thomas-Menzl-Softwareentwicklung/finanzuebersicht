@@ -71,11 +71,24 @@
                                 <VerticalStackLayout Spacing="10">
 
                                     <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="10">
-                                        <Label Grid.Column="0" Text="{Binding SparZiel.Icon}"
-                                               FontSize="24" VerticalTextAlignment="Center" />
-                                        <Label Grid.Column="1" Text="{Binding SparZiel.Titel}"
-                                               FontSize="16" FontAttributes="Bold"
-                                               VerticalTextAlignment="Center" />
+                                        <!-- Fortschrittsring mit dem Ziel-Symbol in der Mitte -->
+                                        <Grid Grid.Column="0" WidthRequest="52" HeightRequest="52" VerticalOptions="Center">
+                                            <controls:ProgressRing Progress="{Binding FortschrittDecimal}" Thickness="5"
+                                                                   FillColor="{AppThemeBinding Light={StaticResource Einnahme}, Dark={StaticResource EinnahmeDark}}" />
+                                            <Label Text="{Binding SparZiel.Icon}" FontSize="22"
+                                                   HorizontalOptions="Center" VerticalOptions="Center" />
+                                        </Grid>
+                                        <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                            <Label Text="{Binding SparZiel.Titel}"
+                                                   FontSize="16" FontAttributes="Bold" />
+                                            <HorizontalStackLayout Spacing="4">
+                                                <Label Text="✓" FontSize="12" FontAttributes="Bold" IsVisible="{Binding IsErreicht}"
+                                                       TextColor="{AppThemeBinding Light={StaticResource Einnahme}, Dark={StaticResource EinnahmeDark}}" />
+                                                <Label Text="{Binding FortschrittProzent, StringFormat='{0:F0}%'}"
+                                                       FontSize="12"
+                                                       TextColor="{AppThemeBinding Light={StaticResource TextTertiary}, Dark={StaticResource Gray600}}" />
+                                            </HorizontalStackLayout>
+                                        </VerticalStackLayout>
                                         <HorizontalStackLayout Grid.Column="2"
                                                                Spacing="8"
                                                                VerticalOptions="Center"
@@ -103,23 +116,6 @@
                                             </VerticalStackLayout>
                                         </HorizontalStackLayout>
                                     </Grid>
-
-                                    <VerticalStackLayout Spacing="4">
-                                        <Grid ColumnDefinitions="*, Auto">
-                                            <Label Grid.Column="0"
-                                                   Text="{loc:Translate Lbl_Fortschritt}"
-                                                   FontSize="12"
-                                                   TextColor="{AppThemeBinding Light={StaticResource TextTertiary}, Dark={StaticResource Gray600}}" />
-                                            <Label Grid.Column="1"
-                                                   Text="{Binding FortschrittProzent, StringFormat='{0:F0}%'}"
-                                                   FontSize="12"
-                                                   TextColor="{AppThemeBinding Light={StaticResource TextTertiary}, Dark={StaticResource Gray600}}" />
-                                        </Grid>
-                                        <ProgressBar Progress="{Binding FortschrittDecimal}"
-                                                     ProgressColor="{AppThemeBinding Light={StaticResource Einnahme}, Dark={StaticResource EinnahmeDark}}"
-                                                     BackgroundColor="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray900}}"
-                                                     SemanticProperties.Description="{loc:Translate A11y_SparZielBalken}" />
-                                    </VerticalStackLayout>
 
                                     <HorizontalStackLayout Spacing="4" IsVisible="{Binding HatVerknuepfungen}">
                                         <Label FontSize="12" TextColor="{AppThemeBinding Light={StaticResource TextTertiary}, Dark={StaticResource Gray600}}" Text="{loc:Translate Lbl_VerknuepftAusBuchungen}" />
