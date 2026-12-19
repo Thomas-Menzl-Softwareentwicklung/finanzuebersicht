@@ -799,4 +799,24 @@ public static class ResourceKeys
     public const string Fmt_TempoStrich = nameof(Fmt_TempoStrich);
     public const string Lbl_FreiVerfuegbarOhneBudget = nameof(Lbl_FreiVerfuegbarOhneBudget);
     public const string Btn_BudgetsFestlegen = nameof(Btn_BudgetsFestlegen);
+
+    // 1.30: gefilterter CSV-Export (#64)
+    public const string Btn_TransaktionenExportieren = nameof(Btn_TransaktionenExportieren);
+    public const string Title_TransaktionenExportieren = nameof(Title_TransaktionenExportieren);
+    public const string Btn_Exportieren = nameof(Btn_Exportieren);
+    public const string Lbl_Zeitraum = nameof(Lbl_Zeitraum);
+    public const string Lbl_ExportVon = nameof(Lbl_ExportVon);
+    public const string Lbl_ExportBis = nameof(Lbl_ExportBis);
+    public const string Lbl_ExportHinweis = nameof(Lbl_ExportHinweis);
+    public const string Opt_ExportLetztesJahr = nameof(Opt_ExportLetztesJahr);
+    public const string Opt_ExportDiesesJahr = nameof(Opt_ExportDiesesJahr);
+    public const string Opt_ExportLetzterMonat = nameof(Opt_ExportLetzterMonat);
+    public const string Opt_ExportDieserMonat = nameof(Opt_ExportDieserMonat);
+    public const string Opt_ExportEigenerZeitraum = nameof(Opt_ExportEigenerZeitraum);
+    public const string Msg_ExportKeineBuchungen = nameof(Msg_ExportKeineBuchungen);
+    public const string Csv_Typ = nameof(Csv_Typ);
+    public const string Csv_SummeProKategorie = nameof(Csv_SummeProKategorie);
+    public const string Csv_Summe = nameof(Csv_Summe);
+    public const string Pro_FeatureFilteredExport = nameof(Pro_FeatureFilteredExport);
+    public const string Pro_FeatureFilteredExportSub = nameof(Pro_FeatureFilteredExportSub);
 }
