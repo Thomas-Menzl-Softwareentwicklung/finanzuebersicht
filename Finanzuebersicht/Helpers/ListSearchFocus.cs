@@ -13,6 +13,56 @@ public interface ISearchablePage
 
 public static class ListSearchFocus
 {
+    /// <summary>
+    /// iPhone: the keyboard closes on „Suchen“ and as soon as the list scrolls, so the tab bar is
+    /// reachable again (it otherwise stayed covered until another page took the focus).
+    /// </summary>
+    public static void AttachKeyboardDismiss(SearchBar searchBar, params ItemsView[] lists)
+    {
+        searchBar.SearchButtonPressed += (_, _) => Dismiss(searchBar);
+#if IOS || MACCATALYST
+        // Like in iOS's own lists: dragging the list closes the keyboard (no-op on Mac). Only on a user drag,
+        // so typing (which refilters the list) keeps the keyboard open.
+        foreach (var list in lists)
+        {
+            list.HandlerChanged += (_, _) => SetDismissOnDrag(list);
+            list.Loaded += (_, _) => SetDismissOnDrag(list);
+            SetDismissOnDrag(list);
+        }
+#endif
+    }
+
+#if IOS || MACCATALYST
+    static void SetDismissOnDrag(ItemsView list)
+    {
+        if (list.Handler?.PlatformView is not UIKit.UIView platform)
+            return;
+        if (FindScrollView(platform) is { } scrollView)
+            scrollView.KeyboardDismissMode = UIKit.UIScrollViewKeyboardDismissMode.OnDrag;
+    }
+
+    static UIKit.UIScrollView? FindScrollView(UIKit.UIView root)
+    {
+        if (root is UIKit.UIScrollView scrollView)
+            return scrollView;
+        foreach (var child in root.Subviews)
+        {
+            if (FindScrollView(child) is { } found)
+                return found;
+        }
+        return null;
+    }
+#endif
+
+    /// <summary>Closes the keyboard of the search bar; the search text stays.</summary>
+    public static void Dismiss(SearchBar searchBar)
+    {
+        if (!searchBar.IsFocused)
+            return;
+        searchBar.Unfocus();
+        _ = searchBar.HideSoftInputAsync(CancellationToken.None);
+    }
+
     public static void Focus(SearchBar searchBar)
     {
         searchBar.Focus();

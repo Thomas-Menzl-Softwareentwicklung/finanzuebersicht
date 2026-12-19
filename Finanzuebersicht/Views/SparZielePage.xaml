@@ -32,7 +32,7 @@
         <RefreshView Grid.Row="1"
                      Command="{Binding LoadSparZieleCommand}"
                      IsRefreshing="{Binding IsLoading}">
-            <CollectionView ItemsSource="{Binding FilteredSparZiele}"
+            <CollectionView x:Name="SparZieleList" ItemsSource="{Binding FilteredSparZiele}"
                             SelectionMode="None"
                             Margin="16,0">
                 <CollectionView.EmptyView>

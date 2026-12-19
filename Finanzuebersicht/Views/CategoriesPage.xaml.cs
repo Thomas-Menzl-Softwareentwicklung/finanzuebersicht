@@ -14,6 +14,13 @@ public partial class CategoriesPage : BaseContentPage, ISearchablePage
         return true;
     }
 
+    protected override void OnDisappearing()
+    {
+        if (ListSearchBar is not null)
+            ListSearchFocus.Dismiss(ListSearchBar);
+        base.OnDisappearing();
+    }
+
     private readonly ILogger<CategoriesPage>? _logger;
 
     public CategoriesPage(CategoriesViewModel viewModel, ILogger<CategoriesPage>? logger = null)
@@ -24,6 +31,7 @@ public partial class CategoriesPage : BaseContentPage, ISearchablePage
             InitializeComponent();
             BindingContext = viewModel;
             AttachDesktopToolbar(viewModel);
+            ListSearchFocus.AttachKeyboardDismiss(ListSearchBar, KategorienList, KontenList);
         }
         catch (Exception ex)
         {

@@ -13,11 +13,19 @@ public partial class SparZielePage : BaseContentPage, ISearchablePage
         return true;
     }
 
+    protected override void OnDisappearing()
+    {
+        if (ListSearchBar is not null)
+            ListSearchFocus.Dismiss(ListSearchBar);
+        base.OnDisappearing();
+    }
+
     public SparZielePage(SparZieleViewModel viewModel)
     {
         InitializeComponent();
         BindingContext = viewModel;
         AttachDesktopToolbar(viewModel);
+        ListSearchFocus.AttachKeyboardDismiss(ListSearchBar, SparZieleList);
     }
 
     void AttachDesktopToolbar(SparZieleViewModel viewModel)
