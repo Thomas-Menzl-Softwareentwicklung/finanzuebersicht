@@ -20,8 +20,8 @@ public static class ListSearchFocus
     public static void AttachKeyboardDismiss(SearchBar searchBar, params ItemsView[] lists)
     {
         searchBar.SearchButtonPressed += (_, _) => Dismiss(searchBar);
-#if IOS
-        // Like in iOS's own lists: dragging the list closes the keyboard. Only on a user drag,
+#if IOS || MACCATALYST
+        // Like in iOS's own lists: dragging the list closes the keyboard (no-op on Mac). Only on a user drag,
         // so typing (which refilters the list) keeps the keyboard open.
         foreach (var list in lists)
         {
@@ -32,7 +32,7 @@ public static class ListSearchFocus
 #endif
     }
 
-#if IOS
+#if IOS || MACCATALYST
     static void SetDismissOnDrag(ItemsView list)
     {
         if (list.Handler?.PlatformView is not UIKit.UIView platform)
