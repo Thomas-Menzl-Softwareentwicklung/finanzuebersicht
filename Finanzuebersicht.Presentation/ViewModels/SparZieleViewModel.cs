@@ -36,6 +36,24 @@ public partial class SparZieleViewModel : ObservableObject, IAutoLoadViewModel, 
 
     public bool IsEmptyStateVisible => IsEmpty;
 
+    /// <summary>Search by title (#395).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsSearchActive))]
+    [NotifyPropertyChangedFor(nameof(IsSearchInactive))]
+    private string searchText = string.Empty;
+
+    public bool IsSearchActive => ListSearch.IsActive(SearchText);
+    public bool IsSearchInactive => !IsSearchActive;
+
+    [ObservableProperty]
+    private ObservableCollection<SparZielSummary> filteredSparZiele = [];
+
+    partial void OnSearchTextChanged(string value) => ApplyFilter();
+    partial void OnSparZieleChanged(ObservableCollection<SparZielSummary> value) => ApplyFilter();
+
+    private void ApplyFilter()
+        => FilteredSparZiele = ListSearch.Filter(SparZiele, SearchText, z => [z.SparZiel.Titel]);
+
     [ObservableProperty]
     private bool isLoading;
 

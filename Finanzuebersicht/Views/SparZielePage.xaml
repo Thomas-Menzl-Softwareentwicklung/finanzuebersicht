@@ -22,18 +22,33 @@
 
     <Grid RowDefinitions="*, Auto">
         <controls:DesktopContentHost Grid.Row="0">
-        <RefreshView Command="{Binding LoadSparZieleCommand}"
+        <Grid RowDefinitions="Auto, *">
+        <!-- Suche über den Titel (#395) -->
+        <SearchBar x:Name="ListSearchBar"
+                   Margin="8,8,8,8"
+                   Text="{Binding SearchText}"
+                   Placeholder="{loc:Translate Menu_Suchen}"
+                   CancelButtonColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}" />
+        <RefreshView Grid.Row="1"
+                     Command="{Binding LoadSparZieleCommand}"
                      IsRefreshing="{Binding IsLoading}">
-            <CollectionView ItemsSource="{Binding SparZiele}"
+            <CollectionView ItemsSource="{Binding FilteredSparZiele}"
                             SelectionMode="None"
                             Margin="16,0">
                 <CollectionView.EmptyView>
-                    <controls:EmptyStateView IconImage="savings.png"
-                                             IconAccessibilityDescription="{loc:Translate Nav_SparZiele}"
-                                             Message="{loc:Translate Empty_KeineSparZiele}"
-                                             Hint="{loc:Translate Empty_HintSparZiele}"
-                                             ActionText="{loc:Translate Btn_NeuesZiel}"
-                                             ActionCommand="{Binding OpenCreateFormCommand}" />
+                    <Grid>
+                        <controls:EmptyStateView IconImage="savings.png"
+                                                 IsVisible="{Binding IsSearchInactive}"
+                                                 IconAccessibilityDescription="{loc:Translate Nav_SparZiele}"
+                                                 Message="{loc:Translate Empty_KeineSparZiele}"
+                                                 Hint="{loc:Translate Empty_HintSparZiele}"
+                                                 ActionText="{loc:Translate Btn_NeuesZiel}"
+                                                 ActionCommand="{Binding OpenCreateFormCommand}" />
+                        <Label Text="{loc:Translate Empty_KeineTreffer}"
+                               IsVisible="{Binding IsSearchActive}"
+                               HorizontalTextAlignment="Center" Margin="0,32"
+                               TextColor="{AppThemeBinding Light={StaticResource TextTertiary}, Dark={StaticResource Gray600}}" />
+                    </Grid>
                 </CollectionView.EmptyView>
                 <CollectionView.ItemsLayout>
                     <LinearItemsLayout Orientation="Vertical" ItemSpacing="12" />
@@ -136,6 +151,7 @@
                 </CollectionView.ItemTemplate>
             </CollectionView>
         </RefreshView>
+        </Grid>
         </controls:DesktopContentHost>
 
         <Border Grid.Row="1"

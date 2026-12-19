@@ -33,7 +33,7 @@
 
     <Grid RowDefinitions="*, Auto">
         <controls:DesktopContentHost Grid.Row="0">
-        <Grid RowDefinitions="Auto, *">
+        <Grid RowDefinitions="Auto, Auto, *">
             <Border Grid.Row="0"
                     Margin="16,12"
                     StrokeShape="RoundRectangle 10"
@@ -56,20 +56,34 @@
                 </Grid>
             </Border>
 
-            <Grid Grid.Row="1">
+            <!-- Suche über Namen, gilt für Kategorien und Konten (#395) -->
+            <SearchBar x:Name="ListSearchBar" Grid.Row="1"
+                       Margin="8,0,8,8"
+                       Text="{Binding SearchText}"
+                       Placeholder="{loc:Translate Menu_Suchen}"
+                       CancelButtonColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}" />
+
+            <Grid Grid.Row="2">
                 <RefreshView Command="{Binding LoadKategorienCommand}"
                              IsRefreshing="{Binding IsLoading}"
                              IsVisible="{Binding IsKategorienVisible}">
-                    <CollectionView ItemsSource="{Binding Kategorien}"
+                    <CollectionView ItemsSource="{Binding FilteredKategorien}"
                                     SelectionMode="None"
                                     Margin="16,0">
                         <CollectionView.EmptyView>
-                            <controls:EmptyStateView IconImage="categories.png"
-                                                     IconAccessibilityDescription="{loc:Translate Nav_Kategorien}"
-                                                     Message="{loc:Translate Empty_KeineKategorien}"
-                                                     Hint="{loc:Translate Empty_HintKategorien}"
-                                                     ActionText="{loc:Translate Btn_Hinzufuegen}"
-                                                     ActionCommand="{Binding GoToDetailCommand}" />
+                            <Grid>
+                                <controls:EmptyStateView IconImage="categories.png"
+                                                         IsVisible="{Binding IsSearchInactive}"
+                                                         IconAccessibilityDescription="{loc:Translate Nav_Kategorien}"
+                                                         Message="{loc:Translate Empty_KeineKategorien}"
+                                                         Hint="{loc:Translate Empty_HintKategorien}"
+                                                         ActionText="{loc:Translate Btn_Hinzufuegen}"
+                                                         ActionCommand="{Binding GoToDetailCommand}" />
+                                <Label Text="{loc:Translate Empty_KeineTreffer}"
+                                       IsVisible="{Binding IsSearchActive}"
+                                       HorizontalTextAlignment="Center" Margin="0,32"
+                                       TextColor="{AppThemeBinding Light={StaticResource TextTertiary}, Dark={StaticResource Gray600}}" />
+                            </Grid>
                         </CollectionView.EmptyView>
                         <CollectionView.ItemsLayout>
                             <LinearItemsLayout Orientation="Vertical" ItemSpacing="12" />
@@ -152,16 +166,23 @@
                 <RefreshView Command="{Binding LoadKategorienCommand}"
                              IsRefreshing="{Binding IsLoading}"
                              IsVisible="{Binding IsKontenVisible}">
-                    <CollectionView ItemsSource="{Binding Konten}"
+                    <CollectionView ItemsSource="{Binding FilteredKonten}"
                                     SelectionMode="None"
                                     Margin="16,0">
                         <CollectionView.EmptyView>
-                            <controls:EmptyStateView IconImage="categories.png"
-                                                     IconAccessibilityDescription="{loc:Translate Lbl_Konten}"
-                                                     Message="{loc:Translate Empty_KeineKonten}"
-                                                     Hint="{loc:Translate Empty_KontenHinweis}"
-                                                     ActionText="{loc:Translate Btn_Hinzufuegen}"
-                                                     ActionCommand="{Binding GoToDetailCommand}" />
+                            <Grid>
+                                <controls:EmptyStateView IconImage="categories.png"
+                                                         IsVisible="{Binding IsSearchInactive}"
+                                                         IconAccessibilityDescription="{loc:Translate Lbl_Konten}"
+                                                         Message="{loc:Translate Empty_KeineKonten}"
+                                                         Hint="{loc:Translate Empty_KontenHinweis}"
+                                                         ActionText="{loc:Translate Btn_Hinzufuegen}"
+                                                         ActionCommand="{Binding GoToDetailCommand}" />
+                                <Label Text="{loc:Translate Empty_KeineTreffer}"
+                                       IsVisible="{Binding IsSearchActive}"
+                                       HorizontalTextAlignment="Center" Margin="0,32"
+                                       TextColor="{AppThemeBinding Light={StaticResource TextTertiary}, Dark={StaticResource Gray600}}" />
+                            </Grid>
                         </CollectionView.EmptyView>
                         <CollectionView.Header>
                             <Border StrokeShape="RoundRectangle 12"
