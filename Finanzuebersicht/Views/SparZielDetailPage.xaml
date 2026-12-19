@@ -20,12 +20,17 @@
     <ScrollView Grid.Row="0" Padding="16">
         <VerticalStackLayout Spacing="20">
 
-            <VerticalStackLayout Spacing="8" IsVisible="{Binding IsEditing}">
-                <Label Text="{Binding FortschrittText}" FontSize="14" TextColor="{AppThemeBinding Light={StaticResource TextTertiary}, Dark={StaticResource Gray600}}" />
-                <ProgressBar Progress="{Binding FortschrittProzent, Converter={StaticResource ProzentToWidth}}"
-                             ProgressColor="{AppThemeBinding Light={StaticResource Einnahme}, Dark={StaticResource EinnahmeDark}}"
-                             BackgroundColor="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray900}}"
-                             SemanticProperties.Description="{loc:Translate A11y_SparZielBalken}" />
+            <VerticalStackLayout Spacing="10" IsVisible="{Binding IsEditing}">
+                <Grid WidthRequest="120" HeightRequest="120" HorizontalOptions="Center"
+                      SemanticProperties.Description="{loc:Translate A11y_SparZielBalken}">
+                    <controls:ProgressRing Progress="{Binding FortschrittProzent, Converter={StaticResource ProzentToWidth}}" Thickness="10"
+                                           FillColor="{AppThemeBinding Light={StaticResource Einnahme}, Dark={StaticResource EinnahmeDark}}" />
+                    <Label Text="{Binding FortschrittProzent, StringFormat='{0:F0}%'}"
+                           FontSize="24" FontAttributes="Bold"
+                           HorizontalOptions="Center" VerticalOptions="Center" />
+                </Grid>
+                <Label Text="{Binding FortschrittText}" FontSize="14" HorizontalTextAlignment="Center"
+                       TextColor="{AppThemeBinding Light={StaticResource TextTertiary}, Dark={StaticResource Gray600}}" />
             </VerticalStackLayout>
 
             <VerticalStackLayout Spacing="4">
