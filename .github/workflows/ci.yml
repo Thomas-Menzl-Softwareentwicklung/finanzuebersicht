@@ -66,6 +66,8 @@ jobs:
           dotnet build Finanzuebersicht/Finanzuebersicht.csproj
           -f net11.0-ios -c Debug
           -p:RuntimeIdentifier=iossimulator-arm64
+          -p:EnableCodeSigning=false
+          -p:CodesignEntitlements=
 
   build:
     name: Build (Mac Catalyst)
