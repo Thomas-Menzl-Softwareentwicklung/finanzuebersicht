@@ -6,8 +6,14 @@ using Microsoft.Extensions.Logging;
 
 namespace Finanzuebersicht.Views;
 
-public partial class CategoriesPage : BaseContentPage
+public partial class CategoriesPage : BaseContentPage, ISearchablePage
 {
+    public bool FocusListSearch()
+    {
+        ListSearchFocus.Focus(ListSearchBar);
+        return true;
+    }
+
     private readonly ILogger<CategoriesPage>? _logger;
 
     public CategoriesPage(CategoriesViewModel viewModel, ILogger<CategoriesPage>? logger = null)

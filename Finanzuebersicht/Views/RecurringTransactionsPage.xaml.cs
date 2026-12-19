@@ -5,8 +5,17 @@ using Finanzuebersicht.ViewModels;
 
 namespace Finanzuebersicht.Views;
 
-public partial class RecurringTransactionsPage : BaseContentPage
+public partial class RecurringTransactionsPage : BaseContentPage, ISearchablePage
 {
+    /// <summary>Only the standing-orders segment has a search; Fixkosten/Cashflow fall back to the transaction search.</summary>
+    public bool FocusListSearch()
+    {
+        if (_segment != PlanungSegmentKind.Dauerauftraege)
+            return false;
+        ListSearchFocus.Focus(ListSearchBar);
+        return true;
+    }
+
     enum PlanungSegmentKind
     {
         Dauerauftraege,

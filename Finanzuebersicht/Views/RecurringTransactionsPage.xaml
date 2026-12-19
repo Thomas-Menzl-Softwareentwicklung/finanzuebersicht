@@ -64,19 +64,33 @@
                         Clicked="OnSegmentCashflowClicked" />
             </Grid>
         </Border>
-        <RefreshView x:Name="DauerauftraegePane" Grid.Row="1" Grid.Column="0"
+        <Grid x:Name="DauerauftraegePane" Grid.Row="1" Grid.Column="0" RowDefinitions="Auto, *">
+        <!-- Suche über den Titel (#395) -->
+        <SearchBar x:Name="ListSearchBar"
+                   Margin="8,0,8,8"
+                   Text="{Binding SearchText}"
+                   Placeholder="{loc:Translate Menu_Suchen}"
+                   CancelButtonColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}" />
+        <RefreshView Grid.Row="1"
                      Command="{Binding LoadDauerauftraegeCommand}"
                      IsRefreshing="{Binding IsLoading}">
-        <CollectionView ItemsSource="{Binding Dauerauftraege}"
+        <CollectionView ItemsSource="{Binding FilteredDauerauftraege}"
                         SelectionMode="None">
 
             <CollectionView.EmptyView>
-                <controls:EmptyStateView IconImage="recurring.png"
-                                         IconAccessibilityDescription="{loc:Translate Nav_Dauerauftraege}"
-                                         Message="{loc:Translate Empty_KeineDauerauftraege}"
-                                         Hint="{loc:Translate Empty_HintDauerauftraege}"
-                                         ActionText="{loc:Translate Btn_ErsterDauerauftrag}"
-                                         ActionCommand="{Binding GoToDetailCommand}" />
+                <Grid>
+                    <controls:EmptyStateView IconImage="recurring.png"
+                                             IsVisible="{Binding IsSearchInactive}"
+                                             IconAccessibilityDescription="{loc:Translate Nav_Dauerauftraege}"
+                                             Message="{loc:Translate Empty_KeineDauerauftraege}"
+                                             Hint="{loc:Translate Empty_HintDauerauftraege}"
+                                             ActionText="{loc:Translate Btn_ErsterDauerauftrag}"
+                                             ActionCommand="{Binding GoToDetailCommand}" />
+                    <Label Text="{loc:Translate Empty_KeineTreffer}"
+                           IsVisible="{Binding IsSearchActive}"
+                           HorizontalTextAlignment="Center" Margin="0,32"
+                           TextColor="{AppThemeBinding Light={StaticResource TextTertiary}, Dark={StaticResource Gray600}}" />
+                </Grid>
             </CollectionView.EmptyView>
 
             <CollectionView.ItemTemplate>
@@ -183,6 +197,7 @@
             </CollectionView.ItemTemplate>
         </CollectionView>
     </RefreshView>
+        </Grid>
         <!-- BindingContext (FixedCostsViewModel) is set in code -->
         <controls:FixedCostsView x:Name="FixkostenPane" Grid.Row="1" Grid.Column="0" IsVisible="False" />
         <Label x:Name="CashflowHeader" Grid.Row="0" Grid.Column="1" Text="{loc:Translate Lbl_Cashflow30Tage}"

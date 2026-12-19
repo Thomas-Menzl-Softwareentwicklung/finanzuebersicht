@@ -128,6 +128,7 @@
   <data name="Empty_KeineDauerauftraege" xml:space="preserve"><value>Aucune opération récurrente</value></data>
   <data name="Empty_KeineTransaktionen" xml:space="preserve"><value>Aucune opération ce mois-ci</value></data>
   <data name="Empty_KeineSuchergebnisse" xml:space="preserve"><value>Aucune opération trouvée</value></data>
+  <data name="Empty_KeineTreffer" xml:space="preserve"><value>Aucun résultat</value></data>
   <data name="Empty_KeineDashboardDaten" xml:space="preserve"><value>Aucune donnée pour cette période</value></data>
   <data name="Empty_KeineJahresDaten" xml:space="preserve"><value>Aucune donnée pour cette année</value></data>
   <data name="Empty_NochKeineTransaktionen" xml:space="preserve"><value>Aucune opération pour l’instant</value></data>

@@ -49,6 +49,30 @@ public class SparZieleViewModelTests
         await repository.Received(1).DeleteSparZielAsync("ziel-1");
     }
 
+    [Fact]
+    public async Task SearchText_FiltersTheVisibleGoalsByTitle()
+    {
+        var repository = Substitute.For<ISparZielRepository>();
+        repository.GetSparZieleAsync().Returns(Task.FromResult(new List<SparZiel>
+        {
+            new() { Id = "ziel-1", Titel = "Urlaub", ZielBetrag = 1000m },
+            new() { Id = "ziel-2", Titel = "Auto", ZielBetrag = 5000m }
+        }));
+        var viewModel = CreateSut(repository, Substitute.For<ISparZielCreateSheetService>(), out _, out _);
+        await viewModel.LoadSparZieleCommand.ExecuteAsync(null);
+        Assert.Equal(2, viewModel.FilteredSparZiele.Count);
+
+        viewModel.SearchText = "urlaub";
+
+        Assert.True(viewModel.IsSearchActive);
+        Assert.Equal("ziel-1", Assert.Single(viewModel.FilteredSparZiele).SparZiel.Id);
+
+        viewModel.SearchText = string.Empty;
+
+        Assert.False(viewModel.IsSearchActive);
+        Assert.Equal(2, viewModel.FilteredSparZiele.Count);
+    }
+
     private static SparZieleViewModel CreateSut(
         ISparZielRepository repository,
         ISparZielCreateSheetService createSheet,
