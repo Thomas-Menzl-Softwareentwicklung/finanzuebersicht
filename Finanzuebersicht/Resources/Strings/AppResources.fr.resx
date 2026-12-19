@@ -795,4 +795,22 @@ Veuillez redémarrer l’app.</value></data>
   <data name="Fmt_TempoStrich" xml:space="preserve"><value>Trait = où vous pourriez en être aujourd’hui (jour {0} sur {1})</value></data>
   <data name="Lbl_FreiVerfuegbarOhneBudget" xml:space="preserve"><value>Définissez des budgets pour vos catégories pour voir ici ce qui reste disponible ce mois-ci.</value></data>
   <data name="Btn_BudgetsFestlegen" xml:space="preserve"><value>Définir des budgets</value></data>
+  <data name="Btn_TransaktionenExportieren" xml:space="preserve"><value>Exporter les opérations</value></data>
+  <data name="Title_TransaktionenExportieren" xml:space="preserve"><value>Exporter les opérations</value></data>
+  <data name="Btn_Exportieren" xml:space="preserve"><value>Exporter</value></data>
+  <data name="Lbl_Zeitraum" xml:space="preserve"><value>Période</value></data>
+  <data name="Lbl_ExportVon" xml:space="preserve"><value>Du</value></data>
+  <data name="Lbl_ExportBis" xml:space="preserve"><value>Au</value></data>
+  <data name="Lbl_ExportHinweis" xml:space="preserve"><value>Exporte les opérations dans un fichier CSV avec les totaux par catégorie, sans les virements entre comptes.</value></data>
+  <data name="Opt_ExportLetztesJahr" xml:space="preserve"><value>Année dernière ({0})</value></data>
+  <data name="Opt_ExportDiesesJahr" xml:space="preserve"><value>Cette année ({0})</value></data>
+  <data name="Opt_ExportLetzterMonat" xml:space="preserve"><value>Mois dernier</value></data>
+  <data name="Opt_ExportDieserMonat" xml:space="preserve"><value>Ce mois-ci</value></data>
+  <data name="Opt_ExportEigenerZeitraum" xml:space="preserve"><value>Période personnalisée</value></data>
+  <data name="Msg_ExportKeineBuchungen" xml:space="preserve"><value>Aucune opération correspondante sur la période choisie.</value></data>
+  <data name="Csv_Typ" xml:space="preserve"><value>Type</value></data>
+  <data name="Csv_SummeProKategorie" xml:space="preserve"><value>Total par catégorie</value></data>
+  <data name="Csv_Summe" xml:space="preserve"><value>Total</value></data>
+  <data name="Pro_FeatureFilteredExport" xml:space="preserve"><value>Export pour les impôts</value></data>
+  <data name="Pro_FeatureFilteredExportSub" xml:space="preserve"><value>CSV par période, compte et catégorie, avec totaux</value></data>
 </root>
