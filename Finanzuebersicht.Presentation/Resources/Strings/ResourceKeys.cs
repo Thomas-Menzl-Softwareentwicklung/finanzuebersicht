@@ -113,6 +113,7 @@ public static class ResourceKeys
     public const string Empty_KeineDauerauftraege = nameof(Empty_KeineDauerauftraege);
     public const string Empty_KeineTransaktionen = nameof(Empty_KeineTransaktionen);
     public const string Empty_KeineSuchergebnisse = nameof(Empty_KeineSuchergebnisse);
+    public const string Empty_KeineTreffer = nameof(Empty_KeineTreffer);
     public const string Empty_KeineDashboardDaten = nameof(Empty_KeineDashboardDaten);
     public const string Empty_KeineJahresDaten = nameof(Empty_KeineJahresDaten);
     public const string Empty_NochKeineTransaktionen = nameof(Empty_NochKeineTransaktionen);

@@ -5,8 +5,14 @@ using Finanzuebersicht.ViewModels;
 
 namespace Finanzuebersicht.Views;
 
-public partial class SparZielePage : BaseContentPage
+public partial class SparZielePage : BaseContentPage, ISearchablePage
 {
+    public bool FocusListSearch()
+    {
+        ListSearchFocus.Focus(ListSearchBar);
+        return true;
+    }
+
     public SparZielePage(SparZieleViewModel viewModel)
     {
         InitializeComponent();

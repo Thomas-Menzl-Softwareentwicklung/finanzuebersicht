@@ -33,6 +33,31 @@ public partial class CategoriesViewModel(
 
     public bool IsKategorienEmpty => Kategorien.Count == 0;
 
+    /// <summary>Search text for both sections (categories and accounts), #395.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsSearchActive))]
+    [NotifyPropertyChangedFor(nameof(IsSearchInactive))]
+    private string searchText = string.Empty;
+
+    public bool IsSearchActive => ListSearch.IsActive(SearchText);
+    public bool IsSearchInactive => !IsSearchActive;
+
+    [ObservableProperty]
+    private ObservableCollection<Category> filteredKategorien = [];
+
+    [ObservableProperty]
+    private ObservableCollection<AccountListItem> filteredKonten = [];
+
+    partial void OnSearchTextChanged(string value) => ApplyFilter();
+    partial void OnKategorienChanged(ObservableCollection<Category> value) => ApplyFilter();
+    partial void OnKontenChanged(ObservableCollection<AccountListItem> value) => ApplyFilter();
+
+    private void ApplyFilter()
+    {
+        FilteredKategorien = ListSearch.Filter(Kategorien, SearchText, k => [k.Name]);
+        FilteredKonten = ListSearch.Filter(Konten, SearchText, k => [k.Account.Name]);
+    }
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowGesamtSaldoHeader))]
     [NotifyPropertyChangedFor(nameof(IsKontenEmpty))]
@@ -123,7 +148,10 @@ public partial class CategoriesViewModel(
     private async Task DeleteKategorie(Category kategorie)
     {
         if (await _categoriesCoordinator.TryDeleteAsync(kategorie, Kategorien))
+        {
             OnPropertyChanged(nameof(IsKategorienEmpty));
+            ApplyFilter();
+        }
     }
 
     [RelayCommand]
@@ -135,6 +163,7 @@ public partial class CategoriesViewModel(
         OnPropertyChanged(nameof(IsKontenEmpty));
         OnPropertyChanged(nameof(IsKontenEmptyStateVisible));
         OnPropertyChanged(nameof(ShowGesamtSaldoHeader));
+        ApplyFilter();
     }
 
     [RelayCommand]

@@ -229,6 +229,10 @@ public partial class AppShell : Shell
 		if (Shell.Current is null)
 			return;
 
+		// Categories/accounts, standing orders and savings goals search their own list (#395).
+		if (Shell.Current.CurrentPage is ISearchablePage searchable && searchable.FocusListSearch())
+			return;
+
 		var location = Shell.Current.CurrentState.Location.ToString();
 		if (!location.Contains("TransactionsPage", StringComparison.Ordinal))
 			await Shell.Current.GoToAsync("//TransactionsPage");
