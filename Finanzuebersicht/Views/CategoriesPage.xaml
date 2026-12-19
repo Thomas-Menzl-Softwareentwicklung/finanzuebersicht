@@ -67,7 +67,7 @@
                 <RefreshView Command="{Binding LoadKategorienCommand}"
                              IsRefreshing="{Binding IsLoading}"
                              IsVisible="{Binding IsKategorienVisible}">
-                    <CollectionView ItemsSource="{Binding FilteredKategorien}"
+                    <CollectionView x:Name="KategorienList" ItemsSource="{Binding FilteredKategorien}"
                                     SelectionMode="None"
                                     Margin="16,0">
                         <CollectionView.EmptyView>
@@ -166,7 +166,7 @@
                 <RefreshView Command="{Binding LoadKategorienCommand}"
                              IsRefreshing="{Binding IsLoading}"
                              IsVisible="{Binding IsKontenVisible}">
-                    <CollectionView ItemsSource="{Binding FilteredKonten}"
+                    <CollectionView x:Name="KontenList" ItemsSource="{Binding FilteredKonten}"
                                     SelectionMode="None"
                                     Margin="16,0">
                         <CollectionView.EmptyView>

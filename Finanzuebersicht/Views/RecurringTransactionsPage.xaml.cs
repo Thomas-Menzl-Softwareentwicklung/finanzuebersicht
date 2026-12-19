@@ -16,6 +16,13 @@ public partial class RecurringTransactionsPage : BaseContentPage, ISearchablePag
         return true;
     }
 
+    protected override void OnDisappearing()
+    {
+        if (ListSearchBar is not null)
+            ListSearchFocus.Dismiss(ListSearchBar);
+        base.OnDisappearing();
+    }
+
     enum PlanungSegmentKind
     {
         Dauerauftraege,
@@ -38,6 +45,7 @@ public partial class RecurringTransactionsPage : BaseContentPage, ISearchablePag
         InitializeComponent();
         BindingContext = viewModel;
         AttachDesktopToolbar(viewModel);
+        ListSearchFocus.AttachKeyboardDismiss(ListSearchBar, DauerauftraegeList);
 
         // "Planung": standing orders, fixed costs and the 30-day cashflow outlook.
         _cashflow = cashflow;

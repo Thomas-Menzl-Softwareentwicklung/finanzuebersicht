@@ -74,7 +74,7 @@
         <RefreshView Grid.Row="1"
                      Command="{Binding LoadDauerauftraegeCommand}"
                      IsRefreshing="{Binding IsLoading}">
-        <CollectionView ItemsSource="{Binding FilteredDauerauftraege}"
+        <CollectionView x:Name="DauerauftraegeList" ItemsSource="{Binding FilteredDauerauftraege}"
                         SelectionMode="None">
 
             <CollectionView.EmptyView>
