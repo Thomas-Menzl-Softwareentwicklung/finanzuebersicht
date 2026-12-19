@@ -5,17 +5,17 @@ using Finanzuebersicht.ViewModels;
 
 namespace Finanzuebersicht.Services;
 
-/// <summary>Filter sheet of the CSV export (#64). „Exportieren“ only closes it; the export runs afterwards.</summary>
+/// <summary>Filter sheet of the CSV export (#64). „Exportieren“ exports and saves while the sheet is open.</summary>
 public sealed class TransactionExportSheetService(ICreateFormModalService createFormModalService)
     : ITransactionExportSheetService
 {
-    public Task<bool> ShowAsync(TransactionExportViewModel viewModel)
+    public Task<bool> ShowAsync(TransactionExportViewModel viewModel, Func<Task<bool>> tryExportAsync)
     {
         var loc = LocalizationResourceManager.Current;
         return createFormModalService.ShowAsync(
             viewModel.PageTitle,
             () => new TransactionExportFormView { BindingContext = viewModel },
-            () => Task.FromResult(true),
+            tryExportAsync,
             saveText: loc[ResourceKeys.Btn_Exportieren]);
     }
 }
