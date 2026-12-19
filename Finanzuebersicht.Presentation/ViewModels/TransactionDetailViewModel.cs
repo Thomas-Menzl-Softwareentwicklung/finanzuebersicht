@@ -25,7 +25,9 @@ public partial class TransactionDetailViewModel(
     ILogger<TransactionDetailViewModel>? logger = null,
     Finanzuebersicht.Core.Services.IClock? clock = null,
     SaveTransactionTemplateUseCase? saveTransactionTemplateUseCase = null,
-    IProOverviewService? proOverview = null) : ObservableObject, IAutoLoadViewModel, IApplyQueryAttributes
+    IProOverviewService? proOverview = null,
+    LoadTransactionTemplatesUseCase? loadTransactionTemplatesUseCase = null,
+    UseTransactionTemplateUseCase? useTransactionTemplateUseCase = null) : ObservableObject, IAutoLoadViewModel, IApplyQueryAttributes
 {
     private readonly SaveTransactionDetailUseCase _saveTransactionDetailUseCase = saveTransactionDetailUseCase;
     private readonly LoadTransactionDetailDataUseCase _loadTransactionDetailDataUseCase = loadTransactionDetailDataUseCase;
@@ -44,6 +46,8 @@ public partial class TransactionDetailViewModel(
     private readonly ILogger<TransactionDetailViewModel>? _logger = logger;
     private readonly Finanzuebersicht.Core.Services.IClock _clock = clock ?? Finanzuebersicht.Core.Services.SystemClock.Instance;
     private readonly SaveTransactionTemplateUseCase? _saveTransactionTemplateUseCase = saveTransactionTemplateUseCase;
+    private readonly LoadTransactionTemplatesUseCase? _loadTransactionTemplatesUseCase = loadTransactionTemplatesUseCase;
+    private readonly UseTransactionTemplateUseCase? _useTransactionTemplateUseCase = useTransactionTemplateUseCase;
 
     public System.Windows.Input.ICommand AutoLoadCommand => LoadKategorienCommand;
 
@@ -79,6 +83,13 @@ public partial class TransactionDetailViewModel(
     private ObservableCollection<SparZiel> sparZiele = [];
 
     public bool HasSparZiele => SparZiele.Count > 0;
+
+    /// <summary>Templates offered as chips in the create sheet; empty while editing an existing transaction.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasTemplates))]
+    private ObservableCollection<TransactionTemplate> templates = [];
+
+    public bool HasTemplates => Templates.Count > 0;
 
     public string PageTitle => _loc.GetString(ResourceKeys.Title_Transaktion);
 
@@ -194,6 +205,7 @@ public partial class TransactionDetailViewModel(
         // previous transaction, which a save would write into this one.
         var version = ++_formVersion;
         _editSnapshot = null;
+        Templates = [];
         SelectedKategorie = null;
         SelectedAccount = null;
         SelectedSparZiel = null;
@@ -251,6 +263,53 @@ public partial class TransactionDetailViewModel(
         SelectedSparZiel = null;
         OnPropertyChanged(nameof(PageTitle));
         await LoadKategorienCommand.ExecuteAsync(null);
+        await LoadTemplatesAsync();
+    }
+
+    private async Task LoadTemplatesAsync()
+    {
+        if (_loadTransactionTemplatesUseCase == null)
+        {
+            Templates = [];
+            return;
+        }
+
+        var version = _formVersion;
+        try
+        {
+            var list = await _loadTransactionTemplatesUseCase.ExecuteAsync();
+            if (version == _formVersion && _existingTransaction == null)
+                Templates = new ObservableCollection<TransactionTemplate>(list);
+        }
+        catch (Exception ex)
+        {
+            // Chips are a shortcut; the form works without them.
+            _logger?.LogWarning(ex, "TransactionDetailViewModel: loading templates failed");
+            Templates = [];
+        }
+    }
+
+    /// <summary>Fills the create form from a template chip. Saving stays a separate step.</summary>
+    [RelayCommand]
+    private async Task ApplyTemplate(TransactionTemplate? template)
+    {
+        if (template == null || _existingTransaction != null)
+            return;
+
+        _selectedSparZielId = null;
+        SelectedSparZiel = null;
+        ApplyTemplateDraft(template);
+
+        if (_useTransactionTemplateUseCase == null)
+            return;
+        try
+        {
+            await _useTransactionTemplateUseCase.ExecuteAsync(template);
+        }
+        catch (Exception ex)
+        {
+            _logger?.LogWarning(ex, "TransactionDetailViewModel: marking template {Id} as used failed", template.Id);
+        }
     }
 
     public async Task<bool> TrySaveAsync()
