@@ -175,7 +175,8 @@ public class TransactionDetailViewModelTests
         out IDialogService dialogService,
         out INavigationService navigationService,
         ITransactionRepository? transactionRepository = null,
-        Func<Task>? beforeCategories = null)
+        Func<Task>? beforeCategories = null,
+        ITransactionTemplateRepository? templateRepository = null)
     {
         var categoryRepository = Substitute.For<ICategoryRepository>();
         categoryRepository.GetCategoriesAsync().Returns(async _ =>
@@ -233,7 +234,77 @@ public class TransactionDetailViewModelTests
             navigationServiceSubstitute,
             dialogService,
             feedbackService,
-            appEvents);
+            appEvents,
+            loadTransactionTemplatesUseCase: templateRepository is null ? null : new LoadTransactionTemplatesUseCase(templateRepository),
+            useTransactionTemplateUseCase: templateRepository is null ? null : new UseTransactionTemplateUseCase(templateRepository, SystemClock.Instance));
+    }
+
+    private static ITransactionTemplateRepository TemplateRepository(params TransactionTemplate[] templates)
+    {
+        var repository = Substitute.For<ITransactionTemplateRepository>();
+        repository.GetTransactionTemplatesAsync().Returns([.. templates]);
+        repository.SaveTransactionTemplateAsync(Arg.Any<TransactionTemplate>()).Returns(Task.CompletedTask);
+        return repository;
+    }
+
+    private static TransactionTemplate Rent() => new()
+    {
+        Id = "tpl-1", Name = "Miete", Titel = "Miete Mai", Betrag = 850m, KategorieId = "cat-2",
+        AccountId = "acc-2", Typ = TransactionType.Ausgabe, Verwendungszweck = "Wohnung"
+    };
+
+    [Fact]
+    public async Task ResetForCreate_LoadsTemplatesForTheChips()
+    {
+        var viewModel = CreateSut(out _, out _, templateRepository: TemplateRepository(Rent()));
+
+        await viewModel.ResetForCreateAsync();
+
+        Assert.True(viewModel.HasTemplates);
+        Assert.Equal("Miete", Assert.Single(viewModel.Templates).Name);
+    }
+
+    [Fact]
+    public async Task ResetForCreate_WithoutTemplates_HidesTheChips()
+    {
+        var viewModel = CreateSut(out _, out _, templateRepository: TemplateRepository());
+
+        await viewModel.ResetForCreateAsync();
+
+        Assert.False(viewModel.HasTemplates);
+    }
+
+    [Fact]
+    public async Task ApplyTemplate_FillsTheFormAndMarksTheTemplateUsed_WithoutSaving()
+    {
+        var transactionRepository = Substitute.For<ITransactionRepository>();
+        var templates = TemplateRepository(Rent());
+        var viewModel = CreateSut(out _, out _, transactionRepository, templateRepository: templates);
+        await viewModel.ResetForCreateAsync();
+        var template = viewModel.Templates[0];
+
+        await viewModel.ApplyTemplateCommand.ExecuteAsync(template);
+        for (var i = 0; i < 50 && viewModel.SelectedAccount?.Id != "acc-2"; i++)
+            await Task.Delay(10);
+
+        Assert.Equal(850m.ToString("F2", CultureInfo.CurrentCulture), viewModel.BetragText);
+        Assert.Equal("Miete Mai", viewModel.Titel);
+        Assert.Equal("Wohnung", viewModel.Verwendungszweck);
+        Assert.Equal("cat-2", viewModel.SelectedKategorie?.Id);
+        Assert.Equal("acc-2", viewModel.SelectedAccount?.Id);
+        await templates.Received(1).SaveTransactionTemplateAsync(NonNullArg.Is<TransactionTemplate>(t => t.Id == "tpl-1" && t.UseCount == 1));
+        await transactionRepository.DidNotReceive().SaveTransactionAsync(Arg.Any<Transaction>());
+    }
+
+    [Fact]
+    public async Task LoadForEdit_HidesTemplateChips()
+    {
+        var viewModel = CreateSut(out _, out _, templateRepository: TemplateRepository(Rent()));
+        await viewModel.ResetForCreateAsync();
+
+        await viewModel.LoadForEditAsync(Booking("A", "cat-1"));
+
+        Assert.False(viewModel.HasTemplates);
     }
 
     private static Transaction Booking(string id, string categoryId, string accountId = "acc-1", string? goalId = null) => new()
