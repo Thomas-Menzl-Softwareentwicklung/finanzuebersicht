@@ -49,16 +49,31 @@ public class ExportTransactionsCsvUseCaseTests
         KategorieId = kategorie, AccountId = account, IsTransfer = transfer
     };
 
-    private static async Task<(string Csv, int Count)> Export(ExportTransactionsCsvUseCase sut, TransactionExportFilter filter, string culture = "de-DE")
+    private static async Task<(string Csv, int Count)> Export(ExportTransactionsCsvUseCase sut, TransactionExportFilter filter)
     {
-        var result = await sut.ExecuteAsync(filter, Texts, new CultureInfo(culture));
+        var result = await sut.ExecuteAsync(filter, Texts);
         Assert.True(result.IsSuccess);
         using var reader = new StreamReader(result.Value!.Csv, Encoding.UTF8);
         return (await reader.ReadToEndAsync(), result.Value.Count);
     }
 
     [Fact]
-    public async Task German_UsesSemicolonAndDecimalComma_SignedAmounts_AndCategoryTotals()
+    public async Task UsesCommaAndDecimalPoint_EvenInGerman_SignedAmounts_AndCategoryTotals()
+    {
+        // Numbers on iPhone only splits commas into columns (#64 test 1.30.14), so the format ignores the language.
+        var previous = CultureInfo.CurrentCulture;
+        CultureInfo.CurrentCulture = new CultureInfo("de-DE");
+        try
+        {
+            await AssertCommaFormat();
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = previous;
+        }
+    }
+
+    private static async Task AssertCommaFormat()
     {
         var sut = CreateSut(
             Booking("Supermarkt", 42.5m, TransactionType.Ausgabe, new DateTime(2025, 3, 10)),
@@ -68,22 +83,12 @@ public class ExportTransactionsCsvUseCaseTests
         var lines = csv.Split("\r\n");
 
         Assert.Equal(2, count);
-        Assert.Equal("Datum;Titel;Betrag;Typ;Kategorie;Konto;Verwendungszweck", lines[0]);
-        Assert.Equal("2025-03-01;Lohn;2000,00;Einnahme;Gehalt;Giro;", lines[1]);
-        Assert.Equal("2025-03-10;Supermarkt;-42,50;Ausgabe;Lebensmittel;Giro;", lines[2]);
-        Assert.Contains("Gehalt;2000,00", lines);
-        Assert.Contains("Lebensmittel;-42,50", lines);
-        Assert.Contains("Summe;1957,50", lines);
-    }
-
-    [Fact]
-    public async Task English_UsesCommaAndDecimalPoint()
-    {
-        var sut = CreateSut(Booking("Coffee", 3.2m, TransactionType.Ausgabe, new DateTime(2025, 5, 2)));
-
-        var (csv, _) = await Export(sut, new TransactionExportFilter(From, To), "en-US");
-
-        Assert.Contains("2025-05-02,Coffee,-3.20,Ausgabe,Lebensmittel,Giro,", csv);
+        Assert.Equal("Datum,Titel,Betrag,Typ,Kategorie,Konto,Verwendungszweck", lines[0]);
+        Assert.Equal("2025-03-01,Lohn,2000.00,Einnahme,Gehalt,Giro,", lines[1]);
+        Assert.Equal("2025-03-10,Supermarkt,-42.50,Ausgabe,Lebensmittel,Giro,", lines[2]);
+        Assert.Contains("Gehalt,2000.00", lines);
+        Assert.Contains("Lebensmittel,-42.50", lines);
+        Assert.Contains("Summe,1957.50", lines);
     }
 
     [Fact]
@@ -100,8 +105,8 @@ public class ExportTransactionsCsvUseCaseTests
         var (csv, count) = await Export(sut, new TransactionExportFilter(From, To, "acc-giro", "cat-food"));
 
         Assert.Equal(2, count);
-        Assert.Contains("In;", csv);
-        Assert.Contains("LetzterTag;", csv);
+        Assert.Contains("In,", csv);
+        Assert.Contains("LetzterTag,", csv);
         Assert.DoesNotContain("Vorjahr", csv);
         Assert.DoesNotContain("AnderesKonto", csv);
         Assert.DoesNotContain("AndereKategorie", csv);
@@ -111,13 +116,13 @@ public class ExportTransactionsCsvUseCaseTests
     [Fact]
     public async Task Cells_AreQuotedWhenNeeded_AndFormulasAreDefused()
     {
-        var booking = Booking("Bäcker; Café", 5m, TransactionType.Ausgabe, new DateTime(2025, 2, 2));
+        var booking = Booking("Bäcker, Café", 5m, TransactionType.Ausgabe, new DateTime(2025, 2, 2));
         booking.Verwendungszweck = "=HYPERLINK(\"x\")";
         var sut = CreateSut(booking);
 
         var (csv, _) = await Export(sut, new TransactionExportFilter(From, To));
 
-        Assert.Contains("\"Bäcker; Café\"", csv);
+        Assert.Contains("\"Bäcker, Café\"", csv);
         Assert.Contains("\"'=HYPERLINK(\"\"x\"\")\"", csv);
     }
 
@@ -127,7 +132,7 @@ public class ExportTransactionsCsvUseCaseTests
         var (csv, count) = await Export(CreateSut(), new TransactionExportFilter(From, To));
 
         Assert.Equal(0, count);
-        Assert.Equal("Datum;Titel;Betrag;Typ;Kategorie;Konto;Verwendungszweck\r\n", csv);
+        Assert.Equal("Datum,Titel,Betrag,Typ,Kategorie,Konto,Verwendungszweck\r\n", csv);
     }
 
     [Fact]

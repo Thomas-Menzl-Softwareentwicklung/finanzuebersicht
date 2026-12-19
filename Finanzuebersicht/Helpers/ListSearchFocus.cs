@@ -21,6 +21,9 @@ public static class ListSearchFocus
     {
         searchBar.SearchButtonPressed += (_, _) => Dismiss(searchBar);
 #if IOS || MACCATALYST
+        // „Suchen“ is greyed out by iOS while the field is empty; keep it usable so it always closes the keyboard.
+        searchBar.HandlerChanged += (_, _) => KeepSearchKeyEnabled(searchBar);
+        KeepSearchKeyEnabled(searchBar);
         // Like in iOS's own lists: dragging the list closes the keyboard (no-op on Mac). Only on a user drag,
         // so typing (which refilters the list) keeps the keyboard open.
         foreach (var list in lists)
@@ -33,6 +36,12 @@ public static class ListSearchFocus
     }
 
 #if IOS || MACCATALYST
+    static void KeepSearchKeyEnabled(SearchBar searchBar)
+    {
+        if (searchBar.Handler?.PlatformView is UIKit.UISearchBar native)
+            native.SearchTextField.EnablesReturnKeyAutomatically = false;
+    }
+
     static void SetDismissOnDrag(ItemsView list)
     {
         if (list.Handler?.PlatformView is not UIKit.UIView platform)
@@ -57,6 +66,12 @@ public static class ListSearchFocus
     /// <summary>Closes the keyboard of the search bar; the search text stays.</summary>
     public static void Dismiss(SearchBar searchBar)
     {
+#if IOS || MACCATALYST
+        // Native first: on iPhone IsFocused can already be false here (test 1.30.14), so Unfocus alone left
+        // the keyboard open after „Suchen“.
+        if (searchBar.Handler?.PlatformView is UIKit.UIView native)
+            native.EndEditing(true);
+#endif
         if (!searchBar.IsFocused)
             return;
         searchBar.Unfocus();

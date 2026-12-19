@@ -27,8 +27,8 @@ public sealed record TransactionExportResult(Stream Csv, int Count);
 
 /// <summary>
 /// Filtered CSV export for tax purposes (#64, Pro): period, account and category, transfers left out.
-/// Separator and decimal mark follow the culture so Excel and Numbers open the file directly
-/// (de/fr/es: ";" and ",", en: "," and ".").
+/// Comma-separated with "." as decimal mark in every language, like the backup CSV export:
+/// Numbers on iPhone and iPad splits only commas into columns, a ";" file stays one column.
 /// </summary>
 public class ExportTransactionsCsvUseCase(
     ITransactionRepository transactionRepository,
@@ -48,7 +48,6 @@ public class ExportTransactionsCsvUseCase(
     public async Task<UseCaseResult<TransactionExportResult>> ExecuteAsync(
         TransactionExportFilter filter,
         TransactionExportTexts texts,
-        CultureInfo culture,
         CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -73,7 +72,7 @@ public class ExportTransactionsCsvUseCase(
             var accounts = (await accountRepository.GetAccountsAsync().ConfigureAwait(false))
                 .ToDictionary(a => a.Id, a => a.Name);
 
-            var csv = BuildCsv(transactions, categories, accounts, texts, culture);
+            var csv = BuildCsv(transactions, categories, accounts, texts);
             var stream = new MemoryStream(new UTF8Encoding(encoderShouldEmitUTF8Identifier: true).GetPreamble()
                 .Concat(Encoding.UTF8.GetBytes(csv)).ToArray());
             return UseCaseResult.Ok(new TransactionExportResult(stream, transactions.Count));
@@ -88,21 +87,18 @@ public class ExportTransactionsCsvUseCase(
         }
     }
 
-    /// <summary>Separator for the culture: ";" where "," is the decimal mark, else ",".</summary>
-    public static string Separator(CultureInfo culture)
-        => culture.NumberFormat.NumberDecimalSeparator == "," ? ";" : ",";
+    public const string Separator = ",";
 
     internal static string BuildCsv(
         IReadOnlyList<Transaction> transactions,
         IReadOnlyDictionary<string, string> categories,
         IReadOnlyDictionary<string, string> accounts,
-        TransactionExportTexts texts,
-        CultureInfo culture)
+        TransactionExportTexts texts)
     {
-        var sep = Separator(culture);
+        const string sep = Separator;
         var sb = new StringBuilder();
         void Row(params string[] cells) => sb.Append(string.Join(sep, cells.Select(c => Escape(c, sep)))).Append("\r\n");
-        string Amount(decimal value) => value.ToString("0.00", culture);
+        string Amount(decimal value) => value.ToString("0.00", CultureInfo.InvariantCulture);
         string CategoryName(string id) => categories.TryGetValue(id, out var name) ? name : string.Empty;
 
         Row(texts.Datum, texts.Titel, texts.Betrag, texts.Typ, texts.Kategorie, texts.Konto, texts.Verwendungszweck);
