@@ -34,6 +34,7 @@ public static class ResourceKeys
     public const string Lbl_VariableAmount = nameof(Lbl_VariableAmount);
     public const string Lbl_Titel = nameof(Lbl_Titel);
     public const string Lbl_Kategorie = nameof(Lbl_Kategorie);
+    public const string Lbl_Konto = nameof(Lbl_Konto);
     public const string Lbl_Datum = nameof(Lbl_Datum);
     public const string Lbl_Startdatum = nameof(Lbl_Startdatum);
     public const string Lbl_Enddatum = nameof(Lbl_Enddatum);
