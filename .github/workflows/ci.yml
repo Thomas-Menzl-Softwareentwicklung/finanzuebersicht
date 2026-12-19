@@ -39,6 +39,36 @@ jobs:
           path: coverage/
           if-no-files-found: warn
 
+  build-ios:
+    name: Build (iOS)
+    # Runs on every PR: Mac Catalyst and the unit tests do not compile the iOS-only code (see #484).
+    runs-on: xcode-27
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0  # Required for Nerdbank.GitVersioning
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Install .NET MAUI workloads
+        run: dotnet workload install maui-ios maui-maccatalyst --version ${{ env.WORKLOAD_VERSION }}
+
+      - name: Install XcodeGen (widget project)
+        run: command -v xcodegen || brew install xcodegen
+
+      - name: Build iOS app and widget (simulator, unsigned)
+        run: >
+          dotnet build Finanzuebersicht/Finanzuebersicht.csproj
+          -f net11.0-ios -c Debug
+          -p:RuntimeIdentifier=iossimulator-arm64
+          -p:EnableCodeSigning=false
+          -p:CodesignEntitlements=
+
   build:
     name: Build (Mac Catalyst)
     runs-on: xcode-27
