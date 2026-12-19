@@ -70,6 +70,7 @@ namespace Finanzuebersicht.Models
             ? Math.Min(GesamtFortschritt / SparZiel.ZielBetrag * 100, 100)
             : 0;
         public double FortschrittDecimal => (double)(FortschrittProzent / 100);
+        public bool IsErreicht => SparZiel.ZielBetrag > 0 && GesamtFortschritt >= SparZiel.ZielBetrag;
         public decimal FehlenderBetrag => Math.Max(SparZiel.ZielBetrag - GesamtFortschritt, 0);
         public DateTime? PrognostiziertesDatum { get; set; }
         public bool HatPrognose => PrognostiziertesDatum.HasValue;
