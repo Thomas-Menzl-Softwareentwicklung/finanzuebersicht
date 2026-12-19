@@ -1,4 +1,4 @@
-#if MACCATALYST
+#if IOS || MACCATALYST
 using UIKit;
 #endif
 
