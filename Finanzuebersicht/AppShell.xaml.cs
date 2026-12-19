@@ -152,14 +152,14 @@ public partial class AppShell : Shell
 	static void RebuildGoToItems()
 	{
 		var loc = LocalizationResourceManager.Current;
-		DesktopMenuBridge.GoToItems =
-		[
+		DesktopMenuBridge.GoToItems = new DesktopMenuBridge.GoToItem[]
+		{
 			new("finanz.goto.dashboard", loc[ResourceKeys.Nav_Dashboard], "1", "//DashboardPage"),
 			new("finanz.goto.transactions", loc[ResourceKeys.Nav_Transaktionen], "2", "//TransactionsPage"),
 			new("finanz.goto.recurring", loc[ResourceKeys.Nav_Planung], "3", "//RecurringTransactionsPage"),
 			new("finanz.goto.management", loc[ResourceKeys.Nav_Verwaltung], "4", "//CategoriesPage"),
 			new("finanz.goto.savings", loc[ResourceKeys.Nav_SparZiele], "5", "//SparZielePage"),
-		];
+		};
 	}
 
 	void OnShellNavigated(object? sender, ShellNavigatedEventArgs e)

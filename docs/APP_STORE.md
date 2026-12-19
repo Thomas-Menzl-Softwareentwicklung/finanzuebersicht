@@ -67,7 +67,7 @@ Store-Distribution einschalten (`APP_DISTRIBUTION_STORE`):
 
 ```bash
 dotnet publish Finanzuebersicht/Finanzuebersicht.csproj \
-  -f net10.0-ios \
+  -f net11.0-ios \
   -c Release \
   -p:AppDistribution=Store \
   -p:ArchiveOnBuild=true \
@@ -84,7 +84,7 @@ Nach dem Publish (Working Tree muss sauber sein):
 bundle exec fastlane upload_ipa
 ```
 
-Das lädt die IPA per App-Store-Connect-API nach TestFlight (`upload_to_testflight`). Kein Transporter.app, kein Review. IPA-Pfad: `Finanzuebersicht/bin/Release/net10.0-ios/ios-arm64/publish/Finanzuebersicht.ipa`.
+Das lädt die IPA per App-Store-Connect-API nach TestFlight (`upload_to_testflight`). Kein Transporter.app, kein Review. IPA-Pfad: `Finanzuebersicht/bin/Release/net11.0-ios/ios-arm64/publish/Finanzuebersicht.ipa`.
 
 ### TestFlight-Checkliste
 
@@ -175,7 +175,7 @@ Lokal App-Store-Screenshots (iPhone + iPad, `de-DE`, `en-US`, `es-ES`, `fr-FR`) 
 
 - macOS mit **Xcode** (Simulator-Namen in `fastlane/Snapfile` ggf. anpassen — `xcrun simctl list devices available`)
 - **Ruby + Bundler:** `bundle install` (Repo-Root, `Gemfile`)
-- **.NET 10 + MAUI:** iOS-Simulator-Build der Host-App
+- **.NET 11 + MAUI:** iOS-Simulator-Build der Host-App
 
 ### Ablauf
 
@@ -183,9 +183,9 @@ Lokal App-Store-Screenshots (iPhone + iPad, `de-DE`, `en-US`, `es-ES`, `fr-FR`) 
 
 ```bash
 dotnet build Finanzuebersicht/Finanzuebersicht.csproj \
-  -f net10.0-ios -c Debug -p:RuntimeIdentifier=iossimulator-arm64
+  -f net11.0-ios -c Debug -p:RuntimeIdentifier=iossimulator-arm64
 xcrun simctl install booted \
-  Finanzuebersicht/bin/Debug/net10.0-ios/iossimulator-arm64/Finanzübersicht.app
+  Finanzuebersicht/bin/Debug/net11.0-ios/iossimulator-arm64/Finanzübersicht.app
 ```
 
 2. **Screenshots aufnehmen** (fastlane snapshot, 11 Rohaufnahmen × 3 Geräte × 4 Sprachen; daraus 7 Store-Motive pro Gerät/Sprache — iPhone 17 Pro Max für ASC **6,9″** / skaliert **6,5″**, iPhone 17 für 6,3″, iPad Pro 13″):

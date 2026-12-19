@@ -3,7 +3,7 @@
 # Uses Debug app + --screenshot-demo, opens isolated real demo scenes, captures the app window.
 #
 # Prerequisite (or pass --build):
-#   dotnet build Finanzuebersicht/Finanzuebersicht.csproj -f net10.0-maccatalyst -c Debug
+#   dotnet build Finanzuebersicht/Finanzuebersicht.csproj -f net11.0-maccatalyst -c Debug
 #
 # Output (gitignored):
 #   fastlane/screenshots-mac/<locale>/<shot>.png
@@ -29,7 +29,7 @@ done
 
 if [[ "$BUILD" -eq 1 ]] || [[ ! -d "$APP" ]]; then
   echo "Building Mac Catalyst Debug → ~/Applications…"
-  (cd "$ROOT" && dotnet build Finanzuebersicht/Finanzuebersicht.csproj -f net10.0-maccatalyst -c Debug --nologo)
+  (cd "$ROOT" && dotnet build Finanzuebersicht/Finanzuebersicht.csproj -f net11.0-maccatalyst -c Debug --nologo)
 fi
 
 if [[ ! -d "$APP" ]]; then

@@ -6,7 +6,7 @@
 
 ## Project Overview
 
-Personal finance app built with **.NET 10** and **.NET MAUI**, targeting **macOS (Mac Catalyst)** and **iOS**.
+Personal finance app built with **.NET 11** and **.NET MAUI**, targeting **macOS (Mac Catalyst)** and **iOS**.
 Data is persisted locally as JSON. Architecture: **Clean Architecture + MVVM**.
 Languages: **German and English** (`AppResources.resx` / `AppResources.de.resx`).
 
@@ -21,10 +21,10 @@ dotnet restore
 dotnet test Finanzuebersicht.Tests/Finanzuebersicht.Tests.csproj -c Release
 
 # Build macOS (Mac Catalyst) — build MAUI project only, not whole solution
-dotnet build Finanzuebersicht/Finanzuebersicht.csproj -f net10.0-maccatalyst -c Debug
+dotnet build Finanzuebersicht/Finanzuebersicht.csproj -f net11.0-maccatalyst -c Debug
 
 # Build for iOS
-dotnet build Finanzuebersicht/Finanzuebersicht.csproj -f net10.0-ios
+dotnet build Finanzuebersicht/Finanzuebersicht.csproj -f net11.0-ios
 ```
 
 > `ValidateXcodeVersion=false` in the `.csproj` due to SDK/Xcode version tolerance.
@@ -35,7 +35,7 @@ dotnet build Finanzuebersicht/Finanzuebersicht.csproj -f net10.0-ios
 `dotnet run` and `-t:Run` fail due to macOS sandboxing. Debug builds copy the `.app` to `~/Applications` automatically; start it with:
 
 ```bash
-dotnet build Finanzuebersicht/Finanzuebersicht.csproj -f net10.0-maccatalyst -c Debug
+dotnet build Finanzuebersicht/Finanzuebersicht.csproj -f net11.0-maccatalyst -c Debug
 open ~/Applications/Finanzübersicht.app
 ```
 
@@ -44,14 +44,14 @@ open ~/Applications/Finanzübersicht.app
 Manual copy (if needed — Apple Silicon `arm64`, Intel `x64`):
 
 ```bash
-cp -R Finanzuebersicht/bin/Debug/net10.0-maccatalyst/maccatalyst-arm64/Finanzübersicht.app ~/Applications/
+cp -R Finanzuebersicht/bin/Debug/net11.0-maccatalyst/maccatalyst-arm64/Finanzübersicht.app ~/Applications/
 open ~/Applications/Finanzübersicht.app
 ```
 
 One-liner after build (adjust `arm64` / `x64` as needed):
 
 ```bash
-dotnet build Finanzuebersicht/Finanzuebersicht.csproj -f net10.0-maccatalyst -c Debug \
+dotnet build Finanzuebersicht/Finanzuebersicht.csproj -f net11.0-maccatalyst -c Debug \
   && open ~/Applications/Finanzübersicht.app
 ```
 
@@ -202,24 +202,24 @@ Finanzuebersicht.slnx
 version.json
 Directory.Build.props              ← TreatWarningsAsErrors, Nerdbank.GitVersioning
 
-Finanzuebersicht.Core/             ← net10.0
+Finanzuebersicht.Core/             ← net11.0
 ├── Models/                        ← Transaction, Category, Account, SparZiel, …
 ├── Services/                      ← I*Repository, IClock, ForecastService, parsers, …
 └── Constants/
 
-Finanzuebersicht.Application/      ← net10.0
+Finanzuebersicht.Application/      ← net11.0
 └── UseCases/                      ← Dashboard, Accounts, Transactions, Recurring, SparZiele, …
 
-Finanzuebersicht.Infrastructure/     ← net10.0
+Finanzuebersicht.Infrastructure/     ← net11.0
 ├── Services/                      ← *Store, LocalDataService, BackupService, SettingsService
 └── DependencyInjection/
 
-Finanzuebersicht.Presentation/       ← net10.0
+Finanzuebersicht.Presentation/       ← net11.0
 ├── ViewModels/
 ├── Navigation/                    ← Routes.cs
 └── Services/                      ← IDialogService, INavigationService, …
 
-Finanzuebersicht/                    ← net10.0-ios, net10.0-maccatalyst
+Finanzuebersicht/                    ← net11.0-ios, net11.0-maccatalyst
 ├── MauiProgram.cs
 ├── AppShell.xaml
 ├── Controls/                      ← SelectionField (Mac Catalyst picker workaround)
@@ -229,7 +229,7 @@ Finanzuebersicht/                    ← net10.0-ios, net10.0-maccatalyst
 ├── Resources/Strings/             ← AppResources.resx, AppResources.de.resx
 └── Platforms/
 
-Finanzuebersicht.Tests/              ← net10.0
+Finanzuebersicht.Tests/              ← net11.0
 ├── Application/UseCases/
 ├── ViewModels/
 ├── Infrastructure/

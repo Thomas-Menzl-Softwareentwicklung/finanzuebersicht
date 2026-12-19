@@ -48,6 +48,14 @@ public class AboutViewModelTests
     }
 
     [Fact]
+    public void FrameworkInfo_ShowsRunningDotNetVersion()
+    {
+        var sut = new AboutViewModel();
+
+        Assert.Equal($".NET {Environment.Version.Major} · MAUI · MVVM", sut.FrameworkInfo);
+    }
+
+    [Fact]
     public void Libraries_IsNotNull()
     {
         var sut = new AboutViewModel();
