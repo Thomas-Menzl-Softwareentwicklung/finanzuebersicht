@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Finanzuebersicht.ViewModels"
+             xmlns:controls="clr-namespace:Finanzuebersicht.Controls"
+             xmlns:loc="clr-namespace:Finanzuebersicht.Extensions"
+             x:Class="Finanzuebersicht.Controls.TransactionExportFormView"
+             x:DataType="vm:TransactionExportViewModel">
+
+    <VerticalStackLayout Spacing="20">
+
+        <Label Text="{loc:Translate Lbl_ExportHinweis}"
+               FontSize="14"
+               TextColor="{AppThemeBinding Light={StaticResource TextTertiary}, Dark={StaticResource Gray600}}" />
+
+        <VerticalStackLayout Spacing="4">
+            <Label Text="{loc:Translate Lbl_Zeitraum}" FontSize="13" TextColor="{AppThemeBinding Light={StaticResource TextTertiary}, Dark={StaticResource Gray600}}" />
+            <controls:SelectionField ItemsSource="{Binding PeriodOptions}"
+                                     SelectedItem="{Binding SelectedPeriod, Mode=TwoWay}"
+                                     DisplayMemberPath="Name"
+                                     FieldLabel="{loc:Translate Lbl_Zeitraum}" />
+        </VerticalStackLayout>
+
+        <Grid ColumnDefinitions="*, *" ColumnSpacing="12" IsVisible="{Binding IsCustomPeriod}">
+            <VerticalStackLayout Grid.Column="0" Spacing="4">
+                <Label Text="{loc:Translate Lbl_ExportVon}" FontSize="13" TextColor="{AppThemeBinding Light={StaticResource TextTertiary}, Dark={StaticResource Gray600}}" />
+                <DatePicker Date="{Binding From}" FontSize="16" Format="dd.MM.yyyy" />
+            </VerticalStackLayout>
+            <VerticalStackLayout Grid.Column="1" Spacing="4">
+                <Label Text="{loc:Translate Lbl_ExportBis}" FontSize="13" TextColor="{AppThemeBinding Light={StaticResource TextTertiary}, Dark={StaticResource Gray600}}" />
+                <DatePicker Date="{Binding To}" FontSize="16" Format="dd.MM.yyyy" />
+            </VerticalStackLayout>
+        </Grid>
+
+        <VerticalStackLayout Spacing="4">
+            <Label Text="{loc:Translate Lbl_Konto}" FontSize="13" TextColor="{AppThemeBinding Light={StaticResource TextTertiary}, Dark={StaticResource Gray600}}" />
+            <controls:SelectionField ItemsSource="{Binding AccountOptions}"
+                                     SelectedItem="{Binding SelectedAccount, Mode=TwoWay}"
+                                     DisplayMemberPath="Name"
+                                     FieldLabel="{loc:Translate Lbl_Konto}" />
+        </VerticalStackLayout>
+
+        <VerticalStackLayout Spacing="4">
+            <Label Text="{loc:Translate Lbl_Kategorie}" FontSize="13" TextColor="{AppThemeBinding Light={StaticResource TextTertiary}, Dark={StaticResource Gray600}}" />
+            <controls:SelectionField ItemsSource="{Binding CategoryOptions}"
+                                     SelectedItem="{Binding SelectedCategory, Mode=TwoWay}"
+                                     DisplayMemberPath="Name"
+                                     FieldLabel="{loc:Translate Lbl_Kategorie}" />
+        </VerticalStackLayout>
+
+    </VerticalStackLayout>
+</ContentView>

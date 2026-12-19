@@ -59,6 +59,12 @@
                             Padding="12,8" />
                         </Grid>
 
+                        <!-- Gefilterter Export für die Steuer (Pro, #64); Free öffnet die Pro-Übersicht -->
+                        <Button Text="{loc:Translate Btn_TransaktionenExportieren}"
+                            Command="{Binding Backup.ExportFilteredCommand}"
+                            FontSize="14"
+                            Padding="12,8" />
+
                     <Label Text="{Binding Backup.LastBackupInfo}"
                            FontSize="12"
                            TextColor="{AppThemeBinding Light={StaticResource TextTertiary}, Dark={StaticResource Gray400}}"

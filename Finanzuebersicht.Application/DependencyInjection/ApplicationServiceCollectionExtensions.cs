@@ -90,6 +90,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddTransient<RestoreBackupUseCase>();
         services.AddTransient<DeleteBackupUseCase>();
         services.AddTransient<ExportCsvUseCase>();
+        services.AddTransient<Finanzuebersicht.Application.UseCases.Export.ExportTransactionsCsvUseCase>();
 
         services.AddTransient<LoadSparZieleUseCase>();
         services.AddTransient<SaveSparZielUseCase>();

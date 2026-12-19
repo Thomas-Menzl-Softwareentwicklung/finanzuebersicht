@@ -122,6 +122,7 @@ public sealed partial class ProOverviewViewModel : ObservableObject
         new(_loc.GetString(ResourceKeys.Pro_FeatureCsvImport), _loc.GetString(ResourceKeys.Pro_FeatureCsvImportSub), "pro_import.png"),
         new(_loc.GetString(ResourceKeys.Pro_FeatureQuickCapture), _loc.GetString(ResourceKeys.Pro_FeatureQuickCaptureSub), "pro_quick.png"),
         new(_loc.GetString(ResourceKeys.Pro_FeatureContracts), _loc.GetString(ResourceKeys.Pro_FeatureContractsSub), "pro_contracts.png"),
+        new(_loc.GetString(ResourceKeys.Pro_FeatureFilteredExport), _loc.GetString(ResourceKeys.Pro_FeatureFilteredExportSub), "pro_export.png"),
         new(
             _loc.GetString(ResourceKeys.Pro_FeatureNoLimits),
             _loc.GetString(
