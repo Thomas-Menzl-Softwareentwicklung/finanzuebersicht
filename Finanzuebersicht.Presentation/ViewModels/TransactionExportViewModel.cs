@@ -1,5 +1,4 @@
 using System.Collections.ObjectModel;
-using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Finanzuebersicht.Application.Results;
 using Finanzuebersicht.Application.UseCases.Export;
@@ -118,7 +117,7 @@ public partial class TransactionExportViewModel(
     }
 
     public Task<UseCaseResult<TransactionExportResult>> ExportAsync(CancellationToken cancellationToken = default)
-        => _exportUseCase.ExecuteAsync(CreateFilter(), Texts(), CultureInfo.CurrentCulture, cancellationToken);
+        => _exportUseCase.ExecuteAsync(CreateFilter(), Texts(), cancellationToken);
 
     private TransactionExportTexts Texts() => new(
         _loc.GetString(ResourceKeys.Lbl_Datum),
