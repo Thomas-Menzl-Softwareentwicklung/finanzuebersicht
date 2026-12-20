@@ -1,10 +1,22 @@
+using Finanzuebersicht.Tests.TestHelpers;
 using Finanzuebersicht.Infrastructure.Services;
 using NSubstitute;
 
 namespace Finanzuebersicht.Tests.Core.Services;
 
-public class DisplayCurrencyServiceTests
+// DisplayCurrencyService registers itself in the global CurrencyCulture. Running these tests alone
+// keeps other test classes from seeing USD or CHF in the middle of a test.
+[Collection(nameof(CurrencyCultureCollection))]
+public class DisplayCurrencyServiceTests : IDisposable
 {
+    public void Dispose()
+    {
+        var settings = Substitute.For<ISettingsService>();
+        settings.Get(SettingsKeys.DisplayCurrency, "").Returns("");
+        settings.Get(SettingsKeys.Currency, "EUR").Returns("EUR");
+        _ = new DisplayCurrencyService(settings); // back to the default culture (de-DE)
+    }
+
     [Fact]
     public void DefaultCurrency_IsEur_WithDeDeCulture()
     {
