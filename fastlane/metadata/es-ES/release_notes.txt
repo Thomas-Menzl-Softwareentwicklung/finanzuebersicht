@@ -1,10 +1,9 @@
-Novedades de la versión 1.29:
+Novedades de la versión 1.30:
 
-• Tus contratos bajo control (Pro): añade la permanencia y el plazo de preaviso a tus transacciones periódicas. La app te muestra el último día para cancelar y, si quieres, te avisa con tiempo.
-• Avisos sobre tus gastos fijos (Pro): descubre qué ha subido de precio, qué pagos anuales se acercan y qué plazos de cancelación están a punto de acabar.
-• «Destacado» en el resumen mensual (Pro): tu mayor gasto, las subidas de precio y las categorías por encima de lo habitual.
-• Nuevos widgets para iPhone y iPad (Pro): «Disponible», objetivo de ahorro y presupuestos en la pantalla de inicio, además de un widget para la pantalla bloqueada.
-• Notificaciones para transacciones periódicas (gratis): la app te recuerda los pagos que vencen y los importes variables que debes introducir. Actívalas en Ajustes.
-• Corrección de errores, entre otros en Disponible para gastar, al editar movimientos y en la sincronización con iCloud.
+• Busca en tus listas: las categorías, las cuentas, los movimientos periódicos y los objetivos de ahorro tienen ahora su propio campo de búsqueda.
+• Plantillas al añadir: tus plantillas aparecen ahora directamente al crear un movimiento. Con un toque se rellenan el importe, la categoría y la cuenta.
+• Objetivos de ahorro en forma de anillo: ves de un vistazo cuánto has avanzado.
+• Exportación para impuestos (Pro): exporta tus movimientos como archivo CSV, filtrados por periodo, cuenta y categoría, con totales por categoría. Encontrarás la exportación en Ajustes.
+• Base técnica de la app renovada.
 
-Importante si usas la sincronización con iCloud: actualiza todos tus dispositivos a la versión 1.29. En los que tengan una versión anterior, la sincronización queda en pausa hasta que los actualices. Hasta entonces, es mejor no borrar nada en ellos, porque las entradas borradas podrían volver a aparecer.
+Si usas la sincronización con iCloud: todos tus dispositivos necesitan la versión 1.29 o posterior. En los que tengan una versión anterior, la sincronización queda en pausa hasta que los actualices.
