@@ -2,7 +2,20 @@
 
 ## [Unreleased]
 
-## [1.29] - Unreleased
+## [1.30] - 2026-12-22
+
+### Hinzugefügt
+
+- Suche in Listen: Kategorien, Konten, Daueraufträge und Sparziele; ⌘F auf dem Mac springt in das Suchfeld der Seite (#479)
+- Vorlagen stehen direkt im Dialog „Neue Transaktion“ (#477)
+- Export für die Steuer: Transaktionen als CSV nach Zeitraum, Konto und Kategorie, mit Summen pro Kategorie (Pro, #480, #482, #483)
+
+### Geändert
+
+- Sparziele zeigen den Fortschritt als Ring (#478)
+- Technische Basis: .NET 11 und MAUI 11 (#445)
+
+## [1.29] - 2026-12-19
 
 ### Hinzugefügt
 
