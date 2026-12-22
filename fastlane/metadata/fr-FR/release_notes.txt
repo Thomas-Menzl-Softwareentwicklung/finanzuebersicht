@@ -1,10 +1,9 @@
-Nouveautés de la version 1.29 :
+Nouveautés de la version 1.30 :
 
-• Vos contrats sous contrôle (Pro) : ajoutez la durée et le délai de préavis à vos opérations récurrentes. L’app vous indique le dernier jour pour résilier et, si vous le souhaitez, vous prévient à temps.
-• Alertes sur vos charges fixes (Pro) : voyez ce qui a augmenté, les paiements annuels à venir et les délais de résiliation qui arrivent à leur terme.
-• « À noter » dans le bilan mensuel (Pro) : votre plus grosse dépense, les hausses de prix et les catégories plus élevées que d’habitude.
-• Nouveaux widgets pour iPhone et iPad (Pro) : montant disponible, objectif d’épargne et budgets sur l’écran d’accueil, ainsi qu’un widget pour l’écran verrouillé.
-• Notifications pour les opérations récurrentes (gratuit) : l’app vous rappelle les paiements à échéance et les montants variables à saisir. Activez-les dans les réglages.
-• Corrections de bugs, notamment pour Disponible, la modification des opérations et la synchronisation iCloud.
+• Recherche dans vos listes : les catégories, les comptes, les opérations récurrentes et les objectifs d’épargne ont désormais leur propre champ de recherche.
+• Modèles à la saisie : vos modèles s’affichent désormais directement lorsque vous ajoutez une opération. Un simple toucher remplit le montant, la catégorie et le compte.
+• Objectifs d’épargne en anneau : voyez d’un coup d’œil où vous en êtes.
+• Export pour les impôts (Pro) : exportez vos opérations dans un fichier CSV, filtrées par période, compte et catégorie, avec les totaux par catégorie. Vous trouverez l’export dans les réglages.
+• Base technique de l’app renouvelée.
 
-Important si vous utilisez la synchronisation iCloud : mettez à jour tous vos appareils vers la version 1.29. Sur les appareils dotés d’une version plus ancienne, la synchronisation est en pause jusqu’à la mise à jour. D’ici là, évitez d’y supprimer des données : les éléments supprimés pourraient réapparaître.
+Si vous utilisez la synchronisation iCloud : tous vos appareils doivent disposer de la version 1.29 ou ultérieure. Sur les appareils dotés d’une version plus ancienne, la synchronisation est en pause jusqu’à la mise à jour.
