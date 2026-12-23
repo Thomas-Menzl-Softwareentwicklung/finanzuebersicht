@@ -21,7 +21,7 @@ $width = 1280
 $height = 800
 # A list can stay empty although its data is loaded (dotnet/maui flattens lists of lists on Windows),
 # so these scenes must also show a known demo entry.
-$expectedText = @{ 'transactions' = 'REWE'; 'recurring' = 'Netflix'; 'management' = 'Lebensmittel'; 'accounts' = 'Sparkonto'; 'savings' = 'Notgroschen' }
+$expectedText = @{ 'transactions' = 'REWE'; 'recurring' = 'Netflix'; 'management' = 'Lebensmittel'; 'accounts' = 'Sparkonto'; 'savings' = 'Notgroschen'; 'settings' = 'Rückmeldung senden' }
 # Apple-only features must not show up on Windows.
 $unexpectedText = @{ 'settings' = 'iCloud', 'Käufe', 'Mitteilungen', 'App-Sperre', 'Widgets'; 'fixed-costs' = 'Erinnerung am' }
 $demoDir = Join-Path $env:LOCALAPPDATA 'Finanzuebersicht/screenshot-demo'
