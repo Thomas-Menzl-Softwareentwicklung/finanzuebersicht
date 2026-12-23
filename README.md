@@ -21,7 +21,7 @@ Technik: .NET 11 und MAUI, MVVM, Clean Architecture. Sprachen: Deutsch, Englisch
 
 ## Screenshots
 
-*Demodaten, Stand 1.30 (Mac, iPhone, iPad) und 1.31 (Windows).*
+*Aufnahmen mit Demodaten, Dezember 2026 (Versionen 1.29 bis 1.31).*
 
 ### Mac
 
