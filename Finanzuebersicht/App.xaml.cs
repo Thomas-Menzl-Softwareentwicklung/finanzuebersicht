@@ -173,7 +173,9 @@ public partial class App : global::Microsoft.Maui.Controls.Application
 		if (_screenshotDemoMode)
 			ApplyMacScreenshotDemoWindowSize(window);
 		else
-			ApplyMacDesktopWindowSize(window);
+			ApplyDesktopWindowSize(window);
+#elif WINDOWS
+		ApplyDesktopWindowSize(window);
 #endif
 
 		// UIKit-Style nach Window-Erstellung setzen
@@ -185,7 +187,7 @@ public partial class App : global::Microsoft.Maui.Controls.Application
 			if (_screenshotDemoMode)
 				ApplyMacScreenshotDemoWindowSize(window);
 			else
-				ApplyMacDesktopWindowSize(window);
+				ApplyDesktopWindowSize(window);
 #endif
 		};
 
@@ -215,9 +217,9 @@ public partial class App : global::Microsoft.Maui.Controls.Application
 		return window;
 	}
 
-#if MACCATALYST
+#if MACCATALYST || WINDOWS
 	/// <summary>Keep list/filter layouts usable; default size for first launch.</summary>
-	private static void ApplyMacDesktopWindowSize(Window window)
+	private static void ApplyDesktopWindowSize(Window window)
 	{
 		const double minWidth = 960;
 		const double minHeight = 640;
@@ -231,13 +233,17 @@ public partial class App : global::Microsoft.Maui.Controls.Application
 		if (window.Height < minHeight)
 			window.Height = defaultHeight;
 
+#if MACCATALYST
 		if (window.Handler?.PlatformView is UIKit.UIWindow uiWindow &&
 		    uiWindow.WindowScene?.SizeRestrictions is { } restrictions)
 		{
 			restrictions.MinimumSize = new CoreGraphics.CGSize(minWidth, minHeight);
 		}
+#endif
 	}
+#endif
 
+#if MACCATALYST
 	/// <summary>
 	/// App Store Mac shots are 16:10 (1280×800 or 2560×1600). Lock the demo window so
 	/// a Retina capture of 1280×800 points lands on 2560×1600 pixels.

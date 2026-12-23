@@ -12,17 +12,20 @@ param(
     [Parameter(Mandatory)] [string] $DebugExe,
     [Parameter(Mandatory)] [string] $OutputDir,
     [string[]] $Scenes = @('dashboard', 'transactions', 'recurring', 'fixed-costs', 'management', 'accounts',
-        'savings', 'settings', 'month-review', 'quick-expense', 'import'),
+        'savings', 'settings', 'month-review', 'quick-expense', 'import', 'create-transaction'),
     [int] $TimeoutSeconds = 60
 )
 
 $ErrorActionPreference = 'Stop'
 $width = 1280
 $height = 800
+# A list can stay empty although its data is loaded (dotnet/maui flattens lists of lists on Windows),
+# so these scenes must also show a known demo entry.
+$expectedText = @{ 'transactions' = 'REWE'; 'recurring' = 'Netflix'; 'management' = 'Lebensmittel'; 'accounts' = 'Sparkonto'; 'savings' = 'Notgroschen' }
 $demoDir = Join-Path $env:LOCALAPPDATA 'Finanzuebersicht/screenshot-demo'
 $crashLog = Join-Path $env:USERPROFILE 'Library/Logs/Finanzuebersicht/crash.log'
 
-Add-Type -AssemblyName System.Drawing
+Add-Type -AssemblyName System.Drawing, UIAutomationClient, UIAutomationTypes
 Add-Type -Namespace Smoke -Name Native -MemberDefinition @'
 [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr hWnd, IntPtr after, int x, int y, int cx, int cy, uint flags);
 [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr hWnd, out Rect rect);
@@ -70,6 +73,13 @@ function Save-Screenshot($Process, [string] $Path) {
     }
 }
 
+function Assert-Text($Process, [string] $Text) {
+    $root = [System.Windows.Automation.AutomationElement]::FromHandle($Process.MainWindowHandle)
+    $names = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition) |
+        ForEach-Object { $_.Current } | Where-Object { -not $_.IsOffscreen } | ForEach-Object Name
+    if (-not ($names -like "*$Text*")) { throw "'$Text' is not visible" }
+}
+
 function Test-Start([string] $Name, [string] $Exe, [string[]] $Arguments, [string] $Marker) {
     $result = [ordered]@{ Name = $Name; Ok = $false; Seconds = 0; Detail = '' }
     $process = $null
@@ -88,6 +98,7 @@ function Test-Start([string] $Name, [string] $Exe, [string[]] $Arguments, [strin
         $process.Refresh()
         if ($process.HasExited) { throw "App exited with code $($process.ExitCode)" }
         Save-Screenshot $process (Join-Path $OutputDir "$Name.png")
+        if ($expectedText[$Name]) { Assert-Text $process $expectedText[$Name] }
         $result.Ok = $true
     }
     catch {
@@ -109,6 +120,10 @@ function Test-Start([string] $Name, [string] $Exe, [string[]] $Arguments, [strin
 New-Item -ItemType Directory -Force $OutputDir | Out-Null
 $OutputDir = (Resolve-Path $OutputDir).Path
 $started = Get-Date
+# The runner starts with 1024x768, too small for the desktop layout.
+if (Get-Command Set-DisplayResolution -ErrorAction SilentlyContinue) {
+    try { Set-DisplayResolution -Width 1920 -Height 1080 -Force } catch { Write-Warning "Display resolution unchanged: $_" }
+}
 
 $results = @(Test-Start 'release-first-start' (Resolve-Path $ReleaseExe).Path)
 $debugPath = (Resolve-Path $DebugExe).Path

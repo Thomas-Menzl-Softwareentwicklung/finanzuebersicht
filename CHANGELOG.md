@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Geändert
+
+- Windows: gleiches Layout wie auf dem Mac mit Seitenleiste, Buchungstabelle, Inspector und Symbolleiste (#392)
+
+### Behoben
+
+- Windows: Die Transaktionsliste blieb seit 1.30 leer
+
 ## [1.30] - 2026-12-22
 
 ### Hinzugefügt

@@ -11,6 +11,10 @@ namespace Finanzuebersicht.Services;
 /// </summary>
 public sealed class CreateFormModalService : ICreateFormModalService
 {
+#if WINDOWS
+    internal const double WindowsFormWidth = 480;
+
+#endif
     public async Task<bool> ShowAsync(
         string title,
         Func<View> formContentFactory,
@@ -145,6 +149,9 @@ public sealed class CreateFormModalService : ICreateFormModalService
 #if IOS || MACCATALYST
         CreateFormSheetPresentation.PreferPageSheet(page);
         CreateFormSheetPresentation.AttachFittingDetents(page, sheetBody);
+#elif WINDOWS
+        // Modal pages fill the whole window on Windows; keep the form as narrow as the Mac dialog.
+        sheetBody.MaximumWidthRequest = WindowsFormWidth;
 #endif
 
         page.Disappearing += (_, _) =>

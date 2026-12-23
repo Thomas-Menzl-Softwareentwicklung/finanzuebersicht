@@ -13,7 +13,7 @@ public static class DesktopChrome
     /// <summary>Desktop row action glyph size — between row title (~15pt) and category tile (~36).</summary>
     public const double RowActionIconSize = 18;
 
-    /// <summary>List rows open detail on double-click on Mac; single tap on phone.</summary>
+    /// <summary>List rows open detail on double-click on desktop; single tap on phone.</summary>
     public static int DetailOpenTapCount => CoreDesktop.DetailOpenTapCount;
 
     public static bool IsDesktop => CoreDesktop.IsDesktop;
@@ -23,7 +23,7 @@ public static class DesktopChrome
     /// <summary>iPad (any orientation). Uses the wide layout but keeps touch chrome (no menus, no hover).</summary>
     public static bool IsTablet => !IsDesktop && DeviceInfo.Current.Idiom == DeviceIdiom.Tablet;
 
-    /// <summary>Sidebar, transactions table with inspector, two-column "Planung": Mac and iPad.</summary>
+    /// <summary>Sidebar, transactions table with inspector, two-column "Planung": Mac, Windows and iPad.</summary>
     public static bool IsWideLayout => IsDesktop || IsTablet;
 
     /// <summary>Tab bar, day cards and switchable "Planung": iPhone.</summary>

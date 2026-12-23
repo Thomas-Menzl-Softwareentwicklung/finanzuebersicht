@@ -23,6 +23,7 @@ public class ScreenshotDemoLaunchOptionsTests
     [InlineData(true, "quick-expense", "quick-expense")]
     [InlineData(true, "month-review", "month-review")]
     [InlineData(true, "fixed-costs", "fixed-costs")]
+    [InlineData(true, "create-transaction", "create-transaction")]
     [InlineData(true, "unknown", null)]
     [InlineData(false, "import", null)]
     public void Scene_IsWhitelistedAndRequiresDemoSession(bool demo, string scene, string? expected)

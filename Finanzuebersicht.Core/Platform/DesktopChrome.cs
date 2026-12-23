@@ -1,8 +1,8 @@
 namespace Finanzuebersicht.Core.Platform;
 
 /// <summary>
-/// Mac Catalyst (desktop) chrome switches for Welle-1 UX (#350–#353).
-/// Windows can later flip <see cref="IsDesktop"/> without duplicating page logic.
+/// Desktop chrome switches for Mac Catalyst (#350–#353) and Windows (#392): sidebar, table with
+/// inspector, toolbar actions and row icons instead of tabs, day cards, FAB and swipe.
 /// </summary>
 public static class DesktopChrome
 {
@@ -12,7 +12,8 @@ public static class DesktopChrome
     /// </summary>
     public const double ContentMaxWidth = 1200;
 
-    public static bool IsDesktop => OperatingSystem.IsMacCatalyst();
+    public static bool IsDesktop =>
+        OperatingSystem.IsMacCatalyst() || OperatingSystem.IsWindows();
 
     public static bool IsPhone => !IsDesktop;
 
