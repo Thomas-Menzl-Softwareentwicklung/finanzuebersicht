@@ -11,13 +11,13 @@ public class ContractEditorViewModelTests
 {
     private static readonly DateTime Today = new(2026, 12, 10);
 
-    private static ContractEditorViewModel CreateSut()
+    private static ContractEditorViewModel CreateSut(bool remindersAvailable = true)
     {
         var loc = Substitute.For<ILocalizationService>();
         loc.GetString(Arg.Any<string>()).Returns(call => call.ArgAt<string>(0));
         loc.GetString(Arg.Any<string>(), Arg.Any<object[]>()).Returns(call =>
             call.ArgAt<string>(0) + " " + string.Join(" ", call.ArgAt<object[]>(1)));
-        return new ContractEditorViewModel(loc, new FixedClock(Today));
+        return new ContractEditorViewModel(loc, new FixedClock(Today)) { RemindersAvailable = remindersAvailable };
     }
 
     private static ContractTerms Sample(int renewal = 12, int reminder = 14) => new()
@@ -77,6 +77,18 @@ public class ContractEditorViewModelTests
         Assert.True(sut.TryBuild(out var terms, out _));
         Assert.Equal(18, terms!.RenewalMonths);
         Assert.Equal(10, terms.CancellationReminderDays);
+    }
+
+    [Fact]
+    public void WithoutNotifications_PromisesNoReminderAndKeepsTheStoredDays()
+    {
+        var sut = CreateSut(remindersAvailable: false);
+        sut.Load(Sample(), new DateTime(2026, 1, 1), canEdit: true);
+
+        Assert.Equal($"{ResourceKeys.Lbl_VertragLetzterTag} {D(2026, 12, 31)}", sut.DeadlineText);
+        Assert.False(sut.ShowReminderOffHint);
+        Assert.True(sut.TryBuild(out var terms, out _));
+        Assert.Equal(14, terms!.CancellationReminderDays);
     }
 
     [Fact]

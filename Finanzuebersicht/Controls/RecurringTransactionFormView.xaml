@@ -165,7 +165,7 @@
                                              FieldLabel="{loc:Translate Lbl_VertragVerlaengerung}" />
                 </VerticalStackLayout>
 
-                <VerticalStackLayout Spacing="4">
+                <VerticalStackLayout Spacing="4" IsVisible="{Binding Contract.RemindersAvailable}">
                     <Label Text="{loc:Translate Lbl_VertragErinnern}" FontSize="13" TextColor="{AppThemeBinding Light={StaticResource TextTertiary}, Dark={StaticResource Gray600}}" />
                     <controls:SelectionField ItemsSource="{Binding Contract.ReminderOptions}"
                                              SelectedItem="{Binding Contract.SelectedReminder, Mode=TwoWay}"

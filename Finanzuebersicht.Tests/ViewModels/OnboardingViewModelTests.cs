@@ -20,6 +20,7 @@ public class OnboardingViewModelTests
 
     public OnboardingViewModelTests()
     {
+        _notifications.IsAvailable.Returns(true);
         _settings.Get(Arg.Any<string>(), Arg.Any<string>())
             .Returns(c => _store.TryGetValue(c.ArgAt<string>(0), out var v) ? v : c.ArgAt<string>(1));
         _settings.When(s => s.Set(Arg.Any<string>(), Arg.Any<string>()))
@@ -104,6 +105,23 @@ public class OnboardingViewModelTests
         Assert.Equal(ResourceKeys.Onboarding_TitleReviewNotification, sut.StepTitle);
         Assert.Equal(ResourceKeys.Onboarding_DescReviewNotification, sut.StepDescription);
         Assert.False(sut.ShowBackupActions);
+    }
+
+    [Fact]
+    public async Task WithoutNotifications_BackupStepLeadsStraightToTheLastStep()
+    {
+        _notifications.IsAvailable.Returns(false);
+        var sut = CreateSut();
+        sut.CurrentStep = sut.TotalSteps - 2;
+        Assert.True(sut.ShowBackupActions);
+
+        await sut.NextCommand.ExecuteAsync(null);
+
+        Assert.Equal("5 / 5", sut.StepIndicator);
+        Assert.True(sut.IsLastStep);
+        Assert.False(sut.ShowReviewNotificationActions);
+        Assert.Equal(ResourceKeys.Onboarding_TitleDone, sut.StepTitle);
+        Assert.Equal(ResourceKeys.Onboarding_DescDone, sut.StepDescription);
     }
 
     [Fact]

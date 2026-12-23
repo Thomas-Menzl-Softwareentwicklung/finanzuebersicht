@@ -33,6 +33,9 @@ public sealed class RecurringNotificationScheduler(
     private readonly object _pendingLock = new();
     private CancellationTokenSource? _pending;
 
+    /// <inheritdoc cref="ILocalNotificationService.IsAvailable"/>
+    public bool IsAvailable => notifications.IsAvailable;
+
     public bool IsDueEnabled => settings.Get(SettingsKeys.RecurringDueNotificationEnabled, "false") == "true";
 
     /// <summary>The stored switch; it stays on when Pro lapses, but nothing is planned without <see cref="HasContractsAccess"/>.</summary>

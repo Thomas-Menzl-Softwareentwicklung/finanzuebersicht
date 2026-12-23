@@ -20,6 +20,9 @@ public static class DesktopChrome
 
     public static bool IsPhone => CoreDesktop.IsPhone;
 
+    /// <inheritdoc cref="CoreDesktop.HasAppleServices"/>
+    public static bool HasAppleServices => CoreDesktop.HasAppleServices;
+
     /// <summary>iPad (any orientation). Uses the wide layout but keeps touch chrome (no menus, no hover).</summary>
     public static bool IsTablet => !IsDesktop && DeviceInfo.Current.Idiom == DeviceIdiom.Tablet;
 

@@ -50,7 +50,10 @@ public partial class OnboardingViewModel(
 
     private const int ReviewNotificationStep = 4;
 
-    public int TotalSteps => 6;
+    /// <summary>Windows has no local notifications, so its setup goes straight to the last step.</summary>
+    private bool HasNotificationStep => monthReviewNotifications?.IsAvailable ?? true;
+
+    public int TotalSteps => HasNotificationStep ? 6 : 5;
 
     public string StepIndicator => $"{CurrentStep + 1} / {TotalSteps}";
 
@@ -58,7 +61,7 @@ public partial class OnboardingViewModel(
     public bool ShowAccountActions => CurrentStep == 1;
     public bool ShowTransactionActions => CurrentStep == 2;
     public bool ShowBackupActions => CurrentStep == 3;
-    public bool ShowReviewNotificationActions => CurrentStep == ReviewNotificationStep;
+    public bool ShowReviewNotificationActions => HasNotificationStep && CurrentStep == ReviewNotificationStep;
     public bool ShowRecurringDueNotificationSwitch => recurringNotifications is not null;
 
     public string StepTitle => CurrentStep switch
@@ -67,7 +70,7 @@ public partial class OnboardingViewModel(
         1 => _loc.GetString(ResourceKeys.Onboarding_TitleAccount),
         2 => _loc.GetString(ResourceKeys.Onboarding_TitleFirstTransaction),
         3 => _loc.GetString(ResourceKeys.Onboarding_TitleBackup),
-        ReviewNotificationStep => _loc.GetString(ResourceKeys.Onboarding_TitleReviewNotification),
+        ReviewNotificationStep when HasNotificationStep => _loc.GetString(ResourceKeys.Onboarding_TitleReviewNotification),
         _ => _loc.GetString(ResourceKeys.Onboarding_TitleDone)
     };
 
@@ -77,7 +80,7 @@ public partial class OnboardingViewModel(
         1 => _loc.GetString(ResourceKeys.Onboarding_DescAccount),
         2 => _loc.GetString(ResourceKeys.Onboarding_DescFirstTransaction),
         3 => _loc.GetString(ResourceKeys.Onboarding_DescBackup),
-        ReviewNotificationStep => _loc.GetString(ResourceKeys.Onboarding_DescReviewNotification),
+        ReviewNotificationStep when HasNotificationStep => _loc.GetString(ResourceKeys.Onboarding_DescReviewNotification),
         _ => _loc.GetString(ResourceKeys.Onboarding_DescDone)
     };
 

@@ -42,6 +42,9 @@ public partial class NotificationSettingsViewModel(
     [ObservableProperty]
     private bool isBusy;
 
+    /// <inheritdoc cref="ILocalNotificationService.IsAvailable"/>
+    public bool IsAvailable => notifications.IsAvailable;
+
     /// <summary>The 1.29 standing-order rows (absent when the scheduler is not registered).</summary>
     public bool ShowRecurringOptions => recurringNotifications is not null;
 

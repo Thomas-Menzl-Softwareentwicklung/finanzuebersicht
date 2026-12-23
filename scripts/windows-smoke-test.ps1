@@ -22,6 +22,8 @@ $height = 800
 # A list can stay empty although its data is loaded (dotnet/maui flattens lists of lists on Windows),
 # so these scenes must also show a known demo entry.
 $expectedText = @{ 'transactions' = 'REWE'; 'recurring' = 'Netflix'; 'management' = 'Lebensmittel'; 'accounts' = 'Sparkonto'; 'savings' = 'Notgroschen' }
+# Apple-only features must not show up on Windows.
+$unexpectedText = @{ 'settings' = 'iCloud', 'Käufe', 'Mitteilungen', 'App-Sperre', 'Widgets'; 'fixed-costs' = 'Erinnerung am' }
 $demoDir = Join-Path $env:LOCALAPPDATA 'Finanzuebersicht/screenshot-demo'
 $crashLog = Join-Path $env:USERPROFILE 'Library/Logs/Finanzuebersicht/crash.log'
 
@@ -73,11 +75,24 @@ function Save-Screenshot($Process, [string] $Path) {
     }
 }
 
-function Assert-Text($Process, [string] $Text) {
+function Get-Elements($Process) {
     $root = [System.Windows.Automation.AutomationElement]::FromHandle($Process.MainWindowHandle)
-    $names = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition) |
-        ForEach-Object { $_.Current } | Where-Object { -not $_.IsOffscreen } | ForEach-Object Name
+    $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition) |
+        ForEach-Object { $_.Current }
+}
+
+function Assert-Text($Process, [string] $Text) {
+    $names = Get-Elements $Process | Where-Object { -not $_.IsOffscreen } | ForEach-Object Name
     if (-not ($names -like "*$Text*")) { throw "'$Text' is not visible" }
+}
+
+function Assert-NoText($Process, [string[]] $Texts) {
+    # Also counts elements that are scrolled out of view.
+    $names = @(Get-Elements $Process | ForEach-Object Name)
+    if (-not ($names -ne '')) { throw 'No text found' }
+    foreach ($text in $Texts) {
+        if ($names -like "*$text*") { throw "'$text' must not appear on Windows" }
+    }
 }
 
 function Test-Start([string] $Name, [string] $Exe, [string[]] $Arguments, [string] $Marker) {
@@ -99,6 +114,7 @@ function Test-Start([string] $Name, [string] $Exe, [string[]] $Arguments, [strin
         if ($process.HasExited) { throw "App exited with code $($process.ExitCode)" }
         Save-Screenshot $process (Join-Path $OutputDir "$Name.png")
         if ($expectedText[$Name]) { Assert-Text $process $expectedText[$Name] }
+        if ($unexpectedText[$Name]) { Assert-NoText $process $unexpectedText[$Name] }
         $result.Ok = $true
     }
     catch {

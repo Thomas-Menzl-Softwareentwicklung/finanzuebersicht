@@ -17,6 +17,11 @@ public static class DesktopChrome
 
     public static bool IsPhone => !IsDesktop;
 
+    /// <summary>
+    /// iCloud, App Store purchases and the app lock exist on Apple devices only; Windows hides them.
+    /// </summary>
+    public static bool HasAppleServices => !OperatingSystem.IsWindows();
+
     /// <summary>List rows open detail on double-click on desktop; single tap on phone.</summary>
     public static int DetailOpenTapCount => IsDesktop ? 2 : 1;
 }

@@ -51,7 +51,10 @@ public partial class RecurringTransactionDetailViewModel(
     /// <summary>„Vertrag (optional)“-Abschnitt (Pro, seit 1.29).</summary>
     public ContractEditorViewModel Contract { get; } = new(
         localizationService,
-        clock ?? Finanzuebersicht.Core.Services.SystemClock.Instance);
+        clock ?? Finanzuebersicht.Core.Services.SystemClock.Instance)
+    {
+        RemindersAvailable = recurringNotifications?.IsAvailable ?? true
+    };
 
     private bool CanEditContracts => _license.HasFeature(AppFeature.Contracts);
 

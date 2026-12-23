@@ -5,6 +5,7 @@
 ### Geändert
 
 - Windows: gleiches Layout wie auf dem Mac mit Seitenleiste, Buchungstabelle, Inspector und Symbolleiste (#392)
+- Windows: Käufe, iCloud-Sync, Mitteilungen, App-Sperre und Erinnerungen an Kündigungsfristen werden nicht mehr angezeigt, weil es sie dort nicht gibt
 
 ### Behoben
 

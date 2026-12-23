@@ -17,6 +17,9 @@ public sealed class MonthReviewNotificationScheduler(
 
     private static readonly LocalNotificationSchedule Schedule = LocalNotificationSchedule.Monthly(1, 9, 0);
 
+    /// <inheritdoc cref="ILocalNotificationService.IsAvailable"/>
+    public bool IsAvailable => notifications.IsAvailable;
+
     public bool IsEnabled => settings.Get(SettingsKeys.MonthReviewNotificationEnabled, "false") == "true";
 
     /// <summary>Asks for permission and schedules. False (and stays off) when the user declines.</summary>
