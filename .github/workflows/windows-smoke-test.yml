@@ -1,0 +1,59 @@
+name: Windows Starttest
+
+# Starts the Windows app and takes screenshots, because there is no Windows device for manual tests.
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [ main, develop ]
+    paths:
+      - 'Finanzuebersicht/Platforms/Windows/**'
+      - 'scripts/windows-smoke-test.ps1'
+      - '.github/workflows/windows-smoke-test.yml'
+
+permissions:
+  contents: read
+
+env:
+  WORKLOAD_VERSION: '11.0.101.2'
+  WINDOWS_TFM: net11.0-windows10.0.19041.0
+
+jobs:
+  smoke-test:
+    name: Start und Screenshots (Windows)
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0  # Required for Nerdbank.GitVersioning
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Install .NET MAUI workloads
+        run: dotnet workload install maui-windows maui-ios maui-maccatalyst --version ${{ env.WORKLOAD_VERSION }}
+
+      - name: Build Release (as in the GitHub ZIP)
+        run: dotnet build Finanzuebersicht/Finanzuebersicht.csproj -f ${{ env.WINDOWS_TFM }} -c Release
+
+      - name: Build Debug (demo data and scenes)
+        run: dotnet build Finanzuebersicht/Finanzuebersicht.csproj -f ${{ env.WINDOWS_TFM }} -c Debug
+
+      - name: Start app and take screenshots
+        shell: pwsh
+        run: >
+          ./scripts/windows-smoke-test.ps1
+          -ReleaseExe "Finanzuebersicht/bin/Release/${{ env.WINDOWS_TFM }}/win-x64/Finanzuebersicht.exe"
+          -DebugExe "Finanzuebersicht/bin/Debug/${{ env.WINDOWS_TFM }}/win-x64/Finanzuebersicht.exe"
+          -OutputDir smoke-test
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: windows-screenshots
+          path: smoke-test/
+          if-no-files-found: warn
+          retention-days: 14
