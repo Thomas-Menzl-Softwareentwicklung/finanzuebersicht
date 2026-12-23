@@ -1,3 +1,4 @@
+using CommunityToolkit.Maui.Core;
 using Finanzuebersicht.Helpers;
 using Finanzuebersicht.Resources.Strings;
 using Finanzuebersicht.Services;
@@ -23,6 +24,7 @@ public partial class RecurringTransactionsPage : BaseContentPage, ISearchablePag
         base.OnDisappearing();
     }
 
+    /// <summary>Same order as the segments in the XAML.</summary>
     enum PlanungSegmentKind
     {
         Dauerauftraege,
@@ -73,11 +75,12 @@ public partial class RecurringTransactionsPage : BaseContentPage, ISearchablePag
         _fixedCosts.LoadCommand.Execute(null);
     }
 
-    void OnSegmentDauerauftraegeClicked(object? sender, EventArgs e) => ShowSegment(PlanungSegmentKind.Dauerauftraege);
-
-    void OnSegmentFixkostenClicked(object? sender, EventArgs e) => ShowSegment(PlanungSegmentKind.Fixkosten);
-
-    void OnSegmentCashflowClicked(object? sender, EventArgs e) => ShowSegment(PlanungSegmentKind.Cashflow);
+    void OnSegmentSelectionChanged(object? sender, SegmentedControlSelectionChangedEventArgs e)
+    {
+        // ShowSegment itself moves the selection too; only a tap differs from the shown segment.
+        if (e.SelectedIndex >= 0 && e.SelectedIndex != (int)_segment)
+            ShowSegment((PlanungSegmentKind)e.SelectedIndex);
+    }
 
     void ShowSegment(PlanungSegmentKind segment, bool persist = true)
     {
@@ -109,9 +112,7 @@ public partial class RecurringTransactionsPage : BaseContentPage, ISearchablePag
             CashflowPane.IsVisible = segment == PlanungSegmentKind.Cashflow;
         }
 
-        StyleSegment(SegmentDauerauftraege, selected: segment == PlanungSegmentKind.Dauerauftraege);
-        StyleSegment(SegmentFixkosten, selected: segment == PlanungSegmentKind.Fixkosten);
-        StyleSegment(SegmentCashflow, selected: segment == PlanungSegmentKind.Cashflow);
+        PlanungSegment.SelectedIndex = (int)segment;
 
         // Toggled or deleted standing orders change the fixed costs; refresh when switching there.
         if (changed && persist && segment == PlanungSegmentKind.Fixkosten)
@@ -140,23 +141,6 @@ public partial class RecurringTransactionsPage : BaseContentPage, ISearchablePag
             ? PlanungSegmentKind.Cashflow
             : PlanungSegmentKind.Dauerauftraege;
     }
-
-    static void StyleSegment(Button button, bool selected)
-    {
-        if (selected)
-            button.SetAppThemeColor(BackgroundColorProperty, ResourceColor("CardBackground"), ResourceColor("Gray700"));
-        else
-            button.BackgroundColor = Colors.Transparent;
-        button.FontAttributes = selected ? FontAttributes.Bold : FontAttributes.None;
-        SemanticProperties.SetDescription(button, selected
-            ? $"{button.Text}, {LocalizationResourceManager.Current[ResourceKeys.A11y_Ausgewaehlt]}"
-            : button.Text);
-    }
-
-    static Color ResourceColor(string key) =>
-        Microsoft.Maui.Controls.Application.Current?.Resources.TryGetValue(key, out var value) == true && value is Color color
-            ? color
-            : Colors.Transparent;
 
     void AttachDesktopToolbar(RecurringTransactionsViewModel viewModel)
     {

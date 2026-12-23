@@ -230,8 +230,9 @@ final class FinanzuebersichtUITests: XCTestCase {
         dashboardScreenshot.lifetime = .keepAlways
         self.add(dashboardScreenshot)
 
-        let year = waitFor("dashboard.period.year", in: app)
-        let month = waitFor("dashboard.period.month", in: app)
+        let period = waitFor("dashboard.period", in: app)
+        let month = period.buttons.element(boundBy: 0)
+        let year = period.buttons.element(boundBy: 1)
         XCTAssertTrue(year.isHittable)
         year.tap()
         XCTAssertTrue(waitForAnyMarker(["Jahresausgaben", "Annual expenses"], in: app, timeout: 10))

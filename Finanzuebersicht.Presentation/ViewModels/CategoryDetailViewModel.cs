@@ -110,7 +110,21 @@ public partial class CategoryDetailViewModel(
 
     partial void OnIconChanged(string value) => OnPropertyChanged(nameof(IconChoices));
 
-    partial void OnColorChanged(string value) => OnPropertyChanged(nameof(ColorChoices));
+    /// <summary>The color comes from the system color picker instead of the presets.</summary>
+    public bool IsCustomColor => !IsPresetColor(Color);
+
+    private bool IsPresetColor(string? value) =>
+        VerfuegbareFarben.Contains(value ?? string.Empty, StringComparer.OrdinalIgnoreCase);
+
+    partial void OnColorChanged(string? oldValue, string newValue)
+    {
+        // The color picker reports every color while the user drags; rebuild the presets only if their selection changes.
+        if (!IsPresetColor(oldValue) && !IsPresetColor(newValue))
+            return;
+
+        OnPropertyChanged(nameof(ColorChoices));
+        OnPropertyChanged(nameof(IsCustomColor));
+    }
 
     public Category? Category
     {

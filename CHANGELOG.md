@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Hinzugefügt
+
+- Kategorien: „Eigene Farbe“ öffnet den Farbwähler des Systems, zusätzlich zu den zehn festen Farben
+
+### Geändert
+
+- Umschalter in Dashboard, Verwaltung und Planung sind jetzt die nativen Bedienelemente des Systems und werden von VoiceOver richtig vorgelesen
+
 ## [1.31] - 2026-12-24
 
 Diese Version bringt nur für Windows Neues. Der Windows-Build ist kaum auf echten Geräten getestet, Rückmeldungen sind sehr willkommen.

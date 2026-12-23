@@ -2,7 +2,10 @@ using System.Globalization;
 
 namespace Finanzuebersicht.Converters;
 
-/// <summary>Turns a category color like "#5856D6" into a <see cref="Color"/>; the parameter sets the alpha (0–1).</summary>
+/// <summary>
+/// Turns a category color like "#5856D6" into a <see cref="Color"/> and back; the parameter sets the alpha (0–1).
+/// The way back is always opaque, because categories store no transparency.
+/// </summary>
 public class HexColorConverter : IValueConverter
 {
     private static readonly Color Fallback = Color.FromArgb("#8E8E93");
@@ -17,5 +20,5 @@ public class HexColorConverter : IValueConverter
     }
 
     public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
-        => throw new NotSupportedException();
+        => value is Color color ? color.WithAlpha(1f).ToHex() : BindableProperty.UnsetValue;
 }
