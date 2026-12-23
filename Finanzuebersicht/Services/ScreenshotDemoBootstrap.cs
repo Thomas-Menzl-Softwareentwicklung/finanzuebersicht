@@ -69,7 +69,7 @@ public static class ScreenshotDemoBootstrap
         var navigation = services.GetRequiredService<INavigationService>();
         var route = scene switch
         {
-            "transactions" or "import" => Routes.TransactionsTab,
+            "transactions" or "import" or "create-transaction" => Routes.TransactionsTab,
             "accounts" or "management" => Routes.CategoriesTab,
             "recurring" or "fixed-costs" => Routes.RecurringTransactionsTab,
             "savings" => Routes.SparZieleTab,
@@ -132,6 +132,15 @@ public static class ScreenshotDemoBootstrap
         {
             if (command.ExecutionTask is { IsCompleted: false } running) await running;
             else if (vm.ShouldAutoLoad) await command.ExecuteAsync(null);
+        }
+        if (scene == "create-transaction" && page.BindingContext is TransactionsViewModel transactions)
+        {
+            // Returns only when the dialog closes, so wait for the dialog instead.
+            transactions.GoToDetailCommand.Execute(null);
+            for (var attempt = 0; attempt < 100 && shell.Navigation.ModalStack.Count == 0; attempt++)
+                await Task.Delay(100);
+            if (shell.Navigation.ModalStack.Count == 0)
+                throw new TimeoutException($"Screenshot scene {scene}: dialog did not open.");
         }
         if (page is Views.MonthReviewPage review && DeviceInfo.Idiom != DeviceIdiom.Tablet)
         {

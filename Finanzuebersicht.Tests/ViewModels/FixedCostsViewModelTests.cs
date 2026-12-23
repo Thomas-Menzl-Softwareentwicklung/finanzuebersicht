@@ -3,6 +3,7 @@ using Finanzuebersicht.Application.UseCases.RecurringTransactions;
 using Finanzuebersicht.Core.Licensing;
 using Finanzuebersicht.Models;
 using Finanzuebersicht.Navigation;
+using Finanzuebersicht.Presentation.Services.Notifications;
 using Finanzuebersicht.Resources.Strings;
 using Finanzuebersicht.ViewModels;
 
@@ -41,7 +42,8 @@ public class FixedCostsViewModelTests
         List<RecurringTransaction> recurring,
         List<Category>? categories = null,
         bool hasPro = false,
-        string currency = "de-DE")
+        string currency = "de-DE",
+        ILocalNotificationService? notifications = null)
     {
         var recurringRepository = Substitute.For<IRecurringTransactionRepository>();
         recurringRepository.GetRecurringTransactionsAsync().Returns(recurring);
@@ -70,7 +72,8 @@ public class FixedCostsViewModelTests
             license,
             proOverview,
             currencyService,
-            clock: new FixedClock(Today));
+            clock: new FixedClock(Today),
+            notifications: notifications);
         return new Harness { Sut = sut, License = license, ProOverview = proOverview, Navigation = navigation };
     }
 
@@ -425,6 +428,16 @@ public class FixedCostsViewModelTests
         Assert.True(increase.IsPriceIncrease);
         Assert.Equal("Lbl_HinweisTeurer(Netflix)", increase.Title);
         Assert.Equal("Lbl_HinweisTeurerDetail(13,99 €|15,99 €|November|24 €)", increase.Detail);
+    }
+
+    [Fact]
+    public async Task Load_WithoutNotifications_DeadlineCardPromisesNoReminder()
+    {
+        var h = Create([Gym()], hasPro: true, notifications: new UnavailableLocalNotificationService());
+
+        await h.Sut.LoadCommand.ExecuteAsync(null);
+
+        Assert.Equal("Lbl_HinweisAusVertrag", Assert.Single(h.Sut.HintCards).Detail);
     }
 
     [Fact]

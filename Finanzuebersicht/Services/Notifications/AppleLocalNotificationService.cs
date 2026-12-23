@@ -12,6 +12,8 @@ public sealed class AppleLocalNotificationService : ILocalNotificationService
 {
     private static UNUserNotificationCenter Center => UNUserNotificationCenter.Current;
 
+    public bool IsAvailable => true;
+
     public async Task<LocalNotificationPermission> GetPermissionAsync()
     {
         var settings = await Center.GetNotificationSettingsAsync();

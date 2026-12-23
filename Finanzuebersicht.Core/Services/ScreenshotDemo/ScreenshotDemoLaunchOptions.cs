@@ -95,7 +95,7 @@ public static class ScreenshotDemoLaunchOptions
         var scene = args[index + 1];
         return scene is "dashboard" or "transactions" or "accounts" or "import" or
             "recurring" or "management" or "savings" or "settings" or "quick-expense" or
-            "month-review" or "fixed-costs"
+            "month-review" or "fixed-costs" or "create-transaction"
             ? scene : null;
 #else
         return null;

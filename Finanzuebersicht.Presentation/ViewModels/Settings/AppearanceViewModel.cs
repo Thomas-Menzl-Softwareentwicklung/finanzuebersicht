@@ -189,16 +189,21 @@ public partial class AppearanceViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task RequestAdditionalLanguageAsync()
+    private Task RequestAdditionalLanguageAsync() => OpenMailAsync(ResourceKeys.Mail_SubjectSpracheAnfragen);
+
+    /// <summary>Feedback on the hardly tested Windows version; the row is shown on Windows only.</summary>
+    [RelayCommand]
+    private Task SendWindowsFeedbackAsync() => OpenMailAsync(ResourceKeys.Mail_SubjectWindowsFeedback);
+
+    private async Task OpenMailAsync(string subjectKey)
     {
         try
         {
-            var subject = _loc.GetString(ResourceKeys.Mail_SubjectSpracheAnfragen);
-            await _externalBrowser.OpenAsync(new Uri(SupportContact.CreateLanguageRequestMailto(subject)));
+            await _externalBrowser.OpenAsync(new Uri(SupportContact.CreateMailto(_loc.GetString(subjectKey))));
         }
         catch (Exception ex)
         {
-            _logger?.LogWarning(ex, "Failed to open language request mailto");
+            _logger?.LogWarning(ex, "Failed to open support mailto");
             await _dialogService.ShowAlertAsync(
                 _loc.GetString(ResourceKeys.Err_Titel),
                 ex.Message,

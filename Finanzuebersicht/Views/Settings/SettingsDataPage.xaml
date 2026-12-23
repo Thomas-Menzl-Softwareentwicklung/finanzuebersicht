@@ -116,7 +116,7 @@
                     </HorizontalStackLayout>
 
                     <Label Text="{loc:Translate Hint_iCloudTipp}"
-                           IsVisible="{Binding Storage.CanChangeDataPath}"
+                           IsVisible="{Binding Storage.ShowICloudDriveHint}"
                            FontSize="12"
                            TextColor="{StaticResource TextTertiary}" />
 

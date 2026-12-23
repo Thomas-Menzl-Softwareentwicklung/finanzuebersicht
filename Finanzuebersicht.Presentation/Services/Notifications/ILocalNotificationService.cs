@@ -6,6 +6,9 @@ namespace Finanzuebersicht.Presentation.Services.Notifications;
 /// </summary>
 public interface ILocalNotificationService
 {
+    /// <summary>False on platforms without local notifications (Windows): the app hides everything about them there.</summary>
+    bool IsAvailable { get; }
+
     /// <summary>Current permission without prompting the user.</summary>
     Task<LocalNotificationPermission> GetPermissionAsync();
 

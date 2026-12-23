@@ -115,6 +115,7 @@ public class RecurringTransactionDetailViewModelTests
         var dialogs = Substitute.For<IDialogService>();
         var pro = Substitute.For<Finanzuebersicht.Presentation.Services.IProOverviewService>();
         var notifications = Substitute.For<ILocalNotificationService>();
+        notifications.IsAvailable.Returns(true);
         notifications.GetPendingIdsAsync().Returns((IReadOnlyList<string>)[]);
         var clock = new FixedClock(new DateTime(2026, 12, 10));
         var scheduler = new RecurringNotificationScheduler(

@@ -161,6 +161,8 @@ public class RecurringNotificationSchedulerTests
         public int PermissionRequests { get; private set; }
         public int PendingQueries { get; private set; }
 
+        public bool IsAvailable => true;
+
         public Task<LocalNotificationPermission> GetPermissionAsync() => Task.FromResult(Permission);
 
         public Task<bool> RequestPermissionAsync()

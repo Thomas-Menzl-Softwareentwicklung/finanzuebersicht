@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Finanzuebersicht.Core.Platform;
 using Finanzuebersicht.Resources.Strings;
 
 namespace Finanzuebersicht.ViewModels;
@@ -24,6 +25,9 @@ public partial class StorageViewModel : ObservableObject
     public bool CanChangeDataPath { get; } = SupportsFolderPicker();
 
     public bool ShowAppContainerStorageHint => !CanChangeDataPath;
+
+    /// <summary>The iCloud Drive tip makes sense on Apple devices only.</summary>
+    public bool ShowICloudDriveHint => CanChangeDataPath && DesktopChrome.HasAppleServices;
 
     public StorageViewModel(
         ISettingsService settings,

@@ -2,6 +2,24 @@
 
 ## [Unreleased]
 
+## [1.31] - 2026-12-24
+
+Diese Version bringt nur für Windows Neues. Der Windows-Build ist kaum auf echten Geräten getestet, Rückmeldungen sind sehr willkommen.
+
+### Hinzugefügt
+
+- Windows: Hinweis zum Teststand und „Rückmeldung senden“ in den Einstellungen
+
+### Geändert
+
+- Windows: gleiches Layout wie auf dem Mac mit Seitenleiste, Buchungstabelle, Inspector und Symbolleiste (#392)
+- Windows: Käufe, iCloud-Sync, Mitteilungen, App-Sperre und Erinnerungen an Kündigungsfristen werden nicht mehr angezeigt, weil es sie dort nicht gibt
+
+### Behoben
+
+- Windows: Die Transaktionsliste blieb seit 1.30 leer
+- Windows: „Planung“ schneidet die Spalte „Nächste 30 Tage“ nicht mehr ab
+
 ## [1.30] - 2026-12-22
 
 ### Hinzugefügt

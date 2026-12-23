@@ -73,6 +73,7 @@ public static class ResourceKeys
     public const string Hint_WeitereSprache = nameof(Hint_WeitereSprache);
     public const string Btn_SpracheAnfragen = nameof(Btn_SpracheAnfragen);
     public const string Mail_SubjectSpracheAnfragen = nameof(Mail_SubjectSpracheAnfragen);
+    public const string Mail_SubjectWindowsFeedback = nameof(Mail_SubjectWindowsFeedback);
     public const string Lbl_Anzeigewaehrung = nameof(Lbl_Anzeigewaehrung);
     public const string Lbl_KategorienColon = nameof(Lbl_KategorienColon);
 
@@ -260,6 +261,8 @@ public static class ResourceKeys
     public const string Stn_GroupSecurityData = nameof(Stn_GroupSecurityData);
     public const string Stn_GroupHelpInfo = nameof(Stn_GroupHelpInfo);
     public const string Stn_SuggestLanguage = nameof(Stn_SuggestLanguage);
+    public const string Stn_WindowsFeedback = nameof(Stn_WindowsFeedback);
+    public const string Stn_WindowsFeedbackHint = nameof(Stn_WindowsFeedbackHint);
     public const string Stn_RateApp = nameof(Stn_RateApp);
     public const string Stn_ICloudSync = nameof(Stn_ICloudSync);
     public const string Stn_ProSection = nameof(Stn_ProSection);

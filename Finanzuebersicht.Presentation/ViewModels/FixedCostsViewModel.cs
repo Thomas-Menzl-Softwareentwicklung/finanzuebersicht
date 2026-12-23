@@ -8,6 +8,7 @@ using Finanzuebersicht.Models;
 using Finanzuebersicht.Navigation;
 using Finanzuebersicht.Presentation;
 using Finanzuebersicht.Presentation.Services;
+using Finanzuebersicht.Presentation.Services.Notifications;
 using Finanzuebersicht.Resources.Strings;
 using Microsoft.Extensions.Logging;
 
@@ -60,7 +61,8 @@ public partial class FixedCostsViewModel(
     IProOverviewService? proOverview = null,
     IDisplayCurrencyService? displayCurrency = null,
     ILogger<FixedCostsViewModel>? logger = null,
-    Finanzuebersicht.Core.Services.IClock? clock = null) : ObservableObject, IAutoLoadViewModel, ICurrencyRefreshViewModel
+    Finanzuebersicht.Core.Services.IClock? clock = null,
+    ILocalNotificationService? notifications = null) : ObservableObject, IAutoLoadViewModel, ICurrencyRefreshViewModel
 {
     /// <summary>Bar and legend show this many categories; with more, the rest becomes „Sonstiges“.</summary>
     internal const int MaxSegments = 4;
@@ -257,7 +259,7 @@ public partial class FixedCostsViewModel(
         {
             case Finanzuebersicht.Core.Services.FixedCostHintKind.CancellationDeadline:
                 var detail = _loc.GetString(ResourceKeys.Lbl_HinweisAusVertrag);
-                if (hint.ReminderDate is { } reminder)
+                if (hint.ReminderDate is { } reminder && notifications?.IsAvailable != false)
                     detail += _loc.GetString(ResourceKeys.Lbl_HinweisErinnerungAm, reminder.ToString("d", dateCulture));
                 return new FixedCostHintCard(hint.Kind, hint.Recurring,
                     _loc.GetString(ResourceKeys.Lbl_HinweisKuendbar, title, hint.Date.ToString("d", dateCulture)), detail);

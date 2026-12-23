@@ -101,6 +101,9 @@ public partial class ContractEditorViewModel : ObservableObject
     [ObservableProperty]
     private bool remindersActive = true;
 
+    /// <summary>False on platforms without notifications: the reminder field and its hints are hidden, a stored value is kept.</summary>
+    public bool RemindersAvailable { get; init; } = true;
+
     /// <summary>A reminder is chosen, but it would not arrive.</summary>
     [ObservableProperty]
     private bool showReminderOffHint;
@@ -270,8 +273,8 @@ public partial class ContractEditorViewModel : ObservableObject
         }
 
         var text = _loc.GetString(ResourceKeys.Lbl_VertragLetzterTag, deadline.LastCancellationDay!.Value.ToString("d", culture));
-        if (deadline.ReminderDate is not null && !RemindersActive)
-            ShowReminderOffHint = IsEditable;
+        if (deadline.ReminderDate is not null && !(RemindersAvailable && RemindersActive))
+            ShowReminderOffHint = IsEditable && RemindersAvailable;
         else if (deadline.ReminderDate is { } reminder)
             text += " " + _loc.GetString(ResourceKeys.Lbl_VertragErinnerungAm, reminder.ToString("d", culture));
         DeadlineText = text;

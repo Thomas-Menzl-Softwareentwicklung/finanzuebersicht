@@ -33,6 +33,9 @@ public partial class RecurringTransactionsPage : BaseContentPage, ISearchablePag
     const string SegmentPreferenceKey = "planung.segment";
     const string LegacyCashflowPreferenceKey = "planung.segment.cashflow";
 
+    /// <summary>Width of the 30-day outlook next to the standing orders (Mac, Windows, iPad).</summary>
+    const double OutlookColumnWidth = 400;
+
     readonly CashflowViewModel _cashflow;
     readonly FixedCostsViewModel _fixedCosts;
     PlanungSegmentKind _segment;
@@ -57,7 +60,6 @@ public partial class RecurringTransactionsPage : BaseContentPage, ISearchablePag
         {
             // iPhone: one column; the outlook lives there too.
             CollapseRightColumn();
-            CashflowPane.WidthRequest = -1;
         }
 
         ShowSegment(LoadSegmentPreference(), persist: false);
@@ -91,14 +93,13 @@ public partial class RecurringTransactionsPage : BaseContentPage, ISearchablePag
             if (segment == PlanungSegmentKind.Cashflow)
             {
                 CollapseRightColumn();
-                CashflowPane.WidthRequest = -1;
             }
             else
             {
-                PlanungGrid.ColumnDefinitions[1].Width = GridLength.Auto;
+                // Fixed, not Auto: Windows sized an Auto column by the header and cut the outlook off.
+                PlanungGrid.ColumnDefinitions[1].Width = OutlookColumnWidth;
                 PlanungGrid.ColumnSpacing = 20;
                 Grid.SetColumn(CashflowPane, 1);
-                CashflowPane.WidthRequest = 400;
             }
             CashflowHeader.IsVisible = segment != PlanungSegmentKind.Cashflow;
             CashflowPane.IsVisible = true;

@@ -48,6 +48,8 @@ public sealed class ProOverviewSheetService(IServiceProvider services) : IProOve
 #if IOS || MACCATALYST
             CreateFormSheetPresentation.PreferPageSheet(page);
             CreateFormSheetPresentation.AttachFittingDetents(page, page.MeasureRoot);
+#elif WINDOWS
+            page.MeasureRoot.MaximumWidthRequest = CreateFormModalService.WindowsFormWidth;
 #endif
             if (DesktopChrome.IsDesktop)
                 dismissRegistration = DesktopMenuBridge.DismissHandlers.Push(DismissAsync);

@@ -90,6 +90,7 @@
   <data name="Hint_WeitereSprache" xml:space="preserve"><value>¿Necesitas otro idioma? Solicítalo por correo electrónico, sin fecha de entrega garantizada.</value></data>
   <data name="Btn_SpracheAnfragen" xml:space="preserve"><value>Solicitar un idioma</value></data>
   <data name="Mail_SubjectSpracheAnfragen" xml:space="preserve"><value>Finanzübersicht: solicitud de idioma</value></data>
+  <data name="Mail_SubjectWindowsFeedback" xml:space="preserve"><value>Finanzübersicht para Windows: comentarios</value></data>
   <data name="Lbl_Anzeigewaehrung" xml:space="preserve"><value>Moneda de visualización</value></data>
   <data name="Lbl_KategorienColon" xml:space="preserve"><value>Categorías:</value></data>
 
@@ -693,6 +694,8 @@ Reinicia la app.</value></data>
   <data name="Stn_GroupSecurityData" xml:space="preserve"><value>SEGURIDAD Y DATOS</value></data>
   <data name="Stn_GroupHelpInfo" xml:space="preserve"><value>AYUDA E INFORMACIÓN</value></data>
   <data name="Stn_SuggestLanguage" xml:space="preserve"><value>Sugerir un idioma</value></data>
+  <data name="Stn_WindowsFeedback" xml:space="preserve"><value>Enviar comentarios</value></data>
+  <data name="Stn_WindowsFeedbackHint" xml:space="preserve"><value>La versión para Windows apenas se ha probado en dispositivos reales. Tus comentarios son muy bienvenidos.</value></data>
   <data name="Stn_RateApp" xml:space="preserve"><value>Valorar la app</value></data>
   <data name="Stn_ICloudSync" xml:space="preserve"><value>Sincronización con iCloud</value></data>
   <data name="Stn_ProSection" xml:space="preserve"><value>Finanzübersicht Pro · compra única</value></data>

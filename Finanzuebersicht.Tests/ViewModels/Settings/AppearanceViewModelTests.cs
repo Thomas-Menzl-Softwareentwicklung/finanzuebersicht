@@ -129,6 +129,24 @@ public class AppearanceViewModelTests
     }
 
     [Fact]
+    public async Task SendWindowsFeedback_OpensMailto()
+    {
+        using var settingsScope = new SettingsScope(nameof(AppearanceViewModelTests));
+        var browser = Substitute.For<IExternalBrowser>();
+        var localization = CreateLocalizationService();
+        localization.GetString(ResourceKeys.Mail_SubjectWindowsFeedback).Returns("Windows feedback");
+        var sut = CreateSut(
+            settingsScope.Settings,
+            Substitute.For<IThemeService>(),
+            localization,
+            browser: browser);
+
+        await sut.SendWindowsFeedbackCommand.ExecuteAsync(null);
+
+        await browser.Received(1).OpenAsync(new Uri(SupportContact.CreateMailto("Windows feedback")));
+    }
+
+    [Fact]
     public async Task RequestAdditionalLanguage_WhenOpenFails_ShowsAlert()
     {
         using var settingsScope = new SettingsScope(nameof(AppearanceViewModelTests));

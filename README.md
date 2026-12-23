@@ -58,7 +58,9 @@ Hinweis: Die Benutzeroberfläche unterstützt Deutsch und Englisch; weitere Spra
 |-----------|--------|
 | macOS (Mac Catalyst) | ✅ Unterstützt |
 | iOS (iPhone / iPad) | ✅ Unterstützt · Widget + Store/TestFlight-Vorbereitung ([docs/APP_STORE.md](docs/APP_STORE.md)) |
-| Windows | ✅ Unterstützt / eingeschränkt getestet |
+| Windows | 🧪 Kaum auf echten Geräten getestet · [Rückmeldungen](https://github.com/Thomas-Menzl-Softwareentwicklung/finanzuebersicht/issues) sind sehr willkommen |
+
+> **Hinweis zu Windows:** Der Windows-Build startet in einem automatischen Test auf GitHub, wurde aber bisher kaum auf echten Windows-Geräten benutzt. Wenn dir etwas auffällt, schreib bitte ein [Issue](https://github.com/Thomas-Menzl-Softwareentwicklung/finanzuebersicht/issues) oder nutze „Rückmeldung senden“ in den Einstellungen der App. Zum Starten muss die [.NET 11 Desktop Runtime (x64)](https://dotnet.microsoft.com/download/dotnet/11.0) installiert sein.
 
 ## Voraussetzungen
 
