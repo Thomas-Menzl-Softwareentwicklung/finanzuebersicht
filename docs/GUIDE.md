@@ -61,7 +61,7 @@ dotnet build Finanzuebersicht/Finanzuebersicht.csproj -f net11.0-ios
 dotnet test Finanzuebersicht.Tests
 ```
 
-Aktuell ~280 Unit-Tests (Core, Application, Infrastructure, Presentation).
+Über 1.200 Unit-Tests (Core, Application, Infrastructure, Presentation).
 
 ## 5. Wichtige Pfade & Ressourcen
 
@@ -70,7 +70,7 @@ Aktuell ~280 Unit-Tests (Core, Application, Infrastructure, Presentation).
 | Lokale Datenspeicherung | Einstellung `DataPath` (Settings) — Standard: `~/Library/Application Support/Finanzuebersicht` |
 | Kategorisierungs-Regeln | `Finanzuebersicht.Core/Data/categorization-rules.json` → siehe [CATEGORIZATION_RULES.md](CATEGORIZATION_RULES.md) |
 | UI-Texte (Englisch, Fallback) | `Finanzuebersicht/Resources/Strings/AppResources.resx` |
-| UI-Texte (Deutsch) | `Finanzuebersicht/Resources/Strings/AppResources.de.resx` |
+| UI-Texte (Deutsch, Spanisch, Französisch) | `Finanzuebersicht/Resources/Strings/AppResources.de.resx`, `.es.resx`, `.fr.resx` |
 | Lokalisierungs-Schlüssel | `Finanzuebersicht.Presentation/Resources/Strings/ResourceKeys.cs` |
 | Farbdefinitionen | `Finanzuebersicht/Resources/Styles/Colors.xaml` |
 
@@ -221,7 +221,7 @@ bundle exec fastlane screenshots
 
 ```bash
 bundle exec fastlane screenshots_mac   # oder ./scripts/capture-mac-screenshots.sh --build
-./scripts/copy-readme-screenshots-mac.sh
+./scripts/copy-readme-screenshots.sh
 # ASC: bundle exec fastlane upload_listing_mac
 ```
 
@@ -230,7 +230,9 @@ Roh-PNGs: `fastlane/screenshots/` bzw. `fastlane/screenshots-mac/` (gitignored).
 ## 13. CI/CD
 
 - **Quick Checks:** Unit Tests auf Ubuntu — bei jedem Push auf `develop`, `main`, `feature/*` und PRs
-- **Full MAUI Build:** PRs gegen `main` und `main`-Pushes (macOS-Runner); Label `run-maui` für expliziten Build
+- **iOS-Build:** PRs und Pushes auf `develop` und `main`
+- **Mac- und Windows-Build:** Pushes auf `main` und `release/*` oder manuell, Mac zusätzlich bei PRs gegen `main`
+- **Windows Starttest:** PRs mit Änderungen an den Windows-Dateien oder manuell; startet die App mit Demodaten und legt Screenshots ab
 - **Pre-Release:** Actions → "Pre-Release" → Tag z.B. `v1.2.0-beta.1`
 - **Release:** Tag-Push `v*` → Artifacts (macOS + Windows) am GitHub Release
 

@@ -195,4 +195,4 @@ capture_locale "fr-FR"
 
 echo "Done. Raw PNGs under ${OUT}/{de-DE,en-US,es-ES,fr-FR}/"
 echo "Render store images: bundle exec fastlane render_store_screenshots_mac"
-echo "README: ./scripts/copy-readme-screenshots-mac.sh"
+echo "README: ./scripts/copy-readme-screenshots.sh"

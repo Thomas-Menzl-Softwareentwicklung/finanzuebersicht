@@ -50,7 +50,7 @@ dotnet build Finanzuebersicht/Finanzuebersicht.csproj -f net11.0-ios
 dotnet test Finanzuebersicht.Tests
 ```
 
-~280 unit tests across Core, Application, Infrastructure, and Presentation.
+More than 1,200 unit tests across Core, Application, Infrastructure, and Presentation.
 
 ## Project Structure
 
@@ -65,7 +65,7 @@ dotnet test Finanzuebersicht.Tests
 
 ## Key Resources
 
-- **Localization:** `AppResources.resx` (English fallback), `AppResources.de.resx` (German), `ResourceKeys.cs`
+- **Localization:** `AppResources.resx` (English fallback), `AppResources.de.resx`, `AppResources.es.resx`, `AppResources.fr.resx`, `ResourceKeys.cs`
 - **Colors:** `Finanzuebersicht/Resources/Styles/Colors.xaml`
 - **ViewModels:** `Finanzuebersicht.Presentation/ViewModels/` — register new ones in `PresentationServiceCollectionExtensions.cs`
 - **Architecture:** MVVM with CommunityToolkit.Mvvm
@@ -75,8 +75,8 @@ dotnet test Finanzuebersicht.Tests
 
 - **MVVM** using CommunityToolkit.Mvvm source generators
 - **DI:** `MauiProgram.cs` calls `AddInfrastructureServices()`, `AddApplicationUseCases()`, `AddPresentationViewModels()`
-- **Localization:** German + English (device language or Settings)
-- **Data Persistence:** JSON files locally; schema migrations v1 → v3 on restore
+- **Localization:** German, English, Spanish, French (device language or Settings)
+- **Data Persistence:** JSON files locally; older backups are migrated on restore
 - **Logging:** `ILogger<T>` (FileLogger removed)
 
 ## Features
@@ -85,11 +85,11 @@ dotnet test Finanzuebersicht.Tests
 - 30-day cashflow outlook (planned recurring included)
 - Multi-account with opening balance, transfers between accounts
 - Transactions: search, filter, templates, swipe delete/duplicate
-- CSV import (DKB) with preview and auto-categorization
+- CSV import with column mapping, preview and auto-categorization
 - Recurring transactions with instance shift/skip/exceptions
 - Categories with monthly budgets; savings goals with progress
 - Backup & Restore with automatic schema migration
-- Accessibility / VoiceOver, Dark Mode, German & English UI
+- Accessibility / VoiceOver, Dark Mode, UI in German, English, Spanish and French
 
 ## Development Conventions
 
@@ -100,7 +100,7 @@ dotnet test Finanzuebersicht.Tests
 
 ## Versioning
 
-Automatic SemVer via **Nerdbank.GitVersioning** (`version.json`, base `1.22`):
+Automatic SemVer via **Nerdbank.GitVersioning** (`version.json`):
 
 ```bash
 nbgv get-version
