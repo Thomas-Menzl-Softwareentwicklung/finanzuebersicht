@@ -44,7 +44,7 @@
         <!-- „Planung“: Umschalter Daueraufträge | Fixkosten | Cashflow über Spalte 0.
              Mac/iPad: rechts der Cashflow der nächsten 30 Tage; ist „Cashflow“ gewählt, nimmt er die
              ganze Breite ein und die rechte Spalte klappt zu. iPhone: eine Spalte (Code-Behind). -->
-        <Grid x:Name="PlanungGrid" RowDefinitions="Auto, *" ColumnDefinitions="*, Auto" ColumnSpacing="20">
+        <Grid x:Name="PlanungGrid" RowDefinitions="Auto, *" ColumnDefinitions="*, 400" ColumnSpacing="20">
         <Border x:Name="PlanungSegment" Grid.Row="0" Grid.Column="0"
                 Margin="16,8,16,6" Padding="2"
                 StrokeThickness="0" StrokeShape="RoundRectangle 9"
@@ -206,7 +206,6 @@
                Style="{StaticResource PlanungHeader}" />
         <!-- BindingContext (CashflowViewModel) is set in code -->
         <controls:CashflowView x:Name="CashflowPane" Grid.Row="1" Grid.Column="1"
-                               WidthRequest="400"
                                IsVisible="{x:Static helpers:DesktopChrome.IsWideLayout}" />
         </Grid>
         </controls:DesktopContentHost>
