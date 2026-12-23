@@ -11,17 +11,30 @@ public class LoadTransactionsMonthUseCase(
     private readonly ICategoryRepository _categoryRepository = categoryRepository;
     private readonly IAccountRepository _accountRepository = accountRepository;
 
-    public async Task<TransactionsMonthData> ExecuteAsync(
+    public Task<TransactionsMonthData> ExecuteAsync(
         DateTime aktuellerMonat,
         string? accountId = null,
+        CancellationToken cancellationToken = default)
+        => ExecuteForAccountsAsync(aktuellerMonat, accountId == null ? null : [accountId], cancellationToken);
+
+    /// <param name="accountIds">Only transactions of these accounts; null or empty = all accounts.</param>
+    public async Task<TransactionsMonthData> ExecuteForAccountsAsync(
+        DateTime aktuellerMonat,
+        IReadOnlyCollection<string>? accountIds,
         CancellationToken cancellationToken = default)
     {
         var von = aktuellerMonat;
         var bis = aktuellerMonat.AddMonths(1).AddDays(-1);
 
-        var liste = await _transactionRepository.GetTransactionsAsync(von, bis);
-        if (accountId != null)
-            liste = liste.Where(t => t.AccountId == accountId).ToList();
+        var vormonatVon = von.AddMonths(-1);
+
+        // One read covering the previous month too, so the month comparison needs no second query.
+        var alle = await _transactionRepository.GetTransactionsAsync(vormonatVon, bis);
+        if (accountIds is { Count: > 0 })
+            alle = alle.Where(t => t.AccountId != null && accountIds.Contains(t.AccountId)).ToList();
+
+        var liste = alle.Where(t => t.Datum.Date >= von.Date && t.Datum.Date <= bis.Date).ToList();
+        var vormonat = alle.Where(t => t.Datum.Date >= vormonatVon.Date && t.Datum.Date < von.Date);
 
         var gruppen = liste
             .GroupBy(t => t.Datum.Date)
@@ -42,9 +55,16 @@ public class LoadTransactionsMonthUseCase(
             IconMap = iconMap,
             CategoryNameMap = categoryNameMap,
             ColorMap = colorMap,
-            AccountMap = accountMap
+            AccountMap = accountMap,
+            AusgabenMonat = SumExpenses(liste),
+            AusgabenVormonat = SumExpenses(vormonat)
         };
     }
+
+    /// <summary>Expenses only (no income, no transfers), as positive amount.</summary>
+    private static decimal SumExpenses(IEnumerable<Transaction> transactions) => transactions
+        .Where(t => !t.IsTransfer && t.Typ == TransactionType.Ausgabe)
+        .Sum(t => Math.Abs(t.Betrag));
 }
 
 public class TransactionsMonthData
@@ -54,4 +74,10 @@ public class TransactionsMonthData
     public Dictionary<string, string> CategoryNameMap { get; set; } = [];
     public Dictionary<string, string> ColorMap { get; set; } = [];
     public Dictionary<string, string> AccountMap { get; set; } = [];
+
+    /// <summary>Expenses of the selected month (transfers excluded), positive.</summary>
+    public decimal AusgabenMonat { get; set; }
+
+    /// <summary>Expenses of the month before, same account filter.</summary>
+    public decimal AusgabenVormonat { get; set; }
 }

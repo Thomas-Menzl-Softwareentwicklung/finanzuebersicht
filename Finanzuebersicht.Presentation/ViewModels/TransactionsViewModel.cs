@@ -33,7 +33,9 @@ public partial class TransactionsViewModel(
     IAppEvents appEvents,
     ILogger<TransactionsViewModel> logger,
     CountUncategorizedTransactionsUseCase? countUncategorizedTransactionsUseCase = null,
-    IUncategorizedCategoryService? uncategorizedCategoryService = null) : MonthNavigationViewModel, IAutoLoadViewModel, ICurrencyRefreshViewModel
+    IUncategorizedCategoryService? uncategorizedCategoryService = null,
+    TransactionDetailViewModel? inspectorViewModel = null,
+    AccountFilterState? accountFilter = null) : MonthNavigationViewModel, IAutoLoadViewModel, ICurrencyRefreshViewModel
 {
     private readonly DeleteTransactionUseCase _deleteTransactionUseCase = deleteTransactionUseCase;
     private readonly RestoreTransactionUseCase _restoreTransactionUseCase = restoreTransactionUseCase;
@@ -57,6 +59,51 @@ public partial class TransactionsViewModel(
     private readonly ILogger<TransactionsViewModel> _logger = logger;
     private readonly CountUncategorizedTransactionsUseCase? _countUncategorizedTransactionsUseCase = countUncategorizedTransactionsUseCase;
     private readonly IUncategorizedCategoryService? _uncategorizedCategoryService = uncategorizedCategoryService;
+
+    /// <summary>Mac inspector: edits the selected table row in place. Null where no inspector is offered.</summary>
+    public TransactionDetailViewModel? Inspector { get; } = inspectorViewModel;
+
+    private readonly AccountFilterState? _accountFilter = accountFilter;
+    private bool _accountFilterHooked;
+
+    // --- Kontofilter aus der Mac-Sidebar (Monatsansicht) ---
+
+    public bool HasAccountFilter => _accountFilter?.IsActive == true;
+
+    /// <summary>"Konto: Girokonto" or "Konten: Girokonto, Kreditkarte" (names in sidebar order of the account map).</summary>
+    public string AccountFilterText
+    {
+        get
+        {
+            if (_accountFilter is not { IsActive: true } filter)
+                return string.Empty;
+            var names = AccountMap
+                .Where(a => filter.Contains(a.Key))
+                .Select(a => a.Value)
+                .ToList();
+            return _loc.GetString(
+                names.Count == 1 ? ResourceKeys.Lbl_KontoFilter : ResourceKeys.Lbl_KontenFilter,
+                string.Join(", ", names));
+        }
+    }
+
+    [RelayCommand]
+    private void ClearAccountFilter() => _accountFilter?.Clear();
+
+    private void HookAccountFilter()
+    {
+        if (_accountFilterHooked || _accountFilter == null)
+            return;
+        _accountFilterHooked = true;
+        _accountFilter.Changed += OnAccountFilterChanged;
+    }
+
+    private void OnAccountFilterChanged()
+    {
+        OnPropertyChanged(nameof(HasAccountFilter));
+        OnPropertyChanged(nameof(AccountFilterText));
+        _ = IsSearchActive ? ExitToMonthModeAsync() : LoadTransaktionen();
+    }
 
     private bool _reloadQueued;
 
@@ -95,6 +142,244 @@ public partial class TransactionsViewModel(
 
     [ObservableProperty]
     private bool isLoading;
+
+    // --- Monatsvergleich (Ausgaben ggü. Vormonat) ---
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowMonatsVergleich))]
+    [NotifyPropertyChangedFor(nameof(AusgabenMonatText))]
+    [NotifyPropertyChangedFor(nameof(VergleichText))]
+    [NotifyPropertyChangedFor(nameof(IsAusgabenNiedriger))]
+    [NotifyPropertyChangedFor(nameof(AktuellBarHeight))]
+    [NotifyPropertyChangedFor(nameof(VormonatBarHeight))]
+    [NotifyPropertyChangedFor(nameof(MonatsVergleichBeschreibung))]
+    private MonthExpenseComparison monatsVergleich = new(0m, 0m);
+
+    private const double MiniBarMaxHeight = 28;
+    private const double MiniBarMinHeight = 3;
+
+    public bool ShowMonatsVergleich => MonatsVergleich.HasData;
+
+    public string AusgabenMonatText =>
+        MonatsVergleich.Aktuell.ToString("C", Finanzuebersicht.Core.Services.CurrencyCulture.Instance);
+
+    public string AktuellerMonatName =>
+        AktuellerMonat.ToString("MMMM", System.Globalization.CultureInfo.CurrentCulture);
+
+    /// <summary>"−46 % ggü. September" or "September: keine Ausgaben".</summary>
+    public string VergleichText => MonatsVergleich.HasVormonat
+        ? $"{MonatsVergleich.FormatChange(System.Globalization.CultureInfo.CurrentCulture)} {_loc.GetString(ResourceKeys.Lbl_VergleichVormonat, VormonatChipLabel)}"
+        : _loc.GetString(ResourceKeys.Lbl_VormonatKeineAusgaben, VormonatChipLabel);
+
+    public bool IsAusgabenNiedriger => MonatsVergleich.IsLower;
+
+    public double AktuellBarHeight => MiniBarMinHeight + (MiniBarMaxHeight - MiniBarMinHeight) * MonatsVergleich.AktuellRatio;
+
+    public double VormonatBarHeight => MiniBarMinHeight + (MiniBarMaxHeight - MiniBarMinHeight) * MonatsVergleich.VormonatRatio;
+
+    public string MonatsVergleichBeschreibung =>
+        _loc.GetString(ResourceKeys.A11y_AusgabenVergleich, AktuellerMonatName, AusgabenMonatText, VergleichText);
+
+    // --- Desktop-Tabelle (Mac): sortierbare Spalten, Zeilenauswahl ---
+
+    [ObservableProperty]
+    private ObservableCollection<TransactionTableRow> desktopRows = [];
+
+    /// <summary>Rows as shown: one block per day when sorted by date, otherwise one block.</summary>
+    [ObservableProperty]
+    private ObservableCollection<TransactionTableGroup> desktopGroups = [];
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(DatumSortIndicator))]
+    [NotifyPropertyChangedFor(nameof(TitelSortIndicator))]
+    [NotifyPropertyChangedFor(nameof(KategorieSortIndicator))]
+    [NotifyPropertyChangedFor(nameof(KontoSortIndicator))]
+    [NotifyPropertyChangedFor(nameof(BetragSortIndicator))]
+    private TransactionSortColumn sortColumn = TransactionSortColumn.Datum;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(DatumSortIndicator))]
+    [NotifyPropertyChangedFor(nameof(TitelSortIndicator))]
+    [NotifyPropertyChangedFor(nameof(KategorieSortIndicator))]
+    [NotifyPropertyChangedFor(nameof(KontoSortIndicator))]
+    [NotifyPropertyChangedFor(nameof(BetragSortIndicator))]
+    private bool sortAscending;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsInspectorEditing))]
+    [NotifyPropertyChangedFor(nameof(IsInspectorTransfer))]
+    [NotifyPropertyChangedFor(nameof(IsInspectorEmpty))]
+    [NotifyCanExecuteChangedFor(nameof(SaveInspectorCommand))]
+    [NotifyCanExecuteChangedFor(nameof(RevertInspectorCommand))]
+    [NotifyCanExecuteChangedFor(nameof(DeleteSelectedCommand))]
+    private TransactionTableRow? selectedRow;
+
+    /// <summary>A normal transaction is selected and shown in the inspector form.</summary>
+    public bool IsInspectorEditing => Inspector != null && SelectedRow is { Transaction.IsTransfer: false };
+
+    /// <summary>A transfer is selected: transfers cannot be edited as a single booking.</summary>
+    public bool IsInspectorTransfer => SelectedRow is { Transaction.IsTransfer: true };
+
+    public bool IsInspectorEmpty => SelectedRow == null;
+
+    public string InspectorLeerText => _loc.GetString(ResourceKeys.Lbl_InspectorLeer);
+
+    public string InspectorTransferText => _loc.GetString(ResourceKeys.Err_UmbuchungNichtBearbeitbar);
+
+    public string DatumSortIndicator => TransactionTable.Indicator(TransactionSortColumn.Datum, SortColumn, SortAscending);
+    public string TitelSortIndicator => TransactionTable.Indicator(TransactionSortColumn.Titel, SortColumn, SortAscending);
+    public string KategorieSortIndicator => TransactionTable.Indicator(TransactionSortColumn.Kategorie, SortColumn, SortAscending);
+    public string KontoSortIndicator => TransactionTable.Indicator(TransactionSortColumn.Konto, SortColumn, SortAscending);
+    public string BetragSortIndicator => TransactionTable.Indicator(TransactionSortColumn.Betrag, SortColumn, SortAscending);
+
+    /// <summary>Header click: same column flips the direction, a new column starts with its default direction.</summary>
+    [RelayCommand]
+    private void SortBy(string? column)
+    {
+        if (!Enum.TryParse<TransactionSortColumn>(column, ignoreCase: true, out var parsed))
+            return;
+
+        if (parsed == SortColumn)
+        {
+            SortAscending = !SortAscending;
+        }
+        else
+        {
+            SortColumn = parsed;
+            SortAscending = TransactionTable.DefaultAscending(parsed);
+        }
+
+        SetDesktopRows(TransactionTable.Sort(DesktopRows, SortColumn, SortAscending, System.Globalization.CultureInfo.CurrentCulture));
+    }
+
+    private void SetDesktopRows(List<TransactionTableRow> sorted)
+    {
+        DesktopRows = new ObservableCollection<TransactionTableRow>(sorted);
+        DesktopGroups = new ObservableCollection<TransactionTableGroup>(TransactionTableGrouping.Group(
+            sorted,
+            SortColumn,
+            System.Globalization.CultureInfo.CurrentCulture,
+            Finanzuebersicht.Core.Services.CurrencyCulture.Instance,
+            DateTime.Today));
+    }
+
+    [RelayCommand]
+    private async Task SelectRow(TransactionTableRow? row)
+    {
+        if (ReferenceEquals(row, SelectedRow))
+            return;
+
+        var targetId = row?.Transaction.Id;
+        switch (await ConfirmLeaveInspectorAsync())
+        {
+            case LeaveInspector.Stay:
+                return;
+            case LeaveInspector.Saved:
+                // The save reloaded the month: pick the clicked row from the new rows.
+                row = targetId == null ? null : DesktopRows.FirstOrDefault(r => r.Transaction.Id == targetId);
+                break;
+        }
+
+        if (SelectedRow != null)
+            SelectedRow.IsSelected = false;
+        if (row != null)
+            row.IsSelected = true;
+        SelectedRow = row;
+        await LoadInspectorAsync();
+    }
+
+    private enum LeaveInspector { Continue, Saved, Stay }
+
+    /// <summary>
+    /// Before another row replaces the inspector content: unsaved edits are saved or discarded
+    /// on request. A failed save keeps the current row so nothing is lost.
+    /// </summary>
+    private async Task<LeaveInspector> ConfirmLeaveInspectorAsync()
+    {
+        if (Inspector == null || !IsInspectorEditing || !Inspector.HasUnsavedChanges)
+            return LeaveInspector.Continue;
+
+        var save = await _dialogService.ShowConfirmationAsync(
+            _loc.GetString(ResourceKeys.Dlg_UngespeicherteAenderungen),
+            _loc.GetString(ResourceKeys.Dlg_UngespeicherteAenderungenFrage, SelectedRow!.Titel),
+            _loc.GetString(ResourceKeys.Btn_Speichern),
+            _loc.GetString(ResourceKeys.Btn_Verwerfen));
+        if (!save)
+            return LeaveInspector.Continue;
+
+        if (!await Inspector.TrySaveAsync())
+            return LeaveInspector.Stay;
+
+        await ReloadCurrentAsync();
+        return LeaveInspector.Saved;
+    }
+
+    /// <summary>Fills the inspector form from the selected row. Unsaved edits of the previous row are dropped.</summary>
+    private async Task LoadInspectorAsync()
+    {
+        if (Inspector == null || SelectedRow is not { Transaction.IsTransfer: false } row)
+            return;
+
+        try
+        {
+            await Inspector.LoadForEditAsync(row.Transaction);
+        }
+        catch (Exception ex)
+        {
+            LogError(nameof(LoadInspectorAsync), ex);
+        }
+    }
+
+    private bool CanEditSelected() => IsInspectorEditing;
+
+    private bool CanDeleteSelected() => SelectedRow != null;
+
+    /// <summary>Saves the inspector form (⌘S or button) and reloads the month; the row stays selected.</summary>
+    [RelayCommand(CanExecute = nameof(CanEditSelected))]
+    private async Task SaveInspector()
+    {
+        if (Inspector == null || !IsInspectorEditing)
+            return;
+
+        if (await Inspector.TrySaveAsync())
+            await ReloadCurrentAsync();
+    }
+
+    /// <summary>Reloads what is on screen: search results in search/Gesamt mode, otherwise the month.</summary>
+    private Task ReloadCurrentAsync() => IsSearchActive ? ExecuteSearchAsync() : LoadTransaktionen();
+
+    /// <summary>Discards unsaved inspector edits and shows the stored values again.</summary>
+    [RelayCommand(CanExecute = nameof(CanEditSelected))]
+    private async Task RevertInspector() => await LoadInspectorAsync();
+
+    [RelayCommand(CanExecute = nameof(CanDeleteSelected))]
+    private async Task DeleteSelected()
+    {
+        if (SelectedRow != null)
+            await DeleteTransaktion(SelectedRow.Transaction);
+    }
+
+    /// <summary>Rebuilds the table rows from the month groups, keeping sort order and the selected transaction.</summary>
+    private void RebuildDesktopRows()
+    {
+        var selectedId = SelectedRow?.Transaction.Id;
+        // Search / Gesamt mode shows its results in the same table (and inspector).
+        var source = IsSearchActive ? SearchErgebnisGruppen : TransaktionsGruppen;
+        var rows = TransactionTable.BuildRows(
+            source.SelectMany(g => g),
+            CategoryNameMap,
+            AccountMap,
+            System.Globalization.CultureInfo.CurrentCulture,
+            Finanzuebersicht.Core.Services.CurrencyCulture.Instance);
+        SetDesktopRows(TransactionTable.Sort(rows, SortColumn, SortAscending, System.Globalization.CultureInfo.CurrentCulture));
+
+        // Keep the selection on the new row object without refilling the inspector,
+        // so a reload (currency change, data change elsewhere) does not reset the form.
+        var kept = selectedId == null ? null : DesktopRows.FirstOrDefault(r => r.Transaction.Id == selectedId);
+        if (kept != null)
+            kept.IsSelected = true;
+        SelectedRow = kept;
+    }
 
     // --- Suche & Filter ---
 
@@ -308,6 +593,9 @@ public partial class TransactionsViewModel(
     {
         OnPropertyChanged(nameof(VormonatChipLabel));
         OnPropertyChanged(nameof(NaechsterChipLabel));
+        OnPropertyChanged(nameof(AktuellerMonatName));
+        OnPropertyChanged(nameof(VergleichText));
+        OnPropertyChanged(nameof(MonatsVergleichBeschreibung));
     }
 
     protected override async Task OnMonthChangedAsync()
@@ -358,6 +646,7 @@ public partial class TransactionsViewModel(
                 case TransactionSearchExecuteStatus.Error:
                     SearchErgebnisGruppen = [];
                     TotalSearchCount = 0;
+                    RebuildDesktopRows();
                     await _searchCoordinator.ShowSearchFailedAlertAsync();
                     break;
                 case TransactionSearchExecuteStatus.Success:
@@ -368,6 +657,7 @@ public partial class TransactionsViewModel(
                     CategoryNameMap = result.CategoryNameMap;
                     ColorMap = result.ColorMap;
                     AccountMap = result.AccountMap;
+                    RebuildDesktopRows();
                     break;
             }
         }
@@ -446,6 +736,7 @@ public partial class TransactionsViewModel(
     private async Task LoadTransaktionen()
     {
         CurrencyRefreshRegistry.Register(this);
+        HookAccountFilter();
         if (IsLoading)
         {
             // Overlapping OnAppearing + DataChanged (widget inbox) must not drop the second load.
@@ -459,12 +750,17 @@ public partial class TransactionsViewModel(
             do
             {
                 _reloadQueued = false;
-                var data = await _loadTransactionsMonthUseCase.ExecuteAsync(AktuellerMonat, SelectedAccountId);
+                var data = SelectedAccountId != null
+                    ? await _loadTransactionsMonthUseCase.ExecuteAsync(AktuellerMonat, SelectedAccountId)
+                    : await _loadTransactionsMonthUseCase.ExecuteForAccountsAsync(AktuellerMonat, _accountFilter?.AccountIds.ToList());
                 TransaktionsGruppen = new ObservableCollection<TransactionGroup>(data.Gruppen);
                 IconMap = data.IconMap;
                 CategoryNameMap = data.CategoryNameMap;
                 ColorMap = data.ColorMap;
                 AccountMap = data.AccountMap;
+                OnPropertyChanged(nameof(AccountFilterText));
+                MonatsVergleich = new MonthExpenseComparison(data.AusgabenMonat, data.AusgabenVormonat);
+                RebuildDesktopRows();
 
                 if (AvailableKategorien.Count == 0)
                     await LoadKategorienAsync();
@@ -541,7 +837,7 @@ public partial class TransactionsViewModel(
 
                 // TransactionGroup is a plain List — mutating it does not refresh CollectionView.
                 // Reload the month list so the row disappears immediately.
-                await LoadTransaktionen();
+                await ReloadCurrentAsync();
                 _appEvents.NotifyDataChanged();
                 await _feedbackService.ShowSnackbarAsync(
                     _loc.GetString(ResourceKeys.Msg_Geloescht),
@@ -549,13 +845,13 @@ public partial class TransactionsViewModel(
                     async () =>
                     {
                         await _restoreTransactionUseCase.ExecuteAsync(snapshot);
-                        await LoadTransaktionen();
+                        await ReloadCurrentAsync();
                         _appEvents.NotifyDataChanged();
                     });
                 return;
             }
 
-            await LoadTransaktionen();
+            await ReloadCurrentAsync();
             _appEvents.NotifyDataChanged();
             await _feedbackService.ShowSnackbarAsync(_loc.GetString(ResourceKeys.Msg_Geloescht));
         }
@@ -694,6 +990,9 @@ public partial class TransactionsViewModel(
     {
         CurrencyDisplayRefresh.RebindTransactionGroups(TransaktionsGruppen);
         CurrencyDisplayRefresh.RebindTransactionGroups(SearchErgebnisGruppen);
+        OnPropertyChanged(nameof(AusgabenMonatText));
+        OnPropertyChanged(nameof(MonatsVergleichBeschreibung));
+        RebuildDesktopRows();
         if (TransactionTemplates.Count > 0)
             TransactionTemplates = CurrencyDisplayRefresh.Clone(TransactionTemplates);
     }

@@ -35,20 +35,27 @@ public static class ApplicationServiceCollectionExtensions
         services.AddTransient<ReconcileAccountBalanceUseCase>();
 
         services.AddTransient<LoadDashboardMonthUseCase>();
+        services.AddTransient<LoadMonthTrendUseCase>();
         services.AddTransient<LoadDashboardYearUseCase>();
         services.AddTransient<LoadForecastUseCase>();
+        services.AddTransient<LoadMonthReviewUseCase>();
+        services.AddTransient<LoadMonthHighlightsUseCase>();
         services.AddTransient<LoadCashflowOutlookUseCase>();
         services.AddTransient<GetDefaultBudgetTotalUseCase>();
+        services.AddTransient<LoadFreeToSpendUseCase>();
+        services.AddTransient<Finanzuebersicht.Application.UseCases.Widgets.BuildWidgetSnapshotUseCase>();
 
         services.AddTransient<DeleteRecurringTransactionUseCase>();
         services.AddTransient<LoadRecurringTransactionDetailDataUseCase>();
         services.AddTransient<LoadRecurringTransactionsUseCase>();
+        services.AddTransient<LoadFixedCostsUseCase>();
         services.AddTransient<ToggleRecurringTransactionActiveUseCase>();
         services.AddTransient<AddRecurringExceptionUseCase>();
         services.AddTransient<RemoveRecurringExceptionUseCase>();
         services.AddTransient<ShiftRecurringInstanceUseCase>();
         services.AddTransient<GetDueRecurringWithHintsUseCase>();
         services.AddTransient<BookDueRecurringInstanceUseCase>();
+        services.AddTransient<DetectPriceChangesUseCase>();
         services.AddTransient<SkipDueRecurringInstanceUseCase>();
 
         services.AddTransient<LoadTransactionDetailDataUseCase>();
@@ -83,6 +90,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddTransient<RestoreBackupUseCase>();
         services.AddTransient<DeleteBackupUseCase>();
         services.AddTransient<ExportCsvUseCase>();
+        services.AddTransient<Finanzuebersicht.Application.UseCases.Export.ExportTransactionsCsvUseCase>();
 
         services.AddTransient<LoadSparZieleUseCase>();
         services.AddTransient<SaveSparZielUseCase>();

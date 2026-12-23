@@ -66,6 +66,11 @@ namespace Finanzuebersicht.Core.Services
         public const string OnboardingCompleted = "OnboardingCompleted";
 
         /// <summary>
+        /// Whether the Pro overview was already shown once after finishing onboarding (true/false).
+        /// </summary>
+        public const string ProOverviewShownAfterOnboarding = "ProOverviewShownAfterOnboarding";
+
+        /// <summary>
         /// Whether the dashboard budget section is expanded (true/false).
         /// </summary>
         public const string DashboardBudgetExpanded = "DashboardBudgetExpanded";
@@ -124,6 +129,24 @@ namespace Finanzuebersicht.Core.Services
         /// ISO currency code for amount display formatting (EUR, CHF, USD, GBP).
         /// </summary>
         public const string DisplayCurrency = "DisplayCurrency";
+
+        // Monatsrückblick und Mitteilungen
+        /// <summary>Whether the local "monthly review" notification on the 1st is on (true/false). Default off.</summary>
+        public const string MonthReviewNotificationEnabled = "MonthReviewNotificationEnabled";
+        /// <summary>1.29: "Betrag eintragen" / "Bald fällig" notifications for standing orders. Device-local, off by default.</summary>
+        public const string RecurringDueNotificationEnabled = "RecurringDueNotificationEnabled";
+        /// <summary>1.29 (Pro): cancellation reminders for contracts. Kept when Pro lapses. Device-local, off by default.</summary>
+        public const string ContractNotificationEnabled = "ContractNotificationEnabled";
+
+        /// <summary>Month (yyyy-MM) whose dashboard review hint the user dismissed.</summary>
+        public const string MonthReviewHintDismissedMonth = "MonthReviewHintDismissedMonth";
+
+        // App-Store-Bewertung
+        /// <summary>Date (yyyy-MM-dd) from which the waiting period for the rating request counts.</summary>
+        public const string AppReviewFirstUse = "AppReview.FirstUse";
+
+        /// <summary>Date (yyyy-MM-dd) of the last rating request or user-initiated rating.</summary>
+        public const string AppReviewLastRequest = "AppReview.LastRequest";
 
         // Licensing stubs (Store builds until StoreKit is wired)
         /// <summary>Stub: Pro unlocked (true/false). Ignored for Direct builds.</summary>

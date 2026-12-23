@@ -1,3 +1,5 @@
+using Finanzuebersicht.Application.Results;
+using Finanzuebersicht.Core.Licensing;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -21,7 +23,8 @@ public partial class AccountDetailViewModel(
     IDialogService dialogService,
     IFeedbackService feedbackService,
     IAppEvents appEvents,
-    ILogger<AccountDetailViewModel>? logger = null) : ObservableObject, IApplyQueryAttributes, ILocalizableViewModel
+    ILogger<AccountDetailViewModel>? logger = null,
+    IProOverviewService? proOverview = null) : ObservableObject, IApplyQueryAttributes, ILocalizableViewModel
 {
     private readonly SaveAccountDetailUseCase _saveAccountDetailUseCase = saveAccountDetailUseCase;
     private readonly GetAccountByIdUseCase _getAccountByIdUseCase = getAccountByIdUseCase;
@@ -213,6 +216,20 @@ public partial class AccountDetailViewModel(
 
             if (!result.IsSuccess)
             {
+                if (result.Error!.Code == UseCaseErrorCode.LicenseLimitReached)
+                {
+                    await ProGate.ShowAsync(
+                        proOverview,
+                        _dialogService,
+                        _loc,
+                        ProOverviewRequest.ForLimit(
+                            LimitedResource.Accounts,
+                            Convert.ToInt32(result.Error.FormatArgs.ElementAtOrDefault(0) ?? 0),
+                            Convert.ToInt32(result.Error.FormatArgs.ElementAtOrDefault(1) ?? 0),
+                            _loc));
+                    return false;
+                }
+
                 await UseCaseErrorPresenter.ShowAsync(_dialogService, _loc, result.Error!);
                 return false;
             }

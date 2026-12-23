@@ -1,3 +1,4 @@
+using Finanzuebersicht.Core.Licensing;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -8,6 +9,7 @@ using Finanzuebersicht.Application.UseCases.RecurringTransactions;
 using Finanzuebersicht.Presentation.Services;
 using Finanzuebersicht.Core.Services;
 using Finanzuebersicht.Models;
+using Finanzuebersicht.Presentation.Services.Notifications;
 using Finanzuebersicht.Navigation;
 using Finanzuebersicht.Presentation.Services;
 using Finanzuebersicht.Resources.Strings;
@@ -26,7 +28,10 @@ public partial class RecurringTransactionDetailViewModel(
     IFeedbackService feedbackService,
     IAppEvents appEvents,
     ILogger<RecurringTransactionDetailViewModel>? logger = null,
-    Finanzuebersicht.Core.Services.IClock? clock = null) : ObservableObject, IAutoLoadViewModel, IApplyQueryAttributes, ILocalizableViewModel
+    Finanzuebersicht.Core.Services.IClock? clock = null,
+    IProOverviewService? proOverview = null,
+    ILicenseService? licenseService = null,
+    RecurringNotificationScheduler? recurringNotifications = null) : ObservableObject, IAutoLoadViewModel, IApplyQueryAttributes, ILocalizableViewModel
 {
     private readonly SaveRecurringTransactionDetailUseCase _saveRecurringTransactionDetailUseCase = saveRecurringTransactionDetailUseCase;
     private readonly LoadRecurringTransactionDetailDataUseCase _loadRecurringTransactionDetailDataUseCase = loadRecurringTransactionDetailDataUseCase;
@@ -41,6 +46,34 @@ public partial class RecurringTransactionDetailViewModel(
     private readonly IAppEvents _appEvents = appEvents;
     private readonly ILogger<RecurringTransactionDetailViewModel>? _logger = logger;
     private readonly Finanzuebersicht.Core.Services.IClock _clock = clock ?? Finanzuebersicht.Core.Services.SystemClock.Instance;
+    private readonly ILicenseService _license = licenseService ?? UnrestrictedLicenseService.Instance;
+
+    /// <summary>„Vertrag (optional)“-Abschnitt (Pro, seit 1.29).</summary>
+    public ContractEditorViewModel Contract { get; } = new(
+        localizationService,
+        clock ?? Finanzuebersicht.Core.Services.SystemClock.Instance)
+    {
+        RemindersAvailable = recurringNotifications?.IsAvailable ?? true
+    };
+
+    private bool CanEditContracts => _license.HasFeature(AppFeature.Contracts);
+
+    /// <summary>Working copy of the price history; only sent on save after the user deleted an entry (Pro).</summary>
+    private List<PriceChange> _priceHistory = [];
+    private bool _priceHistoryEdited;
+
+    /// <summary>„Preisverlauf“, newest first (Pro, 1.29).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasPriceHistory))]
+    [NotifyPropertyChangedFor(nameof(IsPriceHistoryEmpty))]
+    private ObservableCollection<PriceHistoryRow> priceHistoryRows = [];
+
+    public bool HasPriceHistory => PriceHistoryRows.Count > 0;
+
+    public bool IsPriceHistoryEmpty => PriceHistoryRows.Count == 0;
+
+    /// <summary>Section shown when editing with Pro; Free keeps the history but never sees or changes it here.</summary>
+    public bool ShowPriceHistory => IsEditing && _license.HasPro;
 
     public System.Windows.Input.ICommand AutoLoadCommand => LoadKategorienCommand;
 
@@ -114,6 +147,8 @@ public partial class RecurringTransactionDetailViewModel(
     [ObservableProperty]
     private bool isVariableAmount;
 
+    partial void OnStartdatumChanged(DateTime value) => Contract.Startdatum = value.Date;
+
     partial void OnIntervalChanged(RecurrenceInterval value)
     {
         SelectedIntervalOption = VerfuegbareIntervalle.FirstOrDefault(option => option.Value == value);
@@ -153,7 +188,12 @@ public partial class RecurringTransactionDetailViewModel(
                 ReminderDaysBefore = value.ReminderDaysBefore;
                 ReminderDaysBeforeText = value.ReminderDaysBefore.ToString();
                 Exceptions = new ObservableCollection<RecurringException>(value.Exceptions ?? new List<RecurringException>());
+                Contract.Load(value.Contract, value.Startdatum, CanEditContracts);
+                _priceHistory = (value.PriceHistory ?? []).Select(p => new PriceChange { ValidFrom = p.ValidFrom, Amount = p.Amount }).ToList();
+                _priceHistoryEdited = false;
+                RebuildPriceHistoryRows();
                 OnPropertyChanged(nameof(IsEditing));
+                OnPropertyChanged(nameof(ShowPriceHistory));
             }
         }
     }
@@ -170,17 +210,79 @@ public partial class RecurringTransactionDetailViewModel(
         var currentCategoryId = SelectedKategorie?.Id ?? _existing?.KategorieId;
         var currentAccountId = SelectedAccount?.Id ?? _existing?.AccountId;
         var data = await _loadRecurringTransactionDetailDataUseCase.ExecuteAsync(currentCategoryId, currentAccountId);
+        // Read again: the user may have picked something while this reload was running.
         Kategorien = new ObservableCollection<Category>(data.Kategorien);
         Accounts = new ObservableCollection<Account>(data.Accounts);
-        SelectedKategorie = data.SelectedKategorie;
-        SelectedAccount = data.SelectedAccount;
+        SelectedKategorie = Kategorien.FirstOrDefault(k => k.Id == SelectedKategorie?.Id) ?? data.SelectedKategorie;
+        SelectedAccount = Accounts.FirstOrDefault(a => a.Id == SelectedAccount?.Id) ?? data.SelectedAccount;
         SelectedIntervalOption ??= VerfuegbareIntervalle.FirstOrDefault(option => option.Value == Interval);
+        await RefreshContractRemindersAsync();
     }
 
     [RelayCommand]
     private void SetTyp(string typName)
     {
         Typ = typName == "Einnahme" ? TransactionType.Einnahme : TransactionType.Ausgabe;
+    }
+
+    [RelayCommand]
+    private async Task ShowContractsPro()
+    {
+        await ProGate.ShowAsync(proOverview, _dialogService, _loc, ProOverviewRequest.ForFeature(AppFeature.Contracts, _loc));
+        // Bought Pro from here? Unlock the section without reopening the form.
+        Contract.IsEditable = CanEditContracts;
+        await RefreshContractRemindersAsync();
+        OnPropertyChanged(nameof(ShowPriceHistory));
+    }
+
+    /// <summary>Tap on the „Erinnerungen sind aus“ hint: turns them on here, so a new standing order keeps its input.</summary>
+    [RelayCommand]
+    private async Task EnableContractReminders()
+    {
+        if (recurringNotifications is null) return;
+
+        if (!await recurringNotifications.SetContractsEnabledAsync(true)
+            && await _dialogService.ShowConfirmationAsync(
+                _loc.GetString(ResourceKeys.Stn_Notifications),
+                _loc.GetString(ResourceKeys.Notif_PermissionDenied),
+                _loc.GetString(ResourceKeys.Notif_Btn_OpenSystemSettings),
+                _loc.GetString(ResourceKeys.Btn_Abbrechen)))
+            await recurringNotifications.OpenSystemSettingsAsync();
+
+        await RefreshContractRemindersAsync();
+    }
+
+    private async Task RefreshContractRemindersAsync()
+    {
+        if (recurringNotifications is not null)
+            Contract.RemindersActive = await recurringNotifications.AreContractRemindersActiveAsync();
+    }
+
+    [RelayCommand]
+    private void RemovePriceEntry(PriceHistoryRow? row)
+    {
+        if (row is null || !ShowPriceHistory) return;
+        if (_priceHistory.Remove(row.Entry))
+        {
+            _priceHistoryEdited = true;
+            RebuildPriceHistoryRows();
+        }
+    }
+
+    private void RebuildPriceHistoryRows()
+    {
+        var dateCulture = System.Globalization.CultureInfo.CurrentCulture;
+        var ordered = _priceHistory.OrderByDescending(p => p.ValidFrom).ToList();
+        var rows = new List<PriceHistoryRow>(ordered.Count);
+        for (var i = 0; i < ordered.Count; i++)
+        {
+            var entry = ordered[i];
+            var dateText = i == 0
+                ? _loc.GetString(ResourceKeys.Lbl_PreisverlaufSeit, entry.ValidFrom.ToString("d", dateCulture))
+                : _loc.GetString(ResourceKeys.Lbl_PreisverlaufBis, ordered[i - 1].ValidFrom.AddDays(-1).ToString("d", dateCulture));
+            rows.Add(new PriceHistoryRow(entry, dateText, Math.Abs(entry.Amount).ToString("C", CurrencyCulture.Instance)));
+        }
+        PriceHistoryRows = new ObservableCollection<PriceHistoryRow>(rows);
     }
 
     [RelayCommand]
@@ -207,10 +309,15 @@ public partial class RecurringTransactionDetailViewModel(
         ReminderDaysBefore = 0;
         ReminderDaysBeforeText = "0";
         Exceptions = [];
+        Contract.ResetForCreate(_clock.Today, CanEditContracts);
+        _priceHistory = [];
+        _priceHistoryEdited = false;
+        RebuildPriceHistoryRows();
         SelectedKategorie = null;
         SelectedAccount = null;
         SelectedIntervalOption = VerfuegbareIntervalle.FirstOrDefault(option => option.Value == Interval);
         OnPropertyChanged(nameof(IsEditing));
+        OnPropertyChanged(nameof(ShowPriceHistory));
         await LoadKategorienCommand.ExecuteAsync(null);
     }
 
@@ -235,6 +342,15 @@ public partial class RecurringTransactionDetailViewModel(
             await _dialogService.ShowAlertAsync(
                 _loc.GetString(ResourceKeys.Err_Titel),
                 message,
+                _loc.GetString(ResourceKeys.Btn_OK));
+            return false;
+        }
+
+        if (!Contract.TryBuild(out var contractTerms, out var contractError))
+        {
+            await _dialogService.ShowAlertAsync(
+                _loc.GetString(ResourceKeys.Err_Titel),
+                _loc.GetString(contractError!),
                 _loc.GetString(ResourceKeys.Btn_OK));
             return false;
         }
@@ -270,7 +386,10 @@ public partial class RecurringTransactionDetailViewModel(
                 IntervalFactor,
                 ReminderDaysBefore,
                 Exceptions.ToList(),
-                IsVariableAmount);
+                IsVariableAmount,
+                contract: contractTerms,
+                contractProvided: Contract.IsEditable,
+                priceHistory: ShowPriceHistory && _priceHistoryEdited ? _priceHistory.ToList() : null);
             if (!result.IsSuccess)
             {
                 await UseCaseErrorPresenter.ShowAsync(_dialogService, _loc, result.Error!);
@@ -280,6 +399,11 @@ public partial class RecurringTransactionDetailViewModel(
             _appEvents.NotifyDataChanged();
             await _feedbackService.ShowSnackbarAsync(_loc.GetString(ResourceKeys.Msg_Gespeichert));
             return true;
+        }
+        catch (FeatureGateException ex)
+        {
+            await ProGate.ShowAsync(proOverview, _dialogService, _loc, ProOverviewRequest.FromGate(ex, _loc));
+            return false;
         }
         catch (Exception ex)
         {
@@ -311,6 +435,7 @@ public partial class RecurringTransactionDetailViewModel(
         var ex = new RecurringException { Id = Guid.NewGuid().ToString(), InstanceDate = next.Date, Type = RecurringExceptionType.Skip };
         await _addRecurringExceptionUseCase.ExecuteAsync(_existing.Id, ex);
         Exceptions.Add(ex);
+        _appEvents.NotifyDataChanged();
     }
 
     [RelayCommand]
@@ -343,6 +468,7 @@ public partial class RecurringTransactionDetailViewModel(
         if (_existing == null || ex == null) return;
         await _removeRecurringExceptionUseCase.ExecuteAsync(_existing.Id, ex.Id);
         Exceptions.Remove(ex);
+        _appEvents.NotifyDataChanged();
     }
 
     private async Task SetKategorieAsync(string kategorieId)
@@ -396,3 +522,6 @@ public partial class RecurringTransactionDetailViewModel(
 }
 
 public sealed record RecurrenceIntervalOption(RecurrenceInterval Value, string DisplayName);
+
+/// <summary>One row of the „Preisverlauf“ section: „seit …“ for the newest entry, „bis …“ for older ones.</summary>
+public sealed record PriceHistoryRow(PriceChange Entry, string DateText, string AmountText);

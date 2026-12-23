@@ -8,15 +8,21 @@ public static class ScreenshotDemoCsv
 {
     public static byte[] Create(IClock clock, CultureInfo culture)
     {
-        var english = culture.TwoLetterISOLanguageName == "en";
+        string Text(string german, string english, string spanish, string french) => culture.TwoLetterISOLanguageName switch
+        {
+            "en" => english,
+            "es" => spanish,
+            "fr" => french,
+            _ => german
+        };
         var date = clock.Today.ToString("dd.MM.yy", CultureInfo.InvariantCulture);
         var rows = new[]
         {
-            ("REWE", english ? "Weekly groceries" : "Wocheneinkauf", "-84,60"),
-            ("Netflix", english ? "Monthly subscription" : "Monatsabo", "-12,99"),
-            (english ? "Pharmacy" : "Apotheke", english ? "Health" : "Gesundheit", "-18,50"),
-            ("Shell", english ? "Fuel" : "Tanken", "-52,40"),
-            (english ? "Salary" : "Gehalt", english ? "Salary payment" : "Gehaltszahlung", "4200,00")
+            (Text("REWE", "REWE", "Supermercado", "Supermarché"), Text("Wocheneinkauf", "Weekly groceries", "Compra semanal", "Courses de la semaine"), "-84,60"),
+            ("Netflix", Text("Monatsabo", "Monthly subscription", "Suscripción mensual", "Abonnement mensuel"), "-12,99"),
+            (Text("Apotheke", "Pharmacy", "Farmacia", "Pharmacie"), Text("Gesundheit", "Health", "Salud", "Santé"), "-18,50"),
+            (Text("Shell", "Shell", "Gasolinera", "Station-service"), Text("Tanken", "Fuel", "Combustible", "Carburant"), "-52,40"),
+            (Text("Gehalt", "Salary", "Nómina", "Salaire"), Text("Gehaltszahlung", "Salary payment", "Pago de nómina", "Versement du salaire"), "2850,00")
         };
         var csv = new StringBuilder();
         csv.AppendLine(string.Join(';', DkbCsvImportProfile.Instance.Headers));

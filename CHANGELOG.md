@@ -1,5 +1,109 @@
 # Änderungsverlauf
 
+## [Unreleased]
+
+## [1.31] - 2026-12-24
+
+Diese Version bringt nur für Windows Neues. Der Windows-Build ist kaum auf echten Geräten getestet, Rückmeldungen sind sehr willkommen.
+
+### Hinzugefügt
+
+- Windows: Hinweis zum Teststand und „Rückmeldung senden“ in den Einstellungen
+
+### Geändert
+
+- Windows: gleiches Layout wie auf dem Mac mit Seitenleiste, Buchungstabelle, Inspector und Symbolleiste (#392)
+- Windows: Käufe, iCloud-Sync, Mitteilungen, App-Sperre und Erinnerungen an Kündigungsfristen werden nicht mehr angezeigt, weil es sie dort nicht gibt
+
+### Behoben
+
+- Windows: Die Transaktionsliste blieb seit 1.30 leer
+- Windows: „Planung“ schneidet die Spalte „Nächste 30 Tage“ nicht mehr ab
+
+## [1.30] - 2026-12-22
+
+### Hinzugefügt
+
+- Suche in Listen: Kategorien, Konten, Daueraufträge und Sparziele; ⌘F auf dem Mac springt in das Suchfeld der Seite (#479)
+- Vorlagen stehen direkt im Dialog „Neue Transaktion“ (#477)
+- Export für die Steuer: Transaktionen als CSV nach Zeitraum, Konto und Kategorie, mit Summen pro Kategorie (Pro, #480, #482, #483)
+
+### Geändert
+
+- Sparziele zeigen den Fortschritt als Ring (#478)
+- Technische Basis: .NET 11 und MAUI 11 (#445)
+
+## [1.29] - 2026-12-19
+
+### Hinzugefügt
+
+- Daueraufträge: Vertrag mit Laufzeit, Kündigungsfrist, Verlängerung und letztem Kündigungstag (Pro, #461, #462)
+- Daueraufträge: Preisverlauf; Planung → Fixkosten zeigt Hinweise zu Preiserhöhungen, Kündigungsfristen und anstehenden Jahreszahlungen (Pro, #463)
+- Widgets für iPhone und iPad: Frei verfügbar, Sparziel, Budget-Tempo und Sperrbildschirm; Zahlen lassen sich auf dem Sperrbildschirm ausblenden (Pro, #464, #465)
+- Mitteilungen: fällige Daueraufträge und variable Beträge (kostenlos), Kündigungsfristen (Pro); ab Werk aus, einschaltbar in den Einstellungen und in der Einrichtung (#466)
+- Monatsrückblick: „Aufgefallen“ mit größter Ausgabe, gestiegenen Preisen und Kategorien über dem Üblichen (Pro, #467)
+- Gelegentliche Bitte um eine Bewertung im App Store (#458)
+
+### Geändert
+
+- iCloud-Sync: neue Datenversion; Geräte mit 1.28 oder älter pausieren den Sync, bis sie aktualisiert sind (#461)
+
+### Behoben
+
+- „Frei verfügbar“: offene Termine wöchentlicher Daueraufträge werden nicht mehr von gebuchten verdeckt (#474)
+- iCloud-Sync: Löschungen während einer Pause werden nach dem Update nachgereicht (#474)
+- Buchung bearbeiten: ein geändertes Konto wird gespeichert; Auswahlfelder springen auf dem iPhone nicht mehr zurück; beim schnellen Wechsel vermischen sich keine Buchungen (#474)
+- Französisch: zwei Hinweistexte verwenden jetzt „vous“
+- Englisch: App-Name in Titelleiste und „About“ mit Umlaut
+- Spanisch: Knopf zum Teilen im Monatsrückblick ist auf dem iPhone nicht mehr abgeschnitten
+- Französisch: Texte in der Widget-Galerie siezen wie der Rest der App
+
+## [1.28] - 2026-12-10
+
+### Hinzugefügt
+
+- Dashboard: „Frei verfügbar“ mit Tempo-Strich, berechnet aus Budgets und Daueraufträgen (#451)
+- Dashboard: Kategorie-Donut auch auf dem iPhone, Einnahmen und Ausgaben der letzten 6 Monate, Kennzahlen Gespart, Ø Ausgaben und bester Monat (#452)
+- Monatsrückblick mit Sparquote, Budgets, Sparzielen und Kategorien im Vergleich zum Vormonat, als Bild teilbar; Mitteilung am 1. des Monats auf Wunsch (#449)
+- Planung: Umschalter Daueraufträge, Fixkosten und Cashflow; Fixkosten pro Monat und Jahr mit Aufteilung nach Kategorie (#450)
+- Pro-Übersicht mit allen Pro-Funktionen und Preis aus dem App Store, ersetzt die Meldungen „erfordert Pro“ (#447)
+
+### Geändert
+
+- Einstellungen als Übersicht mit Unterseiten (#446)
+- Cashflow zeigt im Free-Tarif eine Pro-Karte (#447)
+
+### Behoben
+
+- iOS-Debug-Builds auf dem Gerät stürzen beim Start der iCloud-Synchronisierung nicht mehr ab (#448)
+
+## [1.27] - 2026-12-03
+
+### Hinzugefügt
+
+- Mac: feste Seitenleiste statt Tab-Leiste (#354): Dashboard, Transaktionen, Daueraufträge, Sparziele; darunter Konten mit Saldo und Gesamtsaldo; unten Verwaltung und Einstellungen. ⌘1–⌘5 und „Gehe zu“ bleiben
+- Transaktionen: Monatsvergleich über der Liste: Ausgaben des Monats, Veränderung zum Vormonat in Prozent und Mini-Balken; berücksichtigt den Kontofilter
+- Mac: Transaktionen mit Spalten Datum, Titel, Kategorie, Konto und Betrag im Look der Tageskarten; nach Datum sortiert mit Tageskopf und Tagessumme, nach anderen Spalten als durchgehende Liste. Klick auf einen Spaltenkopf sortiert (erneuter Klick dreht die Richtung), Einfachklick wählt eine Zeile aus, Doppelklick öffnet sie
+- Mac: Inspector rechts neben den Transaktionen: die ausgewählte Buchung direkt bearbeiten, mit ⌘S oder „Speichern“ sichern, „Zurücksetzen“ verwirft Änderungen, „Löschen“ entfernt sie. Umbuchungen zeigen einen Hinweis
+- Mac: Klick auf ein Konto in der Seitenleiste nimmt es in den Transaktionsfilter auf oder wieder heraus; mehrere Konten lassen sich kombinieren (Monatsvergleich inklusive). Klick auf „Gesamtsaldo“ oder das ✕ am Konto-Chip zeigt wieder alle Konten. Rechtsklick auf ein Konto öffnet es zum Bearbeiten
+- Mac: Seitenleiste lässt sich mit ⌃⌘S oder dem Pfeil oben einklappen, dann sind nur die Icons zu sehen; die Einstellung bleibt erhalten
+- Mac: Rückfrage beim Wechsel der Auswahl, wenn der Inspector ungespeicherte Änderungen hat (Speichern oder Verwerfen)
+- Mac: Suche, Filter und „Gesamt“ zeigen ihre Treffer in derselben Tabelle wie der Monat, mit Sortierung, Tagesblöcken und Inspector
+- Mac: Bereich „Planung“ statt „Daueraufträge“: links die Daueraufträge, rechts der Cashflow der nächsten 30 Tage
+- iPhone/iPad: Rückfrage beim Verlassen einer bearbeiteten Buchung mit ungespeicherten Änderungen (Speichern oder Verwerfen), auch beim Zurückwischen oder Tab-Wechsel
+- iPhone/iPad: Tab „Planung“ statt „Daueraufträge“, oben umschaltbar zwischen Daueraufträgen und Cashflow der nächsten 30 Tage (Auswahl bleibt erhalten)
+- Dashboard: Zeile „Kontenübersicht“ ab zwei Konten immer sichtbar (aufklappbar); Tipp auf ein Konto öffnet die Buchungen dieses Kontos, Chip mit ✕ hebt den Filter auf (wie die Mac-Seitenleiste)
+- iPad: Seitenleiste wie am Mac (im Hochformat nur Icons), Transaktionen als sortierbare Tabelle mit Inspector rechts, „Planung“ zweispaltig
+
+### Behoben
+
+- Dashboard: neu angelegte, umbenannte oder archivierte Konten erscheinen sofort im Kontofilter, nicht erst nach einem Neustart
+
+### Geändert
+
+- Transaktionen: Tageskopf mit Wochentag und Tagessumme (ohne Umbuchungen); zweite Zeile zeigt Kategorie, Konto (ab zwei Konten) und „Dauerauftrag“
+- Transaktionen: Ausgaben in normaler Textfarbe, Einnahmen grün, Umbuchungen grau; Rot bleibt Warnungen vorbehalten
+
 ## [1.25] - Unreleased
 
 ### Hinzugefügt

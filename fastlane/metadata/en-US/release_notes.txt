@@ -1,8 +1,9 @@
-What's new in version 1.25:
+What's new in version 1.30:
 
-• CSV import: See where category suggestions come from and categorize transactions with the same payee together. The preview stays open while you edit.
-• Variable recurring transactions: The last confirmed amount is suggested for your next entry. The 30-day cash-flow forecast clearly identifies estimated amounts.
-• Accounts: Enter negative opening and current balances. Reconcile your balance independently of saving account details.
-• iPhone: More compact transaction search leaves more room for your entries. Quick actions are consistently available at the bottom.
-• New F+€ app icon with light, dark, and tinted appearances on iOS. Request additional languages under Settings → Language.
-• Mac: This version requires macOS 14 Sonoma or later.
+• Search your lists: categories, accounts, recurring transactions, and savings goals now have their own search field.
+• Templates when adding: your templates now appear right where you add a new transaction. One tap fills in the amount, category, and account.
+• Savings goals as rings: see at a glance how far you have come.
+• Export for your taxes (Pro): export your transactions as a CSV file, filtered by period, account, and category, with totals per category. You can find the export in Settings.
+• Updated the app's technical foundation.
+
+If you use iCloud Sync: all your devices need version 1.29 or later. Sync is paused on devices with an older version until you update them.

@@ -75,6 +75,24 @@ public class AppearanceViewModelTests
         localizationService.Received(1).SetLanguage("en");
     }
 
+    [Theory]
+    [InlineData("de", 1)]
+    [InlineData("en", 2)]
+    [InlineData("es", 3)]
+    [InlineData("fr", 4)]
+    public void LanguageIndex_RoundTripsLanguageCode(string code, int index)
+    {
+        using var settingsScope = new SettingsScope(nameof(AppearanceViewModelTests));
+        var themeService = Substitute.For<IThemeService>();
+        var loaded = CreateSut(settingsScope.Settings, themeService, CreateLocalizationService(code));
+        Assert.Equal(index, loaded.SelectedLanguageIndex);
+
+        var localizationService = CreateLocalizationService();
+        var sut = CreateSut(settingsScope.Settings, themeService, localizationService);
+        sut.SetLanguageCommand.Execute(index.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        localizationService.Received(1).SetLanguage(code);
+    }
+
     [Fact]
     public void SetCurrency_UpdatesIndex()
     {
@@ -108,6 +126,24 @@ public class AppearanceViewModelTests
 
         await browser.Received(1).OpenAsync(
             new Uri(SupportContact.CreateLanguageRequestMailto("Finanzübersicht language request")));
+    }
+
+    [Fact]
+    public async Task SendWindowsFeedback_OpensMailto()
+    {
+        using var settingsScope = new SettingsScope(nameof(AppearanceViewModelTests));
+        var browser = Substitute.For<IExternalBrowser>();
+        var localization = CreateLocalizationService();
+        localization.GetString(ResourceKeys.Mail_SubjectWindowsFeedback).Returns("Windows feedback");
+        var sut = CreateSut(
+            settingsScope.Settings,
+            Substitute.For<IThemeService>(),
+            localization,
+            browser: browser);
+
+        await sut.SendWindowsFeedbackCommand.ExecuteAsync(null);
+
+        await browser.Received(1).OpenAsync(new Uri(SupportContact.CreateMailto("Windows feedback")));
     }
 
     [Fact]
@@ -147,6 +183,98 @@ public class AppearanceViewModelTests
             displayCurrency ?? CreateDisplayCurrencyService(),
             browser ?? Substitute.For<IExternalBrowser>(),
             dialog ?? Substitute.For<IDialogService>());
+    }
+
+    [Fact]
+    public async Task ChooseTheme_PickedDark_SetsIndex2AndLabel()
+    {
+        using var settingsScope = new SettingsScope(nameof(AppearanceViewModelTests));
+        var dialog = Substitute.For<IDialogService>();
+        dialog.ShowActionSheetAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string[]>())
+            .Returns(ResourceKeys.Btn_Dunkel);
+        var sut = CreateSut(settingsScope.Settings, Substitute.For<IThemeService>(), CreateLocalizationService(), dialog: dialog);
+
+        await sut.ChooseThemeCommand.ExecuteAsync(null);
+
+        Assert.Equal(2, sut.SelectedThemeIndex);
+        Assert.Equal(ResourceKeys.Btn_Dunkel, sut.ThemeLabel);
+        await dialog.Received(1).ShowActionSheetAsync(
+            ResourceKeys.Lbl_Darstellung,
+            ResourceKeys.Btn_Abbrechen,
+            Arg.Is<string[]>(o => o.SequenceEqual(new[] { ResourceKeys.Btn_System, ResourceKeys.Btn_Hell, ResourceKeys.Btn_Dunkel })));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData(ResourceKeys.Btn_Abbrechen)]
+    public async Task ChooseTheme_Cancelled_KeepsIndex(string? picked)
+    {
+        using var settingsScope = new SettingsScope(nameof(AppearanceViewModelTests), (SettingsKeys.Theme, ThemeValues.Light));
+        var themeService = Substitute.For<IThemeService>();
+        var dialog = Substitute.For<IDialogService>();
+        dialog.ShowActionSheetAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string[]>()).Returns(picked);
+        var sut = CreateSut(settingsScope.Settings, themeService, CreateLocalizationService(), dialog: dialog);
+
+        await sut.ChooseThemeCommand.ExecuteAsync(null);
+
+        Assert.Equal(1, sut.SelectedThemeIndex);
+        themeService.DidNotReceive().Apply(Arg.Any<string>());
+    }
+
+    [Fact]
+    public async Task ChooseCurrency_PickedChf_SetsIndex1()
+    {
+        using var settingsScope = new SettingsScope(nameof(AppearanceViewModelTests));
+        var displayCurrency = CreateDisplayCurrencyService();
+        var dialog = Substitute.For<IDialogService>();
+        dialog.ShowActionSheetAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string[]>())
+            .Returns(ResourceKeys.Stn_CurrencyChf);
+        var sut = CreateSut(settingsScope.Settings, Substitute.For<IThemeService>(), CreateLocalizationService(), displayCurrency, dialog: dialog);
+
+        await sut.ChooseCurrencyCommand.ExecuteAsync(null);
+
+        Assert.Equal(1, sut.SelectedCurrencyIndex);
+        Assert.Equal(ResourceKeys.Stn_CurrencyChf, sut.CurrencyLabel);
+    }
+
+    [Fact]
+    public async Task ChooseLanguage_PickedFrench_SetsLanguage()
+    {
+        using var settingsScope = new SettingsScope(nameof(AppearanceViewModelTests));
+        var localization = CreateLocalizationService();
+        var dialog = Substitute.For<IDialogService>();
+        dialog.ShowActionSheetAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string[]>())
+            .Returns(ResourceKeys.Stn_SpracheFranzoesisch);
+        var sut = CreateSut(settingsScope.Settings, Substitute.For<IThemeService>(), localization, dialog: dialog);
+
+        await sut.ChooseLanguageCommand.ExecuteAsync(null);
+
+        Assert.Equal(4, sut.SelectedLanguageIndex);
+        localization.Received(1).SetLanguage("fr");
+    }
+
+    [Fact]
+    public void LanguageLabel_FollowsSelectedLanguageIndex()
+    {
+        using var settingsScope = new SettingsScope(nameof(AppearanceViewModelTests));
+        var sut = CreateSut(settingsScope.Settings, Substitute.For<IThemeService>(), CreateLocalizationService());
+
+        sut.SetLanguageCommand.Execute("2");
+
+        Assert.Equal(ResourceKeys.Stn_SpracheEnglisch, sut.LanguageLabel);
+    }
+
+    [Fact]
+    public void RefreshLabels_UsesCurrentLocalization()
+    {
+        using var settingsScope = new SettingsScope(nameof(AppearanceViewModelTests));
+        var localization = CreateLocalizationService();
+        var sut = CreateSut(settingsScope.Settings, Substitute.For<IThemeService>(), localization);
+        localization.GetString(ResourceKeys.Btn_System).Returns("Système");
+
+        sut.RefreshLabels();
+
+        Assert.Equal("Système", sut.ThemeLabel);
     }
 
     private static IDisplayCurrencyService CreateDisplayCurrencyService(int selectedIndex = 0)

@@ -15,6 +15,6 @@
 ## Checkliste
 
 - [ ] Tests laufen durch (`dotnet test Finanzuebersicht.Tests`)
-- [ ] Build erfolgreich (`dotnet build -f net10.0-maccatalyst`)
+- [ ] Build erfolgreich (`dotnet build -f net11.0-maccatalyst`)
 - [ ] Kein hardcoded Farben (AppThemeBinding verwendet)
 - [ ] Commit-Nachrichten folgen dem Gitmoji + Conventional Commits Format

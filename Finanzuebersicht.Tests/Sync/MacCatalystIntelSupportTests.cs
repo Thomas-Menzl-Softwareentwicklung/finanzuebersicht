@@ -4,10 +4,8 @@ namespace Finanzuebersicht.Tests.Sync;
 /// Mac App Store / TestFlight reject arm64-only Mac Catalyst packages, and
 /// <c>UIRequiredDeviceCapabilities → arm64</c> hides Intel Macs even when the
 /// binary is universal. iOS still requires arm64.
-/// Intel Release stays on JIT (no interpreter). Enabling the interpreter on x64
-/// SIGSEGVs in UIApplication.Main / AppDelegate init. Apple Silicon Release uses
-/// <c>UseInterpreter=true</c> on maccatalyst-arm64 only so AOT-only
-/// <c>load_aot_module</c> can fall back (MAUI docs).
+/// Since .NET 11 both slices run on CoreCLR, so the Mono-era interpreter settings
+/// (x64 JIT, arm64 AOT + interpreter fallback) are gone.
 /// </summary>
 public class MacCatalystIntelSupportTests
 {
@@ -28,38 +26,15 @@ public class MacCatalystIntelSupportTests
     }
 
     [Fact]
-    public void MacCatalyst_InterpreterOnlyOnArm64Release()
+    public void AppleTargets_HaveNoMonoInterpreterSettings()
     {
+        // .NET 11 runs iOS / Mac Catalyst on CoreCLR. UseInterpreter and MtouchInterpreter
+        // have no effect there and only raise a warning (an error under TreatWarningsAsErrors).
         var csproj = File.ReadAllText(FindRepoFile("Finanzuebersicht/Finanzuebersicht.csproj"));
-        Assert.Contains(
-            "<UseInterpreter Condition=\"'$(Configuration)' == 'Debug'\">true</UseInterpreter>",
-            csproj,
-            StringComparison.Ordinal);
+        Assert.DoesNotContain("<UseInterpreter", csproj, StringComparison.Ordinal);
+        Assert.DoesNotContain("<MtouchInterpreter", csproj, StringComparison.Ordinal);
+        // CoreCLR bundles no runtimeconfig.bin, so the old merge workaround is gone too.
         Assert.DoesNotContain(
-            "<UseInterpreter Condition=\"$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'\">true</UseInterpreter>",
-            csproj,
-            StringComparison.Ordinal);
-        Assert.DoesNotContain(
-            "Condition=\"$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst' AND '$(Configuration)' == 'Release'\"",
-            csproj,
-            StringComparison.Ordinal);
-        Assert.Contains(
-            "Condition=\"'$(RuntimeIdentifier)' == 'maccatalyst-arm64' AND '$(Configuration)' == 'Release'\"",
-            csproj,
-            StringComparison.Ordinal);
-        Assert.Contains(
-            "<UseInterpreter>true</UseInterpreter>",
-            csproj,
-            StringComparison.Ordinal);
-        Assert.DoesNotContain(
-            "<MtouchInterpreter>-all</MtouchInterpreter>",
-            csproj,
-            StringComparison.Ordinal);
-        Assert.DoesNotContain(
-            "<MtouchInterpreter>-all,Finanzuebersicht</MtouchInterpreter>",
-            csproj,
-            StringComparison.Ordinal);
-        Assert.Contains(
             "AlignMacCatalystRuntimeConfigForUniversalMerge",
             csproj,
             StringComparison.Ordinal);

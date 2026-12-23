@@ -15,6 +15,13 @@ public class AppDelegate : MauiUIApplicationDelegate
 
 	protected override MauiApp CreateMauiApp() => MauiProgram.CreateMauiApp();
 
+	public override bool FinishedLaunching(UIKit.UIApplication application, NSDictionary? launchOptions)
+	{
+		// Before launch completes, so a tap that cold-starts the app still reaches the delegate.
+		Finanzuebersicht.Services.Notifications.AppleNotificationCenterDelegate.Install();
+		return base.FinishedLaunching(application, launchOptions);
+	}
+
 	// Mac Catalyst: Fenster schließen beendet die App nicht (sonst wirkt sie „einfach weg“)
 	[Export("applicationShouldTerminateAfterLastWindowClosed:")]
 	public bool ApplicationShouldTerminateAfterLastWindowClosed(UIApplication application) => false;
@@ -41,6 +48,7 @@ public class AppDelegate : MauiUIApplicationDelegate
 		BuildSearchKeyCommand(builder);
 		BuildEscapeCommand(builder);
 		BuildSettingsCommand(builder);
+		BuildSidebarCommand(builder);
 	}
 
 	static void BuildGoToMenu(IUIMenuBuilder builder, string title)
@@ -207,6 +215,30 @@ public class AppDelegate : MauiUIApplicationDelegate
 
 	[Export("onDesktopEscape:")]
 	void OnDesktopEscape(UIKeyCommand command) => DesktopMenuBridge.DismissModal();
+
+	static void BuildSidebarCommand(IUIMenuBuilder builder)
+	{
+		// Standard Mac shortcut ⌃⌘S, placed at the top of the View menu.
+		var title = LocalizationResourceManager.Current[ResourceKeys.Menu_SeitenleisteUmschalten];
+		var toggle = UIKeyCommand.Create(
+			title,
+			null,
+			new Selector("onDesktopToggleSidebar:"),
+			"s",
+			UIKeyModifierFlags.Command | UIKeyModifierFlags.Control,
+			null);
+		var menu = UIMenu.Create(
+			string.Empty,
+			null,
+			UIMenuIdentifier.None,
+			UIMenuOptions.DisplayInline,
+			[toggle]);
+		if (UIMenuIdentifier.View.GetConstant() is { } viewId)
+			builder.InsertChildMenuAtStart(menu, viewId);
+	}
+
+	[Export("onDesktopToggleSidebar:")]
+	void OnDesktopToggleSidebar(UIKeyCommand command) => DesktopMenuBridge.ToggleSidebar();
 
 	[Export("onDesktopSettings:")]
 	void OnDesktopSettings(UIKeyCommand command) => DesktopMenuBridge.OpenSettings();

@@ -61,7 +61,7 @@ enum QuickExpenseSharedStore {
         UserDefaults(suiteName: AppGroup.id)?.bool(forKey: AppGroup.hasProKey) ?? false
     }
 
-    /// In-app language from MAUI (`de` / `en`); nil → system locale.
+    /// In-app language from MAUI (`de` / `en` / `es` / `fr`); nil → system locale.
     static var preferredLocale: Locale {
         if let code = UserDefaults(suiteName: AppGroup.id)?.string(forKey: AppGroup.preferredLanguageKey),
            !code.isEmpty {
@@ -147,7 +147,7 @@ enum QuickExpenseSharedStore {
     }
 }
 
-private enum L10n {
+enum L10n {
     static func string(_ key: String.LocalizationValue, locale: Locale = QuickExpenseSharedStore.preferredLocale) -> String {
         String(localized: key, locale: locale)
     }
@@ -366,7 +366,6 @@ struct QuickExpenseWidgetEntryView: View {
     }
 }
 
-@main
 struct QuickExpenseWidget: Widget {
     let kind = "QuickExpenseWidget"
 

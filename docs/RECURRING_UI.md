@@ -17,7 +17,7 @@ Kurzbeschreibung der UI-Funktion zum Verschieben einzelner Instanzen eines Dauer
 1. Projekt bauen:
 
 ```bash
-dotnet build Finanzuebersicht/Finanzuebersicht.csproj -f net10.0-maccatalyst
+dotnet build Finanzuebersicht/Finanzuebersicht.csproj -f net11.0-maccatalyst
 ```
 
 2. App starten (Debug-Build kopiert automatisch nach `~/Applications`):

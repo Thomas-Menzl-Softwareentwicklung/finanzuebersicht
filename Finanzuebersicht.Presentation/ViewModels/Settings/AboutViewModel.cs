@@ -11,6 +11,10 @@ public partial class AboutViewModel : ObservableObject
 
     public string AppVersion { get; }
     public string BuildInfo { get; }
+
+    /// <summary>Taken from the running runtime, so it cannot go stale after a .NET upgrade.</summary>
+    public string FrameworkInfo { get; } = $".NET {Environment.Version.Major} · MAUI · MVVM";
+
     public List<LibraryInfo> Libraries { get; } = [];
 
     public AboutViewModel(Assembly? appAssembly = null, ILogger<AboutViewModel>? logger = null)

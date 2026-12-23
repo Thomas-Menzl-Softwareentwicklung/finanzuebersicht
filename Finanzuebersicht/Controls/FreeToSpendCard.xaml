@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- "Frei verfügbar" mit Budget-Tempo-Strich (Free). BindingContext: FreeToSpendCardViewModel. -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Finanzuebersicht.ViewModels"
+             xmlns:loc="clr-namespace:Finanzuebersicht.Extensions"
+             xmlns:controls="clr-namespace:Finanzuebersicht.Controls"
+             x:Class="Finanzuebersicht.Controls.FreeToSpendCard"
+             x:DataType="vm:FreeToSpendCardViewModel"
+             IsVisible="{Binding HasContent, FallbackValue=False}">
+    <ContentView.Resources>
+        <!-- Text colours with enough contrast on the card background -->
+        <Color x:Key="FreeToSpendPositive">#248A3D</Color>
+        <Color x:Key="FreeToSpendPositiveDark">#30D158</Color>
+        <Color x:Key="FreeToSpendWarning">#C93400</Color>
+        <Color x:Key="FreeToSpendWarningDark">#FF9F0A</Color>
+        <Color x:Key="FreeToSpendNegative">#D70015</Color>
+        <Color x:Key="FreeToSpendNegativeDark">#FF453A</Color>
+    </ContentView.Resources>
+
+    <VerticalStackLayout Spacing="0">
+        <Border Padding="16,14"
+                StrokeShape="RoundRectangle 16" Stroke="Transparent"
+                BackgroundColor="{AppThemeBinding Light={StaticResource CardBackground}, Dark={StaticResource CardBackgroundDark}}"
+                IsVisible="{Binding ShowCard}"
+                SemanticProperties.Description="{Binding AccessibilityDescription}">
+            <VerticalStackLayout Spacing="10">
+                <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8">
+                    <Label Text="{loc:Translate Lbl_FreiVerfuegbar}" FontSize="13" FontAttributes="Bold"
+                           VerticalTextAlignment="Center"
+                           TextColor="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}" />
+                    <Label Grid.Column="1" Text="{Binding PaceText}" FontSize="12" FontAttributes="Bold"
+                           VerticalTextAlignment="Center" HorizontalTextAlignment="End"
+                           TextColor="{AppThemeBinding Light={StaticResource FreeToSpendPositive}, Dark={StaticResource FreeToSpendPositiveDark}}">
+                        <Label.Triggers>
+                            <DataTrigger TargetType="Label" Binding="{Binding IsPaceWarning}" Value="True">
+                                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource FreeToSpendWarning}, Dark={StaticResource FreeToSpendWarningDark}}" />
+                            </DataTrigger>
+                            <DataTrigger TargetType="Label" Binding="{Binding IsOverBudget}" Value="True">
+                                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource FreeToSpendNegative}, Dark={StaticResource FreeToSpendNegativeDark}}" />
+                            </DataTrigger>
+                        </Label.Triggers>
+                    </Label>
+                </Grid>
+
+                <VerticalStackLayout Spacing="2">
+                    <Label Text="{Binding AmountText}" FontSize="{OnIdiom Phone=32, Default=34}" FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light={StaticResource FreeToSpendPositive}, Dark={StaticResource FreeToSpendPositiveDark}}">
+                        <Label.Triggers>
+                            <DataTrigger TargetType="Label" Binding="{Binding IsOverBudget}" Value="True">
+                                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource FreeToSpendNegative}, Dark={StaticResource FreeToSpendNegativeDark}}" />
+                            </DataTrigger>
+                        </Label.Triggers>
+                    </Label>
+                    <Label Text="{Binding DetailText}" FontSize="13"
+                           TextColor="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}" />
+                </VerticalStackLayout>
+
+                <controls:PaceBar Progress="{Binding SpentProgress}"
+                                  Marker="{Binding ExpectedProgress}"
+                                  FillColor="{AppThemeBinding Light={StaticResource Einnahme}, Dark={StaticResource EinnahmeDark}}">
+                    <controls:PaceBar.Triggers>
+                        <DataTrigger TargetType="controls:PaceBar" Binding="{Binding IsPaceWarning}" Value="True">
+                            <Setter Property="FillColor" Value="{AppThemeBinding Light={StaticResource Warning}, Dark={StaticResource WarningDark}}" />
+                        </DataTrigger>
+                        <DataTrigger TargetType="controls:PaceBar" Binding="{Binding IsOverBudget}" Value="True">
+                            <Setter Property="FillColor" Value="{AppThemeBinding Light={StaticResource Ausgabe}, Dark={StaticResource AusgabeDark}}" />
+                        </DataTrigger>
+                    </controls:PaceBar.Triggers>
+                </controls:PaceBar>
+
+                <VerticalStackLayout Spacing="2">
+                    <Label Text="{Binding ScaleText}" FontSize="11" LineBreakMode="WordWrap"
+                           TextColor="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}" />
+                    <Label Text="{Binding BreakdownText}" FontSize="11" LineBreakMode="WordWrap"
+                           TextColor="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}" />
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </Border>
+
+        <!-- Ohne Budget: kurzer Hinweis mit Weg zu den Kategorien -->
+        <Border Padding="16,12"
+                StrokeShape="RoundRectangle 16" Stroke="Transparent"
+                BackgroundColor="{AppThemeBinding Light={StaticResource CardBackground}, Dark={StaticResource CardBackgroundDark}}"
+                IsVisible="{Binding ShowSetupHint}">
+            <VerticalStackLayout Spacing="8">
+                <Label Text="{loc:Translate Lbl_FreiVerfuegbar}" FontSize="13" FontAttributes="Bold"
+                       TextColor="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}" />
+                <Label Text="{loc:Translate Lbl_FreiVerfuegbarOhneBudget}" FontSize="13" LineBreakMode="WordWrap"
+                       TextColor="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}" />
+                <Button Text="{loc:Translate Btn_BudgetsFestlegen}"
+                        Command="{Binding OpenBudgetsCommand}"
+                        HorizontalOptions="Start"
+                        MinimumHeightRequest="44"
+                        FontSize="14" />
+            </VerticalStackLayout>
+        </Border>
+    </VerticalStackLayout>
+</ContentView>

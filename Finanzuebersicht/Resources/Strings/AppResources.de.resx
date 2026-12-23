@@ -68,6 +68,17 @@
   <data name="Lbl_AusgabenNachKategorie" xml:space="preserve"><value>Ausgaben nach Kategorie</value></data>
   <data name="Lbl_EinnahmenNachKategorie" xml:space="preserve"><value>Einnahmen nach Kategorie</value></data>
   <data name="Lbl_Jahresausgaben" xml:space="preserve"><value>Jahresausgaben</value></data>
+  <data name="Lbl_TrendLetzteMonate" xml:space="preserve"><value>Letzte 6 Monate</value></data>
+  <data name="Lbl_Gespart" xml:space="preserve"><value>Gespart</value></data>
+  <data name="Lbl_DurchschnittAusgaben" xml:space="preserve"><value>Ø Ausgaben</value></data>
+  <data name="Lbl_BesterMonat" xml:space="preserve"><value>Bester Monat</value></data>
+  <data name="Lbl_Ausgegeben" xml:space="preserve"><value>ausgegeben</value></data>
+  <data name="Fmt_DashboardSparquote" xml:space="preserve"><value>{0} % Quote</value></data>
+  <data name="Fmt_DashboardMonate" xml:space="preserve"><value>{0} Monate</value></data>
+  <data name="Lbl_DashboardEinMonat" xml:space="preserve"><value>1 Monat</value></data>
+  <data name="Fmt_DashboardBesterMonatGespart" xml:space="preserve"><value>{0} gespart</value></data>
+  <data name="Fmt_A11yTrendMonat" xml:space="preserve"><value>{0}: Einnahmen {1}, Ausgaben {2}</value></data>
+  <data name="A11y_TrendChart" xml:space="preserve"><value>Einnahmen und Ausgaben der letzten 6 Monate</value></data>
   <data name="Lbl_AusgabenProMonat" xml:space="preserve"><value>Ausgaben pro Monat</value></data>
   <data name="Lbl_Darstellung" xml:space="preserve"><value>Darstellung</value></data>
   <data name="Lbl_Speicherort" xml:space="preserve"><value>Speicherort</value></data>
@@ -79,6 +90,7 @@
   <data name="Hint_WeitereSprache" xml:space="preserve"><value>Weitere Sprache gewünscht? Per E-Mail anfragen — ohne Liefertermin-Zusage.</value></data>
   <data name="Btn_SpracheAnfragen" xml:space="preserve"><value>Sprache anfragen</value></data>
   <data name="Mail_SubjectSpracheAnfragen" xml:space="preserve"><value>Finanzübersicht Sprache</value></data>
+  <data name="Mail_SubjectWindowsFeedback" xml:space="preserve"><value>Finanzübersicht für Windows: Rückmeldung</value></data>
   <data name="Lbl_Anzeigewaehrung" xml:space="preserve"><value>Anzeige-Währung</value></data>
   <data name="Lbl_KategorienColon" xml:space="preserve"><value>Kategorien:</value></data>
 
@@ -117,6 +129,7 @@
   <data name="Empty_KeineDauerauftraege" xml:space="preserve"><value>Keine Daueraufträge vorhanden</value></data>
   <data name="Empty_KeineTransaktionen" xml:space="preserve"><value>Keine Transaktionen in diesem Monat</value></data>
   <data name="Empty_KeineSuchergebnisse" xml:space="preserve"><value>Keine Transaktionen gefunden</value></data>
+  <data name="Empty_KeineTreffer" xml:space="preserve"><value>Keine Treffer</value></data>
   <data name="Empty_KeineDashboardDaten" xml:space="preserve"><value>Keine Daten für diesen Zeitraum</value></data>
   <data name="Empty_KeineJahresDaten" xml:space="preserve"><value>Keine Daten für dieses Jahr</value></data>
   <data name="Empty_NochKeineTransaktionen" xml:space="preserve"><value>Noch keine Transaktionen vorhanden</value></data>
@@ -189,6 +202,7 @@
   <data name="Sync_NeverSynced" xml:space="preserve"><value>Noch nicht synchronisiert</value></data>
   <data name="Sync_Error" xml:space="preserve"><value>Sync-Fehler: {0}</value></data>
   <data name="Sync_PausedRenew" xml:space="preserve"><value>iCloud-Sync ist pausiert. Abo erneuern, um fortzufahren.</value></data>
+  <data name="Sync_PausedUpdateRequired" xml:space="preserve"><value>iCloud-Sync ist pausiert, weil ein anderes Gerät eine neuere Version von Finanzübersicht nutzt. Aktualisiere die App über den App Store, dann läuft der Sync weiter.</value></data>
   <data name="Sync_BlockedBothHaveData" xml:space="preserve"><value>iCloud-Sync kann nicht aktiviert werden, weil sowohl dieses Gerät als auch iCloud Daten enthalten. Erstelle ein Backup (Einstellungen → Backup) und verwende ein leeres Gerät oder leere iCloud-Daten, bevor du Sync aktivierst.</value></data>
   <data name="Sync_BlockedNoEntitlement" xml:space="preserve"><value>iCloud-Sync erfordert ein aktives Sync-Abo.</value></data>
   <data name="Sync_BlockedUnsupported" xml:space="preserve"><value>iCloud-Sync wird auf diesem Gerät oder dieser OS-Version nicht unterstützt.</value></data>
@@ -243,6 +257,8 @@ Bitte starte die App neu.</value></data>
   <data name="Hint_SpeicherortNeustart" xml:space="preserve"><value>Neustart erforderlich: Bis dahin bleiben Daten am bisherigen Speicherort.</value></data>
   <data name="Stn_SpracheDeutsch" xml:space="preserve"><value>Deutsch</value></data>
   <data name="Stn_SpracheEnglisch" xml:space="preserve"><value>Englisch</value></data>
+  <data name="Stn_SpracheSpanisch" xml:space="preserve"><value>Spanisch</value></data>
+  <data name="Stn_SpracheFranzoesisch" xml:space="preserve"><value>Französisch</value></data>
   <data name="Stn_SpracheSystem" xml:space="preserve"><value>Systemsprache</value></data>
   <data name="Stn_CurrencyEur" xml:space="preserve"><value>EUR</value></data>
   <data name="Stn_CurrencyChf" xml:space="preserve"><value>CHF</value></data>
@@ -309,6 +325,33 @@ Bitte starte die App neu.</value></data>
   <data name="Lbl_Intervall" xml:space="preserve"><value>Intervall</value></data>
   <data name="Lbl_IntervallFaktor" xml:space="preserve"><value>Intervall-Faktor</value></data>
   <data name="Lbl_ErinnerungTage" xml:space="preserve"><value>Erinnerung (Tage vorher)</value></data>
+  <data name="Lbl_VertragAbschnitt" xml:space="preserve"><value>Vertrag (optional)</value></data>
+  <data name="Lbl_VertragHatMindestlaufzeit" xml:space="preserve"><value>Hat eine Mindestlaufzeit</value></data>
+  <data name="Lbl_VertragLaufzeitBis" xml:space="preserve"><value>Laufzeit bis</value></data>
+  <data name="Lbl_VertragKuendigungsfrist" xml:space="preserve"><value>Kündigungsfrist</value></data>
+  <data name="Lbl_VertragVerlaengerung" xml:space="preserve"><value>Verlängert sich um</value></data>
+  <data name="Lbl_VertragErinnern" xml:space="preserve"><value>Erinnern</value></data>
+  <data name="Lbl_VertragEinheitTage" xml:space="preserve"><value>Tage</value></data>
+  <data name="Lbl_VertragEinheitWochen" xml:space="preserve"><value>Wochen</value></data>
+  <data name="Lbl_VertragEinheitMonate" xml:space="preserve"><value>Monate</value></data>
+  <data name="Lbl_VertragMonatlichKuendbar" xml:space="preserve"><value>monatlich kündbar</value></data>
+  <data name="Lbl_VertragNMonate" xml:space="preserve"><value>{0} Monate</value></data>
+  <data name="Lbl_VertragKeineErinnerung" xml:space="preserve"><value>keine</value></data>
+  <data name="Lbl_VertragNTageVorher" xml:space="preserve"><value>{0} Tage vorher</value></data>
+  <data name="Lbl_VertragLetzterTag" xml:space="preserve"><value>Letzter Kündigungstag: {0}.</value></data>
+  <data name="Lbl_VertragErinnerungAus" xml:space="preserve"><value>Kündigungserinnerungen sind aus. Jetzt einschalten</value></data>
+  <data name="Lbl_VertragErinnerungAm" xml:space="preserve"><value>Erinnerung am {0}.</value></data>
+  <data name="Lbl_VertragJederzeit" xml:space="preserve"><value>Nach der Mindestlaufzeit jederzeit kündbar, Frist {0}.</value></data>
+  <data name="Lbl_VertragFristTag" xml:space="preserve"><value>{0} Tag</value></data>
+  <data name="Lbl_VertragFristTage" xml:space="preserve"><value>{0} Tage</value></data>
+  <data name="Lbl_VertragFristWoche" xml:space="preserve"><value>{0} Woche</value></data>
+  <data name="Lbl_VertragFristWochen" xml:space="preserve"><value>{0} Wochen</value></data>
+  <data name="Lbl_VertragFristMonat" xml:space="preserve"><value>{0} Monat</value></data>
+  <data name="Lbl_VertragFristMonate" xml:space="preserve"><value>{0} Monate</value></data>
+  <data name="Lbl_VertragHinweis" xml:space="preserve"><value>Die Angaben findest du in deinem Vertrag.</value></data>
+  <data name="Pro_VertragFreeHinweis" xml:space="preserve"><value>Kündigungsfristen im Blick: Pro zeigt dir den letzten Kündigungstag.</value></data>
+  <data name="Err_VertragFrist" xml:space="preserve"><value>Bitte gib eine Kündigungsfrist zwischen 1 und 99 ein.</value></data>
+  <data name="Err_VertragLaufzeitVorStart" xml:space="preserve"><value>Das Laufzeitende darf nicht vor dem Startdatum liegen.</value></data>
   <data name="Lbl_Ausnahmen" xml:space="preserve"><value>Ausnahmen</value></data>
   <data name="Btn_SkipNextInstance" xml:space="preserve"><value>Nächste Instanz überspringen</value></data>
   <data name="Btn_ShiftInstance" xml:space="preserve"><value>Instanz verschieben</value></data>
@@ -348,6 +391,9 @@ Bitte starte die App neu.</value></data>
   <data name="A11y_SchnellAusgabe" xml:space="preserve"><value>Ausgabe schnell erfassen</value></data>
   <data name="Stn_WidgetShortcutsTitle" xml:space="preserve"><value>Widget-Shortcuts</value></data>
   <data name="Stn_WidgetShortcutsHint" xml:space="preserve"><value>Bis zu vier Vorlagen auf dem Home-Screen-Widget. Leere Slots werden ausgeblendet. Tippen bucht sofort; der Anpassen-Button öffnet die Schnellerfassung.</value></data>
+  <data name="Stn_WidgetsPrivacyTitle" xml:space="preserve"><value>Home- und Sperrbildschirm</value></data>
+  <data name="Stn_WidgetsHideOnLockScreen" xml:space="preserve"><value>Zahlen auf dem Sperrbildschirm ausblenden</value></data>
+  <data name="Stn_WidgetsHideOnLockScreenHint" xml:space="preserve"><value>Solange das iPhone gesperrt ist, zeigen die Widgets nur Überschrift und Namen. Damit das wirkt, schalte in den iOS-Einstellungen unter „Face ID &amp; Code“ → „Bei Sperre Zugriff erlauben“ die „Sperrbildschirm-Widgets“ aus.</value></data>
   <data name="Stn_WidgetShortcutSlot" xml:space="preserve"><value>Slot {0}</value></data>
   <data name="Stn_WidgetShortcutTitle" xml:space="preserve"><value>Titel</value></data>
   <data name="Stn_WidgetShortcutAmount" xml:space="preserve"><value>Betrag</value></data>
@@ -356,7 +402,6 @@ Bitte starte die App neu.</value></data>
   <data name="Btn_Prev" xml:space="preserve"><value>‹</value></data>
   <data name="Btn_Next" xml:space="preserve"><value>›</value></data>
   <data name="Title_AppName" xml:space="preserve"><value>Finanzübersicht</value></data>
-  <data name="Lbl_FrameworkInfo" xml:space="preserve"><value>.NET 10 · MAUI · MVVM</value></data>
   <data name="Icn_Recurring" xml:space="preserve"><value>🔄</value></data>
 
   <!-- Budgeting & Forecasting -->
@@ -410,6 +455,22 @@ Bitte starte die App neu.</value></data>
   <data name="Lbl_BudgetWarnung80" xml:space="preserve"><value>80 % des Budgets verbraucht</value></data>
   <data name="Lbl_BudgetAufgebraucht" xml:space="preserve"><value>Budget aufgebraucht oder überschritten</value></data>
   <data name="Lbl_HaeufigVerwendet" xml:space="preserve"><value>Häufig verwendet</value></data>
+  <data name="Lbl_AusDauerauftrag" xml:space="preserve"><value>Dauerauftrag</value></data>
+  <data name="Lbl_VergleichVormonat" xml:space="preserve"><value>ggü. {0}</value></data>
+  <data name="Lbl_VormonatKeineAusgaben" xml:space="preserve"><value>{0}: keine Ausgaben</value></data>
+  <data name="Lbl_InspectorLeer" xml:space="preserve"><value>Wähle eine Buchung aus, um sie hier zu bearbeiten.</value></data>
+  <data name="Nav_Planung" xml:space="preserve"><value>Planung</value></data>
+  <data name="A11y_Ausgewaehlt" xml:space="preserve"><value>ausgewählt</value></data>
+  <data name="Lbl_KontoFilter" xml:space="preserve"><value>Konto: {0}</value></data>
+  <data name="Lbl_KontenFilter" xml:space="preserve"><value>Konten: {0}</value></data>
+  <data name="A11y_KontoFilterEntfernen" xml:space="preserve"><value>Kontofilter entfernen</value></data>
+  <data name="Menu_SeitenleisteUmschalten" xml:space="preserve"><value>Seitenleiste ein-/ausblenden</value></data>
+  <data name="A11y_SeitenleisteEinklappen" xml:space="preserve"><value>Seitenleiste einklappen</value></data>
+  <data name="A11y_SeitenleisteAusklappen" xml:space="preserve"><value>Seitenleiste ausklappen</value></data>
+  <data name="Dlg_UngespeicherteAenderungen" xml:space="preserve"><value>Ungespeicherte Änderungen</value></data>
+  <data name="Dlg_UngespeicherteAenderungenFrage" xml:space="preserve"><value>Möchtest du die Änderungen an „{0}“ speichern?</value></data>
+  <data name="Btn_Verwerfen" xml:space="preserve"><value>Verwerfen</value></data>
+  <data name="A11y_AusgabenVergleich" xml:space="preserve"><value>Ausgaben im {0}: {1}, {2}</value></data>
   <data name="Lbl_ImportFilterAlle" xml:space="preserve"><value>Alle</value></data>
   <data name="Lbl_ImportFilterBereit" xml:space="preserve"><value>Bereit</value></data>
   <data name="Lbl_ImportFilterDuplikate" xml:space="preserve"><value>Duplikate</value></data>
@@ -490,7 +551,7 @@ Bitte starte die App neu.</value></data>
   <data name="A11y_SparZielHinzufuegen" xml:space="preserve"><value>Neues Sparziel hinzufügen</value></data>
   <data name="A11y_DauerauftragHinzufuegen" xml:space="preserve"><value>Neuen Dauerauftrag hinzufügen</value></data>
   <data name="A11y_BudgetBalken" xml:space="preserve"><value>Budget-Fortschrittsbalken für Kategorie</value></data>
-  <data name="A11y_SparZielBalken" xml:space="preserve"><value>Sparziel-Fortschrittsbalken</value></data>
+  <data name="A11y_SparZielBalken" xml:space="preserve"><value>Sparziel-Fortschritt</value></data>
   <data name="A11y_DauerauftraegeBannerHint" xml:space="preserve"><value>Öffnet den Tab Daueraufträge</value></data>
   <data name="A11y_HintBetrag" xml:space="preserve"><value>Betrag eingeben, z. B. 12,50</value></data>
   <data name="A11y_HintTitel" xml:space="preserve"><value>Kurze Beschreibung der Transaktion</value></data>
@@ -515,6 +576,46 @@ Bitte starte die App neu.</value></data>
   <data name="RecurrenceInterval_Monthly" xml:space="preserve"><value>Monatlich</value></data>
   <data name="RecurrenceInterval_Quarterly" xml:space="preserve"><value>Quartal</value></data>
   <data name="RecurrenceInterval_Yearly" xml:space="preserve"><value>Jährlich</value></data>
+  <data name="Lbl_PlanungFixkosten" xml:space="preserve"><value>Fixkosten</value></data>
+  <data name="Lbl_PlanungCashflow" xml:space="preserve"><value>Cashflow</value></data>
+  <data name="Lbl_FixkostenProMonat" xml:space="preserve"><value>Pro Monat</value></data>
+  <data name="Lbl_FixkostenProJahr" xml:space="preserve"><value>Pro Jahr</value></data>
+  <data name="Lbl_FixkostenAufteilung" xml:space="preserve"><value>Aufteilung nach Kategorie</value></data>
+  <data name="Lbl_FixkostenSonstige" xml:space="preserve"><value>Sonstiges</value></data>
+  <data name="Lbl_FixkostenAufMonatGerechnet" xml:space="preserve"><value>{0} {1} · auf den Monat gerechnet</value></data>
+  <data name="Lbl_FixkostenAlleTage" xml:space="preserve"><value>Alle {0} Tage</value></data>
+  <data name="Lbl_FixkostenAlleWochen" xml:space="preserve"><value>Alle {0} Wochen</value></data>
+  <data name="Lbl_FixkostenAlleMonate" xml:space="preserve"><value>Alle {0} Monate</value></data>
+  <data name="Lbl_FixkostenAlleQuartale" xml:space="preserve"><value>Alle {0} Quartale</value></data>
+  <data name="Lbl_FixkostenAlleJahre" xml:space="preserve"><value>Alle {0} Jahre</value></data>
+  <data name="Lbl_FixkostenVariabel" xml:space="preserve"><value>variabel, letzter Betrag</value></data>
+  <data name="Lbl_FixkostenKuendbarBis" xml:space="preserve"><value>kündbar bis {0}</value></data>
+  <data name="Lbl_FixkostenJederzeitKuendbar" xml:space="preserve"><value>jederzeit kündbar</value></data>
+  <data name="Lbl_HinweisTeurer" xml:space="preserve"><value>{0} ist teurer geworden</value></data>
+  <data name="Lbl_HinweisTeurerDetail" xml:space="preserve"><value>{0} → {1} seit {2} · +{3} im Jahr</value></data>
+  <data name="Lbl_HinweisKuendbar" xml:space="preserve"><value>{0}: kündbar bis {1}</value></data>
+  <data name="Lbl_HinweisAusVertrag" xml:space="preserve"><value>Aus deiner Vertragsangabe</value></data>
+  <data name="Lbl_HinweisErinnerungAm" xml:space="preserve"><value> · Erinnerung am {0}</value></data>
+  <data name="Lbl_HinweisJahreszahlung" xml:space="preserve"><value>{0}: Jahreszahlung in {1} Tagen</value></data>
+  <data name="Lbl_HinweisJahreszahlungHeute" xml:space="preserve"><value>{0}: Jahreszahlung heute</value></data>
+  <data name="Lbl_HinweisJahreszahlungMorgen" xml:space="preserve"><value>{0}: Jahreszahlung morgen</value></data>
+  <data name="Lbl_HinweisJahreszahlungDetail" xml:space="preserve"><value>{0} am {1}</value></data>
+  <data name="Lbl_Preisverlauf" xml:space="preserve"><value>Preisverlauf</value></data>
+  <data name="Lbl_PreisverlaufSeit" xml:space="preserve"><value>seit {0}</value></data>
+  <data name="Lbl_PreisverlaufBis" xml:space="preserve"><value>bis {0}</value></data>
+  <data name="Lbl_PreisverlaufLeer" xml:space="preserve"><value>Noch keine Preisänderung.</value></data>
+  <data name="Lbl_PreisverlaufHinweis" xml:space="preserve"><value>Wird gespeichert, sobald du den Betrag änderst oder mehrmals einen anderen Betrag buchst.</value></data>
+  <data name="Lbl_FixkostenNichtMitgerechnet" xml:space="preserve"><value>{0} pausiert oder beendet, nicht mitgerechnet</value></data>
+  <data name="Lbl_FixkostenFreeLimit" xml:space="preserve"><value>{0} von {1} in Free</value></data>
+  <data name="Empty_KeineFixkosten" xml:space="preserve"><value>Noch keine Fixkosten</value></data>
+  <data name="Empty_HintFixkosten" xml:space="preserve"><value>Lege wiederkehrende Ausgaben wie Miete oder Abos an, dann siehst du hier, was jeden Monat fest weggeht.</value></data>
+  <data name="Pro_FixkostenKarteTitel" xml:space="preserve"><value>Mehr für deine Fixkosten</value></data>
+  <data name="Pro_FixkostenKarteSub" xml:space="preserve"><value>Mit Pro legst du beliebig viele Daueraufträge an und siehst deinen Cashflow für die nächsten 30 Tage. Dazu Kündigungsfristen mit letztem Kündigungstag.</value></data>
+  <data name="Pro_FeatureFixkostenHinweise" xml:space="preserve"><value>Fixkosten-Hinweise</value></data>
+  <data name="Pro_FixkostenHinweiseTitel" xml:space="preserve"><value>Hinweise zu deinen Fixkosten</value></data>
+  <data name="Pro_FixkostenHinweiseSub" xml:space="preserve"><value>Mit Pro siehst du Preiserhöhungen und anstehende Jahreszahlungen und wirst vor Kündigungsfristen erinnert.</value></data>
+  <data name="Pro_FixkostenHinweisBeispiel1" xml:space="preserve"><value>Abo ist teurer geworden</value></data>
+  <data name="Pro_FixkostenHinweisBeispiel2" xml:space="preserve"><value>Jahreszahlung in 30 Tagen</value></data>
   <data name="AccountType_Girokonto" xml:space="preserve"><value>Girokonto</value></data>
   <data name="AccountType_Tagesgeld" xml:space="preserve"><value>Tagesgeld</value></data>
   <data name="AccountType_Kreditkarte" xml:space="preserve"><value>Kreditkarte</value></data>
@@ -561,4 +662,160 @@ Bitte starte die App neu.</value></data>
   <data name="Onboarding_Btn_ErsteTransaktion" xml:space="preserve"><value>Transaktion hinzufügen</value></data>
   <data name="Onboarding_Btn_Einstellungen" xml:space="preserve"><value>Einstellungen öffnen</value></data>
   <data name="Onboarding_Btn_ZumDashboard" xml:space="preserve"><value>Zum Dashboard</value></data>
+  <data name="AppLock_Title" xml:space="preserve"><value>App-Sperre</value></data>
+  <data name="AppLock_Description" xml:space="preserve"><value>Schütze die App mit der Geräteauthentifizierung. Die Datendateien werden dadurch nicht verschlüsselt.</value></data>
+  <data name="AppLock_Enable" xml:space="preserve"><value>Beim Öffnen authentifizieren</value></data>
+  <data name="AppLock_Delay" xml:space="preserve"><value>Nach Rückkehr aus dem Hintergrund sperren</value></data>
+  <data name="AppLock_Immediately" xml:space="preserve"><value>Sofort</value></data>
+  <data name="AppLock_OneMinute" xml:space="preserve"><value>1 Minute</value></data>
+  <data name="AppLock_FiveMinutes" xml:space="preserve"><value>5 Minuten</value></data>
+  <data name="AppLock_FifteenMinutes" xml:space="preserve"><value>15 Minuten</value></data>
+  <data name="AppLock_UnlockLabel" xml:space="preserve"><value>Entsperren</value></data>
+  <data name="AppLock_UnlockUnavailable" xml:space="preserve"><value>Die Geräteauthentifizierung ist nicht verfügbar. Prüfe, ob ein Gerätecode eingerichtet ist, und versuche es erneut.</value></data>
+  <data name="AppLock_AuthenticationFailed" xml:space="preserve"><value>Die Authentifizierung ist fehlgeschlagen. Bitte versuche es erneut.</value></data>
+  <data name="AppLock_RetryLabel" xml:space="preserve"><value>Erneut versuchen</value></data>
+  <data name="AppLock_UnlockReason" xml:space="preserve"><value>Entsperre Finanzübersicht, um deine Finanzdaten anzuzeigen.</value></data>
+  <data name="AppLock_AuthenticationUnavailable" xml:space="preserve"><value>Die Systemauthentifizierung ist auf diesem Gerät nicht verfügbar.</value></data>
+  <data name="AppLock_SettingsLoadError" xml:space="preserve"><value>Die App-Sperreinstellungen konnten nicht gelesen werden.</value></data>
+  <data name="AppLock_ChangeCancelled" xml:space="preserve"><value>Änderung abgebrochen. Die Einstellungen bleiben unverändert.</value></data>
+  <data name="AppLock_SettingsSaved" xml:space="preserve"><value>App-Sperreinstellungen gespeichert.</value></data>
+  <data name="AppLock_SummaryOff" xml:space="preserve"><value>Aus</value></data>
+  <data name="AppLock_SummaryOn" xml:space="preserve"><value>Ein, {0}</value></data>
+  <data name="Stn_DebugOnly" xml:space="preserve"><value>Nur in Debug-Builds</value></data>
+  <data name="Stn_DataAndBackup" xml:space="preserve"><value>Daten und Backup</value></data>
+  <data name="Stn_Widgets" xml:space="preserve"><value>Widgets</value></data>
+  <data name="Stn_AboutApp" xml:space="preserve"><value>Über die App</value></data>
+  <data name="Stn_ProAndPurchases" xml:space="preserve"><value>Pro und Käufe</value></data>
+  <data name="Sync_RowOn" xml:space="preserve"><value>An</value></data>
+  <data name="Sync_RowOff" xml:space="preserve"><value>Aus</value></data>
+  <data name="Sync_RowNoSubscription" xml:space="preserve"><value>Kein Abo</value></data>
+  <data name="Stn_ProAndPurchasesHint" xml:space="preserve"><value>Pro, iCloud-Sync, Käufe wiederherstellen</value></data>
+  <data name="Stn_GroupGeneral" xml:space="preserve"><value>ALLGEMEIN</value></data>
+  <data name="Stn_GroupFeatures" xml:space="preserve"><value>FUNKTIONEN</value></data>
+  <data name="Stn_GroupSecurityData" xml:space="preserve"><value>SICHERHEIT UND DATEN</value></data>
+  <data name="Stn_GroupHelpInfo" xml:space="preserve"><value>HILFE UND INFO</value></data>
+  <data name="Stn_SuggestLanguage" xml:space="preserve"><value>Sprache vorschlagen</value></data>
+  <data name="Stn_WindowsFeedback" xml:space="preserve"><value>Rückmeldung senden</value></data>
+  <data name="Stn_WindowsFeedbackHint" xml:space="preserve"><value>Die Windows-Version ist bisher kaum auf echten Geräten getestet. Deine Rückmeldung ist sehr willkommen.</value></data>
+  <data name="Stn_RateApp" xml:space="preserve"><value>App bewerten</value></data>
+  <data name="Stn_ICloudSync" xml:space="preserve"><value>iCloud-Sync</value></data>
+  <data name="Stn_ProSection" xml:space="preserve"><value>Finanzübersicht Pro · Einmalkauf</value></data>
+  <data name="Stn_SyncSection" xml:space="preserve"><value>iCloud-Sync · Jahresabo</value></data>
+  <data name="Pro_Title" xml:space="preserve"><value>Finanzübersicht Pro</value></data>
+  <data name="Pro_Tagline" xml:space="preserve"><value>Einmal kaufen, für immer behalten. Kein Abo.</value></data>
+  <data name="Pro_FeatureCashflow" xml:space="preserve"><value>30-Tage-Cashflow-Vorschau</value></data>
+  <data name="Pro_FeatureCashflowSub" xml:space="preserve"><value>Sieh, wie sich dein Kontostand entwickelt</value></data>
+  <data name="Pro_FeatureCsvImport" xml:space="preserve"><value>CSV-Import vom Kontoauszug</value></data>
+  <data name="Pro_FeatureCsvImportSub" xml:space="preserve"><value>Mit Kategorievorschlägen und Duplikaterkennung</value></data>
+  <data name="Pro_FeatureQuickCapture" xml:space="preserve"><value>Schnellerfassung per Widget</value></data>
+  <data name="Pro_FeatureQuickCaptureSub" xml:space="preserve"><value>Ausgabe mit einem Tipp erfassen, auf iPhone und iPad</value></data>
+  <data name="Pro_FeatureContracts" xml:space="preserve"><value>Verträge und Kündigungsfristen</value></data>
+  <data name="Pro_FeatureContractsSub" xml:space="preserve"><value>Letzter Kündigungstag und Erinnerung für jeden Vertrag</value></data>
+  <data name="Pro_FeatureNoLimits" xml:space="preserve"><value>Ohne Limits</value></data>
+  <data name="Pro_FeatureNoLimitsSub" xml:space="preserve"><value>Free: {0} Konten, {1} Daueraufträge, {2} Sparziel, {3} Vorlagen</value></data>
+  <data name="Pro_BuyWithPrice" xml:space="preserve"><value>Einmalig freischalten · {0}</value></data>
+  <data name="Pro_SyncNote" xml:space="preserve"><value>iCloud-Sync ist ein eigenes Abo</value></data>
+  <data name="Pro_HasPro" xml:space="preserve"><value>Du hast Pro. Danke!</value></data>
+  <data name="Pro_ReasonFeature" xml:space="preserve"><value>{0} gehört zu Pro.</value></data>
+  <data name="Pro_ReasonReviewHighlights" xml:space="preserve"><value>„Aufgefallen“ im Monatsrückblick ist Teil von Pro.</value></data>
+  <data name="Pro_ReasonLimitAccounts" xml:space="preserve"><value>Du nutzt {0} von {1} Konten in Free.</value></data>
+  <data name="Pro_ReasonLimitRecurringTransactions" xml:space="preserve"><value>Du nutzt {0} von {1} Daueraufträgen in Free.</value></data>
+  <data name="Pro_ReasonLimitSparZiele" xml:space="preserve"><value>Du nutzt {0} von {1} Sparzielen in Free.</value></data>
+  <data name="Pro_ReasonLimitTemplates" xml:space="preserve"><value>Du nutzt {0} von {1} Vorlagen in Free.</value></data>
+  <data name="Pro_Continue" xml:space="preserve"><value>Weiter</value></data>
+  <data name="Pro_SeeWhatsIncluded" xml:space="preserve"><value>Was ist in Pro enthalten?</value></data>
+  <data name="Pro_Close" xml:space="preserve"><value>Schließen</value></data>
+  <data name="AppLock_SaveError" xml:space="preserve"><value>Die Einstellung konnte nicht gespeichert werden.</value></data>
+  <data name="AppLock_UpdateError" xml:space="preserve"><value>Die App-Sperre konnte nicht sicher aktualisiert werden. Bitte starte die App neu.</value></data>
+  <!-- 1.28 Monatsrückblick und Mitteilungen -->
+  <data name="Notif_MonthReview_Title" xml:space="preserve"><value>Dein Monatsrückblick ist da</value></data>
+  <data name="Notif_MonthReview_Body" xml:space="preserve"><value>Sieh dir an, wie dein letzter Monat gelaufen ist.</value></data>
+  <data name="Notif_PermissionDenied" xml:space="preserve"><value>Mitteilungen sind für Finanzübersicht ausgeschaltet. Du kannst sie in den Systemeinstellungen erlauben.</value></data>
+  <data name="Notif_Btn_OpenSystemSettings" xml:space="preserve"><value>Systemeinstellungen öffnen</value></data>
+  <data name="Notif_RecurringDue_Title" xml:space="preserve"><value>Betrag eintragen</value></data>
+  <data name="Notif_RecurringSoon_Title" xml:space="preserve"><value>Bald fällig</value></data>
+  <data name="Notif_SoonInDays" xml:space="preserve"><value>{0} in {1} Tagen</value></data>
+  <data name="Notif_SoonTomorrow" xml:space="preserve"><value>{0} morgen</value></data>
+  <data name="Notif_ListMore" xml:space="preserve"><value>{0} und {1} weitere</value></data>
+  <data name="Notif_Contract_Title" xml:space="preserve"><value>Kündigungsfrist: {0}</value></data>
+  <data name="Notif_Contract_Body" xml:space="preserve"><value>Letzter Kündigungstag ist der {0}.</value></data>
+  <data name="Review_PageTitle" xml:space="preserve"><value>Monatsrückblick</value></data>
+  <data name="Review_Eyebrow" xml:space="preserve"><value>Dein Rückblick</value></data>
+  <data name="Review_Saved" xml:space="preserve"><value>Gespart</value></data>
+  <data name="Review_Overspent" xml:space="preserve"><value>Mehr ausgegeben als eingenommen</value></data>
+  <data name="Review_Fmt_SavingsRate" xml:space="preserve"><value>{0} % Sparquote</value></data>
+  <data name="Review_Fmt_IncomeExpenses" xml:space="preserve"><value>Einnahmen {0} · Ausgaben {1}</value></data>
+  <data name="Review_Fmt_SavedMore" xml:space="preserve"><value>{0} mehr gespart als im {1}</value></data>
+  <data name="Review_Fmt_SavedLess" xml:space="preserve"><value>{0} weniger gespart als im {1}</value></data>
+  <data name="Review_BudgetsTitle" xml:space="preserve"><value>Budgets eingehalten</value></data>
+  <data name="Review_Fmt_BudgetsKept" xml:space="preserve"><value>{0} von {1}</value></data>
+  <data name="Review_Fmt_BudgetsOver" xml:space="preserve"><value>{0} drüber</value></data>
+  <data name="Review_BudgetsAllKept" xml:space="preserve"><value>Alle eingehalten</value></data>
+  <data name="Review_NoBudgets" xml:space="preserve"><value>Budgets legst du in den Kategorien fest</value></data>
+  <data name="Review_GoalsTitle" xml:space="preserve"><value>Sparziele</value></data>
+  <data name="Review_Fmt_GoalProgress" xml:space="preserve"><value>jetzt {0} %</value></data>
+  <data name="Review_GoalReached" xml:space="preserve"><value>Erreicht</value></data>
+  <data name="Review_NoGoals" xml:space="preserve"><value>Noch keine Sparziele</value></data>
+  <data name="Review_CategoriesTitle" xml:space="preserve"><value>Wohin dein Geld ging</value></data>
+  <data name="Review_HighlightsTitle" xml:space="preserve"><value>Aufgefallen</value></data>
+  <data name="Review_HighlightLargest" xml:space="preserve"><value>Größte Ausgabe</value></data>
+  <data name="Review_HighlightPrice" xml:space="preserve"><value>Preis gestiegen</value></data>
+  <data name="Review_HighlightSpike" xml:space="preserve"><value>Mehr als üblich</value></data>
+  <data name="Review_Fmt_PriceDetail" xml:space="preserve"><value>ab {0} · +{1} im Jahr</value></data>
+  <data name="Review_Fmt_SpikeDetail" xml:space="preserve"><value>+{0} ggü. Ø der letzten 6 Monate</value></data>
+  <data name="Review_HighlightsEmpty" xml:space="preserve"><value>Diesen Monat ist nichts Ungewöhnliches aufgefallen.</value></data>
+  <data name="Review_HighlightsLocked" xml:space="preserve"><value>Mit Pro siehst du hier deine größte Ausgabe, gestiegene Preise und Kategorien über dem Üblichen.</value></data>
+  <data name="Review_CategoryNew" xml:space="preserve"><value>neu</value></data>
+  <data name="Review_Empty" xml:space="preserve"><value>Für diesen Monat gibt es noch keine Buchungen.</value></data>
+  <data name="Review_InProgress" xml:space="preserve"><value>Der Monat läuft noch, Stand heute.</value></data>
+  <data name="Review_Btn_Share" xml:space="preserve"><value>Als Bild teilen</value></data>
+  <data name="Review_Fmt_Btn_ViewMonth" xml:space="preserve"><value>{0} ansehen</value></data>
+  <data name="Review_Fmt_ShareTitle" xml:space="preserve"><value>Mein Monatsrückblick {0}</value></data>
+  <data name="Review_ShareError" xml:space="preserve"><value>Das Bild konnte nicht erstellt werden.</value></data>
+  <data name="Review_Fmt_DashboardLink" xml:space="preserve"><value>Rückblick {0} ansehen</value></data>
+  <data name="Review_Fmt_HintTitle" xml:space="preserve"><value>Dein Rückblick für {0} ist da</value></data>
+  <data name="Review_HintBody" xml:space="preserve"><value>Sparquote, Budgets und Sparziele auf einen Blick.</value></data>
+  <data name="Review_HintDismiss" xml:space="preserve"><value>Hinweis ausblenden</value></data>
+  <data name="Onboarding_TitleReviewNotification" xml:space="preserve"><value>Mitteilungen</value></data>
+  <data name="Onboarding_DescReviewNotification" xml:space="preserve"><value>Die App kann dich erinnern. Alles bleibt aus, bis du es einschaltest.</value></data>
+  <data name="Onboarding_ContractsProLine" xml:space="preserve"><value>Mit Pro: Erinnerung vor Kündigungsfristen deiner Verträge.</value></data>
+  <data name="Stn_Notifications" xml:space="preserve"><value>Mitteilungen</value></data>
+  <data name="Stn_NotifMonthReviewHint" xml:space="preserve"><value>Am 1. jedes Monats</value></data>
+  <data name="Stn_NotifRecurringDue" xml:space="preserve"><value>Fällige Daueraufträge</value></data>
+  <data name="Stn_NotifRecurringDueHint" xml:space="preserve"><value>Erinnert am Fälligkeitstag um 9 Uhr an Daueraufträge mit variablem Betrag. „Erinnerung (Tage vorher)“ am Dauerauftrag erinnert zusätzlich vorab.</value></data>
+  <data name="Stn_NotifContracts" xml:space="preserve"><value>Kündigungsfristen</value></data>
+  <data name="Stn_NotifContractsHint" xml:space="preserve"><value>Am Erinnerungstag, den du im Vertrag einstellst.</value></data>
+  <data name="Stn_NotificationsFooter" xml:space="preserve"><value>Mitteilungen werden auf diesem Gerät geplant. Es wird nichts an einen Server gesendet.</value></data>
+
+  <!-- Frei verfügbar / Budget-Tempo -->
+  <data name="Lbl_FreiVerfuegbar" xml:space="preserve"><value>Frei verfügbar</value></data>
+  <data name="Fmt_FreiVerfuegbarDetail" xml:space="preserve"><value>noch {0} Tage · {1} pro Tag</value></data>
+  <data name="Fmt_FreiVerfuegbarDetailLetzterTag" xml:space="preserve"><value>letzter Tag · heute {0}</value></data>
+  <data name="Fmt_FreiVerfuegbarUeberBudget" xml:space="preserve"><value>{0} über Budget</value></data>
+  <data name="Fmt_FreiVerfuegbarRechnung" xml:space="preserve"><value>Budgets {0} − Fixkosten {1} − ausgegeben {2}</value></data>
+  <data name="Fmt_TempoUnterPlan" xml:space="preserve"><value>{0} unter Plan</value></data>
+  <data name="Fmt_TempoUeberPlan" xml:space="preserve"><value>{0} über Plan</value></data>
+  <data name="Lbl_TempoImPlan" xml:space="preserve"><value>im Plan</value></data>
+  <data name="Lbl_TempoUeberBudget" xml:space="preserve"><value>Budget aufgebraucht</value></data>
+  <data name="Fmt_TempoStrich" xml:space="preserve"><value>Strich = wo du heute (Tag {0} von {1}) stehen dürftest</value></data>
+  <data name="Lbl_FreiVerfuegbarOhneBudget" xml:space="preserve"><value>Lege Budgets für deine Kategorien fest, dann siehst du hier, wie viel diesen Monat noch frei verfügbar ist.</value></data>
+  <data name="Btn_BudgetsFestlegen" xml:space="preserve"><value>Budgets festlegen</value></data>
+  <data name="Btn_TransaktionenExportieren" xml:space="preserve"><value>Transaktionen exportieren</value></data>
+  <data name="Title_TransaktionenExportieren" xml:space="preserve"><value>Transaktionen exportieren</value></data>
+  <data name="Btn_Exportieren" xml:space="preserve"><value>Exportieren</value></data>
+  <data name="Lbl_Zeitraum" xml:space="preserve"><value>Zeitraum</value></data>
+  <data name="Lbl_ExportVon" xml:space="preserve"><value>Von</value></data>
+  <data name="Lbl_ExportBis" xml:space="preserve"><value>Bis</value></data>
+  <data name="Lbl_ExportHinweis" xml:space="preserve"><value>Exportiert die Buchungen als CSV-Datei mit Summen pro Kategorie, ohne Umbuchungen zwischen Konten.</value></data>
+  <data name="Opt_ExportLetztesJahr" xml:space="preserve"><value>Letztes Jahr ({0})</value></data>
+  <data name="Opt_ExportDiesesJahr" xml:space="preserve"><value>Dieses Jahr ({0})</value></data>
+  <data name="Opt_ExportLetzterMonat" xml:space="preserve"><value>Letzter Monat</value></data>
+  <data name="Opt_ExportDieserMonat" xml:space="preserve"><value>Dieser Monat</value></data>
+  <data name="Opt_ExportEigenerZeitraum" xml:space="preserve"><value>Eigener Zeitraum</value></data>
+  <data name="Msg_ExportKeineBuchungen" xml:space="preserve"><value>Im gewählten Zeitraum gibt es keine passenden Buchungen.</value></data>
+  <data name="Csv_Typ" xml:space="preserve"><value>Typ</value></data>
+  <data name="Csv_SummeProKategorie" xml:space="preserve"><value>Summe pro Kategorie</value></data>
+  <data name="Csv_Summe" xml:space="preserve"><value>Summe</value></data>
+  <data name="Pro_FeatureFilteredExport" xml:space="preserve"><value>Export für die Steuer</value></data>
+  <data name="Pro_FeatureFilteredExportSub" xml:space="preserve"><value>CSV nach Zeitraum, Konto und Kategorie, mit Summen</value></data>
 </root>

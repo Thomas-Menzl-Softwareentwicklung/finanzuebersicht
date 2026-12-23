@@ -164,7 +164,7 @@ Entfernt (Aug 2026): Legacy `FormSheetPopup` (CommunityToolkit) und `CreateFormC
 ### Reihenfolge der Umsetzung (Rest)
 
 1. Schnell-Sheet UX an Mockup angleichen (Chrome/Keypad/Chips)  
-2. #266 Rest: „Häufig verwendet“ / Template-Chips im Create-Flow  
+2. ~~#266 Rest: „Häufig verwendet“ / Template-Chips im Create-Flow~~ erledigt mit #396 (1.30): Chips im Transaktion-Sheet; das Schnell-Sheet bleibt bewusst bei Betrag + Info (Eingang ohne Kategorie)  
 3. Mockup-Chrome an übrigen Sheets (wo sinnvoll)  
 
 ---

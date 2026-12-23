@@ -1,3 +1,4 @@
+using Finanzuebersicht.Presentation.Services;
 using Finanzuebersicht.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
 using System.Reflection;
@@ -23,7 +24,9 @@ public static class PresentationServiceCollectionExtensions
         services.AddTransient<DashboardCashflowPreviewCoordinator>();
         services.AddTransient<DashboardDueRecurringCoordinator>();
         services.AddTransient<DashboardExpandSettingsHelper>();
+        services.AddTransient<FreeToSpendCardViewModel>();
         services.AddTransient<DashboardViewModel>();
+        services.AddTransient<DashboardTrendViewModel>();
         services.AddTransient<CategoriesListCoordinator>();
         services.AddTransient<AccountsListCoordinator>();
         services.AddTransient<CategoriesViewModel>();
@@ -34,6 +37,9 @@ public static class PresentationServiceCollectionExtensions
         services.AddTransient<TransactionTemplatesCoordinator>();
         services.AddTransient<TransactionSearchCoordinator>();
         services.AddTransient<TransactionsViewModel>();
+        // Mac sidebar: one instance per app, lives as long as the Shell (#354).
+        services.AddSingleton<AccountFilterState>();
+        services.AddSingleton<SidebarViewModel>();
         services.AddTransient<TransactionDetailViewModel>();
         services.AddTransient<QuickExpenseCaptureViewModel>();
         services.AddTransient<RecurringTransactionsViewModel>();
@@ -42,8 +48,13 @@ public static class PresentationServiceCollectionExtensions
         services.AddTransient<AppearanceViewModel>();
         services.AddTransient<StorageViewModel>();
         services.AddTransient<BackupViewModel>();
+        services.AddTransient<TransactionExportViewModel>();
         services.AddTransient<LicenseViewModel>();
+        services.AddTransient<LicenseBillingCoordinator>();
+        services.AddTransient<ProOverviewViewModel>();
         services.AddTransient<QuickExpenseWidgetPresetsViewModel>();
+        services.AddTransient<AppLockViewModel>();
+        services.AddTransient<SettingsDataViewModel>();
         services.AddTransient<AboutViewModel>(sp =>
             new AboutViewModel(appAssembly, sp.GetService<Microsoft.Extensions.Logging.ILogger<AboutViewModel>>()));
         services.AddTransient<SettingsViewModel>(sp =>
@@ -54,14 +65,29 @@ public static class PresentationServiceCollectionExtensions
                 sp.GetRequiredService<AboutViewModel>(),
                 sp.GetRequiredService<LicenseViewModel>(),
                 sp.GetRequiredService<QuickExpenseWidgetPresetsViewModel>(),
-                sp.GetRequiredService<INavigationService>()));
+                sp.GetRequiredService<AppLockViewModel>(),
+                sp.GetRequiredService<INavigationService>(),
+                sp.GetRequiredService<NotificationSettingsViewModel>(),
+                sp.GetRequiredService<Finanzuebersicht.Presentation.Services.AppReview.AppReviewCoordinator>(),
+                sp.GetService<Microsoft.Extensions.Logging.ILogger<SettingsViewModel>>()));
         services.AddTransient<SparZieleViewModel>();
         services.AddTransient<SparZielDetailViewModel>();
         services.AddTransient<BackupListViewModel>();
         services.AddTransient<ImportPreviewViewModel>();
         services.AddTransient<ImportMappingViewModel>();
         services.AddTransient<CashflowViewModel>();
+        services.AddTransient<FixedCostsViewModel>();
         services.AddTransient<OnboardingViewModel>();
+        services.AddTransient<MonthReviewViewModel>();
+        services.AddTransient<MonthReviewCardViewModel>();
+        services.AddTransient<NotificationSettingsViewModel>();
+        services.AddSingleton<Finanzuebersicht.Presentation.Services.Notifications.MonthReviewNotificationScheduler>();
+        services.AddSingleton<Finanzuebersicht.Presentation.Services.Notifications.NotificationTapRouter>();
+        services.AddSingleton<Finanzuebersicht.Presentation.Services.Notifications.RecurringNotificationPlanner>();
+        services.AddSingleton<Finanzuebersicht.Presentation.Services.Notifications.RecurringNotificationScheduler>();
+        services.AddSingleton<Finanzuebersicht.Presentation.Services.Notifications.IRecurringNotificationRescheduler>(
+            sp => sp.GetRequiredService<Finanzuebersicht.Presentation.Services.Notifications.RecurringNotificationScheduler>());
+        services.AddSingleton<Finanzuebersicht.Presentation.Services.AppReview.AppReviewCoordinator>();
 
         return services;
     }

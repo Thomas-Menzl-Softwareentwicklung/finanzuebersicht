@@ -31,6 +31,15 @@ JSON shape (camelCase, array):
 
 Pro flag for the Intent: App Group `UserDefaults` key `hasPro` (written by `AppGroupQuickExpenseInboxStore.PublishHasPro`).
 
+## Pro display widgets (1.29)
+
+Same extension, bundled via `WidgetsBundle.swift` (`@main FinanzWidgets`): **Frei verfügbar** (small), **Sparziel** (small, goal chosen in „Widget bearbeiten“), **Budget-Tempo** (medium) and a **Sperrbildschirm** widget (circular, rectangular, inline; shows Frei verfügbar, a savings goal, a budget category or the next fixed cost).
+
+- The app writes `widget-snapshot.json` into the App Group (`WidgetSnapshotRefresher` → `AppGroupWidgetSnapshotWriter`, debounced on `DataChanged`, language/currency change, purchase; immediately on start/resume). Shape: `WidgetSnapshotSerializer` (C#) ↔ `WidgetSnapshot.swift`; `schemaVersion` 1.
+- The snapshot holds one precomputed entry per remaining day of the month (`BuildWidgetSnapshotUseCase`). Swift only picks today's entry; after month end or with an unreadable snapshot widgets show „App öffnen“.
+- Without Pro (`hasPro` false in the snapshot): example numbers with „Mit Pro freischalten“; tap → `finanzuebersicht://pro` (Pro overview).
+- „Zahlen auf dem Sperrbildschirm ausblenden“ (Einstellungen → Widgets, default on, device-local) → `hideOnLockScreen`; figures use `.privacySensitive()`.
+
 ## In-app (all targets)
 
 Transaktionen → Schnell works on iOS, Mac Catalyst, and Windows. The Home Screen widget is **iOS-only**; Mac/Windows use In-App only.
@@ -45,7 +54,7 @@ Transaktionen → Schnell works on iOS, Mac Catalyst, and Windows. The Home Scre
 
 - Mac mit Xcode 16+ (iOS 17+ SDK wegen App Intents)
 - Apple Developer Team, App ID `de.thomasmenzl.finanzuebersicht`
-- .NET 10 + MAUI workload (`dotnet workload install maui`)
+- .NET 11 + MAUI workload (`dotnet workload install maui`)
 
 ### 1. Developer Portal
 
@@ -70,7 +79,7 @@ brew install xcodegen
 cd Finanzuebersicht/Platforms/iOS/Widgets
 xcodegen generate
 ./build-release.sh
-# oder: wird bei `dotnet build -f net10.0-ios` via Target BuildWidgetExtension automatisch gebaut
+# oder: wird bei `dotnet build -f net11.0-ios` via Target BuildWidgetExtension automatisch gebaut
 ```
 
 Erwartetes Produkt: `QuickExpenseWidget.appex` (Bundle ID `de.thomasmenzl.finanzuebersicht.QuickExpenseWidget`).
@@ -79,7 +88,7 @@ Erwartetes Produkt: `QuickExpenseWidget.appex` (Bundle ID `de.thomasmenzl.finanz
 
 Muster: [Redth / Maui.Apple.PlatformFeature.Samples — Widgets](https://github.com/Redth/Maui.Apple.PlatformFeature.Samples/tree/main/Widgets).
 
-**Umgesetzt in `Finanzuebersicht.csproj` (nur `net10.0-ios`):**
+**Umgesetzt in `Finanzuebersicht.csproj` (nur `net11.0-ios`):**
 
 | MSBuild | Bedeutung |
 |---------|-----------|
@@ -95,7 +104,7 @@ Haupt-App Entitlements (`Platforms/iOS/Entitlements*.plist`) enthalten die App G
 
 ### 4. Manueller Test (Gerät)
 
-1. `dotnet build Finanzuebersicht/Finanzuebersicht.csproj -f net10.0-ios -c Debug` (Signing/Profiles wie lokal üblich).
+1. `dotnet build Finanzuebersicht/Finanzuebersicht.csproj -f net11.0-ios -c Debug` (Signing/Profiles wie lokal üblich).
 2. App installieren; unter Einstellungen ggf. Pro freischalten (Store-Sandbox) bzw. Direct-Build = immer Pro.
 3. Home Screen → Widget hinzufügen → „Quick expense“ / Schnelle Ausgabe.
 4. Betrag + Info speichern (Intent).

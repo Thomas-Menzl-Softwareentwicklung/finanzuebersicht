@@ -1,3 +1,4 @@
+using Finanzuebersicht.Core.Licensing;
 using System.Collections.ObjectModel;
 using Microsoft.Extensions.Logging;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -23,7 +24,10 @@ public partial class TransactionDetailViewModel(
     IAppEvents appEvents,
     ILogger<TransactionDetailViewModel>? logger = null,
     Finanzuebersicht.Core.Services.IClock? clock = null,
-    SaveTransactionTemplateUseCase? saveTransactionTemplateUseCase = null) : ObservableObject, IAutoLoadViewModel, IApplyQueryAttributes
+    SaveTransactionTemplateUseCase? saveTransactionTemplateUseCase = null,
+    IProOverviewService? proOverview = null,
+    LoadTransactionTemplatesUseCase? loadTransactionTemplatesUseCase = null,
+    UseTransactionTemplateUseCase? useTransactionTemplateUseCase = null) : ObservableObject, IAutoLoadViewModel, IApplyQueryAttributes
 {
     private readonly SaveTransactionDetailUseCase _saveTransactionDetailUseCase = saveTransactionDetailUseCase;
     private readonly LoadTransactionDetailDataUseCase _loadTransactionDetailDataUseCase = loadTransactionDetailDataUseCase;
@@ -42,6 +46,8 @@ public partial class TransactionDetailViewModel(
     private readonly ILogger<TransactionDetailViewModel>? _logger = logger;
     private readonly Finanzuebersicht.Core.Services.IClock _clock = clock ?? Finanzuebersicht.Core.Services.SystemClock.Instance;
     private readonly SaveTransactionTemplateUseCase? _saveTransactionTemplateUseCase = saveTransactionTemplateUseCase;
+    private readonly LoadTransactionTemplatesUseCase? _loadTransactionTemplatesUseCase = loadTransactionTemplatesUseCase;
+    private readonly UseTransactionTemplateUseCase? _useTransactionTemplateUseCase = useTransactionTemplateUseCase;
 
     public System.Windows.Input.ICommand AutoLoadCommand => LoadKategorienCommand;
 
@@ -78,6 +84,13 @@ public partial class TransactionDetailViewModel(
 
     public bool HasSparZiele => SparZiele.Count > 0;
 
+    /// <summary>Templates offered as chips in the create sheet; empty while editing an existing transaction.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasTemplates))]
+    private ObservableCollection<TransactionTemplate> templates = [];
+
+    public bool HasTemplates => Templates.Count > 0;
+
     public string PageTitle => _loc.GetString(ResourceKeys.Title_Transaktion);
 
     [ObservableProperty]
@@ -89,18 +102,7 @@ public partial class TransactionDetailViewModel(
         {
             if (value != null)
             {
-                _existingTransaction = value;
-                _selectedKategorieId = value.KategorieId;
-                _selectedAccountId = value.AccountId;
-                _selectedSparZielId = value.SparZielId;
-                BetragText = value.Betrag.ToString("F2", System.Globalization.CultureInfo.CurrentCulture);
-                Titel = value.Titel;
-                Verwendungszweck = value.Verwendungszweck ?? string.Empty;
-                Datum = value.Datum;
-                Typ = value.Typ;
-
-                // Kategorie nach Laden setzen
-                _ = SetKategorieAsync(value.KategorieId);
+                _ = LoadExistingSelectionAsync(value);
             }
         }
     }
@@ -160,17 +162,24 @@ public partial class TransactionDetailViewModel(
     [RelayCommand]
     private async Task LoadKategorien()
     {
+        var version = _formVersion;
         var data = await _loadTransactionDetailDataUseCase.ExecuteAsync(
             _selectedKategorieId ?? _existingTransaction?.KategorieId,
             _selectedAccountId ?? _existingTransaction?.AccountId);
-        Kategorien = new ObservableCollection<Category>(data.Kategorien);
-        SelectedKategorie = data.SelectedKategorie;
-        Accounts = new ObservableCollection<Account>(data.Accounts);
-        SelectedAccount = data.SelectedAccount;
-
         var summaries = await _loadSparZieleUseCase.ExecuteAsync();
+
+        // The form shows another transaction by now; that one has its own load.
+        if (version != _formVersion)
+            return;
+
+        // Closing a selection popup makes the page reappear and reload on iPhone: keep what the user picked.
+        Kategorien = new ObservableCollection<Category>(data.Kategorien);
+        SelectedKategorie = Kategorien.FirstOrDefault(k => k.Id == SelectedKategorie?.Id) ?? data.SelectedKategorie;
+        Accounts = new ObservableCollection<Account>(data.Accounts);
+        SelectedAccount = Accounts.FirstOrDefault(a => a.Id == SelectedAccount?.Id) ?? data.SelectedAccount;
         SparZiele = new ObservableCollection<SparZiel>(summaries.Select(s => s.SparZiel));
-        SelectedSparZiel = SparZiele.FirstOrDefault(z => z.Id == _selectedSparZielId);
+        var sparZielId = SelectedSparZiel?.Id ?? _selectedSparZielId;
+        SelectedSparZiel = SparZiele.FirstOrDefault(z => z.Id == sparZielId);
     }
 
     [RelayCommand]
@@ -186,8 +195,60 @@ public partial class TransactionDetailViewModel(
             await _navigationService.GoBackAsync();
     }
 
+    /// <summary>
+    /// Shows an existing transaction for editing (Mac inspector). Reloads categories, accounts and
+    /// savings goals so the pickers match this transaction, also when they were loaded before.
+    /// </summary>
+    public async Task LoadForEditAsync(Transaction transaction)
+    {
+        // Until the pickers are loaded the form must neither count as changed nor show the selection of the
+        // previous transaction, which a save would write into this one.
+        var version = ++_formVersion;
+        _editSnapshot = null;
+        Templates = [];
+        SelectedKategorie = null;
+        SelectedAccount = null;
+        SelectedSparZiel = null;
+        _existingTransaction = transaction;
+        _selectedKategorieId = transaction.KategorieId;
+        _selectedAccountId = transaction.AccountId;
+        _selectedSparZielId = transaction.SparZielId;
+        BetragText = transaction.Betrag.ToString("F2", System.Globalization.CultureInfo.CurrentCulture);
+        Titel = transaction.Titel;
+        Verwendungszweck = transaction.Verwendungszweck ?? string.Empty;
+        Datum = transaction.Datum;
+        Typ = transaction.Typ;
+        await LoadKategorien();
+        if (version == _formVersion)
+            _editSnapshot = CaptureEditState();
+    }
+
+    private EditState? _editSnapshot;
+
+    /// <summary>Counts up whenever the form shows something else, so a slower earlier load is dropped.</summary>
+    private int _formVersion;
+
+    private sealed record EditState(
+        string BetragText, string Titel, string Verwendungszweck, DateTime Datum,
+        TransactionType Typ, string? KategorieId, string? AccountId, string? SparZielId);
+
+    private EditState CaptureEditState() => new(
+        BetragText ?? string.Empty,
+        Titel ?? string.Empty,
+        Verwendungszweck ?? string.Empty,
+        Datum.Date,
+        Typ,
+        SelectedKategorie?.Id,
+        SelectedAccount?.Id,
+        SelectedSparZiel?.Id);
+
+    /// <summary>True when the form differs from what <see cref="LoadForEditAsync"/> loaded or the last save stored.</summary>
+    public bool HasUnsavedChanges => _editSnapshot != null && _editSnapshot != CaptureEditState();
+
     public async Task ResetForCreateAsync()
     {
+        _formVersion++;
+        _editSnapshot = null;
         _existingTransaction = null;
         _selectedKategorieId = null;
         _selectedAccountId = null;
@@ -202,6 +263,53 @@ public partial class TransactionDetailViewModel(
         SelectedSparZiel = null;
         OnPropertyChanged(nameof(PageTitle));
         await LoadKategorienCommand.ExecuteAsync(null);
+        await LoadTemplatesAsync();
+    }
+
+    private async Task LoadTemplatesAsync()
+    {
+        if (_loadTransactionTemplatesUseCase == null)
+        {
+            Templates = [];
+            return;
+        }
+
+        var version = _formVersion;
+        try
+        {
+            var list = await _loadTransactionTemplatesUseCase.ExecuteAsync();
+            if (version == _formVersion && _existingTransaction == null)
+                Templates = new ObservableCollection<TransactionTemplate>(list);
+        }
+        catch (Exception ex)
+        {
+            // Chips are a shortcut; the form works without them.
+            _logger?.LogWarning(ex, "TransactionDetailViewModel: loading templates failed");
+            Templates = [];
+        }
+    }
+
+    /// <summary>Fills the create form from a template chip. Saving stays a separate step.</summary>
+    [RelayCommand]
+    private async Task ApplyTemplate(TransactionTemplate? template)
+    {
+        if (template == null || _existingTransaction != null)
+            return;
+
+        _selectedSparZielId = null;
+        SelectedSparZiel = null;
+        ApplyTemplateDraft(template);
+
+        if (_useTransactionTemplateUseCase == null)
+            return;
+        try
+        {
+            await _useTransactionTemplateUseCase.ExecuteAsync(template);
+        }
+        catch (Exception ex)
+        {
+            _logger?.LogWarning(ex, "TransactionDetailViewModel: marking template {Id} as used failed", template.Id);
+        }
     }
 
     public async Task<bool> TrySaveAsync()
@@ -238,7 +346,7 @@ public partial class TransactionDetailViewModel(
                 Titel,
                 Datum,
                 SelectedKategorie!.Id,
-                _selectedAccountId ?? SelectedAccount?.Id,
+                SelectedAccount?.Id ?? _selectedAccountId,
                 Typ,
                 Verwendungszweck,
                 SelectedSparZiel?.Id);
@@ -249,6 +357,8 @@ public partial class TransactionDetailViewModel(
                 return false;
             }
 
+            if (_editSnapshot != null)
+                _editSnapshot = CaptureEditState();
             _appEvents.NotifyDataChanged();
             await _feedbackService.ShowSnackbarAsync(_loc.GetString(ResourceKeys.Msg_Gespeichert));
             return true;
@@ -299,12 +409,20 @@ public partial class TransactionDetailViewModel(
             Titel = Titel,
             Betrag = betrag,
             KategorieId = SelectedKategorie!.Id,
-            AccountId = _selectedAccountId ?? SelectedAccount?.Id,
+            AccountId = SelectedAccount?.Id ?? _selectedAccountId,
             Typ = Typ,
             Verwendungszweck = Verwendungszweck ?? string.Empty
         };
 
-        await _saveTransactionTemplateUseCase.ExecuteAsync(template);
+        try
+        {
+            await _saveTransactionTemplateUseCase.ExecuteAsync(template);
+        }
+        catch (FeatureGateException ex)
+        {
+            await ProGate.ShowAsync(proOverview, _dialogService, _loc, ProOverviewRequest.FromGate(ex, _loc));
+            return;
+        }
         await _dialogService.ShowAlertAsync(
             _loc.GetString(ResourceKeys.Msg_VorlageGespeichert_Title),
             _loc.GetString(ResourceKeys.Msg_VorlageGespeichert_Body),
@@ -328,6 +446,39 @@ public partial class TransactionDetailViewModel(
         {
             _logger?.LogWarning(ex, "Fehler beim Laden der Kategorie");
         }
+    }
+
+    private async Task LoadExistingSelectionAsync(Transaction transaction)
+    {
+        try
+        {
+            await LoadForEditAsync(transaction);
+        }
+        catch (Exception ex)
+        {
+            _logger?.LogWarning(ex, "Fehler beim Laden der Auswahl für die Transaktion");
+        }
+    }
+
+    /// <summary>
+    /// Before the edit page closes (iPhone/iPad back button, tab switch): unsaved edits are saved
+    /// or discarded on request. Returns false when saving failed, so the page stays open.
+    /// </summary>
+    public async Task<bool> ConfirmLeaveAsync()
+    {
+        if (!HasUnsavedChanges)
+            return true;
+
+        var save = await _dialogService.ShowConfirmationAsync(
+            _loc.GetString(ResourceKeys.Dlg_UngespeicherteAenderungen),
+            _loc.GetString(ResourceKeys.Dlg_UngespeicherteAenderungenFrage, _existingTransaction?.Titel ?? Titel),
+            _loc.GetString(ResourceKeys.Btn_Speichern),
+            _loc.GetString(ResourceKeys.Btn_Verwerfen));
+        if (save)
+            return await TrySaveAsync();
+
+        _editSnapshot = null;
+        return true;
     }
 
     private async Task SetAccountAsync(string? accountId)

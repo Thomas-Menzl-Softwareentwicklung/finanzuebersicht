@@ -291,6 +291,44 @@ namespace Finanzuebersicht.Tests.Services
         }
 
         [Fact]
+        public async Task RestoreBackupAsync_RejectsSchemaVersion5()
+        {
+            // Arrange
+            var service = new BackupService(_mockDataService, _mockDataService, _mockDataService, _mockDataService, _mockDataService, _mockDataService, _mockSettingsService, new DataMigrationService([new V1ToV2Migrator(), new V2ToV3Migrator()]));
+            var wrongVersionZipPath = Path.Combine(_testBackupDir, "backup_v5.zip");
+
+            // Create backup with wrong schema version
+            var wrongMetadata = new BackupMetadata
+            {
+                Id = "test",
+                CreatedAt = DateTime.UtcNow,
+                SchemaVersion = 5, // newer app
+                EntityCounts = new Dictionary<string, int>
+                {
+                    { BackupEntityKeys.Categories, 0 },
+                    { BackupEntityKeys.Transactions, 0 },
+                    { BackupEntityKeys.Recurring, 0 }
+                },
+                FileName = "backup_v5.zip"
+            };
+
+            using (var zipArchive = ZipFile.Open(wrongVersionZipPath, ZipArchiveMode.Create))
+            {
+                WriteJsonToZip(zipArchive, DataFileNames.Categories, new List<object>());
+                WriteJsonToZip(zipArchive, DataFileNames.Transactions, new List<object>());
+                WriteJsonToZip(zipArchive, DataFileNames.Recurring, new List<object>());
+                WriteJsonToZip(zipArchive, DataFileNames.BackupMetadata, wrongMetadata);
+            }
+
+            // Act
+            var result = await service.RestoreBackupAsync(_testBackupDir, "v5");
+
+            // Assert
+            Assert.False(result.Success);
+            Assert.Equal(BackupErrorKind.SchemaIncompatible, result.ErrorKind);
+        }
+
+        [Fact]
         public async Task ExportAsCSVAsync_CreatesValidCsvStream()
         {
             // Arrange

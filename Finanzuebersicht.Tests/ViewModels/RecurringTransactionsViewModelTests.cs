@@ -69,7 +69,8 @@ public class RecurringTransactionsViewModelTests
         IRecurringTransactionRepository recurringTransactionRepository,
         out IDialogService dialogService,
         out INavigationService navigationService,
-        out IRecurringTransactionCreateSheetService createSheet)
+        out IRecurringTransactionCreateSheetService createSheet,
+        IAppEvents? appEvents = null)
     {
         dialogService = Substitute.For<IDialogService>();
         dialogService.ShowAlertAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>())
@@ -115,6 +116,19 @@ public class RecurringTransactionsViewModelTests
             navigationService,
             dialogService,
             Substitute.For<IFeedbackService>(),
-            Substitute.For<IAppEvents>());
+            appEvents ?? Substitute.For<IAppEvents>());
+    }
+
+    [Fact]
+    public async Task ToggleAktiv_NotifiesDataChanged()
+    {
+        var repository = Substitute.For<IRecurringTransactionRepository>();
+        repository.GetRecurringTransactionsAsync().Returns(new List<RecurringTransaction>());
+        var events = Substitute.For<IAppEvents>();
+        var sut = CreateSut(repository, out _, out _, out _, events);
+
+        await sut.ToggleAktivCommand.ExecuteAsync(new RecurringTransaction { Id = "rec-1", Titel = "Miete" });
+
+        events.Received(1).NotifyDataChanged();
     }
 }

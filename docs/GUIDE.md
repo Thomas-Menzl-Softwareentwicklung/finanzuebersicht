@@ -12,7 +12,7 @@ dotnet restore
 
 ## 2. Voraussetzungen
 
-- [.NET 10 SDK](https://dotnet.microsoft.com/download)
+- [.NET 11 SDK](https://dotnet.microsoft.com/download)
 - **macOS:** Xcode für iOS/Mac Catalyst Builds
 - **Empfohlen:** `dotnet workload install maui`
 
@@ -29,30 +29,30 @@ dotnet workload install maui
 `dotnet run` und `-t:Run` scheitern wegen macOS-Sandboxing — Debug-Builds landen automatisch in `~/Applications`:
 
 ```bash
-dotnet build Finanzuebersicht/Finanzuebersicht.csproj -f net10.0-maccatalyst
+dotnet build Finanzuebersicht/Finanzuebersicht.csproj -f net11.0-maccatalyst
 open ~/Applications/Finanzübersicht.app
 ```
 
 Manuell kopieren (Apple Silicon `arm64`, Intel `x64`):
 
 ```bash
-cp -R Finanzuebersicht/bin/Debug/net10.0-maccatalyst/maccatalyst-arm64/Finanzübersicht.app ~/Applications/
+cp -R Finanzuebersicht/bin/Debug/net11.0-maccatalyst/maccatalyst-arm64/Finanzübersicht.app ~/Applications/
 open ~/Applications/Finanzübersicht.app
 ```
 
 **Ein-Liner nach jedem Build (arm64):**
 
 ```bash
-dotnet build Finanzuebersicht/Finanzuebersicht.csproj -f net10.0-maccatalyst \
+dotnet build Finanzuebersicht/Finanzuebersicht.csproj -f net11.0-maccatalyst \
   && open ~/Applications/Finanzübersicht.app
 ```
 
-> Nur das MAUI-Projekt bauen, nicht die ganze Solution mit `-f net10.0-maccatalyst` — sonst werden auch `net10.0`-only-Projekte (Tests, Core, …) auf das Plattform-TFM gezwungen.
+> Nur das MAUI-Projekt bauen, nicht die ganze Solution mit `-f net11.0-maccatalyst` — sonst werden auch `net11.0`-only-Projekte (Tests, Core, …) auf das Plattform-TFM gezwungen.
 
 ### iOS (Simulator)
 
 ```bash
-dotnet build Finanzuebersicht/Finanzuebersicht.csproj -f net10.0-ios
+dotnet build Finanzuebersicht/Finanzuebersicht.csproj -f net11.0-ios
 ```
 
 ## 4. Tests
@@ -61,7 +61,7 @@ dotnet build Finanzuebersicht/Finanzuebersicht.csproj -f net10.0-ios
 dotnet test Finanzuebersicht.Tests
 ```
 
-Aktuell ~280 Unit-Tests (Core, Application, Infrastructure, Presentation).
+Über 1.200 Unit-Tests (Core, Application, Infrastructure, Presentation).
 
 ## 5. Wichtige Pfade & Ressourcen
 
@@ -70,7 +70,7 @@ Aktuell ~280 Unit-Tests (Core, Application, Infrastructure, Presentation).
 | Lokale Datenspeicherung | Einstellung `DataPath` (Settings) — Standard: `~/Library/Application Support/Finanzuebersicht` |
 | Kategorisierungs-Regeln | `Finanzuebersicht.Core/Data/categorization-rules.json` → siehe [CATEGORIZATION_RULES.md](CATEGORIZATION_RULES.md) |
 | UI-Texte (Englisch, Fallback) | `Finanzuebersicht/Resources/Strings/AppResources.resx` |
-| UI-Texte (Deutsch) | `Finanzuebersicht/Resources/Strings/AppResources.de.resx` |
+| UI-Texte (Deutsch, Spanisch, Französisch) | `Finanzuebersicht/Resources/Strings/AppResources.de.resx`, `.es.resx`, `.fr.resx` |
 | Lokalisierungs-Schlüssel | `Finanzuebersicht.Presentation/Resources/Strings/ResourceKeys.cs` |
 | Farbdefinitionen | `Finanzuebersicht/Resources/Styles/Colors.xaml` |
 
@@ -81,7 +81,7 @@ Finanzuebersicht.slnx              ← Solution file
 version.json                       ← Nerdbank.GitVersioning config
 Directory.Build.props              ← Shared MSBuild properties
 
-Finanzuebersicht/                  ← MAUI app entry point (net10.0-ios, net10.0-maccatalyst, net10.0-windows)
+Finanzuebersicht/                  ← MAUI app entry point (net11.0-ios, net11.0-maccatalyst, net11.0-windows)
 ├── MauiProgram.cs                ← thin DI orchestrator; calls Add*() extension methods
 ├── App.xaml / App.xaml.cs         ← App lifecycle
 ├── AppShell.xaml / AppShell.xaml.cs ← Shell navigation (5 Tabs)
@@ -93,7 +93,7 @@ Finanzuebersicht/                  ← MAUI app entry point (net10.0-ios, net10.
 ├── Charts/                        ← Custom chart implementations
 └── Platforms/                     ← iOS, MacCatalyst, Windows platform code
 
-Finanzuebersicht.Presentation/     ← Presentation Layer (net10.0) - MVVM ViewModels & UI abstractions
+Finanzuebersicht.Presentation/     ← Presentation Layer (net11.0) - MVVM ViewModels & UI abstractions
 ├── DependencyInjection/           ← AddPresentationViewModels(...)
 ├── ViewModels/                    ← DashboardViewModel, CashflowViewModel, TransactionsViewModel, etc.
 │   └── Settings/                  ← AppearanceViewModel, BackupViewModel, StorageViewModel, AboutViewModel
@@ -101,21 +101,21 @@ Finanzuebersicht.Presentation/     ← Presentation Layer (net10.0) - MVVM ViewM
 ├── Services/                      ← IDialogService, ILocalizationService, etc.
 └── Resources/Strings/             ← ResourceKeys.cs
 
-Finanzuebersicht.Application/      ← Application / Use Cases Layer (net10.0)
+Finanzuebersicht.Application/      ← Application / Use Cases Layer (net11.0)
 ├── DependencyInjection/           ← AddApplicationUseCases()
 └── UseCases/                      ← Dashboard, Accounts, Transactions, Recurring, SparZiele, Cashflow, …
 
-Finanzuebersicht.Infrastructure/   ← Infrastructure Layer (net10.0)
+Finanzuebersicht.Infrastructure/   ← Infrastructure Layer (net11.0)
 ├── DependencyInjection/           ← AddInfrastructureServices()
 └── Services/                      ← SettingsService, BackupService, LocalDataService, *Store.cs
 
-Finanzuebersicht.Core/             ← Domain Layer (net10.0)
+Finanzuebersicht.Core/             ← Domain Layer (net11.0)
 ├── Models/                        ← Transaction, Category, Account, SparZiel, …
 ├── Services/                      ← I*Repository, CategorizationService, RecurringGenerationService, …
 │   └── Migrations/                ← V1ToV2Migrator, V2ToV3Migrator
 └── Data/                          ← categorization-rules.json
 
-Finanzuebersicht.Tests/            ← xUnit tests (net10.0)
+Finanzuebersicht.Tests/            ← xUnit tests (net11.0)
 └── Tests for all layers (Application, Infrastructure, Presentation, Core)
 ```
 
@@ -213,7 +213,7 @@ nbgv set-version <version> # Version bumpen
 
 ```bash
 dotnet build Finanzuebersicht/Finanzuebersicht.csproj \
-  -f net10.0-ios -c Debug -p:RuntimeIdentifier=iossimulator-arm64
+  -f net11.0-ios -c Debug -p:RuntimeIdentifier=iossimulator-arm64
 bundle exec fastlane screenshots
 ```
 
@@ -221,7 +221,7 @@ bundle exec fastlane screenshots
 
 ```bash
 bundle exec fastlane screenshots_mac   # oder ./scripts/capture-mac-screenshots.sh --build
-./scripts/copy-readme-screenshots-mac.sh
+./scripts/copy-readme-screenshots.sh
 # ASC: bundle exec fastlane upload_listing_mac
 ```
 
@@ -230,7 +230,9 @@ Roh-PNGs: `fastlane/screenshots/` bzw. `fastlane/screenshots-mac/` (gitignored).
 ## 13. CI/CD
 
 - **Quick Checks:** Unit Tests auf Ubuntu — bei jedem Push auf `develop`, `main`, `feature/*` und PRs
-- **Full MAUI Build:** PRs gegen `main` und `main`-Pushes (macOS-Runner); Label `run-maui` für expliziten Build
+- **iOS-Build:** PRs und Pushes auf `develop` und `main`
+- **Mac- und Windows-Build:** Pushes auf `main` und `release/*` oder manuell, Mac zusätzlich bei PRs gegen `main`
+- **Windows Starttest:** PRs mit Änderungen an den Windows-Dateien oder manuell; startet die App mit Demodaten und legt Screenshots ab
 - **Pre-Release:** Actions → "Pre-Release" → Tag z.B. `v1.2.0-beta.1`
 - **Release:** Tag-Push `v*` → Artifacts (macOS + Windows) am GitHub Release
 

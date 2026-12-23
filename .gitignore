@@ -60,6 +60,7 @@ coverage/
 fastlane/screenshots/
 fastlane/screenshots-mac/
 fastlane/report.xml
+fastlane/release-check/
 fastlane/test_output/
 fastlane/Preview.html
 vendor/bundle/

@@ -140,4 +140,36 @@ public class BookDueRecurringInstanceUseCaseTests
         Assert.Equal(UseCaseErrorCode.RecurringAlreadyBooked, result.Error!.Code);
         await transactionRepository.DidNotReceive().SaveTransactionAsync(Arg.Any<Transaction>());
     }
+
+    [Fact]
+    public async Task Execute_RecurringWithContract_KeepsContractAndPriceHistory()
+    {
+        var contract = new ContractTerms { MinimumTermEnd = new DateTime(2027, 3, 31), NoticePeriod = 14, NoticePeriodUnit = NoticePeriodUnit.Days };
+        var recurring = new RecurringTransaction
+        {
+            Id = "rec-contract",
+            Titel = "Handy",
+            Betrag = 20m,
+            KategorieId = "cat-1",
+            AccountId = "acc-1",
+            Typ = TransactionType.Ausgabe,
+            Contract = contract,
+            PriceHistory = [new PriceChange { ValidFrom = new DateTime(2026, 1, 1), Amount = 20m }]
+        };
+        var recurringRepository = Substitute.For<IRecurringTransactionRepository>();
+        recurringRepository.GetRecurringTransactionsAsync().Returns(new List<RecurringTransaction> { recurring });
+        var transactionRepository = Substitute.For<ITransactionRepository>();
+        transactionRepository.GetTransactionsAsync(Arg.Any<DateTime>(), Arg.Any<DateTime>())
+            .Returns(new List<Transaction>());
+        var sut = new BookDueRecurringInstanceUseCase(
+            recurringRepository, transactionRepository, Substitute.For<IAccountRepository>());
+
+        var result = await sut.ExecuteAsync("rec-contract", new DateTime(2026, 3, 1), null);
+
+        Assert.True(result.IsSuccess);
+        await recurringRepository.Received(1).SaveRecurringTransactionAsync(NonNullArg.Is<RecurringTransaction>(r =>
+            ReferenceEquals(r.Contract, contract)
+            && r.PriceHistory.Count == 1
+            && r.PriceHistory[0].Amount == 20m));
+    }
 }

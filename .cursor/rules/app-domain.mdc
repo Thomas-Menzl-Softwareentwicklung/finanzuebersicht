@@ -9,11 +9,11 @@ alwaysApply: true
 
 ## Schnellreferenz
 
-- **Stack:** .NET 10 MAUI, Clean Architecture + MVVM, JSON-Persistenz, DE/EN
+- **Stack:** .NET 11 MAUI, Clean Architecture + MVVM, JSON-Persistenz, DE/EN
 - **Tabs:** Dashboard · Transaktionen · Daueraufträge · Verwaltung (Kategorien/Konten) · Sparziele · Einstellungen (Toolbar)
 - **Neuer Code:** ViewModel → Use Case → `I*Repository`
 - **ViewModels:** `Finanzuebersicht.Presentation/ViewModels/` — in `PresentationServiceCollectionExtensions` registrieren
-- **Build macOS:** `dotnet build Finanzuebersicht/Finanzuebersicht.csproj -f net10.0-maccatalyst` → kopiert nach `~/Applications/Finanzübersicht.app`
+- **Build macOS:** `dotnet build Finanzuebersicht/Finanzuebersicht.csproj -f net11.0-maccatalyst` → kopiert nach `~/Applications/Finanzübersicht.app`
 
 ## Mac Catalyst UI
 

@@ -35,6 +35,17 @@ public class LicenseViewModelTests
     }
 
     [Fact]
+    public async Task ShowProOverview_OpensWithSettingsSource()
+    {
+        var pro = Substitute.For<IProOverviewService>();
+        var sut = CreateSut(CreateLicenseService(canUseCloudSync: false, isImplemented: true), proOverview: pro);
+
+        await sut.ShowProOverviewCommand.ExecuteAsync(null);
+
+        await pro.Received(1).ShowAsync(Arg.Is<ProOverviewRequest>(r => r.Source == ProOverviewSource.Settings && r.Reason == null));
+    }
+
+    [Fact]
     public async Task CanToggleCloudSync_IsFalseWhenEntitlementExpired()
     {
         var license = CreateLicenseService(canUseCloudSync: false, isImplemented: true);
@@ -47,6 +58,51 @@ public class LicenseViewModelTests
         Assert.True(sut.ShowCloudSyncControls);
         Assert.False(sut.CanToggleCloudSync);
         Assert.Equal(ResourceKeys.Sync_PausedRenew, sut.CloudSyncStatusLine);
+    }
+
+    [Fact]
+    public async Task StatusLine_WhenLastErrorIsSchemaTooNew_ShowsUpdateRequired()
+    {
+        var license = CreateLicenseService(canUseCloudSync: true, isImplemented: true);
+        var metadataStore = Substitute.For<ISyncMetadataStore>();
+        metadataStore.GetAsync().Returns(new SyncMetadata { SyncEnabled = true, LastError = CloudSyncSchema.TooNewError });
+        var sut = CreateSut(license, metadataStore: metadataStore);
+
+        await sut.InitializeAsync();
+
+        Assert.Equal(ResourceKeys.Sync_PausedUpdateRequired, sut.CloudSyncStatusLine);
+        Assert.DoesNotContain(CloudSyncSchema.TooNewError, sut.CloudSyncStatusLine ?? string.Empty);
+    }
+
+    [Fact]
+    public async Task StatusLine_WhenSchemaSeenNewerThanApp_ShowsUpdateRequiredWithoutError()
+    {
+        var license = CreateLicenseService(canUseCloudSync: true, isImplemented: true);
+        var metadataStore = Substitute.For<ISyncMetadataStore>();
+        metadataStore.GetAsync().Returns(new SyncMetadata
+        {
+            SyncEnabled = true,
+            SchemaVersionSeen = CloudSyncSchema.CurrentVersion + 1,
+            LastSyncUtc = new DateTime(2026, 12, 1, 0, 0, 0, DateTimeKind.Utc)
+        });
+        var sut = CreateSut(license, metadataStore: metadataStore);
+
+        await sut.InitializeAsync();
+
+        Assert.Equal(ResourceKeys.Sync_PausedUpdateRequired, sut.CloudSyncStatusLine);
+    }
+
+    [Fact]
+    public async Task StatusLine_WhenLastErrorIsOther_ShowsSyncError()
+    {
+        var license = CreateLicenseService(canUseCloudSync: true, isImplemented: true);
+        var metadataStore = Substitute.For<ISyncMetadataStore>();
+        metadataStore.GetAsync().Returns(new SyncMetadata { SyncEnabled = true, LastError = "Network down" });
+        var sut = CreateSut(license, metadataStore: metadataStore);
+
+        await sut.InitializeAsync();
+
+        Assert.Equal(ResourceKeys.Sync_Error, sut.CloudSyncStatusLine);
     }
 
     [Fact]
@@ -64,6 +120,45 @@ public class LicenseViewModelTests
         Assert.False(sut.ShowSyncPurchaseLaterHint);
         Assert.True(sut.CanBuySync);
         Assert.Equal(ResourceKeys.Lic_SyncAvailable, sut.SyncLabel);
+    }
+
+    [Theory]
+    [InlineData(true, true, ResourceKeys.Sync_RowOn)]
+    [InlineData(true, false, ResourceKeys.Sync_RowOff)]
+    [InlineData(false, false, ResourceKeys.Sync_RowNoSubscription)]
+    public async Task SyncRowValue_SummarizesEntitlementAndToggle(bool canUseCloudSync, bool syncEnabled, string expected)
+    {
+        var license = CreateLicenseService(canUseCloudSync, isImplemented: true);
+        var metadataStore = Substitute.For<ISyncMetadataStore>();
+        metadataStore.GetAsync().Returns(new SyncMetadata { SyncEnabled = syncEnabled });
+        var sut = CreateSut(license, metadataStore: metadataStore);
+
+        await sut.InitializeAsync();
+
+        Assert.Equal(expected, sut.SyncRowValue);
+    }
+
+    [Fact]
+    public void RefreshLocalizedStrings_RereadsTierLabelInNewLanguage()
+    {
+        var localization = CreateLocalizationService();
+        var sut = CreateSut(CreateLicenseService(canUseCloudSync: false, isImplemented: true), localization: localization);
+        localization.GetString(ResourceKeys.Lic_TierFree).Returns("Tarif : Gratuit");
+
+        sut.RefreshLocalizedStrings();
+
+        Assert.Equal("Tarif : Gratuit", sut.TierLabel);
+    }
+
+    [Fact]
+    public void ShowSyncRow_OnlyForStoreBuildsWithSync()
+    {
+        Assert.True(CreateSut(CreateLicenseService(canUseCloudSync: false, isImplemented: true)).ShowSyncRow);
+        Assert.False(CreateSut(CreateLicenseService(canUseCloudSync: false, isImplemented: false)).ShowSyncRow);
+
+        var directLicense = CreateLicenseService(canUseCloudSync: true, isImplemented: true);
+        directLicense.Channel.Returns(DistributionChannel.Direct);
+        Assert.False(CreateSut(directLicense).ShowSyncRow);
     }
 
     [Fact]
@@ -93,6 +188,9 @@ public class LicenseViewModelTests
     [InlineData("de", StoreLegalUrls.PrivacyPolicyDe)]
     [InlineData("en", StoreLegalUrls.PrivacyPolicyEn)]
     [InlineData("en-US", StoreLegalUrls.PrivacyPolicyEn)]
+    [InlineData("es", StoreLegalUrls.PrivacyPolicyEs)]
+    [InlineData("fr", StoreLegalUrls.PrivacyPolicyFr)]
+    [InlineData("it", StoreLegalUrls.PrivacyPolicyEn)]
     public async Task OpenPrivacyPolicy_UsesLocalizedSite(string languageCode, string expectedUrl)
     {
         var browser = Substitute.For<IExternalBrowser>();
@@ -416,6 +514,23 @@ public class LicenseViewModelTests
         await orchestrator.Received(1).StopAsync(Arg.Any<CancellationToken>());
     }
 
+    [Fact]
+    public async Task RestorePurchases_ReplansCancellationReminders()
+    {
+        var billing = Substitute.For<IStoreBillingService>();
+        billing.IsAvailable.Returns(true);
+        billing.RestorePurchasesAsync(Arg.Any<CancellationToken>()).Returns(true);
+        billing.GetOwnedProductIdsAsync(Arg.Any<CancellationToken>()).Returns((IReadOnlyList<string>)[LicenseProductIds.Pro]);
+        var metadata = Substitute.For<ISyncMetadataStore>();
+        metadata.GetAsync().Returns(new SyncMetadata());
+        var reminders = Substitute.For<Finanzuebersicht.Presentation.Services.Notifications.IRecurringNotificationRescheduler>();
+        var sut = CreateSut(CreateLicenseService(false, true), billing: billing, metadataStore: metadata, recurringNotifications: reminders);
+
+        await sut.RestorePurchasesCommand.ExecuteAsync(null);
+
+        reminders.Received(1).RequestReschedule();
+    }
+
     private static LicenseViewModel CreateSut(
         ILicenseService license,
         EnableCloudSyncUseCase? enableUseCase = null,
@@ -430,7 +545,9 @@ public class LicenseViewModelTests
         ClearLocalSyncedDataUseCase? clearUseCase = null,
         DisableCloudSyncUseCase? disableUseCase = null,
         IAppEvents? appEvents = null,
-        IExternalBrowser? browser = null)
+        IExternalBrowser? browser = null,
+        IProOverviewService? proOverview = null,
+        Finanzuebersicht.Presentation.Services.Notifications.IRecurringNotificationRescheduler? recurringNotifications = null)
     {
         var metadata = metadataStore ?? Substitute.For<ISyncMetadataStore>();
         var cloudSyncOrchestrator = orchestrator ?? Substitute.For<ICloudSyncOrchestrator>();
@@ -451,7 +568,9 @@ public class LicenseViewModelTests
             new RecordCloudSyncErrorUseCase(metadata),
             new StartCloudSyncUseCase(cloudSyncOrchestrator),
             appEvents ?? Substitute.For<IAppEvents>(),
-            browser ?? Substitute.For<IExternalBrowser>());
+            browser ?? Substitute.For<IExternalBrowser>(),
+            proOverview,
+            recurringNotifications: recurringNotifications);
     }
 
     private static ILicenseService CreateLicenseService(bool canUseCloudSync, bool isImplemented)

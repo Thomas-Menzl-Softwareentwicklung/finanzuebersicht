@@ -48,7 +48,38 @@ public sealed partial class CloudSyncOrchestrator(
             _subscribed = true;
         }
 
+        // Apps up to 1.28 never stored AppSchemaVersion; they ran schema 1.
+        var previousAppVersion = metadata.AppSchemaVersion == 0 ? 1 : metadata.AppSchemaVersion;
+        if (metadata.SchemaVersionSeen > previousAppVersion)
+        {
+            // An older app version paused here for this schema and skipped the batch that
+            // carried the newer SyncMeta (its change token moved on). Fetch everything again;
+            // last-write-wins keeps local edits that are newer.
+            await transport.ResetEngineStateAsync(ct);
+        }
+
         await transport.StartAsync(ct);
+
+        if (metadata.SchemaVersionSeen < CloudSyncSchema.CurrentVersion)
+        {
+            // Installation from an older schema (e.g. sync enabled under 1.28): announce the
+            // current version once so older devices pause instead of overwriting new fields.
+            await transport.EnqueueUpsertAsync(SyncMetaRecordFactory.Create(), ct);
+            metadata.SchemaVersionSeen = CloudSyncSchema.CurrentVersion;
+        }
+
+        if (metadata.AppSchemaVersion != CloudSyncSchema.CurrentVersion
+            || metadata.LastError == CloudSyncSchema.TooNewError)
+        {
+            metadata.AppSchemaVersion = CloudSyncSchema.CurrentVersion;
+            if (metadata.LastError == CloudSyncSchema.TooNewError)
+            {
+                metadata.LastError = null;
+            }
+
+            await metadataStore.SaveAsync(metadata);
+        }
+
         await EnqueueDirtyEntitiesAsync(metadata, ct);
     }
 
@@ -84,7 +115,8 @@ public sealed partial class CloudSyncOrchestrator(
 
     public async Task NotifyLocalDeleteAsync(SyncEntityType type, string id, CancellationToken ct = default)
     {
-        if (!await IsSyncEnabledAsync())
+        var enabled = await IsSyncEnabledAsync();
+        if (!enabled && !await IsPausedForNewerSchemaAsync())
         {
             return;
         }
@@ -96,14 +128,17 @@ public sealed partial class CloudSyncOrchestrator(
             Id = id,
             DeletedAt = deletedAt
         });
-        await transport.EnqueueDeleteAsync(type, id, deletedAt, ct);
+
+        // While paused the tombstone waits for StartIfEnabledAsync of the updated app.
+        if (enabled)
+            await transport.EnqueueDeleteAsync(type, id, deletedAt, ct);
     }
 
-    public async Task SyncNowAsync(CancellationToken ct = default)
+    public async Task<bool> SyncNowAsync(CancellationToken ct = default)
     {
         if (!await IsSyncEnabledAsync())
         {
-            return;
+            return !await IsPausedForNewerSchemaAsync();
         }
 
         try
@@ -111,16 +146,27 @@ public sealed partial class CloudSyncOrchestrator(
             await FlushPendingUpsertsAsync();
 
             await transport.FetchChangesAsync(ct);
+
+            // The fetch may have delivered a newer SyncMeta; let that apply finish and
+            // respect the pause instead of sending and overwriting its error.
+            await _lastApplyTask;
+            if (!await IsSyncEnabledAsync())
+            {
+                return false;
+            }
+
             await transport.SendChangesAsync(ct);
 
             var metadata = await metadataStore.GetAsync();
             metadata.LastSyncUtc = DateTime.UtcNow;
             metadata.LastError = null;
             await metadataStore.SaveAsync(metadata);
+            return true;
         }
         catch (Exception ex)
         {
             await PersistLastErrorAsync(ex.Message);
+            return false;
         }
     }
 
@@ -138,6 +184,15 @@ public sealed partial class CloudSyncOrchestrator(
         return metadata.SyncEnabled
             && licenseService.CanUseCloudSync
             && metadata.SchemaVersionSeen <= CloudSyncSchema.CurrentVersion;
+    }
+
+    /// <summary>Sync is on, but another device runs a newer app; this one waits for its update.</summary>
+    private async Task<bool> IsPausedForNewerSchemaAsync()
+    {
+        var metadata = await metadataStore.GetAsync();
+        return metadata.SyncEnabled
+            && licenseService.CanUseCloudSync
+            && metadata.SchemaVersionSeen > CloudSyncSchema.CurrentVersion;
     }
 
     private async Task TrySendChangesAsync(CancellationToken ct = default)

@@ -2,8 +2,22 @@
   "de-DE": [
     {
       "source": "01-dashboard",
-      "title": "Deine Ausgaben.\nDein Überblick.",
-      "detail": "Ohne Bank-Login, Werbung oder Tracking"
+      "title": "Wie viel ist\nnoch übrig?",
+      "detail": "„Frei verfügbar“ zeigt es dir pro Tag, ohne Bank-Login"
+    },
+    {
+      "source": "11-fixed-costs",
+      "title": "Kündigungsfristen\nrechtzeitig sehen.",
+      "detail": "Dazu Preiserhöhungen und anstehende Jahreszahlungen",
+      "feature": "FIXKOSTEN-HINWEISE MIT PRO",
+      "featureWide": "FIXKOSTEN-HINWEISE UND CASHFLOW-VORSCHAU MIT PRO"
+    },
+    {
+      "source": "10-month-review",
+      "title": "Sieh, was im Monat\naufgefallen ist.",
+      "detail": "Größte Ausgabe, gestiegene Preise, mehr als üblich",
+      "feature": "„AUFGEFALLEN“ MIT PRO",
+      "featureWide": "„AUFGEFALLEN“ UND MEHRERE SPARZIELE MIT PRO"
     },
     {
       "source": "08-accounts",
@@ -22,27 +36,31 @@
       "detail": "Einnahmen und Ausgaben durchsuchen"
     },
     {
-      "source": "04-recurring",
-      "title": "Fixkosten\nim Blick behalten.",
-      "detail": "Gehalt, Miete und regelmäßige Zahlungen"
-    },
-    {
       "source": "06-savings",
       "title": "Deine Ziele.\nDein Fortschritt.",
       "detail": "Sparziele planen und Fortschritte verfolgen",
       "feature": "MEHRERE SPARZIELE MIT PRO"
-    },
-    {
-      "source": "03-quick-expense",
-      "title": "Ausgaben\nschnell erfassen.",
-      "detail": "Betrag und Notiz – Details später ergänzen"
     }
   ],
   "en-US": [
     {
       "source": "01-dashboard",
-      "title": "Your spending.\nYour overview.",
-      "detail": "No bank login, ads, or tracking"
+      "title": "How much\nis left to spend?",
+      "detail": "See it per day, with no bank login"
+    },
+    {
+      "source": "11-fixed-costs",
+      "title": "Catch cancellation\ndeadlines in time.",
+      "detail": "Plus price increases and upcoming annual payments",
+      "feature": "FIXED COST HINTS WITH PRO",
+      "featureWide": "FIXED COST HINTS AND CASH FLOW PREVIEW WITH PRO"
+    },
+    {
+      "source": "10-month-review",
+      "title": "See what stood out\nthis month.",
+      "detail": "Largest expense, price increases, unusual spending",
+      "feature": "“WORTH NOTING” WITH PRO",
+      "featureWide": "“WORTH NOTING” AND MULTIPLE SAVINGS GOALS WITH PRO"
     },
     {
       "source": "08-accounts",
@@ -61,20 +79,96 @@
       "detail": "Search your income and expenses"
     },
     {
-      "source": "04-recurring",
-      "title": "Stay on top\nof regular bills.",
-      "detail": "Keep track of salary, rent, and recurring payments"
-    },
-    {
       "source": "06-savings",
       "title": "Your goals.\nYour progress.",
       "detail": "Plan savings goals and follow your progress",
       "feature": "MULTIPLE SAVINGS GOALS WITH PRO"
+    }
+  ],
+  "es-ES": [
+    {
+      "source": "01-dashboard",
+      "title": "¿Cuánto te queda\npara gastar?",
+      "detail": "Míralo por día, sin acceso a tu banco"
     },
     {
-      "source": "03-quick-expense",
-      "title": "Capture expenses\nin seconds.",
-      "detail": "Add an amount and note; fill in the details later"
+      "source": "11-fixed-costs",
+      "title": "Cancela a tiempo\ntus contratos.",
+      "detail": "Con subidas de precio y pagos anuales a la vista",
+      "feature": "AVISOS DE GASTOS FIJOS CON PRO",
+      "featureWide": "AVISOS DE GASTOS FIJOS Y PREVISIÓN DE CAJA CON PRO"
+    },
+    {
+      "source": "10-month-review",
+      "title": "Descubre qué destacó\nen tu mes.",
+      "detail": "Mayor gasto, subidas de precio, más de lo habitual",
+      "feature": "«DESTACADO» CON PRO",
+      "featureWide": "«DESTACADO» Y VARIOS OBJETIVOS DE AHORRO CON PRO"
+    },
+    {
+      "source": "08-accounts",
+      "title": "Todas tus cuentas.\nUna sola vista.",
+      "detail": "Gestiona juntos el día a día y los ahorros"
+    },
+    {
+      "source": "09-import",
+      "title": "Importa\nen vez de teclear.",
+      "detail": "Vista previa del CSV con categorías sugeridas",
+      "feature": "PRO · PAGO ÚNICO"
+    },
+    {
+      "source": "02-transactions",
+      "title": "Encuentra rápido\ncada movimiento.",
+      "detail": "Busca entre tus ingresos y gastos"
+    },
+    {
+      "source": "06-savings",
+      "title": "Tus objetivos.\nTu progreso.",
+      "detail": "Planifica tus ahorros y sigue tu progreso",
+      "feature": "VARIOS OBJETIVOS DE AHORRO CON PRO"
+    }
+  ],
+  "fr-FR": [
+    {
+      "source": "01-dashboard",
+      "title": "Combien vous\nreste-t-il ?",
+      "detail": "Le montant disponible par jour, sans connexion bancaire"
+    },
+    {
+      "source": "11-fixed-costs",
+      "title": "Résiliez vos contrats\nà temps.",
+      "detail": "Hausses de prix et paiements annuels en vue",
+      "feature": "ALERTES SUR LES CHARGES FIXES AVEC PRO",
+      "featureWide": "ALERTES ET PRÉVISION DE TRÉSORERIE AVEC PRO"
+    },
+    {
+      "source": "10-month-review",
+      "title": "Repérez ce qui sort\nde l’ordinaire.",
+      "detail": "Plus grosse dépense, hausses de prix, postes inhabituels",
+      "feature": "« À NOTER » AVEC PRO",
+      "featureWide": "« À NOTER » ET PLUSIEURS OBJECTIFS D’ÉPARGNE AVEC PRO"
+    },
+    {
+      "source": "08-accounts",
+      "title": "Tous vos comptes.\nUne seule vue.",
+      "detail": "Gérez ensemble le quotidien et l’épargne"
+    },
+    {
+      "source": "09-import",
+      "title": "Importez\nau lieu de saisir.",
+      "detail": "Aperçu CSV avec suggestions de catégories",
+      "feature": "PRO · ACHAT UNIQUE"
+    },
+    {
+      "source": "02-transactions",
+      "title": "Chaque opération\nvite retrouvée.",
+      "detail": "Recherchez dans vos revenus et dépenses"
+    },
+    {
+      "source": "06-savings",
+      "title": "Vos objectifs.\nVotre progression.",
+      "detail": "Planifiez votre épargne et suivez vos progrès",
+      "feature": "PLUSIEURS OBJECTIFS D’ÉPARGNE AVEC PRO"
     }
   ]
 }

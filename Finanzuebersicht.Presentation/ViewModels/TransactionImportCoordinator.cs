@@ -18,7 +18,8 @@ public sealed class TransactionImportCoordinator(
     ILocalizationService localizationService,
     ILicenseService? licenseService = null,
     IImportSessionStore? importSessionStore = null,
-    ILogger<TransactionImportCoordinator>? logger = null)
+    ILogger<TransactionImportCoordinator>? logger = null,
+    IProOverviewService? proOverview = null)
 {
     private readonly PrepareCsvImportUseCase _prepareCsvImportUseCase = prepareCsvImportUseCase;
     private readonly IFilePicker _filePicker = filePicker;
@@ -33,10 +34,7 @@ public sealed class TransactionImportCoordinator(
     {
         if (!_licenseService.HasFeature(AppFeature.CsvImport))
         {
-            await _dialogService.ShowAlertAsync(
-                _loc.GetString(ResourceKeys.Err_Titel),
-                _loc.GetString(ResourceKeys.Err_ProErforderlich),
-                _loc.GetString(ResourceKeys.Btn_OK));
+            await ProGate.ShowAsync(proOverview, _dialogService, _loc, ProOverviewRequest.ForFeature(AppFeature.CsvImport, _loc));
             return;
         }
 

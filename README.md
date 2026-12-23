@@ -2,69 +2,105 @@
 
 # Finanzübersicht
 
-**Persönliche Finanzverwaltung für iOS und macOS (Mac Catalyst) und Windows**
+**Persönliche Finanzverwaltung für iPhone, iPad, Mac und Windows**
+
+[App Store (iPhone, iPad, Mac)](https://apps.apple.com/de/app/id6796250291) · [Downloads für Mac und Windows](https://github.com/Thomas-Menzl-Softwareentwicklung/finanzuebersicht/releases) · [Produktseite](https://thomasmenzl.de/finanzuebersicht/) · [Support](https://finanzuebersicht.thomasmenzl.de)
 
 [![CI](https://github.com/Thomas-Menzl-Softwareentwicklung/finanzuebersicht/actions/workflows/ci.yml/badge.svg)](https://github.com/Thomas-Menzl-Softwareentwicklung/finanzuebersicht/actions/workflows/ci.yml)
 [![Pre-Release](https://github.com/Thomas-Menzl-Softwareentwicklung/finanzuebersicht/actions/workflows/prerelease.yml/badge.svg)](https://github.com/Thomas-Menzl-Softwareentwicklung/finanzuebersicht/actions/workflows/prerelease.yml)
 [![Release](https://github.com/Thomas-Menzl-Softwareentwicklung/finanzuebersicht/actions/workflows/release.yml/badge.svg)](https://github.com/Thomas-Menzl-Softwareentwicklung/finanzuebersicht/actions/workflows/release.yml)
 [![Downloads](https://img.shields.io/github/downloads/Thomas-Menzl-Softwareentwicklung/finanzuebersicht/total)](https://github.com/Thomas-Menzl-Softwareentwicklung/finanzuebersicht/releases)
 [![License: GPL-3.0 / Commercial](https://img.shields.io/badge/License-GPL--3.0%20%2F%20Commercial-blue.svg)](LICENSE-COMMERCIAL)
-[![.NET 10](https://img.shields.io/badge/.NET-10-blueviolet)](https://dotnet.microsoft.com/download)
+[![.NET 11](https://img.shields.io/badge/.NET-11-blueviolet)](https://dotnet.microsoft.com/download)
 
 </div>
 
-Finanzübersicht ist eine Open‑Source App zur lokalen Verwaltung von Einnahmen, Ausgaben und wiederkehrenden Buchungen. Die App speichert Daten lokal als JSON. Optionaler CloudKit-Sync (Store-Build, iOS 17+ / Mac Catalyst 17+, Jahresabo unabhängig von Pro) hält Daten in der **privaten iCloud** — opt-in, kein eigener Server. Direct- und Windows-Builds ohne Sync. Drei-Geräte-QA (iPhone → iPad → iMac): [`docs/CLOUDKIT_SYNC_QA.md`](docs/CLOUDKIT_SYNC_QA.md) ([#243](https://github.com/Thomas-Menzl-Softwareentwicklung/finanzuebersicht/issues/243)).
+Finanzübersicht ist eine Open‑Source-App, mit der du Einnahmen, Ausgaben, Budgets und Sparziele verwaltest. Die Daten liegen lokal auf deinem Gerät, ohne Bank-Login, Werbung oder Tracking. Wer mehrere Apple-Geräte nutzt, kann sie optional über die eigene **private iCloud** abgleichen.
 
-Kurz: .NET 10 + MAUI, Multi-Language UI (Deutsch & Englisch), MVVM-Architektur.
-
-## Kern-Features
-
-- Dashboard mit Monats- und Jahresübersicht, Budget-Hinweisen, Trend-Indikator und **Kontenübersicht** (Gesamtsaldo)
-- **30-Tage-Cashflow-Vorschau** inkl. geplanter Daueraufträge
-- **Mehrere Konten** mit Anfangssaldo, Saldo pro Konto und **Umbuchungen** zwischen Konten
-- Transaktionen anlegen, editieren, suchen, filtern, duplizieren und als Vorlage speichern
-- **Schnellerfassung:** In-App „Schnell“ (Free) auf allen Plattformen; auf iOS zusätzlich Home-Screen-Widget mit konfigurierbaren Shortcuts (Pro)
-- CSV-Import mit Spaltenzuordnung und gespeicherten Profilen (DKB als Built-in), Vorschau, Auto-Kategorisierung und Duplikat-Erkennung
-- Wiederkehrende Buchungen (Daueraufträge) mit Instanz-Verschieben und Ausnahmen
-- Kategorien mit Icon, Farbe und monatlichem Budget
-- **Sparziele** mit Fortschrittsbalken und Prognose
-- **Backup & Restore** mit automatischer Schema-Migration (v1 → v3)
-- **iCloud-Sync** (optional, Store): Jahresabo, unabhängig von Pro; Daten in der privaten iCloud
-- Accessibility / VoiceOver-Unterstützung (iOS & macOS)
-- Dark Mode Unterstützung
-- Multi-Language Support (Deutsch & Englisch)
-
-Hinweis: Die Benutzeroberfläche unterstützt Deutsch und Englisch; weitere Sprachen sind möglich, werden aber nicht aktiv gepflegt.
+Technik: .NET 11 und MAUI, MVVM, Clean Architecture. Sprachen: Deutsch, Englisch, Spanisch und Französisch.
 
 ## Screenshots
 
-*Stand **v1.25** — kuratierte Hauptansichten von **Mac Catalyst**. Die sechs aktuellen Aufnahmen decken Dashboard, Transaktionen, Daueraufträge, Verwaltung, Sparziele und Einstellungen ab. App-Store-Aufnahmen für iPhone und iPad werden separat in App Store Connect gepflegt; diese Übersicht zeigt repräsentative Mac-Ansichten.*
+*Aufnahmen mit Demodaten, Dezember 2026 (Versionen 1.29 bis 1.31).*
+
+### Mac
 
 | Dashboard | Transaktionen |
 |:---:|:---:|
-| ![Aktuelles Dashboard](docs/screenshots/dashboard-monat.png) | ![Aktuelle Transaktionsliste](docs/screenshots/transaktionen.png) |
+| ![Dashboard auf dem Mac](docs/screenshots/mac-dashboard.png) | ![Transaktionen auf dem Mac](docs/screenshots/mac-transaktionen.png) |
 
-| Daueraufträge | Verwaltung |
+| Planung mit Fixkosten | Sparziele |
 |:---:|:---:|
-| ![Aktuelle Daueraufträge](docs/screenshots/dauerauftraege.png) | ![Aktuelle Kategorienverwaltung](docs/screenshots/verwaltung-kategorien.png) |
+| ![Planung mit Fixkosten auf dem Mac](docs/screenshots/mac-fixkosten.png) | ![Sparziele auf dem Mac](docs/screenshots/mac-sparziele.png) |
 
-| Sparziele | Einstellungen |
+### iPhone
+
+| Dashboard | Transaktionen | Fixkosten | Monatsrückblick |
+|:---:|:---:|:---:|:---:|
+| ![Dashboard auf dem iPhone](docs/screenshots/iphone-dashboard.png) | ![Transaktionen auf dem iPhone](docs/screenshots/iphone-transaktionen.png) | ![Fixkosten auf dem iPhone](docs/screenshots/iphone-fixkosten.png) | ![Monatsrückblick auf dem iPhone](docs/screenshots/iphone-monatsrueckblick.png) |
+
+### iPad und Windows
+
+| iPad | Windows |
 |:---:|:---:|
-| ![Aktuelle Sparziele](docs/screenshots/sparziele.png) | ![Aktuelle Einstellungen](docs/screenshots/einstellungen.png) |
+| <img src="docs/screenshots/ipad-dashboard.png" alt="Dashboard auf dem iPad" width="320"> | <img src="docs/screenshots/windows-transaktionen.png" alt="Transaktionen unter Windows" width="560"> |
+
+## Funktionen
+
+Funktionen mit **(Pro)** gehören im App Store zum einmaligen Pro-Kauf. In den Downloads auf GitHub und in selbst gebauten Versionen sind sie frei, soweit die Plattform sie unterstützt.
+
+**Überblick**
+
+- Dashboard für Monat und Jahr mit Gesamtsaldo, Kontenübersicht, Budgets, Ausgaben nach Kategorie und dem Verlauf der letzten 6 Monate
+- **Frei verfügbar:** was nach Budgets und Fixkosten bis Monatsende übrig ist, auch pro Tag
+- **Monatsrückblick** mit Sparquote, Budgets und Kategorien im Vergleich zum Vormonat, als Bild teilbar; „Aufgefallen“ mit größter Ausgabe und gestiegenen Preisen (Pro)
+
+**Buchungen und Konten**
+
+- Transaktionen anlegen, suchen, filtern, duplizieren und als Vorlage speichern
+- Schnellerfassung für kleine Ausgaben direkt in der App
+- Mehrere Konten mit Anfangssaldo und Umbuchungen
+- Kategorien mit Icon, Farbe und Monatsbudget
+- CSV-Import mit Spaltenzuordnung, Profilen, Auto-Kategorisierung und Duplikat-Erkennung (Pro)
+
+**Planung**
+
+- Daueraufträge mit verschobenen und übersprungenen Terminen
+- Fixkosten pro Monat und Jahr, aufgeteilt nach Kategorie
+- Cashflow-Vorschau für die nächsten 30 Tage (Pro)
+- Verträge mit Laufzeit, Kündigungsfrist und Preisverlauf (Pro)
+- Sparziele mit Fortschrittsring und Prognose
+
+**Daten und Sicherheit**
+
+- Backup und Wiederherstellung, ältere Sicherungen werden automatisch übernommen
+- Export für die Steuer als CSV nach Zeitraum, Konto und Kategorie (Pro)
+- Dark Mode, VoiceOver-Unterstützung auf Apple-Geräten
+
+**Nur auf Apple-Geräten**
+
+- App-Sperre mit Face ID, Touch ID oder Gerätecode
+- Mitteilungen für fällige Daueraufträge, den Monatsrückblick und Kündigungsfristen (Kündigungsfristen: Pro)
+- Widgets für iPhone und iPad: Schnellerfassung, Frei verfügbar, Sparziel, Budget-Tempo und Sperrbildschirm (Pro)
+- iCloud-Sync ab iOS 17 und macOS 14, nur in der App-Store-Version, als Jahresabo unabhängig von Pro
+
+Der kostenlose Tarif im App Store umfasst bis zu 3 Konten, 8 Daueraufträge, 1 Sparziel und 3 Vorlagen. Pro hebt diese Grenzen auf.
 
 ## Plattformen
 
 | Plattform | Status |
 |-----------|--------|
-| macOS (Mac Catalyst) | ✅ Unterstützt |
-| iOS (iPhone / iPad) | ✅ Unterstützt · Widget + Store/TestFlight-Vorbereitung ([docs/APP_STORE.md](docs/APP_STORE.md)) |
-| Windows | ✅ Unterstützt / eingeschränkt getestet |
+| iPhone / iPad (ab iOS 15) | ✅ Im [App Store](https://apps.apple.com/de/app/id6796250291) |
+| Mac (ab macOS 14, Mac Catalyst) | ✅ Im [App Store](https://apps.apple.com/de/app/id6796250291) und als [Download](https://github.com/Thomas-Menzl-Softwareentwicklung/finanzuebersicht/releases) |
+| Windows (ab Windows 10, Version 2004) | 🧪 Als [Download](https://github.com/Thomas-Menzl-Softwareentwicklung/finanzuebersicht/releases) · kaum auf echten Geräten getestet · [Rückmeldungen](https://github.com/Thomas-Menzl-Softwareentwicklung/finanzuebersicht/issues) sind sehr willkommen |
+
+> **Hinweis zu Windows:** Der Windows-Build startet in einem automatischen Test auf GitHub, wurde aber bisher kaum auf echten Windows-Geräten benutzt. Wenn dir etwas auffällt, schreib bitte ein [Issue](https://github.com/Thomas-Menzl-Softwareentwicklung/finanzuebersicht/issues) oder nutze „Rückmeldung senden“ in den Einstellungen der App. Zum Starten muss die [.NET 11 Desktop Runtime (x64)](https://dotnet.microsoft.com/download/dotnet/11.0) installiert sein.
 
 ## Voraussetzungen
 
-- [.NET 10 SDK](https://dotnet.microsoft.com/download)
-- macOS (Xcode) für iOS / Mac Catalyst Builds
-- Optional: Windows + Visual Studio oder Visual Studio Code für  Windows-Builds
+- [.NET 11 SDK](https://dotnet.microsoft.com/download)
+- macOS mit Xcode für iOS- und Mac-Catalyst-Builds
+- Optional: Windows + Visual Studio oder Visual Studio Code für Windows-Builds
 
 Installiere benötigte Workloads:
 
@@ -87,7 +123,7 @@ dotnet restore
 Build & Start (Mac Catalyst):
 
 ```bash
-dotnet build Finanzuebersicht/Finanzuebersicht.csproj -f net10.0-maccatalyst
+dotnet build Finanzuebersicht/Finanzuebersicht.csproj -f net11.0-maccatalyst
 # Debug-Build kopiert automatisch nach ~/Applications (nicht /Applications — macOS 26+ Dev-Signatur)
 open ~/Applications/Finanzübersicht.app
 
@@ -115,11 +151,11 @@ Finanzuebersicht.Presentation/     ← Presentation Layer (MVVM)
 ├── Services/                      ← namespace Finanzuebersicht.Presentation.Services
 └── Resources/                     ← Presentation resource helpers (e.g. string keys)
 
-Finanzuebersicht.Application/      ← Use Cases / Application Layer (net10.0)
+Finanzuebersicht.Application/      ← Use Cases / Application Layer (net11.0)
 ├── DependencyInjection/           ← AddApplicationUseCases()
 └── UseCases/                      ← namespace Finanzuebersicht.Application.UseCases.*
 
-Finanzuebersicht.Infrastructure/   ← DI-Registrierung, Persistenz & Infrastrukturdienste (net10.0)
+Finanzuebersicht.Infrastructure/   ← DI-Registrierung, Persistenz & Infrastrukturdienste (net11.0)
 ├── DependencyInjection/           ← AddInfrastructureServices()
 └── Services/                      ← SettingsService, BackupService, LocalDataService, *Store.cs
 
@@ -127,7 +163,7 @@ Finanzuebersicht.Core/             ← Domain Layer (Modelle, Geschäftslogik, S
 ├── Models/                        ← namespace Finanzuebersicht.Models
 └── Services/                      ← namespace Finanzuebersicht.Core.Services (Interfaces, Domain Services, AppPaths, Migrations)
 
-Finanzuebersicht.Tests/            ← xUnit Tests (net10.0)
+Finanzuebersicht.Tests/            ← xUnit Tests (net11.0)
 └── Testet alle Layer (Application, Infrastructure, Presentation, Core)
 ```
 
@@ -141,9 +177,9 @@ Finanzuebersicht.Tests/            ← xUnit Tests (net10.0)
 
 ## Lokalisierung & Ressourcen
 
-- UI-Texte: `Finanzuebersicht/Resources/Strings/AppResources.resx` (Englisch, Fallback) und `AppResources.de.resx` (Deutsch)
+- UI-Texte in `Finanzuebersicht/Resources/Strings/`: `AppResources.resx` (Englisch, Fallback), `AppResources.de.resx`, `AppResources.es.resx` und `AppResources.fr.resx`
 - Schlüssel-Konstanten: `Finanzuebersicht.Presentation/Resources/Strings/ResourceKeys.cs`
-- Sprache: Systemsprache oder manuell in den Einstellungen (Deutsch / Englisch)
+- Sprache: Systemsprache oder manuell in den Einstellungen (Deutsch, Englisch, Spanisch, Französisch)
 
 ## Dokumentation
 
@@ -153,9 +189,11 @@ Finanzuebersicht.Tests/            ← xUnit Tests (net10.0)
 | [docs/GUIDE.md](docs/GUIDE.md) | Entwickler-Leitfaden (Deutsch): Setup, Architektur, Konventionen |
 | [docs/QUICK_START.md](docs/QUICK_START.md) | Quick Start (Englisch) |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Geplante Features und Milestones |
-| [docs/APP_STORE.md](docs/APP_STORE.md) | App Store / TestFlight Vorbereitung (iPhone / iPad) |
-| [docs/MONETIZATION.md](docs/MONETIZATION.md) | Free / Pro / Sync — Preis- und Feature-Schnitt (Entwurf) |
+| [docs/APP_STORE.md](docs/APP_STORE.md) | App Store und TestFlight: Builds, Listing und Screenshots |
+| [docs/MONETIZATION.md](docs/MONETIZATION.md) | Free / Pro / Sync: Aufteilung der Funktionen |
 | [finanzuebersicht-site](https://github.com/Thomas-Menzl-Softwareentwicklung/finanzuebersicht-site) | Support, Datenschutz, Impressum (`finanzuebersicht.thomasmenzl.de`) |
+| [docs/CLOUDKIT_SYNC_QA.md](docs/CLOUDKIT_SYNC_QA.md) | iCloud-Sync: Test mit drei Geräten |
+| [docs/APP_LOCK_QA.md](docs/APP_LOCK_QA.md) | App-Sperre: Plattformen und Gerätetests |
 | [docs/CATEGORIZATION_RULES.md](docs/CATEGORIZATION_RULES.md) | Auto-Kategorisierung beim CSV-Import |
 | [docs/RECURRING_UI.md](docs/RECURRING_UI.md) | Dauerauftrag: Instanz verschieben |
 | [docs/ARCHITECTURE_CLEAN_CODE_REVIEW.md](docs/ARCHITECTURE_CLEAN_CODE_REVIEW.md) | Historisches Architektur-Review (Mai 2026) |
@@ -163,16 +201,13 @@ Finanzuebersicht.Tests/            ← xUnit Tests (net10.0)
 
 ## Versionierung & CI
 
-- Nerdbank.GitVersioning (`version.json`) steuert Versionsnummern (aktuell Basis `1.22`)
-- CI / Pre-Release / Release Workflows in `.github/workflows/`
-
-### Full MAUI build (macCatalyst)
-
-- Quick checks (unit tests, linters) werden bei Push auf Branches ausgeführt (ubuntu runner) — das spart macOS-Runner-Minuten.
-- Der vollständige MAUI macCatalyst-Build läuft für Pull Requests gegen `main` und für `main`-Pushes. Dadurch werden macOS-Ressourcen nur bei echten Integrationsprüfungen verwendet.
-- **Pre-Release:** Manuell via Actions → "Pre-Release" → Run workflow mit gewünschtem Tag (z.B. `v1.2.0-beta.1`).
-- **Release:** Bei Tag-Push (`v*`) oder manuellem Trigger werden Build-Artifacts (macOS + Windows) an das GitHub Release gehängt.
-- Um einen vollständigen MAUI-Build für einen PR explizit anzustoßen, füge das Label `run-maui` zur PR hinzu oder starte den Workflow manuell über Actions → "CI - Split quick and full" → Run workflow.
+- Nerdbank.GitVersioning berechnet die Versionsnummer aus `version.json`.
+- **Tests** laufen bei jedem Push und Pull Request auf Ubuntu.
+- **iOS-Build** läuft bei Pull Requests und Pushes auf `develop` und `main`.
+- **Mac- und Windows-Build** laufen in der CI bei Pushes auf `main` und `release/*` oder manuell über Actions, der Mac-Build zusätzlich bei Pull Requests gegen `main`.
+- **Windows-Starttest** startet die App auf GitHub mit Demodaten. Er läuft bei Pull Requests, die Windows-Dateien ändern, oder manuell.
+- **Pre-Release:** manuell über Actions, „Pre-Release“, mit dem gewünschten Tag (z. B. `v1.2.0-beta.1`).
+- **Release:** Ein Tag `v*` baut die Mac- und die Windows-Version und hängt beide ZIP-Dateien an das GitHub-Release.
 
 ## Mitmachen
 
@@ -182,7 +217,7 @@ Arbeite auf Feature-Branches und öffne Pull Requests gegen **`develop`**:
 git checkout -b feature/mein-feature
 ```
 
-Wenn ein Milestone fertig ist, wird `develop` per PR in `main` gemerged. `main` ist geschützt und immer release-ready.
+Nach einem Release wird `develop` per PR in `main` übernommen. `main` ist geschützt und zeigt den zuletzt veröffentlichten Stand.
 
 ## Lizenz
 

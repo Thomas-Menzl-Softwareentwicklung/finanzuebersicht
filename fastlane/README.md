@@ -37,7 +37,7 @@ Render localized Mac store screenshots from existing raw captures
 [bundle exec] fastlane ios screenshots
 ```
 
-Capture raw App Store screenshots (3 devices × 2 locales) and render captions
+Capture raw App Store screenshots (3 devices × 4 locales) and render captions
 
 ### ios screenshots_mac
 
@@ -45,7 +45,7 @@ Capture raw App Store screenshots (3 devices × 2 locales) and render captions
 [bundle exec] fastlane ios screenshots_mac
 ```
 
-Capture Mac Catalyst screenshots (de-DE + en-US, 16:10) into fastlane/screenshots-mac/
+Capture Mac Catalyst screenshots (4 locales, 16:10) into fastlane/screenshots-mac/
 
 ### ios upload_listing
 
@@ -94,6 +94,16 @@ Upload iOS listing+screenshots then Mac listing texts
 ```
 
 Upload iOS+Mac listing texts only (no screenshots)
+
+### ios release_check
+
+```sh
+[bundle exec] fastlane ios release_check
+```
+
+Final read-only check before submitting for review: ASC builds, texts and screenshots vs develop (iOS + Mac)
+
+Options: ipa:<path> mac_pkg:<path> version:<1.28.10> sheets:<dir>. Nothing in ASC is changed.
 
 ### ios upload_ipa
 

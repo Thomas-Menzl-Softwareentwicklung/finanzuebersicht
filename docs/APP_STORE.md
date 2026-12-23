@@ -67,7 +67,7 @@ Store-Distribution einschalten (`APP_DISTRIBUTION_STORE`):
 
 ```bash
 dotnet publish Finanzuebersicht/Finanzuebersicht.csproj \
-  -f net10.0-ios \
+  -f net11.0-ios \
   -c Release \
   -p:AppDistribution=Store \
   -p:ArchiveOnBuild=true \
@@ -84,7 +84,7 @@ Nach dem Publish (Working Tree muss sauber sein):
 bundle exec fastlane upload_ipa
 ```
 
-Das lädt die IPA per App-Store-Connect-API nach TestFlight (`upload_to_testflight`). Kein Transporter.app, kein Review. IPA-Pfad: `Finanzuebersicht/bin/Release/net10.0-ios/ios-arm64/publish/Finanzuebersicht.ipa`.
+Das lädt die IPA per App-Store-Connect-API nach TestFlight (`upload_to_testflight`). Kein Transporter.app, kein Review. IPA-Pfad: `Finanzuebersicht/bin/Release/net11.0-ios/ios-arm64/publish/Finanzuebersicht.ipa`.
 
 ### TestFlight-Checkliste
 
@@ -110,7 +110,7 @@ python3 scripts/check-asc-metadata.py
 bundle exec fastlane upload_listing
 ```
 
-`upload_listing` setzt Version **1.25** falls nötig, lädt DE/EN-Texte und überschreibt iOS-Screenshots. Kein Binary, kein Review. iOS und Mac teilen dieselbe ASC-Version (`ASC_APP_VERSION` in `fastlane/Fastfile`).
+`upload_listing` legt die Version aus `ASC_APP_VERSION` falls nötig an, lädt die Texte in DE/EN/ES/FR und überschreibt iOS-Screenshots. Kein Binary, kein Review. iOS und Mac teilen dieselbe ASC-Version (`ASC_APP_VERSION` in `fastlane/Fastfile`).
 
 Mac-Listing (Texte + Store-Kompositionen aus `fastlane/screenshots-mac-store/`, 16:10 — typisch Retina 2560×1600). Die macOS-App muss in ASC existieren, sonst schlägt die Lane fehl:
 
@@ -122,7 +122,7 @@ bundle exec fastlane screenshots_mac
 bundle exec fastlane upload_listing_mac
 ```
 
-README (DE-Mac → `docs/screenshots/`): `./scripts/copy-readme-screenshots-mac.sh`
+README-Bilder (Mac, iPhone, iPad → `docs/screenshots/`): `./scripts/copy-readme-screenshots.sh`
 
 Beide hintereinander:
 
@@ -135,6 +135,24 @@ Vor dem iOS-Upload: PNGs unter `fastlane/screenshots/` (`bundle exec fastlane sc
 Review-Notes liegen unter `fastlane/metadata/review_information/notes.txt` und gehen mit den Listing-Lanes mit (Kontaktfelder in ASC nicht überschreiben). Age Rating und Privacy Nutrition Labels bleiben manuell in ASC.
 
 Erstversion: `deliver` crasht sonst beim Laden eines noch nicht existierenden Review-Details (`No data`, [fastlane#20538](https://github.com/fastlane/fastlane/issues/20538)). Die Listing-Lanes überspringen den Attachment-Schritt, solange keine `app_review_attachment_file` gesetzt ist.
+
+## 4a. Finaler Check vor dem Einreichen (Pflicht)
+
+Vor dem Zuordnen des Builds und dem Einreichen zur Prüfung, für iOS und Mac. Liest nur, ändert nichts in ASC:
+
+```bash
+SCREENSHOT_PYTHON=<python mit Pillow> bundle exec fastlane release_check mac_pkg:<pfad>/Finanzuebersicht.pkg
+# optional: ipa:<pfad> (Standard: Store-IPA aus bin/Release), version:1.28.10, sheets:<ordner>
+```
+
+Die Lane holt `origin`, liest Builds, Texte und Screenshots aus App Store Connect und ruft `scripts/release-check.py` auf. Geprüft wird:
+
+- Die App-DLLs in IPA und Mac-Paket tragen den Versionsstempel `<version>+<sha von origin/develop>`; der neueste ASC-Build je Plattform ist genau diese Version, `VALID`, nicht abgelaufen.
+- Alle Texte je Sprache und Plattform (Beschreibung, Werbetext, Keywords, Neuerungen, Links, Untertitel, Datenschutz-Link) sind identisch mit `fastlane/metadata`; Längengrenzen, EULA-Link, Gratis-Grenzen aus `FreeTierLimits.cs`.
+- Jeder Screenshot in ASC ist per MD5 eine Datei aus `fastlane/screenshots-store` bzw. `screenshots-mac-store`, in Dateireihenfolge, 7 pro Satz, Status `COMPLETE`.
+- Alle Links antworten mit 200, und Datenschutz-/Support-Seiten sind in der Sprache des Eintrags.
+
+Danach von Hand: die Kontaktbögen in `fastlane/release-check/sheets/` ansehen (Sprache in Überschrift und Oberfläche, iPad-Datum, aktive Mac-Fenster) und die Texte einmal lesen.
 
 ## 5. Technik-Hinweise StoreKit
 
@@ -151,13 +169,13 @@ Siehe `MONETIZATION.md`. Kurz: Direct = immer Pro, kein Sync. Store = Free-Limit
 
 ## Screenshot-Automatisierung
 
-Lokal App-Store-Screenshots (iPhone + iPad, `de-DE` + `en-US`) und ausgewählte DE-Mac-Captures fürs README erzeugen. Rohdaten unter `fastlane/screenshots/` und `fastlane/screenshots-mac/` sind **gitignored**; kuratierte README-PNGs liegen in `docs/screenshots/`.
+Lokal App-Store-Screenshots (iPhone + iPad, `de-DE`, `en-US`, `es-ES`, `fr-FR`) und ausgewählte deutsche Aufnahmen fürs README erzeugen. Rohdaten unter `fastlane/screenshots/` und `fastlane/screenshots-mac/` sind **gitignored**; kuratierte README-PNGs liegen in `docs/screenshots/`.
 
 ### Voraussetzungen
 
 - macOS mit **Xcode** (Simulator-Namen in `fastlane/Snapfile` ggf. anpassen — `xcrun simctl list devices available`)
 - **Ruby + Bundler:** `bundle install` (Repo-Root, `Gemfile`)
-- **.NET 10 + MAUI:** iOS-Simulator-Build der Host-App
+- **.NET 11 + MAUI:** iOS-Simulator-Build der Host-App
 
 ### Ablauf
 
@@ -165,12 +183,12 @@ Lokal App-Store-Screenshots (iPhone + iPad, `de-DE` + `en-US`) und ausgewählte 
 
 ```bash
 dotnet build Finanzuebersicht/Finanzuebersicht.csproj \
-  -f net10.0-ios -c Debug -p:RuntimeIdentifier=iossimulator-arm64
+  -f net11.0-ios -c Debug -p:RuntimeIdentifier=iossimulator-arm64
 xcrun simctl install booted \
-  Finanzuebersicht/bin/Debug/net10.0-ios/iossimulator-arm64/Finanzübersicht.app
+  Finanzuebersicht/bin/Debug/net11.0-ios/iossimulator-arm64/Finanzübersicht.app
 ```
 
-2. **Screenshots aufnehmen** (fastlane snapshot, 9 Rohaufnahmen × 3 Geräte × 2 Sprachen; daraus 7 Store-Motive pro Gerät/Sprache — iPhone 17 Pro Max für ASC **6,9″** / skaliert **6,5″**, iPhone 17 für 6,3″, iPad Pro 13″):
+2. **Screenshots aufnehmen** (fastlane snapshot, 11 Rohaufnahmen × 3 Geräte × 4 Sprachen; daraus 7 Store-Motive pro Gerät/Sprache — iPhone 17 Pro Max für ASC **6,9″** / skaliert **6,5″**, iPhone 17 für 6,3″, iPad Pro 13″):
 
 ```bash
 bundle exec fastlane screenshots
@@ -179,15 +197,15 @@ bundle exec fastlane screenshots
 PNG-Ausgabe: `fastlane/screenshots/<locale>/<Gerät>-<shot>.png` (flaches Layout, z. B. `de-DE/iPhone 17-01-dashboard.png` … `07-settings.png`).  
 Details zu UITest-Flow und Simulator-Pfaden: `Finanzuebersicht/Platforms/iOS/UITests/README.md`.
 
-3. **README-Bilder aktualisieren** (DE-Mac Catalyst → sechs kuratierte `docs/screenshots/`-Namen):
+3. **README-Bilder aktualisieren** (deutsche Aufnahmen von Mac, iPhone und iPad → `docs/screenshots/`):
 
 ```bash
 bundle exec fastlane screenshots_mac
-./scripts/copy-readme-screenshots-mac.sh
+./scripts/copy-readme-screenshots.sh
 git add docs/screenshots/
 ```
 
-Das Skript mappt sechs der sieben Aufnahmen. Die leere Schnellerfassung (`03-quick-expense`) wird bewusst nicht in der README gezeigt. Der iOS-Screenshot-Lauf aus Schritt 2 dient separat den App-Store-Bildern und wird nicht in `docs/screenshots/` kopiert.
+Das Skript kopiert vier Mac-, vier iPhone- und eine iPad-Aufnahme und bricht mit einer Meldung ab, wenn eine fehlt. Das Windows-Bild stammt aus dem Workflow „Windows Starttest“ (Artefakt mit Screenshots) und wird von Hand übernommen.
 
 4. **App Store Connect:** `bundle exec fastlane upload_listing` (siehe [Listing hochladen](#listing-hochladen-app-store-connect)). Die Store-Kompositionen erzeugt `scripts/render-store-screenshots.py` mit Pillow.
 
@@ -196,7 +214,7 @@ Demo-Daten: Launch-Argument `--screenshot-demo` (nur Debug; isolierter Demo-Pfad
 
 ### Store-Bilder mit Nutzenüberschriften (ab 1.25)
 
-`fastlane screenshots` baut die aktuelle Debug-App automatisch, installiert sie auf den drei konfigurierten Simulatoren, erstellt neun Rohaufnahmen pro Sprache/Gerät und rendert sieben Store-Bilder. Die Simulatorarchitektur wird passend zum Ruby-Host gewählt (`iossimulator-x64` auf Intel, `iossimulator-arm64` auf Apple Silicon). Bei Rosetta oder abweichenden Setups kann `SCREENSHOT_SIMULATOR_RID` explizit gesetzt werden. Die Simulator-Bridges und das Widget werden für Intel und Apple Silicon gebaut; Geräte-/Store-Artefakte bleiben ARM64. Alle Store-Motive zeigen die App selbst.
+`fastlane screenshots` baut die aktuelle Debug-App automatisch, installiert sie auf den drei konfigurierten Simulatoren, erstellt elf Rohaufnahmen pro Sprache/Gerät und rendert sieben Store-Bilder. Die Simulatorarchitektur wird passend zum Ruby-Host gewählt (`iossimulator-x64` auf Intel, `iossimulator-arm64` auf Apple Silicon). Bei Rosetta oder abweichenden Setups kann `SCREENSHOT_SIMULATOR_RID` explizit gesetzt werden. Die Simulator-Bridges und das Widget werden für Intel und Apple Silicon gebaut; Geräte-/Store-Artefakte bleiben ARM64. Alle Store-Motive zeigen die App selbst. Das Motiv `month-review` scrollt auf iPhone und Mac zu „Aufgefallen“.
 
 Voraussetzung für den Bild-Renderer:
 
@@ -218,7 +236,7 @@ bundle exec fastlane render_store_screenshots_mac
 
 Rohdaten bleiben in `fastlane/screenshots/` bzw. `fastlane/screenshots-mac/`. Die Upload-Lanes rendern vor dem Upload erneut und verwenden ausschließlich `fastlane/screenshots-store/` bzw. `fastlane/screenshots-mac-store/`. Text-only-Lanes verändern keine Bilder. Alle vier Verzeichnisse sind gitignored. README-Skripte greifen weiterhin auf Rohdaten zu.
 
-Store-Reihenfolge: Dashboard, Konten, CSV-Vorschau (Pro), Transaktionen, wiederkehrende Zahlungen, Sparziele (mehrere mit Pro), ausgefüllte Schnellerfassung. Die Rohaufnahmen von Kategorien/Einstellungen bleiben für README und interne Prüfung erhalten, gelangen aber nicht in das Store-Set.
+Store-Reihenfolge: Dashboard, Monatsrückblick, Fixkosten, Konten, CSV-Vorschau (Pro), Transaktionen, Sparziele (mehrere mit Pro). Jedes Motiv, das eine Pro-Funktion zeigt, trägt einen Hinweis: `feature` gilt überall, `featureWide` nur für iPad und Mac (dort steht die Cashflow-Vorschau neben den Fixkosten). Die Rohaufnahmen von Schnellerfassung/Daueraufträgen/Kategorien/Einstellungen bleiben für README und interne Prüfung erhalten, gelangen aber nicht in das Store-Set.
 
 Die CSV-Vorschau verwendet im isolierten **Debug-/Nicht-Store-Demomodus** einen fiktiven CSV-Stream und durchläuft die echte Import-Pipeline. Es wird nichts importiert. Die Daten des normalen App-Profils bleiben unberührt. Mac-Aufnahmen warten auf eine Bereitschaftsmarkierung nach Seitennavigation/Datenladen und wählen das größte normale App-Fenster, keine Tooltips.
 

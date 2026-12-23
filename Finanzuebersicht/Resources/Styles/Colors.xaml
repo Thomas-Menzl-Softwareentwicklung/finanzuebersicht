@@ -39,6 +39,12 @@
     <Color x:Key="TextSecondaryDark">#EBEBF5</Color>
     <Color x:Key="TextTertiary">#8E8E93</Color>
 
+    <!-- Mac-Sidebar (#354): macOS-Seitenleiste, Auswahl wie Finder -->
+    <Color x:Key="SidebarBackground">#E9E9EE</Color>
+    <Color x:Key="SidebarBackgroundDark">#232325</Color>
+    <Color x:Key="SidebarSelection">#D4D4DA</Color>
+    <Color x:Key="SidebarSelectionDark">#3A3A3D</Color>
+
     <!-- Separatoren -->
     <Color x:Key="Separator">#C6C6C8</Color>
     <Color x:Key="SeparatorDark">#38383A</Color>

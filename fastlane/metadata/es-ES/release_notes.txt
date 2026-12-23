@@ -1,0 +1,9 @@
+Novedades de la versión 1.30:
+
+• Busca en tus listas: las categorías, las cuentas, los movimientos periódicos y los objetivos de ahorro tienen ahora su propio campo de búsqueda.
+• Plantillas al añadir: tus plantillas aparecen ahora directamente al crear un movimiento. Con un toque se rellenan el importe, la categoría y la cuenta.
+• Objetivos de ahorro en forma de anillo: ves de un vistazo cuánto has avanzado.
+• Exportación para impuestos (Pro): exporta tus movimientos como archivo CSV, filtrados por periodo, cuenta y categoría, con totales por categoría. Encontrarás la exportación en Ajustes.
+• Base técnica de la app renovada.
+
+Si usas la sincronización con iCloud: todos tus dispositivos necesitan la versión 1.29 o posterior. En los que tengan una versión anterior, la sincronización queda en pausa hasta que los actualices.

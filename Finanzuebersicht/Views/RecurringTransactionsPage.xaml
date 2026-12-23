@@ -13,7 +13,7 @@
              x:Class="Finanzuebersicht.Views.RecurringTransactionsPage"
              AutomationId="{x:Static screenshot:ScreenshotAutomationIds.PageRecurring}"
              x:DataType="vm:RecurringTransactionsViewModel"
-             Title="{loc:Translate Nav_Dauerauftraege}">
+             Title="{loc:Translate Nav_Planung}">
 
     <views:BaseContentPage.Resources>
         <conv:TransactionTypToColorConverter x:Key="TypToColor" />
@@ -22,22 +22,75 @@
         <conv:AktivTextConverter x:Key="AktivText" />
         <conv:TransactionTypeToLocalizedStringConverter x:Key="TypeText" />
         <conv:RecurringRowAccessibilityConverter x:Key="RecurringAccessibility" />
+        <Style x:Key="PlanungHeader" TargetType="Label">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="Margin" Value="16,8,16,6" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}" />
+        </Style>
+        <Style x:Key="PlanungSegmentButton" TargetType="Button">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="CornerRadius" Value="7" />
+            <Setter Property="HeightRequest" Value="32" />
+            <Setter Property="Padding" Value="4,0" />
+            <Setter Property="BorderWidth" Value="0" />
+            <Setter Property="BackgroundColor" Value="Transparent" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource TextPrimaryDark}}" />
+        </Style>
     </views:BaseContentPage.Resources>
 
     <Grid RowDefinitions="*, Auto">
         <controls:DesktopContentHost Grid.Row="0">
-        <RefreshView Command="{Binding LoadDauerauftraegeCommand}"
+        <!-- „Planung“: Umschalter Daueraufträge | Fixkosten | Cashflow über Spalte 0.
+             Mac/iPad: rechts der Cashflow der nächsten 30 Tage; ist „Cashflow“ gewählt, nimmt er die
+             ganze Breite ein und die rechte Spalte klappt zu. iPhone: eine Spalte (Code-Behind). -->
+        <Grid x:Name="PlanungGrid" RowDefinitions="Auto, *" ColumnDefinitions="*, 400" ColumnSpacing="20">
+        <Border x:Name="PlanungSegment" Grid.Row="0" Grid.Column="0"
+                Margin="16,8,16,6" Padding="2"
+                StrokeThickness="0" StrokeShape="RoundRectangle 9"
+                BackgroundColor="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray900}}">
+            <Grid ColumnDefinitions="*, *, *" ColumnSpacing="2">
+                <Button x:Name="SegmentDauerauftraege" Grid.Column="0"
+                        Text="{loc:Translate Nav_Dauerauftraege}"
+                        Style="{StaticResource PlanungSegmentButton}"
+                        Clicked="OnSegmentDauerauftraegeClicked" />
+                <Button x:Name="SegmentFixkosten" Grid.Column="1"
+                        Text="{loc:Translate Lbl_PlanungFixkosten}"
+                        Style="{StaticResource PlanungSegmentButton}"
+                        Clicked="OnSegmentFixkostenClicked" />
+                <Button x:Name="SegmentCashflow" Grid.Column="2"
+                        Text="{loc:Translate Lbl_PlanungCashflow}"
+                        Style="{StaticResource PlanungSegmentButton}"
+                        Clicked="OnSegmentCashflowClicked" />
+            </Grid>
+        </Border>
+        <Grid x:Name="DauerauftraegePane" Grid.Row="1" Grid.Column="0" RowDefinitions="Auto, *">
+        <!-- Suche über den Titel (#395) -->
+        <SearchBar x:Name="ListSearchBar"
+                   Margin="8,0,8,8"
+                   Text="{Binding SearchText}"
+                   Placeholder="{loc:Translate Menu_Suchen}"
+                   CancelButtonColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}" />
+        <RefreshView Grid.Row="1"
+                     Command="{Binding LoadDauerauftraegeCommand}"
                      IsRefreshing="{Binding IsLoading}">
-        <CollectionView ItemsSource="{Binding Dauerauftraege}"
+        <CollectionView x:Name="DauerauftraegeList" ItemsSource="{Binding FilteredDauerauftraege}"
                         SelectionMode="None">
 
             <CollectionView.EmptyView>
-                <controls:EmptyStateView IconImage="recurring.png"
-                                         IconAccessibilityDescription="{loc:Translate Nav_Dauerauftraege}"
-                                         Message="{loc:Translate Empty_KeineDauerauftraege}"
-                                         Hint="{loc:Translate Empty_HintDauerauftraege}"
-                                         ActionText="{loc:Translate Btn_ErsterDauerauftrag}"
-                                         ActionCommand="{Binding GoToDetailCommand}" />
+                <Grid>
+                    <controls:EmptyStateView IconImage="recurring.png"
+                                             IsVisible="{Binding IsSearchInactive}"
+                                             IconAccessibilityDescription="{loc:Translate Nav_Dauerauftraege}"
+                                             Message="{loc:Translate Empty_KeineDauerauftraege}"
+                                             Hint="{loc:Translate Empty_HintDauerauftraege}"
+                                             ActionText="{loc:Translate Btn_ErsterDauerauftrag}"
+                                             ActionCommand="{Binding GoToDetailCommand}" />
+                    <Label Text="{loc:Translate Empty_KeineTreffer}"
+                           IsVisible="{Binding IsSearchActive}"
+                           HorizontalTextAlignment="Center" Margin="0,32"
+                           TextColor="{AppThemeBinding Light={StaticResource TextTertiary}, Dark={StaticResource Gray600}}" />
+                </Grid>
             </CollectionView.EmptyView>
 
             <CollectionView.ItemTemplate>
@@ -144,6 +197,17 @@
             </CollectionView.ItemTemplate>
         </CollectionView>
     </RefreshView>
+        </Grid>
+        <!-- BindingContext (FixedCostsViewModel) is set in code -->
+        <controls:FixedCostsView x:Name="FixkostenPane" Grid.Row="1" Grid.Column="0" IsVisible="False" />
+        <Label x:Name="CashflowHeader" Grid.Row="0" Grid.Column="1" Text="{loc:Translate Lbl_Cashflow30Tage}"
+               IsVisible="{x:Static helpers:DesktopChrome.IsWideLayout}"
+               VerticalOptions="Center"
+               Style="{StaticResource PlanungHeader}" />
+        <!-- BindingContext (CashflowViewModel) is set in code -->
+        <controls:CashflowView x:Name="CashflowPane" Grid.Row="1" Grid.Column="1"
+                               IsVisible="{x:Static helpers:DesktopChrome.IsWideLayout}" />
+        </Grid>
         </controls:DesktopContentHost>
 
         <Border Grid.Row="1"

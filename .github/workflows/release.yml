@@ -14,6 +14,10 @@ on:
 permissions:
   contents: write
 
+env:
+  # Workload sets before 11.0.101.2 crash on Mac when the app path contains "ü" (dotnet/macios#27635).
+  WORKLOAD_VERSION: '11.0.101.2'
+
 jobs:
   test:
     name: Tests (.NET)
@@ -27,7 +31,7 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: '10.0.100'
+          global-json-file: global.json
 
       - name: Restore dependencies
         run: dotnet restore Finanzuebersicht.Tests/Finanzuebersicht.Tests.csproj
@@ -45,7 +49,9 @@ jobs:
 
   build-maccatalyst:
     name: Build macOS (Mac Catalyst)
-    runs-on: macos-15
+    runs-on: xcode-27
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
     needs: test
     steps:
       - uses: actions/checkout@v7
@@ -56,10 +62,10 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: '10.0.100'
+          global-json-file: global.json
 
       - name: Install .NET MAUI workloads
-        run: dotnet workload install maui-maccatalyst maui-ios --skip-manifest-update
+        run: dotnet workload install maui-maccatalyst maui-ios --version ${{ env.WORKLOAD_VERSION }}
 
       - name: Restore dependencies
         run: dotnet restore Finanzuebersicht/Finanzuebersicht.csproj
@@ -67,13 +73,12 @@ jobs:
       - name: Build Mac Catalyst (unsigned)
         run: |
           cd Finanzuebersicht
-          dotnet build -f net10.0-maccatalyst \
+          dotnet build -f net11.0-maccatalyst \
             -c Debug \
             -p:ValidateXcodeVersion=false \
             -p:CodesignKey="" \
             -p:CodesignProvision="" \
             -p:MtouchLink=SdkOnly \
-            -p:UseInterpreter=true \
             -p:EnableILLink=false
 
       - name: Resolve tag name
@@ -87,7 +92,7 @@ jobs:
         shell: bash
         run: |
           cd Finanzuebersicht/bin/Debug
-          zip -r "../../Finanzuebersicht-${{ steps.tag.outputs.name }}-maccatalyst.zip" net10.0-maccatalyst
+          zip -r "../../Finanzuebersicht-${{ steps.tag.outputs.name }}-maccatalyst.zip" net11.0-maccatalyst
 
       - name: Upload macOS package
         uses: actions/upload-artifact@v7
@@ -110,10 +115,10 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: '10.0.100'
+          global-json-file: global.json
 
       - name: Install .NET MAUI workloads
-        run: dotnet workload install maui-windows maui-ios maui-maccatalyst --skip-manifest-update
+        run: dotnet workload install maui-windows maui-ios maui-maccatalyst --version ${{ env.WORKLOAD_VERSION }}
 
       - name: Restore dependencies
         run: dotnet restore Finanzuebersicht/Finanzuebersicht.csproj
@@ -121,7 +126,7 @@ jobs:
       - name: Build Windows
         run: |
           cd Finanzuebersicht
-          dotnet build -f net10.0-windows10.0.19041.0 -c Release
+          dotnet build -f net11.0-windows10.0.19041.0 -c Release
 
       - name: Resolve tag name
         id: tag
@@ -133,7 +138,7 @@ jobs:
       - name: Pack Windows artifact
         shell: pwsh
         run: |
-          Compress-Archive -Path "Finanzuebersicht/bin/Release/net10.0-windows10.0.19041.0/*" `
+          Compress-Archive -Path "Finanzuebersicht/bin/Release/net11.0-windows10.0.19041.0/*" `
             -DestinationPath "Finanzuebersicht/Finanzuebersicht-${{ steps.tag.outputs.name }}-windows.zip" -Force
 
       - name: Upload Windows package

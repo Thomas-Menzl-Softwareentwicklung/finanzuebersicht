@@ -6,8 +6,21 @@ using Microsoft.Extensions.Logging;
 
 namespace Finanzuebersicht.Views;
 
-public partial class CategoriesPage : BaseContentPage
+public partial class CategoriesPage : BaseContentPage, ISearchablePage
 {
+    public bool FocusListSearch()
+    {
+        ListSearchFocus.Focus(ListSearchBar);
+        return true;
+    }
+
+    protected override void OnDisappearing()
+    {
+        if (ListSearchBar is not null)
+            ListSearchFocus.Dismiss(ListSearchBar);
+        base.OnDisappearing();
+    }
+
     private readonly ILogger<CategoriesPage>? _logger;
 
     public CategoriesPage(CategoriesViewModel viewModel, ILogger<CategoriesPage>? logger = null)
@@ -18,6 +31,7 @@ public partial class CategoriesPage : BaseContentPage
             InitializeComponent();
             BindingContext = viewModel;
             AttachDesktopToolbar(viewModel);
+            ListSearchFocus.AttachKeyboardDismiss(ListSearchBar, KategorienList, KontenList);
         }
         catch (Exception ex)
         {

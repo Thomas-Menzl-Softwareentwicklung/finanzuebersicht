@@ -29,7 +29,7 @@ Output (gitignored):
 MAUI runs this script automatically on iOS / Mac Catalyst builds. Skip when the `.a` slices are already present:
 
 ```bash
-dotnet build Finanzuebersicht/Finanzuebersicht.csproj -f net10.0-ios \
+dotnet build Finanzuebersicht/Finanzuebersicht.csproj -f net11.0-ios \
   -p:SkipCloudKitSyncBridgeBuild=true
 ```
 

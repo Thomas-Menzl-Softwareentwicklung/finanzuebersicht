@@ -2,6 +2,7 @@
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:Finanzuebersicht.ViewModels"
+             xmlns:models="clr-namespace:Finanzuebersicht.Models"
              xmlns:conv="clr-namespace:Finanzuebersicht.Converters"
              xmlns:controls="clr-namespace:Finanzuebersicht.Controls"
              xmlns:loc="clr-namespace:Finanzuebersicht.Extensions"
@@ -13,6 +14,35 @@
     </ContentView.Resources>
 
     <VerticalStackLayout Spacing="20">
+
+        <!-- Häufig verwendet: Tippen füllt das Formular aus der Vorlage, Speichern bleibt ein eigener Schritt (#396) -->
+        <VerticalStackLayout Spacing="6" IsVisible="{Binding HasTemplates}">
+            <Label Text="{loc:Translate Lbl_HaeufigVerwendet}" FontSize="13"
+                   TextColor="{AppThemeBinding Light={StaticResource TextTertiary}, Dark={StaticResource Gray600}}" />
+            <CollectionView ItemsSource="{Binding Templates}"
+                            ItemsLayout="HorizontalList"
+                            SelectionMode="None"
+                            HeightRequest="40">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:TransactionTemplate">
+                        <Button Margin="0,0,8,0"
+                                Text="{Binding Name}"
+                                FontSize="13"
+                                FontAttributes="Bold"
+                                LineBreakMode="TailTruncation"
+                                MaximumWidthRequest="180"
+                                Padding="14,0"
+                                CornerRadius="18"
+                                HeightRequest="36"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}"
+                                TextColor="White"
+                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:TransactionDetailViewModel}}, Path=ApplyTemplateCommand}"
+                                CommandParameter="{Binding .}"
+                                SemanticProperties.Description="{Binding Name}" />
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </VerticalStackLayout>
 
         <Grid ColumnDefinitions="*, *" ColumnSpacing="8">
             <Button Grid.Column="0" Text="{loc:Translate Lbl_Ausgabe}"

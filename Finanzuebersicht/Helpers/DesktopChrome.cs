@@ -13,12 +13,27 @@ public static class DesktopChrome
     /// <summary>Desktop row action glyph size — between row title (~15pt) and category tile (~36).</summary>
     public const double RowActionIconSize = 18;
 
-    /// <summary>List rows open detail on double-click on Mac; single tap on phone.</summary>
+    /// <summary>List rows open detail on double-click on desktop; single tap on phone.</summary>
     public static int DetailOpenTapCount => CoreDesktop.DetailOpenTapCount;
 
     public static bool IsDesktop => CoreDesktop.IsDesktop;
 
     public static bool IsPhone => CoreDesktop.IsPhone;
+
+    /// <inheritdoc cref="CoreDesktop.HasAppleServices"/>
+    public static bool HasAppleServices => CoreDesktop.HasAppleServices;
+
+    /// <inheritdoc cref="CoreDesktop.IsWindows"/>
+    public static bool IsWindows => CoreDesktop.IsWindows;
+
+    /// <summary>iPad (any orientation). Uses the wide layout but keeps touch chrome (no menus, no hover).</summary>
+    public static bool IsTablet => !IsDesktop && DeviceInfo.Current.Idiom == DeviceIdiom.Tablet;
+
+    /// <summary>Sidebar, transactions table with inspector, two-column "Planung": Mac, Windows and iPad.</summary>
+    public static bool IsWideLayout => IsDesktop || IsTablet;
+
+    /// <summary>Tab bar, day cards and switchable "Planung": iPhone.</summary>
+    public static bool IsPhoneLayout => !IsWideLayout;
 
     public static readonly BindableProperty SuppressSwipeOnDesktopProperty =
         BindableProperty.CreateAttached(
@@ -226,6 +241,8 @@ public static class DesktopChrome
                 Key: action.AcceleratorKey,
                 Execute: () =>
                 {
+                    if (Microsoft.Maui.Controls.Application.Current is Finanzuebersicht.App app && !app.AppLockCanAccessContent)
+                        return;
                     if (command?.CanExecute(null) == true)
                         command.Execute(null);
                 }));
@@ -275,6 +292,8 @@ public static class DesktopChrome
         var wrapped = new Command(
             execute: () =>
             {
+                if (Microsoft.Maui.Controls.Application.Current is Finanzuebersicht.App app && !app.AppLockCanAccessContent)
+                    return;
                 if (inner.CanExecute(null))
                     inner.Execute(null);
             },

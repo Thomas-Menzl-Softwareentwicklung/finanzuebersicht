@@ -6,7 +6,7 @@ UI tests and `SnapshotHelper` for App Store screenshot automation. The **host ap
 
 - Mac with **Xcode 16+** (iOS 17+ SDK)
 - `brew install xcodegen`
-- .NET 10 MAUI workload
+- .NET 11 MAUI workload
 - Apple Developer team `XY663DU933`
 
 If `xcode-select` points to Command Line Tools only, set Xcode explicitly (same as widget builds):
@@ -33,7 +33,7 @@ Scheme: **FinanzuebersichtUITests**.
 export DEVELOPER_DIR="/Users/thomas/Downloads/Xcode-beta 2.app/Contents/Developer"
 
 dotnet build Finanzuebersicht/Finanzuebersicht.csproj \
-  -f net10.0-ios \
+  -f net11.0-ios \
   -c Debug \
   -p:RuntimeIdentifier=iossimulator-arm64
 ```
@@ -41,7 +41,7 @@ dotnet build Finanzuebersicht/Finanzuebersicht.csproj \
 Typical `.app` path (arm64 simulator; name matches `ApplicationTitle` in csproj):
 
 ```text
-Finanzuebersicht/bin/Debug/net10.0-ios/iossimulator-arm64/Finanzübersicht.app
+Finanzuebersicht/bin/Debug/net11.0-ios/iossimulator-arm64/Finanzübersicht.app
 ```
 
 Bundle id (unchanged): `de.thomasmenzl.finanzuebersicht`.
@@ -49,7 +49,7 @@ Bundle id (unchanged): `de.thomasmenzl.finanzuebersicht`.
 ## Install MAUI app on a booted simulator
 
 ```bash
-APP="Finanzuebersicht/bin/Debug/net10.0-ios/iossimulator-arm64/Finanzübersicht.app"
+APP="Finanzuebersicht/bin/Debug/net11.0-ios/iossimulator-arm64/Finanzübersicht.app"
 xcrun simctl boot "iPhone 17" 2>/dev/null || true
 xcrun simctl install booted "$APP"
 ```

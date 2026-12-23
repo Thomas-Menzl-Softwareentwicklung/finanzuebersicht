@@ -16,9 +16,15 @@ public static class DesktopMenuBridge
 
     public static Action? OpenSettingsHandler { get; set; }
 
+    /// <summary>Collapses / expands the Mac sidebar (⌃⌘S).</summary>
+    public static Action? ToggleSidebarHandler { get; set; }
+
     public static Action? FocusSearchHandler { get; set; }
 
-    public static Func<Task>? DismissModalAsync { get; set; }
+    /// <summary>Escape handlers of stacked sheets (create form under the Pro overview, #1.28).</summary>
+    public static Finanzuebersicht.Presentation.Services.ModalDismissStack DismissHandlers { get; } = new();
+
+    public static Func<Task>? DismissModalAsync => DismissHandlers.Current;
 
     public static Func<string, Task>? GoToRouteAsync { get; set; }
 
@@ -70,6 +76,9 @@ public static class DesktopMenuBridge
         MainThread.BeginInvokeOnMainThread(() => match?.Execute());
     }
 
+    public static void ToggleSidebar() =>
+        MainThread.BeginInvokeOnMainThread(() => ToggleSidebarHandler?.Invoke());
+
     public static void OpenSettings() =>
         MainThread.BeginInvokeOnMainThread(() => OpenSettingsHandler?.Invoke());
 
@@ -79,6 +88,8 @@ public static class DesktopMenuBridge
     public static void DismissModal() =>
         MainThread.BeginInvokeOnMainThread(() =>
         {
+            if (Microsoft.Maui.Controls.Application.Current is Finanzuebersicht.App app && !app.AppLockCanAccessContent)
+                return;
             var dismiss = DismissModalAsync;
             if (dismiss is not null)
                 _ = dismiss();

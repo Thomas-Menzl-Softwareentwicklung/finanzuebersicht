@@ -41,6 +41,24 @@ public partial class RecurringTransactionsViewModel(
     [ObservableProperty]
     private ObservableCollection<RecurringTransaction> dauerauftraege = [];
 
+    /// <summary>Search by title (#395).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsSearchActive))]
+    [NotifyPropertyChangedFor(nameof(IsSearchInactive))]
+    private string searchText = string.Empty;
+
+    public bool IsSearchActive => ListSearch.IsActive(SearchText);
+    public bool IsSearchInactive => !IsSearchActive;
+
+    [ObservableProperty]
+    private ObservableCollection<RecurringTransaction> filteredDauerauftraege = [];
+
+    partial void OnSearchTextChanged(string value) => ApplyFilter();
+    partial void OnDauerauftraegeChanged(ObservableCollection<RecurringTransaction> value) => ApplyFilter();
+
+    private void ApplyFilter()
+        => FilteredDauerauftraege = ListSearch.Filter(Dauerauftraege, SearchText, d => [d.Titel]);
+
     [ObservableProperty]
     private bool isLoading;
 
@@ -75,6 +93,7 @@ public partial class RecurringTransactionsViewModel(
     {
         await _toggleRecurringTransactionActiveUseCase.ExecuteAsync(dauerauftrag);
         await LoadDauerauftraege();
+        _appEvents.NotifyDataChanged();
     }
 
     [RelayCommand]
@@ -91,6 +110,7 @@ public partial class RecurringTransactionsViewModel(
         {
             await _deleteRecurringTransactionUseCase.ExecuteAsync(dauerauftrag.Id);
             Dauerauftraege.Remove(dauerauftrag);
+            ApplyFilter();
             _appEvents.NotifyDataChanged();
             await _feedbackService.ShowSnackbarAsync(_loc.GetString(ResourceKeys.Msg_Geloescht));
         }
