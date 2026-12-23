@@ -25,7 +25,9 @@ $crashLog = Join-Path $env:USERPROFILE 'Library/Logs/Finanzuebersicht/crash.log'
 Add-Type -AssemblyName System.Drawing
 Add-Type -Namespace Smoke -Name Native -MemberDefinition @'
 [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr hWnd, IntPtr after, int x, int y, int cx, int cy, uint flags);
+[DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr hWnd, out Rect rect);
 [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr hWnd, IntPtr hdc, uint flags);
+public struct Rect { public int Left, Top, Right, Bottom; }
 '@
 
 function Wait-Until([scriptblock] $Condition, $Process) {
@@ -40,7 +42,12 @@ function Wait-Until([scriptblock] $Condition, $Process) {
 }
 
 function Save-Screenshot($Process, [string] $Path) {
-    $bitmap = [System.Drawing.Bitmap]::new($width, $height)
+    # The runner's display is smaller than the requested window, so Windows may have shrunk it.
+    $rect = [Smoke.Native+Rect]::new()
+    if (-not [Smoke.Native]::GetWindowRect($Process.MainWindowHandle, [ref] $rect)) { throw 'GetWindowRect failed' }
+    $shotWidth = $rect.Right - $rect.Left
+    $shotHeight = $rect.Bottom - $rect.Top
+    $bitmap = [System.Drawing.Bitmap]::new($shotWidth, $shotHeight)
     $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
     try {
         $hdc = $graphics.GetHdc()
@@ -52,8 +59,8 @@ function Save-Screenshot($Process, [string] $Path) {
 
         # Below the title bar: a window that never rendered has only one or two colors.
         $colors = [System.Collections.Generic.HashSet[int]]::new()
-        for ($y = 60; $y -lt $height - 10; $y += 6) {
-            for ($x = 10; $x -lt $width - 10; $x += 6) { [void] $colors.Add($bitmap.GetPixel($x, $y).ToArgb()) }
+        for ($y = 60; $y -lt $shotHeight - 10; $y += 6) {
+            for ($x = 10; $x -lt $shotWidth - 10; $x += 6) { [void] $colors.Add($bitmap.GetPixel($x, $y).ToArgb()) }
         }
         if ($colors.Count -lt 5) { throw "Screenshot looks empty ($($colors.Count) colors)" }
     }
