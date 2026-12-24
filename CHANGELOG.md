@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [1.31.1] - 2026-12-24
+
+Diese Version bringt nur für Windows Neues.
+
 ### Behoben
 
 - Windows: Nach dem Speichern oder Löschen erschien „Fehler beim Speichern“, obwohl alles gespeichert war; ein zweiter Versuch konnte doppelte Einträge anlegen. Die Bestätigung mit „Rückgängig“ wird jetzt im Fenster angezeigt
