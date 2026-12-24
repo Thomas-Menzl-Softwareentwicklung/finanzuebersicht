@@ -4,7 +4,8 @@
 .DESCRIPTION
   1. Release build without arguments: does the app from the GitHub ZIP start and stay open?
   2. Debug build with --screenshot-demo: opens each demo scene and waits for the marker file
-     that ScreenshotDemoBootstrap writes once the screen is loaded.
+     that ScreenshotDemoBootstrap writes once the screen is loaded. Some scenes are then used
+     like a person would (save, delete, undo).
   Exits with 1 if a start, a scene or a screenshot fails. All checks run before that.
 #>
 param(
@@ -32,6 +33,9 @@ Add-Type -Namespace Smoke -Name Native -MemberDefinition @'
 [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr hWnd, IntPtr after, int x, int y, int cx, int cy, uint flags);
 [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr hWnd, out Rect rect);
 [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr hWnd, IntPtr hdc, uint flags);
+[DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr hWnd);
+[DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
+[DllImport("user32.dll")] public static extern void mouse_event(uint flags, uint dx, uint dy, uint data, UIntPtr extra);
 public struct Rect { public int Left, Top, Right, Bottom; }
 '@
 
@@ -95,6 +99,63 @@ function Assert-NoText($Process, [string[]] $Texts) {
     }
 }
 
+function Find-Visible($Process, [string] $Name, $ControlType) {
+    $root = [System.Windows.Automation.AutomationElement]::FromHandle($Process.MainWindowHandle)
+    $byName = [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty, $Name)
+    $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, $byName) |
+        Where-Object { -not $_.Current.IsOffscreen -and (-not $ControlType -or $_.Current.ControlType -eq $ControlType) } |
+        Select-Object -First 1
+}
+
+function Wait-Visible($Process, [string] $Name, $ControlType) {
+    for ($attempt = 0; $attempt -lt 40; $attempt++) {
+        $element = Find-Visible $Process $Name $ControlType
+        if ($element) { return $element }
+        if (Find-Visible $Process 'Fehler') {
+            $texts = Get-Elements $Process | Where-Object { $_.Name -like 'Fehler*' } | ForEach-Object Name
+            throw "Error dialog instead of '$Name': $($texts -join ' | ')"
+        }
+        Start-Sleep -Milliseconds 250
+    }
+    throw "'$Name' did not appear"
+}
+
+function Invoke-Button($Process, [string] $Name) {
+    $button = Wait-Visible $Process $Name ([System.Windows.Automation.ControlType]::Button)
+    $button.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+}
+
+function Invoke-Click($Process, [string] $Name) {
+    # Tap gestures have no UI Automation pattern, so this needs a real click.
+    $rect = (Wait-Visible $Process $Name).Current.BoundingRectangle
+    [void] [Smoke.Native]::SetForegroundWindow($Process.MainWindowHandle)
+    [void] [Smoke.Native]::SetCursorPos([int] ($rect.X + $rect.Width / 2), [int] ($rect.Y + $rect.Height / 2))
+    Start-Sleep -Milliseconds 200
+    [Smoke.Native]::mouse_event(2, 0, 0, 0, [UIntPtr]::Zero) # left down
+    [Smoke.Native]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero) # left up
+}
+
+# Steps after the first screenshot. Every confirmation must appear, and no error dialog.
+$actions = @{
+    'quick-expense' = {
+        param($Process)
+        Invoke-Button $Process 'Speichern'
+        [void] (Wait-Visible $Process 'Ausgabe gespeichert (unkategorisiert)')
+    }
+    'transactions' = {
+        param($Process)
+        Invoke-Click $Process 'REWE'
+        Invoke-Button $Process 'Löschen'
+        Invoke-Button $Process 'Ja'
+        [void] (Wait-Visible $Process 'Gelöscht')
+        Save-Screenshot $Process (Join-Path $OutputDir 'transactions-deleted.png')
+        Invoke-Button $Process 'Rückgängig'
+        Start-Sleep -Seconds 1
+        if (Find-Visible $Process 'Gelöscht') { throw 'The confirmation stays open after undo' }
+        [void] (Wait-Visible $Process 'REWE')
+    }
+}
+
 function Test-Start([string] $Name, [string] $Exe, [string[]] $Arguments, [string] $Marker) {
     $result = [ordered]@{ Name = $Name; Ok = $false; Seconds = 0; Detail = '' }
     $process = $null
@@ -115,6 +176,10 @@ function Test-Start([string] $Name, [string] $Exe, [string[]] $Arguments, [strin
         Save-Screenshot $process (Join-Path $OutputDir "$Name.png")
         if ($expectedText[$Name]) { Assert-Text $process $expectedText[$Name] }
         if ($unexpectedText[$Name]) { Assert-NoText $process $unexpectedText[$Name] }
+        if ($actions[$Name]) {
+            & $actions[$Name] $process
+            Save-Screenshot $process (Join-Path $OutputDir "$Name-after.png")
+        }
         $result.Ok = $true
     }
     catch {
