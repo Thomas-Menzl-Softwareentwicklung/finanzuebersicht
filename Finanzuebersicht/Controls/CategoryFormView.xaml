@@ -104,7 +104,8 @@
                                      SelectedColor="{Binding Color, Mode=TwoWay, Converter={StaticResource HexColor}}"
                                      SupportsAlpha="False"
                                      Title="{loc:Translate Lbl_EigeneFarbe}"
-                                     MinimumWidthRequest="44"
+                                     WidthRequest="{OnPlatform Default=-1, iOS=44, MacCatalyst=44}"
+                                     HeightRequest="{OnPlatform Default=-1, iOS=44, MacCatalyst=44}"
                                      VerticalOptions="Center" />
                 <Label Grid.Column="1" Text="{loc:Translate Lbl_EigeneFarbe}" FontSize="16" VerticalOptions="Center"
                        AutomationProperties.IsInAccessibleTree="False" />
