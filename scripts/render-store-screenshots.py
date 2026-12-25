@@ -12,10 +12,19 @@ import shutil
 import tempfile
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont, ImageOps
+from PIL import Image, ImageColor, ImageDraw, ImageFilter, ImageFont, ImageOps
 
 ROOT = Path(__file__).resolve().parents[1]
 LOCALES = ("de-DE", "en-US", "es-ES", "fr-FR")
+BACKGROUND = "#183c30"
+# Cards a storyboard entry can enlarge with "focus": x in the card's left padding per device,
+# then the first and last card, counted among the white areas of that column (0 is the title bar).
+FOCUS = {
+    "free-to-spend": ({"iPhone": 0.046, "iPad": 0.084, "Mac": 0.234}, 3, 3),
+    "fixed-costs-total": ({"iPhone": 0.046, "iPad": 0.082, "Mac": 0.234}, 1, 1),
+    "fixed-costs-hints": ({"iPhone": 0.046, "iPad": 0.082, "Mac": 0.234}, 2, 4),
+    "month-categories": ({"iPhone": 0.046, "iPad": 0.243, "Mac": 0.365}, -2, -2),
+}
 
 
 def find_font(explicit=None):
@@ -38,39 +47,136 @@ def fit_font(draw, text, font, maximum, width):
     raise ValueError(f"Caption cannot fit: {text}")
 
 
-def compose(source, caption, font):
-    with Image.open(source) as raw:
-        # Window captures have transparent rounded corners; flatten against the
-        # composition background instead of turning those pixels black.
-        rgba = raw.convert("RGBA")
-        raw = Image.new("RGB", rgba.size, "#f3f6f4")
-        raw.paste(rgba, mask=rgba.getchannel("A"))
-        w, h = raw.size
-        # Preserve the exact ASC dimensions. Never crop or stretch the real app UI.
-        landscape = w > h
-        header = round(h * (0.23 if landscape else 0.18))
-        margin = round(w * 0.035)
-        canvas = Image.new("RGB", (w, h), "#f3f6f4")
-        draw = ImageDraw.Draw(canvas)
-        title_font = fit_font(draw, caption["title"], font, round(w * (0.033 if landscape else 0.064)), w - 2 * margin)
-        top = round(h * 0.018)
-        draw.multiline_text((margin, top), caption["title"], font=title_font, fill="#183c30", spacing=round(h * 0.004))
-        title_box = draw.multiline_textbbox((margin, top), caption["title"], font=title_font, spacing=round(h * 0.004))
-        detail_font = fit_font(draw, caption["detail"], font, round(w * (0.014 if landscape else 0.026)), w - 2 * margin)
-        detail_y = title_box[3] + round(h * 0.012)
-        draw.text((margin, detail_y), caption["detail"], font=detail_font, fill="#44574e")
-        if caption.get("feature"):
-            feature_font = fit_font(draw, caption["feature"], font, round(w * (0.011 if landscape else 0.022)), w - 2 * margin)
-            feature_y = detail_y + detail_font.size + round(h * 0.007)
-            draw.text((margin, feature_y), caption["feature"], font=feature_font, fill="#183c30")
-            if feature_y + feature_font.size >= header:
-                raise ValueError(f"Caption overlaps app image: {source}")
-        elif detail_y + detail_font.size >= header:
-            raise ValueError(f"Caption overlaps app image: {source}")
-        available = (w - 2 * margin, h - header - round(h * 0.012))
-        app = ImageOps.contain(raw, available, Image.Resampling.LANCZOS)
-        canvas.paste(app, ((w - app.width) // 2, header))
-        return canvas
+def device_group(name):
+    if name.startswith("iPhone"):
+        return "iPhone"
+    return "iPad" if name.startswith("iPad") else "Mac"
+
+
+def find_card(raw, column, first, last):
+    """Bounds of a white card, or of a stack of cards, on the light grey page.
+
+    The column runs through the left padding of the cards, so no text interrupts it. Counting cards
+    instead of storing heights keeps this working when a translation wraps onto another line.
+    """
+    w, h = raw.size
+    x = round(column * w)
+
+    def white(px, py):
+        return min(raw.getpixel((px, py))) >= 253
+
+    cards, start = [], None
+    for y in range(h + 1):
+        inside = y < h and white(x, y)
+        if inside and start is None:
+            start = y
+        elif not inside and start is not None:
+            if y - start > h * 0.02:
+                cards.append((start, y))
+            start = None
+    if not -len(cards) <= first <= last < len(cards):
+        raise ValueError(f"Only {len(cards)} cards found, the screen layout changed; adjust FOCUS")
+    top, bottom = cards[first][0], cards[last][1]
+    left = right = x
+    while left > 0 and white(left - 1, (cards[first][0] + cards[first][1]) // 2):
+        left -= 1
+    # Near its top or bottom edge a card has at least one row that is white across the full width.
+    # Both edges count: a scrolled capture can cut off the top.
+    for offset in range(2, round(min(w, h) * 0.02)):
+        for row in (top + offset, bottom - 1 - offset):
+            edge = x
+            while edge < w - 1 and white(edge + 1, row):
+                edge += 1
+            right = max(right, edge)
+    if right - left < w * 0.3:
+        raise ValueError(f"Card {first} is only {right - left}px wide; adjust FOCUS")
+    # At the column the rounded corners hide the outermost rows; the middle of the card shows its real edges.
+    middle = (left + right) // 2
+    while top > 0 and white(middle, top - 1):
+        top -= 1
+    while bottom < h and white(middle, bottom):
+        bottom += 1
+    return left, top, right + 1, bottom
+
+
+def focus_probe(file, caption):
+    if not caption.get("focus"):
+        return None
+    columns, first, last = FOCUS[caption["focus"]]
+    return columns[device_group(Path(file).name)], first, last
+
+
+def rounded(image, radius):
+    # Draw the mask larger and scale it down, Pillow does not smooth rounded corners.
+    mask = Image.new("L", (image.width * 3, image.height * 3), 0)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, mask.width - 1, mask.height - 1), radius * 3, fill=255)
+    return mask.resize(image.size, Image.Resampling.LANCZOS)
+
+
+def paste_with_shadow(canvas, image, mask, position, blur, opacity):
+    shadow = Image.new("L", canvas.size, 0)
+    shadow.paste(mask.point(lambda v: v * opacity // 255), (position[0], position[1] + blur // 2))
+    canvas.paste(Image.new("RGB", canvas.size, "#000000"), mask=shadow.filter(ImageFilter.GaussianBlur(blur)))
+    canvas.paste(image, position, mask)
+
+
+def centered(draw, y, text, face, fill, width, spacing=0):
+    box = draw.multiline_textbbox((width // 2, y), text, font=face, spacing=spacing, anchor="ma", align="center")
+    draw.multiline_text((width // 2, y), text, font=face, fill=fill, spacing=spacing, anchor="ma", align="center")
+    return box[3]
+
+
+def compose(source, caption, font, probe=None):
+    with Image.open(source) as original:
+        rgba = original.convert("RGBA")
+    w, h = rgba.size
+    landscape = w > h
+    phone = h / w > 2
+    # The output keeps the exact ASC dimensions; the capture is scaled as a whole, never cropped or stretched.
+    canvas = Image.new("RGB", (w, h), ImageColor.getrgb(BACKGROUND))
+    draw = ImageDraw.Draw(canvas)
+    header = round(h * (0.265 if landscape else 0.19 if phone else 0.225))
+    margin = round(w * 0.04)
+    inner = w - 2 * margin
+    title_font = fit_font(draw, caption["title"], font, round(w * (0.042 if landscape else 0.09 if phone else 0.066)), inner)
+    y = centered(draw, round(h * (0.03 if landscape else 0.024)), caption["title"], title_font, "#ffffff", w, round(h * 0.005))
+    if caption.get("detail"):
+        detail_font = fit_font(draw, caption["detail"], font, round(w * (0.019 if landscape else 0.038 if phone else 0.031)), inner)
+        y = centered(draw, y + round(h * 0.012), caption["detail"], detail_font, "#cfe3d8", w)
+    if caption.get("feature"):
+        feature_font = fit_font(draw, caption["feature"], font, round(w * (0.014 if landscape else 0.03 if phone else 0.022)), inner)
+        y = centered(draw, y + round(h * 0.01), caption["feature"], feature_font, "#f2c14e", w)
+    if y >= header:
+        raise ValueError(f"Caption overlaps app image: {source}")
+
+    bezel = 0 if landscape else round(w * 0.012)
+    available = (inner - 2 * bezel, h - header - round(h * 0.02) - 2 * bezel)
+    app = ImageOps.contain(rgba, available, Image.Resampling.LANCZOS)
+    left, top = (w - app.width) // 2, header + bezel
+    blur = round(w * 0.012)
+    if landscape:
+        # Mac windows bring their own transparent rounded corners.
+        paste_with_shadow(canvas, app.convert("RGB"), app.getchannel("A"), (left, top), blur, 130)
+    else:
+        radius = round(app.width * (0.12 if phone else 0.035))
+        frame = Image.new("RGB", (app.width + 2 * bezel, app.height + 2 * bezel), "#0b0f0d")
+        paste_with_shadow(canvas, frame, rounded(frame, radius + bezel), (left - bezel, top - bezel), blur, 130)
+        canvas.paste(app.convert("RGB"), (left, top), rounded(app, radius))
+
+    if probe:
+        # Enlarge one card of the same capture in place, so it stays readable in search results.
+        box = find_card(rgba.convert("RGB"), *probe)
+        scale = app.width / w
+        factor = min(1.3, (w - margin) / ((box[2] - box[0]) * scale))
+        card = rgba.convert("RGB").crop(box)
+        card = card.resize((round(card.width * scale * factor), round(card.height * scale * factor)), Image.Resampling.LANCZOS)
+        cx = left + (box[0] + box[2]) / 2 * scale
+        cy = top + (box[1] + box[3]) / 2 * scale
+        gap = margin // 2
+        px = round(min(max(cx - card.width / 2, gap), w - gap - card.width))
+        py = round(min(max(cy - card.height / 2, header + gap), h - gap - card.height))
+        paste_with_shadow(canvas, card, rounded(card, round(min(w, h) * 0.022)), (px, py), blur, 150)
+    return canvas
 
 
 def prepare_jobs(source, storyboard):
@@ -128,7 +234,7 @@ def render(source, output, storyboard_path=ROOT / "fastlane/screenshot-storyboar
         for locale, raw, target, caption in jobs:
             folder = stage / locale
             folder.mkdir(exist_ok=True)
-            compose(raw, caption, font_path).save(folder / target)
+            compose(raw, caption, font_path, focus_probe(raw, caption)).save(folder / target)
         for locale in LOCALES:
             folder = output / locale
             folder.mkdir(parents=True, exist_ok=True)

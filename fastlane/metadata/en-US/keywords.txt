@@ -1,1 +1,1 @@
-spending,income,savings,recurring,bills,money,offline,csv,accounts,cashflow,personal
+expense,spending,income,savings,goal,recurring,fixed costs,subscription,safe to spend,money,csv
