@@ -122,7 +122,9 @@ def paste_with_shadow(canvas, image, mask, position, blur, opacity):
 
 
 def centered(draw, y, text, face, fill, width, spacing=0):
-    box = draw.multiline_textbbox((width // 2, y), text, font=face, spacing=spacing, anchor="ma", align="center")
+    # Measure letters with a descender, so the gap below does not depend on the wording.
+    lines = "\n".join("Ap" for _ in text.splitlines())
+    box = draw.multiline_textbbox((width // 2, y), lines, font=face, spacing=spacing, anchor="ma", align="center")
     draw.multiline_text((width // 2, y), text, font=face, fill=fill, spacing=spacing, anchor="ma", align="center")
     return box[3]
 
