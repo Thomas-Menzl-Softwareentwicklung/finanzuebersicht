@@ -70,28 +70,6 @@ public class BilanzDisplayConverter : IValueConverter
         => throw new NotImplementedException();
 }
 
-public class ToggleActiveColorConverter : IValueConverter
-{
-    public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
-        => value is true
-            ? ColorResourceHelper.GetColor("Primary", Color.FromArgb("#007AFF"))
-            : Colors.Transparent;
-
-    public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
-        => throw new NotImplementedException();
-}
-
-public class ToggleActiveTextColorConverter : IValueConverter
-{
-    public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
-        => value is true
-            ? ColorResourceHelper.GetColor("White", Colors.White)
-            : ColorResourceHelper.GetColor("Primary", Color.FromArgb("#007AFF"));
-
-    public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
-        => throw new NotImplementedException();
-}
-
 public class BudgetProgressColorConverter : IValueConverter
 {
     public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)

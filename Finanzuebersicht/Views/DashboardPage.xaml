@@ -8,6 +8,7 @@
              xmlns:loc="clr-namespace:Finanzuebersicht.Extensions"
              xmlns:controls="clr-namespace:Finanzuebersicht.Controls"
              xmlns:helpers="clr-namespace:Finanzuebersicht.Helpers"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              xmlns:screenshot="clr-namespace:Finanzuebersicht.Core.Constants;assembly=Finanzuebersicht.Core"
              x:Class="Finanzuebersicht.Views.DashboardPage"
              AutomationId="{x:Static screenshot:ScreenshotAutomationIds.PageDashboard}"
@@ -32,21 +33,12 @@
             <Setter Property="Stroke" Value="Transparent" />
             <Setter Property="Padding" Value="10,12" />
         </Style>
-        <Style x:Key="DashboardCardToggle" TargetType="Border">
-            <Setter Property="StrokeShape" Value="RoundRectangle 8" />
-            <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray900}}" />
-            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#F2F2F7, Dark=#3A3A3C}" />
-            <Setter Property="Padding" Value="2" />
-            <Setter Property="WidthRequest" Value="140" />
-        </Style>
         <conv:BilanzColorConverter x:Key="BilanzColor" />
         <conv:DecimalCurrencyConverter x:Key="Currency" />
         <conv:ItemCountToHeightConverter x:Key="ItemsHeight" />
         <conv:BilanzDisplayConverter x:Key="BilanzDisplay" />
         <conv:ProzentToWidthConverter x:Key="ProzentToWidth" />
         <conv:CountToBoolConverter x:Key="CountToBool" />
-        <conv:ToggleActiveColorConverter x:Key="ToggleActiveColor" />
-        <conv:ToggleActiveTextColorConverter x:Key="ToggleActiveText" />
         <conv:BudgetProgressColorConverter x:Key="BudgetProgressColor" />
         <conv:InvertBoolConverter x:Key="InvertBool" />
         <conv:StringToBoolConverter x:Key="StringToBool" />
@@ -249,21 +241,12 @@
                             WidthRequest="44" Padding="0" />
                 </Grid>
 
-                <Border Style="{StaticResource DashboardCardToggle}"
-                        WidthRequest="184" HorizontalOptions="Center" IsVisible="{Binding HasAnyData}">
-                    <Grid ColumnDefinitions="*, *" ColumnSpacing="2">
-                        <Button AutomationId="dashboard.period.month" Text="{loc:Translate Lbl_Monat}"
-                                FontSize="13" FontAttributes="Bold" MinimumHeightRequest="44" Padding="8,6"
-                                BackgroundColor="{Binding IsMonthView, Converter={StaticResource ToggleActiveColor}}"
-                                TextColor="{Binding IsMonthView, Converter={StaticResource ToggleActiveText}}"
-                                Command="{Binding ZeigeMonateCommand}" />
-                        <Button Grid.Column="1" AutomationId="dashboard.period.year" Text="{loc:Translate Lbl_Jahr}"
-                                FontSize="13" FontAttributes="Bold" MinimumHeightRequest="44" Padding="8,6"
-                                BackgroundColor="{Binding IsYearView, Converter={StaticResource ToggleActiveColor}}"
-                                TextColor="{Binding IsYearView, Converter={StaticResource ToggleActiveText}}"
-                                Command="{Binding ZeigeJahrCommand}" />
-                    </Grid>
-                </Border>
+                <!-- Windows: natural width, its segments are wider than 184 and would be cut off. -->
+                <toolkit:SegmentedControl AutomationId="dashboard.period"
+                                          WidthRequest="{OnPlatform Default=184, WinUI=-1}" HorizontalOptions="Center"
+                                          IsVisible="{Binding HasAnyData}"
+                                          Segments="{loc:TranslateList Lbl_Monat|Lbl_Jahr}"
+                                          SelectedIndex="{Binding SelectedPeriodIndex}" />
 
                 <VerticalStackLayout Spacing="16" IsVisible="{Binding HasAnyData}">
                     <!-- KPI-Kacheln -->

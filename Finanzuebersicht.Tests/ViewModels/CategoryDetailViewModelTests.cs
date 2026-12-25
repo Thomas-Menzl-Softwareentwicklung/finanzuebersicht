@@ -42,6 +42,49 @@ public class CategoryDetailViewModelTests
     }
 
     [Fact]
+    public void SettingCategory_RefreshesPageTitle()
+    {
+        var budgetRepository = Substitute.For<IBudgetRepository>();
+        budgetRepository.GetBudgetsAsync().Returns(Task.FromResult(new List<CategoryBudget>()));
+        var sut = CreateSut(
+            Substitute.For<ICategoryRepository>(),
+            budgetRepository,
+            Substitute.For<IDialogService>(),
+            CreateLocalizationService());
+        var changes = new List<string?>();
+        sut.PropertyChanged += (_, e) => changes.Add(e.PropertyName);
+
+        sut.Category = new Category { Id = "cat-1", Name = "Essen" };
+
+        Assert.Contains(nameof(sut.PageTitle), changes);
+    }
+
+    [Fact]
+    public void CustomColor_ClearsPresetSelection_AndRebuildsPresetsOnlyOnce()
+    {
+        var sut = CreateSut(
+            Substitute.For<ICategoryRepository>(),
+            Substitute.For<IBudgetRepository>(),
+            Substitute.For<IDialogService>(),
+            CreateLocalizationService());
+        Assert.False(sut.IsCustomColor);
+
+        var changes = new List<string?>();
+        sut.PropertyChanged += (_, e) => changes.Add(e.PropertyName);
+        sut.Color = "#123456";
+        sut.Color = "#123457";
+
+        Assert.True(sut.IsCustomColor);
+        Assert.DoesNotContain(sut.ColorChoices, item => item.IsSelected);
+        Assert.Single(changes, nameof(sut.ColorChoices));
+
+        sut.SelectColorCommand.Execute("#34C759");
+
+        Assert.False(sut.IsCustomColor);
+        Assert.Contains(sut.ColorChoices, item => item.Value == "#34C759" && item.IsSelected);
+    }
+
+    [Fact]
     public async Task TrySaveAsync_WhenBudgetSaveFails_SecondAttemptReusesSavedCategory()
     {
         var categoryRepository = Substitute.For<ICategoryRepository>();

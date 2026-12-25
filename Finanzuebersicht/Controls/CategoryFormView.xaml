@@ -4,9 +4,15 @@
              xmlns:vm="clr-namespace:Finanzuebersicht.ViewModels"
              xmlns:loc="clr-namespace:Finanzuebersicht.Extensions"
              xmlns:controls="clr-namespace:Finanzuebersicht.Controls"
+             xmlns:conv="clr-namespace:Finanzuebersicht.Converters"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              x:Class="Finanzuebersicht.Controls.CategoryFormView"
              x:Name="Root"
              x:DataType="vm:CategoryDetailViewModel">
+
+    <ContentView.Resources>
+        <conv:HexColorConverter x:Key="HexColor" />
+    </ContentView.Resources>
 
     <VerticalStackLayout Spacing="20">
 
@@ -92,6 +98,21 @@
                     </DataTemplate>
                 </BindableLayout.ItemTemplate>
             </FlexLayout>
+            <!-- System color picker (iOS/Mac: color well, Windows: flyout) for any other color. -->
+            <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12" MinimumHeightRequest="44">
+                <toolkit:ColorPicker AutomationId="category.custom-color"
+                                     SelectedColor="{Binding Color, Mode=TwoWay, Converter={StaticResource HexColor}}"
+                                     SupportsAlpha="False"
+                                     Title="{loc:Translate Lbl_EigeneFarbe}"
+                                     WidthRequest="{OnPlatform Default=-1, iOS=44, MacCatalyst=44}"
+                                     HeightRequest="{OnPlatform Default=-1, iOS=44, MacCatalyst=44}"
+                                     VerticalOptions="Center" />
+                <Label Grid.Column="1" Text="{loc:Translate Lbl_EigeneFarbe}" FontSize="16" VerticalOptions="Center"
+                       AutomationProperties.IsInAccessibleTree="False" />
+                <Label Grid.Column="2" Text="✓" FontSize="18" FontAttributes="Bold" VerticalOptions="Center"
+                       TextColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}"
+                       IsVisible="{Binding IsCustomColor}" />
+            </Grid>
         </VerticalStackLayout>
 
         <VerticalStackLayout Spacing="4">
