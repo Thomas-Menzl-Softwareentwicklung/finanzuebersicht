@@ -10,6 +10,10 @@
 
 - Umschalter in Dashboard, Verwaltung und Planung sind jetzt die nativen Bedienelemente des Systems und werden von VoiceOver richtig vorgelesen
 
+### Behoben
+
+- Kategorie bearbeiten: Die Seite hieß „Neue Kategorie“
+
 ## [1.31.1] - 2026-12-24
 
 Diese Version bringt nur für Windows Neues.

@@ -133,6 +133,7 @@ public partial class CategoryDetailViewModel(
             if (value != null)
             {
                 _existingCategory = value;
+                OnPropertyChanged(nameof(PageTitle));
                 Name = value.Name;
                 Icon = value.Icon;
                 Color = value.Color;
