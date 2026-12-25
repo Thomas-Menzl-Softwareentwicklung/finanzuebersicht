@@ -2,5 +2,6 @@ What's new in version 1.32:
 
 • Custom category colors: besides the preset colors, you can now pick any color you like.
 • New view switchers: the dashboard, the categories and accounts screen, and planning now use the system's own controls to switch views. VoiceOver reads them more clearly.
+• Fixed: the screen for editing a category was titled as if you were adding a new one.
 
 If you use iCloud Sync: all your devices need version 1.29 or later. Sync is paused on devices with an older version until you update them.

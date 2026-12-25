@@ -2,5 +2,6 @@ Neu in Version 1.32:
 
 • Eigene Farben für Kategorien: Neben den festen Farben kannst du jetzt jede beliebige Farbe wählen.
 • Neue Umschalter: Im Dashboard, in der Verwaltung und in der Planung wechselst du die Ansicht jetzt mit den Umschaltern des Systems. VoiceOver liest sie besser vor.
+• Behoben: Beim Bearbeiten einer Kategorie stand oben „Neue Kategorie“.
 
 Wenn du iCloud-Sync nutzt: Alle deine Geräte brauchen mindestens Version 1.29. Auf Geräten mit älterer Version pausiert der Sync bis zum Update.

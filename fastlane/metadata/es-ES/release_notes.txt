@@ -2,5 +2,6 @@ Novedades de la versión 1.32:
 
 • Colores propios para las categorías: además de los colores fijos, ahora puedes elegir el color que quieras.
 • Nuevos selectores de vista: en el resumen, la gestión y la planificación cambias de vista con los controles del propio sistema. VoiceOver los lee mejor.
+• Corregido: al editar una categoría, el título indicaba que era una categoría nueva.
 
 Si usas la sincronización con iCloud: todos tus dispositivos necesitan la versión 1.29 o posterior. En los que tengan una versión anterior, la sincronización queda en pausa hasta que los actualices.

@@ -2,5 +2,6 @@ Nouveautés de la version 1.32 :
 
 • Couleurs personnalisées pour les catégories : en plus des couleurs proposées, vous pouvez désormais choisir la couleur de votre choix.
 • Nouveaux sélecteurs de vue : dans la synthèse, la gestion et la planification, vous changez de vue avec les commandes du système. VoiceOver les lit mieux.
+• Corrigé : lors de la modification d’une catégorie, le titre annonçait une nouvelle catégorie.
 
 Si vous utilisez la synchronisation iCloud : tous vos appareils doivent disposer de la version 1.29 ou ultérieure. Sur les appareils dotés d’une version plus ancienne, la synchronisation est en pause jusqu’à la mise à jour.
