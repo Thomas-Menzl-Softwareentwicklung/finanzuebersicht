@@ -10,6 +10,14 @@
 
 - Umschalter in Dashboard, Verwaltung und Planung sind jetzt die nativen Bedienelemente des Systems und werden von VoiceOver richtig vorgelesen
 
+## [1.31.1] - 2026-12-24
+
+Diese Version bringt nur für Windows Neues.
+
+### Behoben
+
+- Windows: Nach dem Speichern oder Löschen erschien „Fehler beim Speichern“, obwohl alles gespeichert war; ein zweiter Versuch konnte doppelte Einträge anlegen. Die Bestätigung mit „Rückgängig“ wird jetzt im Fenster angezeigt
+
 ## [1.31] - 2026-12-24
 
 Diese Version bringt nur für Windows Neues. Der Windows-Build ist kaum auf echten Geräten getestet, Rückmeldungen sind sehr willkommen.
