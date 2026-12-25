@@ -29,6 +29,7 @@
   <data name="Lbl_Name" xml:space="preserve"><value>Nom</value></data>
   <data name="Lbl_Icon" xml:space="preserve"><value>Icône</value></data>
   <data name="Lbl_Farbe" xml:space="preserve"><value>Couleur</value></data>
+  <data name="Lbl_EigeneFarbe" xml:space="preserve"><value>Couleur personnalisée</value></data>
   <data name="Lbl_Typ" xml:space="preserve"><value>Type</value></data>
   <data name="Lbl_Betrag" xml:space="preserve"><value>Montant</value></data>
   <data name="Lbl_VariableAmount" xml:space="preserve"><value>Montant variable</value></data>
@@ -459,7 +460,6 @@ Veuillez redémarrer l’app.</value></data>
   <data name="Lbl_VormonatKeineAusgaben" xml:space="preserve"><value>{0} : aucune dépense</value></data>
   <data name="Lbl_InspectorLeer" xml:space="preserve"><value>Sélectionnez une opération pour la modifier ici.</value></data>
   <data name="Nav_Planung" xml:space="preserve"><value>Planification</value></data>
-  <data name="A11y_Ausgewaehlt" xml:space="preserve"><value>sélectionné</value></data>
   <data name="Lbl_KontoFilter" xml:space="preserve"><value>Compte : {0}</value></data>
   <data name="Lbl_KontenFilter" xml:space="preserve"><value>Comptes : {0}</value></data>
   <data name="A11y_KontoFilterEntfernen" xml:space="preserve"><value>Supprimer le filtre de compte</value></data>
@@ -567,7 +567,6 @@ Veuillez redémarrer l’app.</value></data>
   <data name="A11y_SparZielZeile" xml:space="preserve"><value>{0}, {1} sur {2}, {3} pour cent</value></data>
   <data name="A11y_SelectionField" xml:space="preserve"><value>{0}, {1}, touchez pour modifier</value></data>
   <data name="A11y_SelectionFieldLeer" xml:space="preserve"><value>{0}, touchez pour sélectionner</value></data>
-  <data name="A11y_SegmentUmschalten" xml:space="preserve"><value>Changer de vue</value></data>
   <data name="A11y_CreateFormPanel" xml:space="preserve"><value>Formulaire de création d’une nouvelle entrée</value></data>
   <data name="A11y_FormSheetDialog" xml:space="preserve"><value>Boîte de dialogue : {0}</value></data>
   <data name="RecurrenceInterval_Daily" xml:space="preserve"><value>Quotidien</value></data>

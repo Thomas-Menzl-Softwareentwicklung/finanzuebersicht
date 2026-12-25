@@ -164,6 +164,7 @@ public partial class DashboardViewModel : MonthNavigationViewModel, ILocalizable
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsYearView))]
+    [NotifyPropertyChangedFor(nameof(SelectedPeriodIndex))]
     [NotifyPropertyChangedFor(nameof(ShowMonthView))]
     [NotifyPropertyChangedFor(nameof(ShowYearView))]
     [NotifyPropertyChangedFor(nameof(ShowHeroSaldo))]
@@ -171,6 +172,19 @@ public partial class DashboardViewModel : MonthNavigationViewModel, ILocalizable
     private bool isMonthView = true;
 
     public bool IsYearView => !IsMonthView;
+
+    /// <summary>Selected segment of the period switch: 0 = month, 1 = year.</summary>
+    public int SelectedPeriodIndex
+    {
+        get => IsMonthView ? 0 : 1;
+        set
+        {
+            if (value == 0)
+                ZeigeMonateCommand.Execute(null);
+            else if (value == 1)
+                ZeigeJahrCommand.Execute(null);
+        }
+    }
 
     public bool HasMonthData => KategorieAusgaben.Count > 0 || KategorieEinnahmen.Count > 0 || BudgetHinweise.Count > 0;
 

@@ -109,12 +109,6 @@ public partial class CategoriesViewModel(
     public bool IsKontenEmptyStateVisible => IsKontenEmpty;
 
     [RelayCommand]
-    private void ShowKategorien() => SelectedSectionIndex = 0;
-
-    [RelayCommand]
-    private void ShowKonten() => SelectedSectionIndex = 1;
-
-    [RelayCommand]
     private Task LoadKategorien() => LoadKategorienCore();
 
     private async Task LoadKategorienCore(bool force = false)

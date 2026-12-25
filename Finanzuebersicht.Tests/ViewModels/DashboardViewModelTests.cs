@@ -315,6 +315,27 @@ public class DashboardViewModelTests
         Assert.False(card.ShowCard);
     }
 
+    [Fact]
+    public void SelectedPeriodIndex_SwitchesBetweenMonthAndYear_AndIgnoresNoSelection()
+    {
+        var viewModel = CreateSut();
+        Assert.Equal(0, viewModel.SelectedPeriodIndex);
+
+        var changes = new List<string?>();
+        viewModel.PropertyChanged += (_, e) => changes.Add(e.PropertyName);
+        viewModel.SelectedPeriodIndex = 1;
+
+        Assert.True(viewModel.IsYearView);
+        Assert.Equal(1, viewModel.SelectedPeriodIndex);
+        Assert.Contains(nameof(viewModel.SelectedPeriodIndex), changes);
+
+        viewModel.SelectedPeriodIndex = -1;
+        Assert.True(viewModel.IsYearView);
+
+        viewModel.SelectedPeriodIndex = 0;
+        Assert.True(viewModel.IsMonthView);
+    }
+
     private static DashboardViewModel CreateSut()
     {
         var accountRepository = Substitute.For<IAccountRepository>();

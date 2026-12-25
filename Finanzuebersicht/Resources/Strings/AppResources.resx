@@ -29,6 +29,7 @@
   <data name="Lbl_Name" xml:space="preserve"><value>Name</value></data>
   <data name="Lbl_Icon" xml:space="preserve"><value>Icon</value></data>
   <data name="Lbl_Farbe" xml:space="preserve"><value>Color</value></data>
+  <data name="Lbl_EigeneFarbe" xml:space="preserve"><value>Custom color</value></data>
   <data name="Lbl_Typ" xml:space="preserve"><value>Type</value></data>
   <data name="Lbl_Betrag" xml:space="preserve"><value>Amount</value></data>
   <data name="Lbl_VariableAmount" xml:space="preserve"><value>Amount varies</value></data>
@@ -460,7 +461,6 @@ Please restart the app.</value></data>
   <data name="Lbl_VormonatKeineAusgaben" xml:space="preserve"><value>{0}: no expenses</value></data>
   <data name="Lbl_InspectorLeer" xml:space="preserve"><value>Select a transaction to edit it here.</value></data>
   <data name="Nav_Planung" xml:space="preserve"><value>Planning</value></data>
-  <data name="A11y_Ausgewaehlt" xml:space="preserve"><value>selected</value></data>
   <data name="Lbl_KontoFilter" xml:space="preserve"><value>Account: {0}</value></data>
   <data name="Lbl_KontenFilter" xml:space="preserve"><value>Accounts: {0}</value></data>
   <data name="A11y_KontoFilterEntfernen" xml:space="preserve"><value>Remove account filter</value></data>
@@ -568,7 +568,6 @@ Please restart the app.</value></data>
   <data name="A11y_SparZielZeile" xml:space="preserve"><value>{0}, {1} of {2}, {3} percent</value></data>
   <data name="A11y_SelectionField" xml:space="preserve"><value>{0}, {1}, tap to change</value></data>
   <data name="A11y_SelectionFieldLeer" xml:space="preserve"><value>{0}, tap to select</value></data>
-  <data name="A11y_SegmentUmschalten" xml:space="preserve"><value>Switch view</value></data>
   <data name="A11y_CreateFormPanel" xml:space="preserve"><value>Form for creating a new entry</value></data>
   <data name="A11y_FormSheetDialog" xml:space="preserve"><value>Dialog: {0}</value></data>
   <data name="RecurrenceInterval_Daily" xml:space="preserve"><value>Daily</value></data>

@@ -8,6 +8,7 @@
              xmlns:loc="clr-namespace:Finanzuebersicht.Extensions"
              xmlns:controls="clr-namespace:Finanzuebersicht.Controls"
              xmlns:helpers="clr-namespace:Finanzuebersicht.Helpers"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              xmlns:icons="clr-namespace:Finanzuebersicht.Resources"
              xmlns:screenshot="clr-namespace:Finanzuebersicht.Core.Constants;assembly=Finanzuebersicht.Core"
              x:Class="Finanzuebersicht.Views.CategoriesPage"
@@ -21,8 +22,6 @@
         <conv:AccountArchiveActionConverter x:Key="AccountArchiveActionConverter" />
         <conv:DecimalCurrencyConverter x:Key="Currency" />
         <conv:BilanzColorConverter x:Key="BilanzColor" />
-        <conv:ToggleActiveColorConverter x:Key="ToggleActiveColor" />
-        <conv:ToggleActiveTextColorConverter x:Key="ToggleActiveText" />
         <conv:CategoryRowAccessibilityConverter x:Key="CategoryAccessibility" />
         <conv:AccountRowAccessibilityConverter x:Key="AccountAccessibility" />
         <conv:KategorieNameConverter x:Key="KategorieName" />
@@ -34,27 +33,11 @@
     <Grid RowDefinitions="*, Auto">
         <controls:DesktopContentHost Grid.Row="0">
         <Grid RowDefinitions="Auto, Auto, *">
-            <Border Grid.Row="0"
-                    Margin="16,12"
-                    StrokeShape="RoundRectangle 10"
-                    Stroke="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray900}}"
-                    BackgroundColor="{AppThemeBinding Light={StaticResource Gray100}, Dark={StaticResource Gray950}}"
-                    Padding="2">
-                <Grid ColumnDefinitions="*,*" ColumnSpacing="2">
-                    <Button Text="{loc:Translate Nav_Kategorien}"
-                            Command="{Binding ShowKategorienCommand}"
-                            BackgroundColor="{Binding IsKategorienVisible, Converter={StaticResource ToggleActiveColor}}"
-                            TextColor="{Binding IsKategorienVisible, Converter={StaticResource ToggleActiveText}}"
-                            SemanticProperties.Hint="{loc:Translate A11y_SegmentUmschalten}" />
-                    <Button Grid.Column="1"
-                            AutomationId="management.accounts"
-                            Text="{loc:Translate Lbl_Konten}"
-                            Command="{Binding ShowKontenCommand}"
-                            BackgroundColor="{Binding IsKontenVisible, Converter={StaticResource ToggleActiveColor}}"
-                            TextColor="{Binding IsKontenVisible, Converter={StaticResource ToggleActiveText}}"
-                            SemanticProperties.Hint="{loc:Translate A11y_SegmentUmschalten}" />
-                </Grid>
-            </Border>
+            <toolkit:SegmentedControl Grid.Row="0"
+                                      Margin="16,12"
+                                      AutomationId="management.section"
+                                      Segments="{loc:TranslateList Nav_Kategorien|Lbl_Konten}"
+                                      SelectedIndex="{Binding SelectedSectionIndex}" />
 
             <!-- Suche über Namen, gilt für Kategorien und Konten (#395) -->
             <SearchBar x:Name="ListSearchBar" Grid.Row="1"

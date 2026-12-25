@@ -8,6 +8,7 @@
              xmlns:loc="clr-namespace:Finanzuebersicht.Extensions"
              xmlns:controls="clr-namespace:Finanzuebersicht.Controls"
              xmlns:helpers="clr-namespace:Finanzuebersicht.Helpers"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              xmlns:icons="clr-namespace:Finanzuebersicht.Resources"
              xmlns:screenshot="clr-namespace:Finanzuebersicht.Core.Constants;assembly=Finanzuebersicht.Core"
              x:Class="Finanzuebersicht.Views.RecurringTransactionsPage"
@@ -28,15 +29,6 @@
             <Setter Property="Margin" Value="16,8,16,6" />
             <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}" />
         </Style>
-        <Style x:Key="PlanungSegmentButton" TargetType="Button">
-            <Setter Property="FontSize" Value="13" />
-            <Setter Property="CornerRadius" Value="7" />
-            <Setter Property="HeightRequest" Value="32" />
-            <Setter Property="Padding" Value="4,0" />
-            <Setter Property="BorderWidth" Value="0" />
-            <Setter Property="BackgroundColor" Value="Transparent" />
-            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource TextPrimaryDark}}" />
-        </Style>
     </views:BaseContentPage.Resources>
 
     <Grid RowDefinitions="*, Auto">
@@ -45,25 +37,12 @@
              Mac/iPad: rechts der Cashflow der nächsten 30 Tage; ist „Cashflow“ gewählt, nimmt er die
              ganze Breite ein und die rechte Spalte klappt zu. iPhone: eine Spalte (Code-Behind). -->
         <Grid x:Name="PlanungGrid" RowDefinitions="Auto, *" ColumnDefinitions="*, 400" ColumnSpacing="20">
-        <Border x:Name="PlanungSegment" Grid.Row="0" Grid.Column="0"
-                Margin="16,8,16,6" Padding="2"
-                StrokeThickness="0" StrokeShape="RoundRectangle 9"
-                BackgroundColor="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray900}}">
-            <Grid ColumnDefinitions="*, *, *" ColumnSpacing="2">
-                <Button x:Name="SegmentDauerauftraege" Grid.Column="0"
-                        Text="{loc:Translate Nav_Dauerauftraege}"
-                        Style="{StaticResource PlanungSegmentButton}"
-                        Clicked="OnSegmentDauerauftraegeClicked" />
-                <Button x:Name="SegmentFixkosten" Grid.Column="1"
-                        Text="{loc:Translate Lbl_PlanungFixkosten}"
-                        Style="{StaticResource PlanungSegmentButton}"
-                        Clicked="OnSegmentFixkostenClicked" />
-                <Button x:Name="SegmentCashflow" Grid.Column="2"
-                        Text="{loc:Translate Lbl_PlanungCashflow}"
-                        Style="{StaticResource PlanungSegmentButton}"
-                        Clicked="OnSegmentCashflowClicked" />
-            </Grid>
-        </Border>
+        <!-- Order = PlanungSegmentKind -->
+        <toolkit:SegmentedControl x:Name="PlanungSegment" Grid.Row="0" Grid.Column="0"
+                                  Margin="16,8,16,6"
+                                  AutomationId="planung.segment"
+                                  Segments="{loc:TranslateList Nav_Dauerauftraege|Lbl_PlanungFixkosten|Lbl_PlanungCashflow}"
+                                  SelectionChanged="OnSegmentSelectionChanged" />
         <Grid x:Name="DauerauftraegePane" Grid.Row="1" Grid.Column="0" RowDefinitions="Auto, *">
         <!-- Suche über den Titel (#395) -->
         <SearchBar x:Name="ListSearchBar"

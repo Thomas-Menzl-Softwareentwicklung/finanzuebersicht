@@ -91,7 +91,7 @@ Technischer Anker heute: `QuickExpenseCaptureSheetService` (Modal-`ContentPage`,
 
 - Name  
 - Icon-Auswahl  
-- Farbe  
+- Farbe (zehn feste Farben oder „Eigene Farbe“ über den Farbwähler des Systems)  
 - Typ (Ausgabe / Einnahme / …)  
 - Budget (optional, wie Detail)  
 

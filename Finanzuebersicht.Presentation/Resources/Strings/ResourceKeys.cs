@@ -29,6 +29,7 @@ public static class ResourceKeys
     public const string Lbl_Name = nameof(Lbl_Name);
     public const string Lbl_Icon = nameof(Lbl_Icon);
     public const string Lbl_Farbe = nameof(Lbl_Farbe);
+    public const string Lbl_EigeneFarbe = nameof(Lbl_EigeneFarbe);
     public const string Lbl_Typ = nameof(Lbl_Typ);
     public const string Lbl_Betrag = nameof(Lbl_Betrag);
     public const string Lbl_VariableAmount = nameof(Lbl_VariableAmount);
@@ -574,7 +575,6 @@ public static class ResourceKeys
     public const string Lbl_VormonatKeineAusgaben = nameof(Lbl_VormonatKeineAusgaben);
     public const string Lbl_InspectorLeer = nameof(Lbl_InspectorLeer);
     public const string Nav_Planung = nameof(Nav_Planung);
-    public const string A11y_Ausgewaehlt = nameof(A11y_Ausgewaehlt);
     public const string Lbl_KontoFilter = nameof(Lbl_KontoFilter);
     public const string Lbl_KontenFilter = nameof(Lbl_KontenFilter);
     public const string A11y_KontoFilterEntfernen = nameof(A11y_KontoFilterEntfernen);
@@ -720,7 +720,6 @@ public static class ResourceKeys
     public const string A11y_SparZielZeile = nameof(A11y_SparZielZeile);
     public const string A11y_SelectionField = nameof(A11y_SelectionField);
     public const string A11y_SelectionFieldLeer = nameof(A11y_SelectionFieldLeer);
-    public const string A11y_SegmentUmschalten = nameof(A11y_SegmentUmschalten);
     public const string A11y_CreateFormPanel = nameof(A11y_CreateFormPanel);
     public const string A11y_FormSheetDialog = nameof(A11y_FormSheetDialog);
     public const string Btn_Aktualisieren = nameof(Btn_Aktualisieren);
