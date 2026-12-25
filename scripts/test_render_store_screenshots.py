@@ -45,7 +45,7 @@ class StoreScreenshotTests(unittest.TestCase):
                 self.assertFalse(any("settings" in f.name for f in files))
                 with Image.open(files[0]) as image:
                     self.assertEqual(image.size, (1280, 800))
-                    self.assertEqual(image.getpixel((2, 798)), renderer.ImageColor.getrgb(renderer.BACKGROUND))
+                    self.assertEqual(image.getpixel((2, 798)), renderer.background(image.size).getpixel((2, 798)))
             with Image.open(root / "raw/de-DE/01-dashboard.png") as raw:
                 self.assertEqual(raw.getpixel((0, 100)), (242, 242, 247))
 
@@ -70,7 +70,7 @@ class StoreScreenshotTests(unittest.TestCase):
             raw = Path(temp) / "window.png"
             Image.new("RGBA", (1280, 800), (0, 0, 0, 0)).save(raw)
             image = renderer.compose(raw, {"title": "Overview", "detail": "Real app capture"}, renderer.find_font())
-            self.assertEqual(image.getpixel((640, 780)), renderer.ImageColor.getrgb(renderer.BACKGROUND))
+            self.assertEqual(image.getpixel((640, 780)), renderer.background(image.size).getpixel((640, 780)))
 
     def test_focus_finds_the_requested_cards(self):
         image = capture((1000, 2000))

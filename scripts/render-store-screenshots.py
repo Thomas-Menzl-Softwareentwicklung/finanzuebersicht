@@ -16,7 +16,8 @@ from PIL import Image, ImageColor, ImageDraw, ImageFilter, ImageFont, ImageOps
 
 ROOT = Path(__file__).resolve().parents[1]
 LOCALES = ("de-DE", "en-US", "es-ES", "fr-FR")
-BACKGROUND = "#183c30"
+# Blues of the app icon, dark at the top so the white caption stays readable.
+BACKGROUND = ("#0a2596", "#0a63d8")
 # Cards a storyboard entry can enlarge with "focus": x in the card's left padding per device,
 # then the first and last card, counted among the white areas of that column (0 is the title bar).
 FOCUS = {
@@ -126,6 +127,11 @@ def centered(draw, y, text, face, fill, width, spacing=0):
     return box[3]
 
 
+def background(size):
+    top, bottom = (Image.new("RGB", size, ImageColor.getrgb(color)) for color in BACKGROUND)
+    return Image.composite(bottom, top, Image.linear_gradient("L").resize(size))
+
+
 def compose(source, caption, font, probe=None):
     with Image.open(source) as original:
         rgba = original.convert("RGBA")
@@ -133,7 +139,7 @@ def compose(source, caption, font, probe=None):
     landscape = w > h
     phone = h / w > 2
     # The output keeps the exact ASC dimensions; the capture is scaled as a whole, never cropped or stretched.
-    canvas = Image.new("RGB", (w, h), ImageColor.getrgb(BACKGROUND))
+    canvas = background((w, h))
     draw = ImageDraw.Draw(canvas)
     header = round(h * (0.265 if landscape else 0.19 if phone else 0.225))
     margin = round(w * 0.04)
@@ -142,10 +148,10 @@ def compose(source, caption, font, probe=None):
     y = centered(draw, round(h * (0.03 if landscape else 0.024)), caption["title"], title_font, "#ffffff", w, round(h * 0.005))
     if caption.get("detail"):
         detail_font = fit_font(draw, caption["detail"], font, round(w * (0.019 if landscape else 0.038 if phone else 0.031)), inner)
-        y = centered(draw, y + round(h * 0.012), caption["detail"], detail_font, "#cfe3d8", w)
+        y = centered(draw, y + round(h * 0.012), caption["detail"], detail_font, "#d5e2ff", w)
     if caption.get("feature"):
         feature_font = fit_font(draw, caption["feature"], font, round(w * (0.014 if landscape else 0.03 if phone else 0.022)), inner)
-        y = centered(draw, y + round(h * 0.01), caption["feature"], feature_font, "#f2c14e", w)
+        y = centered(draw, y + round(h * 0.01), caption["feature"], feature_font, "#ffd166", w)
     if y >= header:
         raise ValueError(f"Caption overlaps app image: {source}")
 
@@ -159,7 +165,7 @@ def compose(source, caption, font, probe=None):
         paste_with_shadow(canvas, app.convert("RGB"), app.getchannel("A"), (left, top), blur, 130)
     else:
         radius = round(app.width * (0.12 if phone else 0.035))
-        frame = Image.new("RGB", (app.width + 2 * bezel, app.height + 2 * bezel), "#0b0f0d")
+        frame = Image.new("RGB", (app.width + 2 * bezel, app.height + 2 * bezel), "#0a0d14")
         paste_with_shadow(canvas, frame, rounded(frame, radius + bezel), (left - bezel, top - bezel), blur, 130)
         canvas.paste(app.convert("RGB"), (left, top), rounded(app, radius))
 
