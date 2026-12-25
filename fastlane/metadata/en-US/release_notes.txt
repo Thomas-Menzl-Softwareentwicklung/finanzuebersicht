@@ -1,9 +1,7 @@
-What's new in version 1.30:
+What's new in version 1.32:
 
-• Search your lists: categories, accounts, recurring transactions, and savings goals now have their own search field.
-• Templates when adding: your templates now appear right where you add a new transaction. One tap fills in the amount, category, and account.
-• Savings goals as rings: see at a glance how far you have come.
-• Export for your taxes (Pro): export your transactions as a CSV file, filtered by period, account, and category, with totals per category. You can find the export in Settings.
-• Updated the app's technical foundation.
+• Custom category colors: besides the preset colors, you can now pick any color you like.
+• New view switchers: the dashboard, the categories and accounts screen, and planning now use the system's own controls to switch views. VoiceOver reads them more clearly.
+• Fixed: the screen for editing a category was titled as if you were adding a new one.
 
 If you use iCloud Sync: all your devices need version 1.29 or later. Sync is paused on devices with an older version until you update them.

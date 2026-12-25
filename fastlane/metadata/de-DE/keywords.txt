@@ -1,1 +1,1 @@
-ausgaben,einnahmen,fixkosten,sparziele,konto,kassenbuch,offline,csv,dauerauftrag,geld,sparen
+ausgaben,einnahmen,sparziele,dauerauftrag,verträge,kündigungsfrist,abo,monatsbudget,sparen,csv

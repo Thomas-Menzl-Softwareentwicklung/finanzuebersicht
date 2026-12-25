@@ -1,1 +1,1 @@
-dépenses,revenus,épargne,finances,argent,comptes,factures,hors ligne,csv,trésorerie,personnel
+revenus,épargne,objectif,fixes,suivi,mensuel,abonnement,factures,argent,compte,sans,banque,csv
