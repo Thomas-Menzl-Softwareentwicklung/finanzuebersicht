@@ -143,7 +143,17 @@ class Test:
             self.screenshot(step)
             print(f"Visible in {step}: {' | '.join(texts())}")
 
-    def scene(self, scene, name=None):
+    def dark(self):
+        """In the Release build, because the demo mode always uses the light theme."""
+        adb("shell", "cmd", "uimode", "night", "yes")
+        try:
+            self.start()
+            time.sleep(10)
+            self.screenshot("release-dark")
+        finally:
+            adb("shell", "cmd", "uimode", "night", "no")
+
+    def scene(self, scene):
         self.start(f"--screenshot-demo --screenshot-scene {scene} -AppleLanguages (de)")
         marker = f"capture-ready-de-DE-{scene}"
 
@@ -154,7 +164,7 @@ class Test:
 
         wait_until(ready, marker)
         time.sleep(3)
-        self.screenshot(name or scene)
+        self.screenshot(scene)
         visible = "\n".join(texts())
         if scene in EXPECTED and EXPECTED[scene] not in visible:
             raise RuntimeError(f"'{EXPECTED[scene]}' is not visible")
@@ -175,11 +185,10 @@ def main():
     test.install(options.release_apk)
     test.run("release-first-start", test.first_start)
     test.run("booking", test.booking)
+    test.run("release-dark", test.dark)
     test.install(options.debug_apk)
     for scene in SCENES:
         test.run(scene, lambda: test.scene(scene))
-    adb("shell", "cmd", "uimode", "night", "yes")
-    test.run("dashboard-dark", lambda: test.scene("dashboard", "dashboard-dark"))
 
     table = ["| Ansicht | Ergebnis | Sekunden | Details |", "|---|---|---|---|"]
     table += [f"| {name} | {'✅' if ok else '❌'} | {seconds} | {detail} |" for name, ok, seconds, detail in test.results]
