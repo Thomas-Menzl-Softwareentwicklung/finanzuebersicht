@@ -469,6 +469,9 @@ Reinicia la app.</value></data>
   <data name="Dlg_UngespeicherteAenderungen" xml:space="preserve"><value>Cambios sin guardar</value></data>
   <data name="Dlg_UngespeicherteAenderungenFrage" xml:space="preserve"><value>¿Quieres guardar los cambios en «{0}»?</value></data>
   <data name="Btn_Verwerfen" xml:space="preserve"><value>Descartar</value></data>
+  <data name="Dlg_EingabenVerwerfen" xml:space="preserve"><value>¿Descartar lo introducido?</value></data>
+  <data name="Dlg_EingabenVerwerfenHinweis" xml:space="preserve"><value>Se perderá lo que has introducido.</value></data>
+  <data name="Btn_WeiterBearbeiten" xml:space="preserve"><value>Seguir editando</value></data>
   <data name="A11y_AusgabenVergleich" xml:space="preserve"><value>Gastos en {0}: {1}, {2}</value></data>
   <data name="Lbl_ImportFilterAlle" xml:space="preserve"><value>Todas</value></data>
   <data name="Lbl_ImportFilterBereit" xml:space="preserve"><value>Listas</value></data>

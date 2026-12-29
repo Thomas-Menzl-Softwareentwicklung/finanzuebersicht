@@ -584,6 +584,9 @@ public static class ResourceKeys
     public const string Dlg_UngespeicherteAenderungen = nameof(Dlg_UngespeicherteAenderungen);
     public const string Dlg_UngespeicherteAenderungenFrage = nameof(Dlg_UngespeicherteAenderungenFrage);
     public const string Btn_Verwerfen = nameof(Btn_Verwerfen);
+    public const string Dlg_EingabenVerwerfen = nameof(Dlg_EingabenVerwerfen);
+    public const string Dlg_EingabenVerwerfenHinweis = nameof(Dlg_EingabenVerwerfenHinweis);
+    public const string Btn_WeiterBearbeiten = nameof(Btn_WeiterBearbeiten);
     public const string A11y_AusgabenVergleich = nameof(A11y_AusgabenVergleich);
     public const string Lbl_ImportFilterAlle = nameof(Lbl_ImportFilterAlle);
     public const string Lbl_ImportFilterBereit = nameof(Lbl_ImportFilterBereit);

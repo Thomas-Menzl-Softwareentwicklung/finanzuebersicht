@@ -19,6 +19,9 @@ public partial class AppShell : Shell
 	public AppShell()
 	{
 		InitializeComponent();
+#if ANDROID
+		ApplyAndroidAppBarColors();
+#endif
 
 		Routing.RegisterRoute(Routes.TransactionDetail, typeof(TransactionDetailPage));
 		Routing.RegisterRoute(Routes.TransferDetail, typeof(TransferDetailPage));
@@ -64,6 +67,22 @@ public partial class AppShell : Shell
 #endif
 		}
 	}
+
+#if ANDROID
+	/// <summary>Without explicit colors, Shell on Android paints a dark blue-grey app bar with black icons.</summary>
+	void ApplyAndroidAppBarColors()
+	{
+		SetThemeColor(Shell.BackgroundColorProperty, "PageBackground");
+		SetThemeColor(Shell.ForegroundColorProperty, "Primary");
+		SetThemeColor(Shell.TitleColorProperty, "TextPrimary");
+
+		void SetThemeColor(BindableProperty property, string key)
+		{
+			var resources = Microsoft.Maui.Controls.Application.Current!.Resources;
+			this.SetAppThemeColor(property, (Color)resources[key], (Color)resources[key + "Dark"]);
+		}
+	}
+#endif
 
 	protected override void OnNavigating(ShellNavigatingEventArgs args)
 	{

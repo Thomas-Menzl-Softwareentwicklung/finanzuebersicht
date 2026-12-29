@@ -50,6 +50,21 @@ jobs:
           -p:EnableAndroid=true -p:AndroidSdkDirectory="$ANDROID_HOME" -p:AndroidPackageFormat=apk
           -o out/release
 
+      # Unlocked local features, no purchases yet. The debug signature is replaced before an upload.
+      - name: Build bundle for Google Play
+        run: >
+          env -u GITHUB_ACTIONS dotnet publish ${{ env.APP_PROJECT }} -f net11.0-android -c Release
+          -p:EnableAndroid=true -p:AndroidSdkDirectory="$ANDROID_HOME" -p:AndroidPackageFormats=aab
+          -o out/bundle
+
+      - name: Upload bundle
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-bundle
+          path: out/bundle/*.aab
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Build Debug (demo data and scenes)
         run: >
           env -u GITHUB_ACTIONS dotnet build ${{ env.APP_PROJECT }} -f net11.0-android -c Debug

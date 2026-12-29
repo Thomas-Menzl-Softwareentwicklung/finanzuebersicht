@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<!-- Replaces the MAUI style of the same name, which paints the status bar area in colorPrimary. -->
+	<style name="MauiAppBarLayout" parent="ThemeOverlay.AppCompat.DayNight.ActionBar">
+		<item name="android:background">@color/app_bar</item>
+	</style>
+</resources>

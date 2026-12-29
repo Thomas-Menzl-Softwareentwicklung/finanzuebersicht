@@ -124,6 +124,13 @@ class Test:
         tap(inputs[1])
         adb("shell", "input", "text", "Smoketest")
         time.sleep(1)
+        # The first press may only close the keyboard.
+        for _ in range(2):
+            if not find("Keep editing"):
+                adb("shell", "input", "keyevent", "BACK")
+                time.sleep(2)
+        self.screenshot("booking-back")
+        tap_text("Keep editing")
         self.screenshot("booking-form")
         tap_text("Save")
         self.screenshot("booking-saved")
@@ -136,7 +143,7 @@ class Test:
             self.screenshot(step)
             print(f"Visible in {step}: {' | '.join(texts())}")
 
-    def scene(self, scene):
+    def scene(self, scene, name=None):
         self.start(f"--screenshot-demo --screenshot-scene {scene} -AppleLanguages (de)")
         marker = f"capture-ready-de-DE-{scene}"
 
@@ -147,7 +154,7 @@ class Test:
 
         wait_until(ready, marker)
         time.sleep(3)
-        self.screenshot(scene)
+        self.screenshot(name or scene)
         visible = "\n".join(texts())
         if scene in EXPECTED and EXPECTED[scene] not in visible:
             raise RuntimeError(f"'{EXPECTED[scene]}' is not visible")
@@ -171,6 +178,8 @@ def main():
     test.install(options.debug_apk)
     for scene in SCENES:
         test.run(scene, lambda: test.scene(scene))
+    adb("shell", "cmd", "uimode", "night", "yes")
+    test.run("dashboard-dark", lambda: test.scene("dashboard", "dashboard-dark"))
 
     table = ["| Ansicht | Ergebnis | Sekunden | Details |", "|---|---|---|---|"]
     table += [f"| {name} | {'✅' if ok else '❌'} | {seconds} | {detail} |" for name, ok, seconds, detail in test.results]
