@@ -133,8 +133,8 @@ public partial class StorageViewModel : ObservableObject
     private static string GetDefaultDataDir() => AppPaths.GetDefaultDataDir();
 
     /// <summary>
-    /// iOS (phone/tablet) is sandboxed; Mac Catalyst reports as iOS but keeps folder picking.
+    /// iOS (phone/tablet) and Android are sandboxed; Mac Catalyst reports as iOS but keeps folder picking.
     /// </summary>
     private static bool SupportsFolderPicker() =>
-        !OperatingSystem.IsIOS() || OperatingSystem.IsMacCatalyst();
+        !OperatingSystem.IsAndroid() && (!OperatingSystem.IsIOS() || OperatingSystem.IsMacCatalyst());
 }

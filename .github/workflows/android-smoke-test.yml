@@ -1,0 +1,83 @@
+name: Android Starttest
+
+# Builds the Android app and starts it in an emulator with screenshots: there is no Android device for manual tests.
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [ main, develop ]
+    paths:
+      - 'Finanzuebersicht/Platforms/Android/**'
+      - 'scripts/android-smoke-test.py'
+      - '.github/workflows/android-smoke-test.yml'
+
+permissions:
+  contents: read
+
+env:
+  WORKLOAD_VERSION: '11.0.101.2'
+  APP_PROJECT: Finanzuebersicht/Finanzuebersicht.csproj
+  APK: de.thomasmenzl.finanzuebersicht-Signed.apk
+  EMULATOR_IMAGE: 'system-images;android-36;google_apis;x86_64'
+
+jobs:
+  smoke-test:
+    name: Start und Screenshots (Android)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0  # Required for Nerdbank.GitVersioning
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Install .NET MAUI workload
+        run: dotnet workload install maui-android --version ${{ env.WORKLOAD_VERSION }}
+
+      - name: Install Android SDK packages
+        run: >
+          dotnet build ${{ env.APP_PROJECT }} -t:InstallAndroidDependencies -f net11.0-android
+          -p:EnableAndroid=true -p:AndroidSdkDirectory="$ANDROID_HOME" -p:AcceptAndroidSdkLicenses=true
+
+      - name: Build Release (as for Google Play, but as APK for the emulator)
+        run: >
+          dotnet publish ${{ env.APP_PROJECT }} -f net11.0-android -c Release -r android-x64
+          -p:EnableAndroid=true -p:AndroidSdkDirectory="$ANDROID_HOME" -p:AndroidPackageFormat=apk
+          -o out/release
+
+      - name: Build Debug (demo data and scenes)
+        run: >
+          dotnet build ${{ env.APP_PROJECT }} -f net11.0-android -c Debug
+          -p:RuntimeIdentifier=android-x64 -p:EmbedAssembliesIntoApk=true
+          -p:EnableAndroid=true -p:AndroidSdkDirectory="$ANDROID_HOME" -p:AndroidPackageFormat=apk
+
+      - name: Start emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+          yes | sdkmanager --install "$EMULATOR_IMAGE" emulator platform-tools > /dev/null
+          echo no | avdmanager create avd -n test -k "$EMULATOR_IMAGE" -d pixel_6
+          mkdir -p smoke-test
+          nohup emulator -avd test -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > smoke-test/emulator.log 2>&1 &
+          timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+
+      - name: Start app and take screenshots
+        run: >
+          python3 scripts/android-smoke-test.py
+          --release-apk "$(find out/release -name "$APK" | head -1)"
+          --debug-apk "$(find Finanzuebersicht/bin/Debug -name "$APK" | head -1)"
+          --output smoke-test
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-screenshots
+          path: smoke-test/
+          if-no-files-found: warn
+          retention-days: 14
