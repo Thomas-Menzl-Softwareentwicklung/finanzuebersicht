@@ -236,6 +236,17 @@ public sealed class CreateFormModalService : ICreateFormModalService
 
         public Func<Task>? BackRequested { get; set; }
 
+#if ANDROID
+        public FormPage() => Loaded += (_, _) =>
+        {
+            // The modal has its own window, which starts with white status bar icons also on a light page.
+            if (Handler?.PlatformView is Android.Views.View view
+                && AndroidX.Core.View.ViewCompat.GetWindowInsetsController(view) is { } controller)
+                controller.AppearanceLightStatusBars =
+                    Microsoft.Maui.Controls.Application.Current?.RequestedTheme != AppTheme.Dark;
+        };
+#endif
+
         protected override bool OnBackButtonPressed()
         {
             if (BackRequested is null)

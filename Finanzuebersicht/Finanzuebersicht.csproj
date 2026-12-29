@@ -103,6 +103,10 @@
 		<MauiImage Update="Resources\Images\icon_toggle.svg" BaseSize="18,18" />
 
 
+		<!-- Android does not tint toolbar icons, and the black glyph is invisible in dark mode. Same blue as Primary. -->
+		<MauiImage Update="Resources\Images\settings.svg" TintColor="#007AFF"
+				   Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'" />
+
 		<!-- Custom Fonts -->
 		<MauiFont Include="Resources\Fonts\*" />
 
