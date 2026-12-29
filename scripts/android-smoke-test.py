@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Starts the Android app in a running emulator and takes a screenshot per main screen.
 
-1. Release build: does the app start and stay open on a fresh device?
+1. Release build: does the app start and stay open on a fresh device, and is an expense
+   that is saved like a person would do it still there after a restart?
 2. Debug build with --screenshot-demo: opens each demo scene and waits for the marker file
    that ScreenshotDemoBootstrap writes once the screen is loaded.
 Exits with 1 if a start, a scene or an expected text is missing. All checks run before that.
@@ -9,6 +10,7 @@ Exits with 1 if a start, a scene or an expected text is missing. All checks run 
 import argparse
 import os
 import pathlib
+import re
 import subprocess
 import sys
 import time
@@ -55,6 +57,22 @@ def texts():
     return [value for node in nodes() for value in (node.get("text"), node.get("content-desc")) if value]
 
 
+def tap(node):
+    left, top, right, bottom = map(int, re.findall(r"\d+", node.get("bounds")))
+    adb("shell", "input", "tap", str((left + right) // 2), str((top + bottom) // 2))
+
+
+def find(text):
+    """The element with this text, description or AutomationId."""
+    return next((node for node in nodes() if text in (
+        node.get("text"), node.get("content-desc"), node.get("resource-id").split("/")[-1])), None)
+
+
+def tap_text(text):
+    tap(wait_until(lambda: find(text), f"'{text}'", 30))
+    time.sleep(2)
+
+
 class Test:
     def __init__(self, output):
         self.output = output
@@ -95,6 +113,27 @@ class Test:
         if not texts():
             raise RuntimeError("No text found")
 
+    def booking(self):
+        """Needs the English device language of a new emulator."""
+        tap_text("Skip")
+        tap_text("fab.schnell")
+        inputs = wait_until(lambda: [n for n in nodes() if n.get("class") == "android.widget.EditText"], "the form", 30)
+        tap(inputs[0])
+        adb("shell", "input", "text", "12.34")
+        tap(inputs[1])
+        adb("shell", "input", "text", "Smoketest")
+        time.sleep(1)
+        self.screenshot("booking-form")
+        tap_text("Save")
+        self.screenshot("booking-saved")
+        for step in ("booking-list", "booking-after-restart"):
+            if step == "booking-after-restart":
+                self.start()
+                time.sleep(10)
+            tap_text("Transactions")
+            wait_until(lambda: any("Smoketest" in text for text in texts()), f"the expense ({step})", 30)
+            self.screenshot(step)
+
     def scene(self, scene):
         self.start(f"--screenshot-demo --screenshot-scene {scene} -AppleLanguages (de)")
         marker = f"capture-ready-de-DE-{scene}"
@@ -126,6 +165,7 @@ def main():
     test = Test(options.output)
     test.install(options.release_apk)
     test.run("release-first-start", test.first_start)
+    test.run("booking", test.booking)
     test.install(options.debug_apk)
     for scene in SCENES:
         test.run(scene, lambda: test.scene(scene))
