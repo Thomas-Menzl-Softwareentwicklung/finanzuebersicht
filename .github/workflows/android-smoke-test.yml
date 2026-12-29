@@ -37,20 +37,22 @@ jobs:
       - name: Install .NET MAUI workload
         run: dotnet workload install maui-android --version ${{ env.WORKLOAD_VERSION }}
 
+      # Without GITHUB_ACTIONS: the parallel project builds otherwise write version variables to the
+      # same GITHUB_ENV file at once and can corrupt it (Nerdbank.GitVersioning cloud build).
       - name: Install Android SDK packages
         run: >
-          dotnet build ${{ env.APP_PROJECT }} -t:InstallAndroidDependencies -f net11.0-android
+          env -u GITHUB_ACTIONS dotnet build ${{ env.APP_PROJECT }} -t:InstallAndroidDependencies -f net11.0-android
           -p:EnableAndroid=true -p:AndroidSdkDirectory="$ANDROID_HOME" -p:AcceptAndroidSdkLicenses=true
 
       - name: Build Release (as for Google Play, but as APK for the emulator)
         run: >
-          dotnet publish ${{ env.APP_PROJECT }} -f net11.0-android -c Release -r android-x64
+          env -u GITHUB_ACTIONS dotnet publish ${{ env.APP_PROJECT }} -f net11.0-android -c Release -r android-x64
           -p:EnableAndroid=true -p:AndroidSdkDirectory="$ANDROID_HOME" -p:AndroidPackageFormat=apk
           -o out/release
 
       - name: Build Debug (demo data and scenes)
         run: >
-          dotnet build ${{ env.APP_PROJECT }} -f net11.0-android -c Debug
+          env -u GITHUB_ACTIONS dotnet build ${{ env.APP_PROJECT }} -f net11.0-android -c Debug
           -p:RuntimeIdentifier=android-x64 -p:EmbedAssembliesIntoApk=true
           -p:EnableAndroid=true -p:AndroidSdkDirectory="$ANDROID_HOME" -p:AndroidPackageFormat=apk
 
