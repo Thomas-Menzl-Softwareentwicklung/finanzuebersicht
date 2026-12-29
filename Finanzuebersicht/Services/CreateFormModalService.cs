@@ -240,8 +240,12 @@ public sealed class CreateFormModalService : ICreateFormModalService
         public FormPage() => Loaded += (_, _) =>
         {
             // The modal has its own window, which starts with white status bar icons also on a light page.
-            if (Handler?.PlatformView is Android.Views.View view
-                && AndroidX.Core.View.ViewCompat.GetWindowInsetsController(view) is { } controller)
+            var dialogWindow = (Platform.CurrentActivity as AndroidX.Fragment.App.FragmentActivity)?
+                .SupportFragmentManager.Fragments
+                .OfType<AndroidX.Fragment.App.DialogFragment>()
+                .LastOrDefault()?.Dialog?.Window;
+            if (dialogWindow is not null
+                && AndroidX.Core.View.WindowCompat.GetInsetsController(dialogWindow, dialogWindow.DecorView) is { } controller)
                 controller.AppearanceLightStatusBars =
                     Microsoft.Maui.Controls.Application.Current?.RequestedTheme != AppTheme.Dark;
         };
