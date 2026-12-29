@@ -61,7 +61,8 @@ jobs:
           apk="$(find out/release -name "$APK" | head -1)"
           ls -l "$apk"
           aapt2="$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)"
-          "$aapt2" dump badging "$apk" | grep -E '^(package|minSdk|sdkVersion|targetSdk|uses-permission|application-label|native-code)'
+          "$aapt2" dump badging "$apk" | grep -E '^(package|minSdk|targetSdk|uses-permission|application-label:|native-code)' | tee facts.txt
+          if grep -q "versionCode='1'" facts.txt; then echo '::error::The version from version.json is missing'; exit 1; fi
 
       - name: Start emulator
         run: |

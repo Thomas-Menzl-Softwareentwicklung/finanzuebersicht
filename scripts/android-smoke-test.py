@@ -63,13 +63,13 @@ def tap(node):
 
 
 def find(text):
-    """The element with this text, description or AutomationId."""
-    return next((node for node in nodes() if text in (
-        node.get("text"), node.get("content-desc"), node.get("resource-id").split("/")[-1])), None)
+    """The elements with this text, description or AutomationId."""
+    return [node for node in nodes() if text in (
+        node.get("text"), node.get("content-desc"), node.get("resource-id").split("/")[-1])]
 
 
 def tap_text(text):
-    tap(wait_until(lambda: find(text), f"'{text}'", 30))
+    tap(wait_until(lambda: find(text), f"'{text}'", 30)[0])
     time.sleep(2)
 
 
@@ -98,6 +98,7 @@ class Test:
         except Exception as error:  # every scene is reported, also after a failure
             detail = str(error).replace("\n", " ")
             self.screenshot(f"{name}-failed")
+            print(f"Visible in {name}: {' | '.join(texts())}")
         (self.output / f"{name}.log").write_text(adb("logcat", "-d", check=False), encoding="utf-8")
         self.results.append((name, not detail, round(time.time() - started, 1), detail))
         print(f"{'FAILED' if detail else 'OK    '} {name} {detail}", flush=True)
@@ -133,6 +134,7 @@ class Test:
             tap_text("Transactions")
             wait_until(lambda: any("Smoketest" in text for text in texts()), f"the expense ({step})", 30)
             self.screenshot(step)
+            print(f"Visible in {step}: {' | '.join(texts())}")
 
     def scene(self, scene):
         self.start(f"--screenshot-demo --screenshot-scene {scene} -AppleLanguages (de)")
