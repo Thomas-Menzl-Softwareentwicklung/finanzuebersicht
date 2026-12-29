@@ -11,7 +11,7 @@ namespace Finanzuebersicht.Views;
 /// override directly instead of using this base class.
 /// </summary>
 /// <remarks>
-/// <b>Requirement:</b> <see cref="ContentPage.BindingContext"/> must be set before
+/// <b>Requirement:</b> <see cref="BindableObject.BindingContext"/> must be set before
 /// <c>OnAppearing</c> fires (i.e. via constructor injection, not XAML binding or
 /// late assignment in code-behind), otherwise auto-load will silently not fire.
 /// <para>

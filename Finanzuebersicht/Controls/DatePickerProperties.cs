@@ -7,7 +7,7 @@ namespace Finanzuebersicht.Controls;
 
 /// <summary>
 /// Opt-in immediate date binding for form DatePickers that are saved via a button
-/// (instead of relying on the picker "Done" action with <see cref="UpdateMode.WhenFinished"/>).
+/// (instead of relying on the picker "Done" action with <c>UpdateMode.WhenFinished</c>).
 /// </summary>
 public static class DatePickerProperties
 {
