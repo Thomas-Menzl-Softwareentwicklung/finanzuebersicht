@@ -469,6 +469,9 @@ Veuillez redémarrer l’app.</value></data>
   <data name="Dlg_UngespeicherteAenderungen" xml:space="preserve"><value>Modifications non enregistrées</value></data>
   <data name="Dlg_UngespeicherteAenderungenFrage" xml:space="preserve"><value>Voulez-vous enregistrer les modifications apportées à « {0} » ?</value></data>
   <data name="Btn_Verwerfen" xml:space="preserve"><value>Ignorer</value></data>
+  <data name="Dlg_EingabenVerwerfen" xml:space="preserve"><value>Ignorer la saisie ?</value></data>
+  <data name="Dlg_EingabenVerwerfenHinweis" xml:space="preserve"><value>Ce que vous avez saisi sera perdu.</value></data>
+  <data name="Btn_WeiterBearbeiten" xml:space="preserve"><value>Continuer la saisie</value></data>
   <data name="A11y_AusgabenVergleich" xml:space="preserve"><value>Dépenses en {0} : {1}, {2}</value></data>
   <data name="Lbl_ImportFilterAlle" xml:space="preserve"><value>Toutes</value></data>
   <data name="Lbl_ImportFilterBereit" xml:space="preserve"><value>Prêtes</value></data>

@@ -470,6 +470,9 @@ Please restart the app.</value></data>
   <data name="Dlg_UngespeicherteAenderungen" xml:space="preserve"><value>Unsaved changes</value></data>
   <data name="Dlg_UngespeicherteAenderungenFrage" xml:space="preserve"><value>Do you want to save the changes to “{0}”?</value></data>
   <data name="Btn_Verwerfen" xml:space="preserve"><value>Discard</value></data>
+  <data name="Dlg_EingabenVerwerfen" xml:space="preserve"><value>Discard your entries?</value></data>
+  <data name="Dlg_EingabenVerwerfenHinweis" xml:space="preserve"><value>What you have entered will be lost.</value></data>
+  <data name="Btn_WeiterBearbeiten" xml:space="preserve"><value>Keep editing</value></data>
   <data name="A11y_AusgabenVergleich" xml:space="preserve"><value>Expenses in {0}: {1}, {2}</value></data>
   <data name="Lbl_ImportFilterAlle" xml:space="preserve"><value>All</value></data>
   <data name="Lbl_ImportFilterBereit" xml:space="preserve"><value>Ready</value></data>

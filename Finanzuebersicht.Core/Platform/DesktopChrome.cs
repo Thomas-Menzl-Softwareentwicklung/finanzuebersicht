@@ -18,9 +18,9 @@ public static class DesktopChrome
     public static bool IsPhone => !IsDesktop;
 
     /// <summary>
-    /// iCloud, App Store purchases and the app lock exist on Apple devices only; Windows hides them.
+    /// iCloud, App Store purchases and the app lock exist on Apple devices only; Windows and Android hide them.
     /// </summary>
-    public static bool HasAppleServices => !IsWindows;
+    public static bool HasAppleServices => !IsWindows && !OperatingSystem.IsAndroid();
 
     /// <summary>Windows is hardly tested on real devices: Settings say so and ask for feedback.</summary>
     public static bool IsWindows => OperatingSystem.IsWindows();

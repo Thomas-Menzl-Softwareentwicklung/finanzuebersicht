@@ -25,7 +25,14 @@ dotnet build Finanzuebersicht/Finanzuebersicht.csproj -f net11.0-maccatalyst -c 
 
 # Build for iOS
 dotnet build Finanzuebersicht/Finanzuebersicht.csproj -f net11.0-ios
+
+# Build for Android — opt-in, needs the maui-android workload and an Android SDK
+dotnet build Finanzuebersicht/Finanzuebersicht.csproj -f net11.0-android -p:EnableAndroid=true
 ```
+
+> Android is in internal testing on Google Play (`de.thomasmenzl.finanzuebersicht`). Without `EnableAndroid=true` the target does not exist, so Apple and Windows builds need no Android tools.
+> No purchases, app lock, notifications, widget or Cloud Sync on Android yet: hide such UI with `DesktopChrome.HasAppleServices`.
+> The version code comes from `version.json` plus git height (`1.32.6` → `10320006`). CI „Android Starttest“ (`android-smoke-test.yml`) builds the bundle and runs the app in an emulator. The bundle carries no upload signature.
 
 > `ValidateXcodeVersion=false` in the `.csproj` due to SDK/Xcode version tolerance.
 > `TreatWarningsAsErrors=true` globally in `Directory.Build.props`.

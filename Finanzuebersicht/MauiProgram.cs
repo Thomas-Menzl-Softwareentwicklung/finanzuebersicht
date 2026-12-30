@@ -29,6 +29,8 @@ public static class MauiProgram
 		// Before DI / DataPathResolver — XCTest launchArguments live in NSProcessInfo, not Environment.
 		ScreenshotDemoLaunchOptions.PlatformArgsProvider = () =>
 			Foundation.NSProcessInfo.ProcessInfo.Arguments.Select(a => (string)a);
+#elif ANDROID && DEBUG
+		ScreenshotDemoLaunchOptions.PlatformArgsProvider = Platforms.Android.DebugLaunchArguments.Read;
 #endif
 
 		var builder = MauiApp.CreateBuilder();

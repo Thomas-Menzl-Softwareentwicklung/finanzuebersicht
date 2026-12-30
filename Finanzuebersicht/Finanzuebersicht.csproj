@@ -4,6 +4,9 @@
 		<TargetFrameworks Condition="'$(OS)' == 'Windows_NT'">net11.0-ios;net11.0-maccatalyst;net11.0-windows10.0.19041.0</TargetFrameworks>
 		<TargetFrameworks Condition="'$(OS)' != 'Windows_NT'">net11.0-ios;net11.0-maccatalyst</TargetFrameworks>
 
+		<!-- Android is opt-in (-p:EnableAndroid=true) and then the only target: Apple and Windows builds never need the Android SDK. -->
+		<TargetFrameworks Condition="'$(EnableAndroid)' == 'true'">net11.0-android</TargetFrameworks>
+
 		<OutputType>Exe</OutputType>
 		<RootNamespace>Finanzuebersicht</RootNamespace>
 		<UseMaui>true</UseMaui>
@@ -34,6 +37,7 @@
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">15.0</SupportedOSPlatformVersion>
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">17.0</SupportedOSPlatformVersion>
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.19041.0</SupportedOSPlatformVersion>
+		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">26.0</SupportedOSPlatformVersion>
 		<TargetPlatformMinVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</TargetPlatformMinVersion>
 		<EnableWindowsTargeting Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">true</EnableWindowsTargeting>
 		<WindowsPackageType Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">None</WindowsPackageType>
@@ -98,6 +102,10 @@
 		<MauiImage Update="Resources\Images\icon_duplicate.svg" BaseSize="18,18" />
 		<MauiImage Update="Resources\Images\icon_toggle.svg" BaseSize="18,18" />
 
+
+		<!-- Android does not tint toolbar icons, and the black glyph is invisible in dark mode. Same blue as Primary. -->
+		<MauiImage Update="Resources\Images\settings.svg" TintColor="#007AFF"
+				   Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'" />
 
 		<!-- Custom Fonts -->
 		<MauiFont Include="Resources\Fonts\*" />
@@ -352,6 +360,7 @@
 
 	<!-- Set MAUI version properties from Nerdbank.GitVersioning at build time -->
 	<Target Name="SetMauiVersionFromNBGV"
+			Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) != 'android'"
 			BeforeTargets="Build;_GenerateBundleInfoPlist;_DetectAppManifest;_CompileAppManifest;MauiGeneratePackageAppxManifest"
 			DependsOnTargets="GetBuildVersion">
 		<PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">
@@ -362,6 +371,27 @@
 			<!-- User-facing release line — git height goes to CFBundleVersion via BuildVersionSimple -->
 			<ApplicationDisplayVersion>$(MajorMinorVersion)</ApplicationDisplayVersion>
 			<ApplicationVersion>$(BuildVersionSimple)</ApplicationVersion>
+		</PropertyGroup>
+	</Target>
+
+	<!-- Google Play needs one increasing integer: 1.32.6 becomes 10320006 (major, 3 digits minor, 4 digits git height). -->
+	<Target Name="SetAndroidVersionFromNBGV"
+			Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'"
+			BeforeTargets="PrepareForBuild"
+			DependsOnTargets="GetBuildVersion">
+		<PropertyGroup>
+			<_AndroidMajor>$(BuildVersionSimple.Split('.')[0])</_AndroidMajor>
+			<_AndroidMinor>$(BuildVersionSimple.Split('.')[1])</_AndroidMinor>
+			<_AndroidHeight>$(BuildVersionSimple.Split('.')[2])</_AndroidHeight>
+		</PropertyGroup>
+		<Error Condition="$(_AndroidMinor) &gt; 999 Or $(_AndroidHeight) &gt; 9999"
+			   Text="Version $(BuildVersionSimple) does not fit into the Android version code." />
+		<PropertyGroup>
+			<ApplicationDisplayVersion>$(MajorMinorVersion)</ApplicationDisplayVersion>
+			<ApplicationVersion>$([MSBuild]::Add($([MSBuild]::Multiply($(_AndroidMajor), 10000000)), $([MSBuild]::Add($([MSBuild]::Multiply($(_AndroidMinor), 10000)), $(_AndroidHeight)))))</ApplicationVersion>
+			<!-- The Android SDK has already copied both values into these before any target runs. -->
+			<_AndroidVersionName>$(ApplicationDisplayVersion)</_AndroidVersionName>
+			<_AndroidVersionCode>$(ApplicationVersion)</_AndroidVersionCode>
 		</PropertyGroup>
 	</Target>
 
