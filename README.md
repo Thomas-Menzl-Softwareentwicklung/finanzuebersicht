@@ -226,6 +226,6 @@ Finanzübersicht nutzt **Dual Licensing** (Copyright © 2026 Thomas Menzl Softwa
 | Nutzung | Lizenz |
 |---------|--------|
 | Quellcode ansehen, selbst bauen, verändern und unter denselben Bedingungen weitergeben | [GPL-3.0](LICENSE) |
-| Proprietäre / Store-Distribution (z. B. App Store), verkaufte Binaries ohne GPL-Auflagen für diese Distribution | Nur mit gesonderter [kommerzieller Lizenz](LICENSE-COMMERCIAL) durch den Rechteinhaber |
+| Proprietäre / Store-Distribution (z. B. App Store oder Google Play), verkaufte Binaries ohne GPL-Auflagen für diese Distribution | Nur mit gesonderter [kommerzieller Lizenz](LICENSE-COMMERCIAL) durch den Rechteinhaber |
 
 Kurz: Der Code ist einsehbar und baubar (Transparenz und Vertrauen). Geschlossene Weitergabe oder Store-Verkauf durch Dritte ohne Genehmigung ist nicht erlaubt. Name und Marke „Finanzübersicht“ bleiben geschützt.
