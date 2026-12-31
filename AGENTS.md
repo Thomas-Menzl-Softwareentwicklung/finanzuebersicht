@@ -6,13 +6,7 @@ OpenBoard ist die zentrale Aufgabenliste (Kürzel dieses Projekts: FIN). Code, I
 
 ### Zugriff
 
-Agenten schreiben nur auf dem iMac, per MCP (falls eingerichtet) oder so:
-
-```bash
-OPENBOARD_ACTOR=claude "$HOME/Applications/OpenBoard Pilot.app/Contents/Helpers/openboard" --store "$HOME/Library/Application Support/OpenBoard Pilot/client/store.sqlite" tasks FIN
-```
-
-Codex setzt `OPENBOARD_ACTOR=codex`. `--store` nie weglassen, sonst landet alles in einem anderen, leeren Board. Den Ordner „server“ daneben nicht anfassen, er gehört zum Sync. `help` zeigt alle Befehle. Auf dem MacBook Pro gibt es dieselben Pfade, dort aber nur lesen.
+Agenten schreiben nur auf dem iMac, per MCP oder mit dem Befehl aus der lokalen Codex-Anleitung. Auf dem MacBook Pro nur lesen.
 
 ### Ablauf
 
@@ -25,7 +19,7 @@ Codex setzt `OPENBOARD_ACTOR=codex`. `--store` nie weglassen, sonst landet alles
 
 ### Board nicht beschreibbar
 
-Gilt für Cloud, MacBook Pro, andere Rechner oder wenn der App-Pfad fehlt: Normal weiterarbeiten, keinen eigenen Zugang bauen und nicht behaupten, das Board sei aktuell. Vorher offene PRs und Issues auf Doppelarbeit prüfen. Die letzte Antwort endet mit:
+Gilt für Cloud, MacBook Pro, andere Rechner oder wenn die App fehlt: Normal weiterarbeiten, keinen eigenen Zugang bauen und nicht behaupten, das Board sei aktuell. Vorher offene PRs und Issues auf Doppelarbeit prüfen. Die letzte Antwort endet mit:
 
 ```text
 Board-Nachtrag: [Karte oder „neu“, Projekt] | [Status] | [wer] | [was passiert ist] | [PR oder Issue]
