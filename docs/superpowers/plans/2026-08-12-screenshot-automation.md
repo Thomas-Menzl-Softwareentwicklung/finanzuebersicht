@@ -188,7 +188,7 @@ Ensure Store/Release: entire path compiled out or no-ops via `#if DEBUG`.
 Run (adjust SDK path if needed):
 
 ```bash
-export DEVELOPER_DIR="/Users/thomas/Downloads/Xcode-beta 2.app/Contents/Developer"
+export DEVELOPER_DIR="$HOME/Downloads/Xcode-beta 2.app/Contents/Developer"
 dotnet build Finanzuebersicht/Finanzuebersicht.csproj -f net10.0-ios -c Debug \
   -p:RuntimeIdentifier=iossimulator-arm64
 # Launch with --screenshot-demo via `xcrun simctl launch` or Xcode scheme args

@@ -12,7 +12,7 @@ UI tests and `SnapshotHelper` for App Store screenshot automation. The **host ap
 If `xcode-select` points to Command Line Tools only, set Xcode explicitly (same as widget builds):
 
 ```bash
-export DEVELOPER_DIR="/Users/thomas/Downloads/Xcode-beta 2.app/Contents/Developer"
+export DEVELOPER_DIR="$HOME/Downloads/Xcode-beta 2.app/Contents/Developer"
 ```
 
 ## Regenerate the Xcode project
@@ -30,7 +30,7 @@ Scheme: **FinanzuebersichtUITests**.
 ## Build the MAUI app (simulator)
 
 ```bash
-export DEVELOPER_DIR="/Users/thomas/Downloads/Xcode-beta 2.app/Contents/Developer"
+export DEVELOPER_DIR="$HOME/Downloads/Xcode-beta 2.app/Contents/Developer"
 
 dotnet build Finanzuebersicht/Finanzuebersicht.csproj \
   -f net11.0-ios \
@@ -61,7 +61,7 @@ Tests use `XCUIApplication(bundleIdentifier: "de.thomasmenzl.finanzuebersicht")`
 ## Compile UI tests only
 
 ```bash
-export DEVELOPER_DIR="/Users/thomas/Downloads/Xcode-beta 2.app/Contents/Developer"
+export DEVELOPER_DIR="$HOME/Downloads/Xcode-beta 2.app/Contents/Developer"
 cd Finanzuebersicht/Platforms/iOS/UITests
 
 xcodebuild build-for-testing \
@@ -78,7 +78,7 @@ xcodebuild build-for-testing \
 3. Run tests:
 
 ```bash
-export DEVELOPER_DIR="/Users/thomas/Downloads/Xcode-beta 2.app/Contents/Developer"
+export DEVELOPER_DIR="$HOME/Downloads/Xcode-beta 2.app/Contents/Developer"
 cd Finanzuebersicht/Platforms/iOS/UITests
 
 xcodebuild test \
@@ -146,7 +146,7 @@ and restore those values after the check.
 From repo root (`fastlane/Fastfile` installs the MAUI `.app` on each Snapfile simulator before capture):
 
 ```bash
-export DEVELOPER_DIR="/Users/thomas/Downloads/Xcode-beta 2.app/Contents/Developer"
+export DEVELOPER_DIR="$HOME/Downloads/Xcode-beta 2.app/Contents/Developer"
 bundle install
 bundle exec fastlane screenshots
 ```
