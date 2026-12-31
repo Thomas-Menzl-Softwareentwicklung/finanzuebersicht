@@ -331,8 +331,10 @@ final class FinanzuebersichtUITests: XCTestCase {
         snapshot("10-month-review")
 
         open("fixed-costs", waitingFor: "page.recurring")
-        XCTAssertTrue(waitForAnyMarker(["Fixkosten, ", "Fixed costs, ", "Gastos fijos, ", "Charges fixes, "], in: app, timeout: 15),
-                      "The fixed costs segment must be selected")
+        let fixedCosts = waitFor("planung.segment", in: app).buttons.element(boundBy: 1)
+        let selected = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isSelected == true"), object: fixedCosts)
+        XCTAssertEqual(XCTWaiter().wait(for: [selected], timeout: 15), .completed,
+                       "The fixed costs segment must be selected")
         XCTAssertTrue(waitForAnyMarker(["Miete", "Rent", "Alquiler", "Loyer"], in: app, timeout: 15))
         snapshot("11-fixed-costs")
     }

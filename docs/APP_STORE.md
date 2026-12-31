@@ -96,7 +96,7 @@ Das lädt die IPA per App-Store-Connect-API nach TestFlight (`upload_to_testflig
 
 ## 4. Listing hochladen (App Store Connect)
 
-Texte liegen im Repo unter `fastlane/metadata/` (`de-DE` + `en-US`). Dieselbe Dateien gelten für iOS und Mac. Display-Name in ASC nicht per Datei überschreiben (kein `name.txt`).
+Texte liegen im Repo unter `fastlane/metadata/` (`de-DE`, `en-US`, `es-ES`, `fr-FR`). Dieselben Dateien gelten für iOS und Mac. Auch der Store-Name kommt aus `name.txt`; „Finanzübersicht“ bleibt in jeder Sprache vorn.
 
 API-Key (lokal, nicht im Repo) — derselbe wie SimpleTD:
 
@@ -224,7 +224,7 @@ python3 -m venv /tmp/finanz-screenshot-venv
 export SCREENSHOT_PYTHON=/tmp/finanz-screenshot-venv/bin/python
 ```
 
-Falls `python3` bereits Pillow enthält, ist kein zusätzliches venv nötig. Die lokalisierten Überschriften, Zusatztexte und Pro-Hinweise stehen in `fastlane/screenshot-storyboard.json`.
+Falls `python3` bereits Pillow enthält, ist kein zusätzliches venv nötig. Die lokalisierten Überschriften, Zusatztexte und Pro-Hinweise stehen in `fastlane/screenshot-storyboard.json`. `focus` vergrößert dort eine Karte aus der Aufnahme; welche Karte das ist, steht in `FOCUS` in `scripts/render-store-screenshots.py`. Meldet das Skript „adjust FOCUS“, hat sich das Layout der App geändert.
 
 ```bash
 bundle exec fastlane screenshots
