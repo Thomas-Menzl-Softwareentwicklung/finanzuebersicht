@@ -12,7 +12,7 @@
 
 ## Globale Vorgaben
 
-- Arbeitsverzeichnis `/Users/thomasmenzl/dev/Finanzuebersicht-129`, Branch `claude/1.29-price-hints`.
+- Arbeitsverzeichnis `Finanzuebersicht-129` (lokaler Worktree, Repo-Root), Branch `claude/1.29-price-hints`.
 - Tests: `dotnet test Finanzuebersicht.Tests/Finanzuebersicht.Tests.csproj`, die Ausgabe in eine Datei umleiten.
 - App-Build: `dotnet build Finanzuebersicht/Finanzuebersicht.csproj -f net10.0-ios -c Debug -p:RuntimeIdentifier=iossimulator-arm64`. **Kein Mac-Catalyst-Debug-Build**, weil `InstallToApplications` `~/Applications/Finanzübersicht.app` löscht.
 - Neue Texte in DE, EN, ES und FR (`AppResources*.resx`), Schlüssel in `ResourceKeys.cs`. DE nach dem Wortlaut der Spec. Hilfsskript `/private/tmp/claude-501/s/442446435653/scratchpad/addres.py ROOT ANCHOR json` (bei Bedarf neu anlegen: fügt Einträge nach ANCHOR in alle vier resx-Dateien und Konstanten in `ResourceKeys.cs` ein).

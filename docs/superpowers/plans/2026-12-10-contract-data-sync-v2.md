@@ -12,7 +12,7 @@
 
 ## Globale Vorgaben
 
-- Arbeitsverzeichnis `/Users/thomasmenzl/dev/Finanzuebersicht-129`, Branch `claude/1.29-contract-data`, Basis `origin/develop`. Bleibt auf .NET 10. `~/.dotnet11` wird nicht verwendet.
+- Arbeitsverzeichnis `Finanzuebersicht-129` (lokaler Worktree, Repo-Root), Branch `claude/1.29-contract-data`, Basis `origin/develop`. Bleibt auf .NET 10. `~/.dotnet11` wird nicht verwendet.
 - Testlauf: `dotnet test Finanzuebersicht.Tests/Finanzuebersicht.Tests.csproj`. Ausgabe in eine Datei umleiten und das Ende lesen.
 - Keine Oberfläche, keine Berechnung des Kündigungstags, kein Fortschreiben des Preisverlaufs. Das gehört zu den Paketen 2 und 3.
 - Bestehende Daueraufträge dürfen sich durch das Update nicht ändern. Standardwerte: `Contract = null`, `PriceHistory` leer.

@@ -12,7 +12,7 @@
 
 ## Globale Vorgaben
 
-- Arbeitsverzeichnis `/Users/thomasmenzl/dev/Finanzuebersicht-129`, Branch `claude/1.29-contract-ui`, .NET 10.
+- Arbeitsverzeichnis `Finanzuebersicht-129` (lokaler Worktree, Repo-Root), Branch `claude/1.29-contract-ui`, .NET 10.
 - Testlauf: `dotnet test Finanzuebersicht.Tests/Finanzuebersicht.Tests.csproj`, die Ausgabe in eine Datei umleiten.
 - Der App-Build läuft für den iOS-Simulator: `dotnet build Finanzuebersicht/Finanzuebersicht.csproj -f net10.0-ios -c Debug -p:RuntimeIdentifier=iossimulator-x64`. **Kein Mac-Catalyst-Debug-Build**, weil dessen Ziel `InstallToApplications` `~/Applications/Finanzübersicht.app` löscht.
 - Neue Texte gibt es immer in DE/EN/ES/FR (`Finanzuebersicht/Resources/Strings/AppResources*.resx`), die Schlüssel stehen in `ResourceKeys.cs`. Für DE gilt der Wortlaut der Spec.
